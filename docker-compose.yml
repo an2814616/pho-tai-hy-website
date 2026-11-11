@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:17
+    container_name: photaihy_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: photaihy
+      POSTGRES_PASSWORD: dev_only_password
+      POSTGRES_DB: photaihy_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
+

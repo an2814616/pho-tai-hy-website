@@ -1,0 +1,8 @@
+﻿export default function Page() {
+  return (
+    <div className="container mx-auto p-8">
+      <h1 className="text-2xl font-bold mb-4">Quản Lý Người Dùng</h1>
+      <p className="text-stone-500">Trang đang được xây dựng.</p>
+    </div>
+  );
+}

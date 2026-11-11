@@ -23,11 +23,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# local env files
-.env*.local
-.env
+# local env files (Tuyệt đối không commit .env)
+.env*
+!.env.example
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
