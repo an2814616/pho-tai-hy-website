@@ -6,7 +6,7 @@ export default function HomePage() {
           Hương Vị Gia Truyền
         </span>
         <h1 className="text-4xl md:text-5xl font-bold text-stone-900 tracking-tight mb-4">
-          Phở Tái Hỷ
+          Phở Tài Hy
         </h1>
         <p className="text-stone-600 text-lg mb-8 leading-relaxed">
           Đậm đà phong vị truyền thống Hà Nội. Nước dùng thanh ngọt hầm từ xương bò tươi tuyển chọn trong 12 giờ.
@@ -44,7 +44,7 @@ export default function HomePage() {
       </div>
       
       <p className="mt-8 text-xs text-stone-400">
-        © 2026 Phở Tái Hỷ. Hệ thống Website & Quản trị CMS.
+        © 2026 Phở Tài Hy. Hệ thống Website & Quản trị CMS.
       </p>
     </main>
   );

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Phở Tái Hỷ - Đậm Đà Phong Vị Truyền Thống",
-  description: "Trang chủ chính thức của nhà hàng Phở Tái Hỷ. Hương vị phở gia truyền, nguyên liệu tươi ngon chọn lọc.",
+  title: "Phở Tài Hy - Đậm Đà Phong Vị Truyền Thống",
+  description: "Trang chủ chính thức của nhà hàng Phở Tài Hy. Hương vị phở gia truyền, nguyên liệu tươi ngon chọn lọc.",
 };
 
 export default function RootLayout({
