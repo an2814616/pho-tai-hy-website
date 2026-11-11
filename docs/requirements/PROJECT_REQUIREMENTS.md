@@ -1,34 +1,64 @@
 # Yêu cầu Dự án Website & CMS Phở Tài Hy
 
+> Cập nhật 12/11/2026 theo quyết định G1 – xem `docs/architecture/decisions/0001-g1-scope.md`.
+
+## 0. Quyết định G1 đã chốt
+
+| Chủ đề | Quyết định |
+| :--- | :--- |
+| Chi nhánh | 1 chi nhánh |
+| Bảng giá | Một giá chung (VNĐ, số nguyên) |
+| Ngôn ngữ | **Song ngữ vi/en ngay từ đầu** (vi mặc định, en dưới `/en`) |
+| Đặt bàn online | **Sau MVP** – MVP không thu thập dữ liệu cá nhân khách |
+| Thiết bị | **Ưu tiên di động** (mobile-first, từ màn 360px) |
+
 ## 1. Phạm vi phát triển bản đầu (MVP)
 
 | Phân vùng | Tính năng | Phạm vi MVP |
 | :--- | :--- | :---: |
-| **Website (Public)** | Trang chủ (Hero banner, món nổi bật, định vị chi nhánh, gọi điện/chỉ đường) | Có |
-| | Thực đơn (Phân loại danh mục, giá VNĐ, ảnh, nhãn "hết món" / "món mới") | Có |
-| | Chi nhánh (Địa chỉ, giờ mở cửa, bản đồ Google Maps, SĐT, ảnh quán) | Có |
-| | Giới thiệu (Câu chuyện thương hiệu Phở Tài Hy) | Có |
-| | Tin tức & khuyến mãi (Bài viết, sự kiện, ưu đãi có ngày bắt đầu/kết thúc) | Có |
-| | Chính sách quyền riêng tư (Tuân thủ Luật BVDLCN 2025 & NĐ 356/2025/NĐ-CP) | Có |
-| | Đặt bàn / Liên hệ trực tuyến | Chốt ở G1 |
-| | Đa ngôn ngữ (Tiếng Việt / Tiếng Anh cho khách quốc tế) | Chốt ở G1 |
-| **CMS (Quản trị)** | Đăng nhập & phân quyền (Better Auth: Chủ quán & Biên tập viên, không mở đăng ký tự do) | Có |
-| | Quản lý thực đơn (Thêm/sửa món, sắp xếp, ẩn/hiện, gắn tag hết món) | Có |
-| | Quản lý chi nhánh & giờ mở cửa (Lịch ngày thường và ngày lễ Tết) | Có |
-| | Quản lý bài viết & khuyến mãi (Rich text, lịch hẹn giờ đăng) | Có |
-| | Thư viện Media (Tải ảnh, tự nén WebP, tạo đa kích thước) | Có |
-| | Cấu hình SEO & Website (Title, meta, Schema.org Restaurant/Menu, Google Business) | Có |
-| | Nhật ký hoạt động (Audit log: ghi nhận ai sửa gì, lúc nào) | Có |
+| **Website (Public)** | Trang chủ (ảnh chủ đạo, món nổi bật, thông tin chi nhánh, nút gọi điện / Zalo / chỉ đường) | Có |
+| | Thực đơn (danh mục, giá VNĐ, ảnh, mô tả, nhãn "hết món" / "món nổi bật") | Có |
+| | Chi nhánh & liên hệ (địa chỉ, giờ mở cửa, bản đồ Google Maps, SĐT, Zalo, ảnh quán) | Có |
+| | Giới thiệu (câu chuyện thương hiệu Phở Tài Hy) | Có |
+| | Tin tức & khuyến mãi (bài viết, ưu đãi có ngày bắt đầu/kết thúc) | Có |
+| | Chính sách quyền riêng tư (Luật BVDLCN 2025 & NĐ 356/2025/NĐ-CP) | Có |
+| | Song ngữ vi/en cho toàn bộ trang công khai | **Có** |
+| | SEO: schema.org `Restaurant` + `Menu`, sitemap.xml, ảnh chia sẻ mạng xã hội, `hreflang` | Có |
+| | Đặt bàn trực tuyến | **Sau MVP** |
+| | Đặt món, thanh toán online | Sau MVP |
+| | Tuyển dụng | Sau MVP |
+| **CMS (Quản trị)** | Đăng nhập & phân quyền (Better Auth; ADMIN = chủ quán, EDITOR = biên tập; không mở đăng ký tự do) | Có |
+| | Quản lý thực đơn (thêm/sửa món vi/en, sắp xếp, ẩn/hiện, đánh dấu hết món, món nổi bật) | Có |
+| | Quản lý chi nhánh & giờ mở cửa (ngày thường, ngày lễ Tết) | Có |
+| | Quản lý bài viết & khuyến mãi (vi/en, ảnh bìa, nháp / hẹn giờ / đã đăng) | Có |
+| | Thư viện ảnh (tải lên, tự nén WebP, tạo nhiều kích thước, chú thích ảnh vi/en) | Có |
+| | Cấu hình website & SEO (tên, logo, mạng xã hội, SEO mặc định vi/en) | Có |
+| | Nhật ký hoạt động (ai sửa gì, lúc nào) | Có |
+| | Hộp thư đặt bàn / liên hệ | Sau MVP (cùng đặt bàn) |
 
----
+## 2. Yêu cầu phi chức năng
 
-## 2. Các quyết định cần chốt với Chủ quán (G1 Gate)
+| Nhóm | Yêu cầu |
+| :--- | :--- |
+| Di động | Dùng tốt trên màn 360px; vùng chạm tối thiểu 44×44px; nút gọi/chỉ đường cố định ở cạnh dưới màn hình |
+| Hiệu năng | Trang chủ và thực đơn tải nhanh trên 4G (ảnh WebP nhiều kích cỡ, lazy-load); mục tiêu Lighthouse Mobile ≥ 90 |
+| Song ngữ | Nội dung `*En` trống → hiển thị tiếng Việt, không lỗi; nút chuyển ngôn ngữ giữ đúng trang |
+| Bảo mật | Zod cho mọi dữ liệu vào; không mở đăng ký; nhật ký thay đổi; không đưa bí mật vào code |
+| Khả dụng CMS | Chủ quán tự cập nhật một món (giá, hết món) trên điện thoại trong < 1 phút (thước đo cổng G3) |
 
-1. **Chi nhánh & Bảng giá**: Quán có bao nhiêu chi nhánh? Bảng giá đồng nhất hay giá khác nhau theo mặt bằng?
-2. **Tích hợp POS**: Nhập tay trên CMS hay có API đồng bộ từ phần mềm quản lý bán hàng?
-3. **Song ngữ**: Chỉ tiếng Việt hay cần song ngữ `vi / en` ngay từ đầu (ảnh hưởng cấu trúc DB)?
-4. **Đặt bàn trực tuyến**: Không có / Form gửi mail - Zalo / Quy trình xác nhận qua SMS?
-5. **Lưu trữ hình ảnh**: Lưu trực tiếp trên ổ cứng VPS hay Cloud Object Storage (Cloudflare R2 / AWS S3)?
-6. **Vị trí hạ tầng VPS**: Đặt tại Việt Nam (Viettel/FPT/VNPT) hay Singapore?
-7. **Tên miền & Pháp lý**: Đăng ký tên miền `.vn` chính chủ thương hiệu; tuân thủ Nghị định 356/2025/NĐ-CP về bảo vệ dữ liệu cá nhân khách hàng.
+## 3. Các quyết định còn mở (G1 Gate)
 
+Đã chốt: chi nhánh & bảng giá, song ngữ, đặt bàn (xem mục 0). Còn mở – chi tiết và nơi ghi câu trả lời ở ADR 0001, mục 4:
+
+1. **Người cập nhật nội dung** hằng ngày là ai?
+2. **Tên miền, logo gốc, ảnh món** đã có chưa?
+3. **POS**: phần mềm nào, có cần đồng bộ thực đơn không? (mặc định: nhập tay trong CMS)
+4. **Ngân sách hằng tháng & mốc ra mắt** (VPS Việt Nam/Singapore, nơi lưu ảnh, kịp Tết ~6/2/2027?)
+
+## 4. Tài liệu G1 liên quan
+
+- Sơ đồ trang: `docs/requirements/SITEMAP.md`
+- Phác thảo giao diện: `docs/design/WIREFRAMES.md`
+- Mô hình dữ liệu: `docs/architecture/DATA_MODEL.md`
+- Danh sách nội dung: `docs/requirements/CONTENT_CHECKLIST.md`
+- Nhật ký quyết định: `docs/architecture/decisions/0001-g1-scope.md`
