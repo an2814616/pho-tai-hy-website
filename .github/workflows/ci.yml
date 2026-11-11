@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    env:
+      # Giá trị giả, không phải bí mật. Cần ở cấp job vì prisma.config.ts dùng
+      # env("DATABASE_URL") – thiếu biến thì `prisma generate` (postinstall) lỗi ngay ở `npm ci`.
+      DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy?schema=public"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies (postinstall runs prisma generate)
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
