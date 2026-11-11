@@ -1,4 +1,4 @@
-# Phở Tái Hỷ - Website & Management System
+# Phở Tài Hy - Website & Management System
 
 Hệ thống website thương hiệu và quản lý vận hành nhà hàng Phở Tái Hỷ.
 
