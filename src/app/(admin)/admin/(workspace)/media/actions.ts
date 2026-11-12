@@ -138,10 +138,16 @@ export async function deleteMedia(_prev: FormState, formData: FormData): Promise
       originalName: true,
       width: true,
       height: true,
-      _count: { select: { menuItems: true, heroFor: true, storyFor: true } },
+      _count: { select: { menuItems: true, heroFor: true, storyFor: true, postCovers: true } },
     },
   });
   if (!asset) return { status: "error", message: "Ảnh này không còn tồn tại." };
+  if (asset._count.postCovers > 0) {
+    return {
+      status: "error",
+      message: `Ảnh đang làm ảnh bìa của ${asset._count.postCovers} bài viết. Hãy đổi ảnh bìa các bài đó trước.`,
+    };
+  }
   if (asset._count.heroFor + asset._count.storyFor > 0) {
     return {
       status: "error",

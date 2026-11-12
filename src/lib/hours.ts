@@ -141,3 +141,35 @@ export function todayStatus(weekly: DayHours[], special: SpecialDay[], now: Date
     isOpen: isOpenAt(weekly, special, now),
   };
 }
+
+/** Việt Nam không đổi giờ mùa hè → luôn UTC+7. */
+const SHOP_UTC_OFFSET = "+07:00";
+
+/** "2026-11-20T09:30" (giờ VN, từ <input type="datetime-local">) → Date; sai định dạng → null. */
+export function parseShopDateTime(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}:00${SHOP_UTC_OFFSET}`);
+  return Number.isNaN(date.getTime()) || addDays(value.slice(0, 10), 0) !== value.slice(0, 10) ? null : date;
+}
+
+/** Date → "2026-11-20T09:30" theo giờ VN (giá trị cho <input type="datetime-local">). */
+export function toShopDateTimeInput(date: Date): string {
+  const vn = new Date(date.getTime() + 7 * 60 * 60 * 1000);
+  return vn.toISOString().slice(0, 16);
+}
+
+/** "20/11/2026 09:30" / "20 Nov 2026, 09:30" theo giờ VN. */
+export function formatShopDateTime(date: Date, lang: Lang): string {
+  const time = toShopDateTimeInput(date).slice(11);
+  return lang === "vi" ? `${formatShopDay(date, lang)} ${time}` : `${formatShopDay(date, lang)}, ${time}`;
+}
+
+/** "20/11/2026" / "20 Nov 2026" – ngày (giờ VN) của một thời điểm. */
+export function formatShopDay(date: Date, lang: Lang): string {
+  return new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", {
+    timeZone: SHOP_TIME_ZONE,
+    day: "2-digit",
+    month: lang === "vi" ? "2-digit" : "short",
+    year: "numeric",
+  }).format(date);
+}

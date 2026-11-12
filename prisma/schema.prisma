@@ -31,6 +31,7 @@ model User {
   accounts      Account[]
   auditLogs     AuditLog[]
   mediaAssets   MediaAsset[]
+  posts         Post[]
 
   @@map("users")
 }
@@ -235,6 +236,7 @@ model MediaAsset {
   menuItems    MenuItem[]
   heroFor      SiteSetting[] @relation("SiteHeroImage")
   storyFor     SiteSetting[] @relation("SiteStoryImage")
+  postCovers   Post[]
 
   @@index([createdAt])
   @@map("media_assets")
@@ -266,4 +268,43 @@ model SiteSetting {
   updatedAt        DateTime    @updatedAt
 
   @@map("site_settings")
+}
+
+enum PostType {
+  NEWS
+  PROMOTION
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Bài viết & khuyến mãi. Nội dung là văn bản thuần (đoạn cách nhau bằng dòng trống) – không lưu HTML.
+/// "Hẹn giờ" = PUBLISHED với publishedAt ở tương lai: website chỉ hiện khi publishedAt <= hiện tại.
+model Post {
+  id            String      @id @default(cuid())
+  type          PostType    @default(NEWS)
+  titleVi       String
+  titleEn       String?
+  slug          String      @unique
+  excerptVi     String
+  excerptEn     String?
+  bodyVi        String
+  bodyEn        String?
+  coverImageId  String?
+  coverImage    MediaAsset? @relation(fields: [coverImageId], references: [id], onDelete: SetNull)
+  status        PostStatus  @default(DRAFT)
+  publishedAt   DateTime?
+  /// Chỉ cho khuyến mãi: ngày theo giờ Việt Nam; hết ngày kết thúc thì tự ẩn khỏi danh sách
+  promoStartsOn DateTime?   @db.Date
+  promoEndsOn   DateTime?   @db.Date
+  authorId      String?
+  author        User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([type, promoEndsOn])
+  @@map("posts")
 }

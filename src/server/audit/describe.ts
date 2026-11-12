@@ -1,3 +1,4 @@
+import { formatShopDateTime } from "@/lib/hours";
 import { formatPrice } from "@/lib/i18n";
 
 export type FieldChange = { from: unknown; to: unknown };
@@ -54,6 +55,18 @@ const LABELS: Record<string, string> = {
   tiktokUrl: "TikTok",
   seoDescriptionVi: "mô tả SEO",
   seoDescriptionEn: "mô tả SEO tiếng Anh",
+  type: "loại bài",
+  titleVi: "tiêu đề",
+  titleEn: "tiêu đề tiếng Anh",
+  excerptVi: "tóm tắt",
+  excerptEn: "tóm tắt tiếng Anh",
+  bodyVi: "nội dung",
+  bodyEn: "nội dung tiếng Anh",
+  coverImageId: "ảnh bìa",
+  status: "trạng thái",
+  publishedAt: "ngày đăng",
+  promoStartsOn: "ngày bắt đầu KM",
+  promoEndsOn: "ngày kết thúc KM",
 };
 
 const LONG_TEXT = new Set([
@@ -68,6 +81,11 @@ const LONG_TEXT = new Set([
   "storyImageId",
   "seoDescriptionVi",
   "seoDescriptionEn",
+  "excerptVi",
+  "excerptEn",
+  "bodyVi",
+  "bodyEn",
+  "coverImageId",
 ]);
 
 function formatValue(key: string, value: unknown, names: Record<string, string>): string {
@@ -75,6 +93,9 @@ function formatValue(key: string, value: unknown, names: Record<string, string>)
   if (key === "price" && typeof value === "number") return formatPrice(value, "vi");
   if (key === "categoryId" && typeof value === "string") return names[value] ?? value;
   if (typeof value === "boolean") return value ? "bật" : "tắt";
+  if (key === "publishedAt" && typeof value === "string") return formatShopDateTime(new Date(value), "vi");
+  if (key === "status") return value === "PUBLISHED" ? "đã đăng" : value === "DRAFT" ? "nháp" : String(value);
+  if (key === "type") return value === "PROMOTION" ? "khuyến mãi" : value === "NEWS" ? "tin tức" : String(value);
   return String(value);
 }
 

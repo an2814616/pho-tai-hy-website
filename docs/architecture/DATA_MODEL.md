@@ -90,8 +90,8 @@ erDiagram
 | --- | --- | --- | --- |
 | `SpecialHours` | `branchId`, `date`, `isClosed`, `opensAt?`, `closesAt?`, `noteVi`, `noteEn?` | G2 | Ngày lễ/Tết; ghi đè giờ thường của `Branch` |
 | `MediaAsset` | `storageKey`, `mimeType`, `width`, `height`, `sizeBytes`, `variants` (JSON: các kích cỡ WebP), `altVi`, `altEn?`, `uploadedById` | G2 | Nơi lưu file theo đề xuất P2 (ổ VPS) |
-| `Post` | `titleVi`, `titleEn?`, `slug` UK, `excerptVi`, `excerptEn?`, `contentVi` (JSON), `contentEn?` (JSON), `coverImageId?`, `status` (`DRAFT` / `SCHEDULED` / `PUBLISHED`), `publishedAt?`, `authorId` | G2 | Nội dung lưu JSON từ trình soạn thảo, không HTML tuỳ ý (P3) |
-| `Promotion` | `titleVi`, `titleEn?`, `slug` UK, `descriptionVi`, `descriptionEn?`, `startsAt`, `endsAt`, `coverImageId?`, `isActive` | G2 | Tự ẩn khi `now() > endsAt` (P4) |
+| `Post` | `type` (`NEWS` / `PROMOTION`), `titleVi`, `titleEn?`, `slug` UK, `excerptVi`, `excerptEn?`, `bodyVi`, `bodyEn?` (**văn bản thuần**), `coverImageId?`, `status` (`DRAFT` / `PUBLISHED`), `publishedAt?`, `promoStartsOn?`, `promoEndsOn?` (`@db.Date`), `authorId?` | G2 ✅ | Gộp Bài viết + Khuyến mãi (bước 9, anh Tài duyệt cách soạn (a) ô văn bản thuần). "Hẹn giờ" = `PUBLISHED` + `publishedAt` tương lai. Khuyến mãi qua `promoEndsOn` tự ẩn khỏi danh sách |
+| ~~`Promotion`~~ | Gộp vào `Post` (`type = PROMOTION`) | — | Một CMS, một URL `/tin-tuc/[slug]` |
 | `SiteSetting` | 1 dòng: `siteNameVi/En`, `taglineVi/En`, `storyVi/En` (Giới thiệu), `logoId?`, `zaloUrl?`, `facebookUrl?`, `tiktokUrl?`, `seoTitleVi/En`, `seoDescriptionVi/En`, `ogImageId?` | G2 | Singleton – luôn đúng 1 bản ghi |
 | `AuditLog` | `userId`, `action` (`CREATE`/`UPDATE`/`DELETE`/`PUBLISH`/`LOGIN`), `entityType`, `entityId`, `changes` (JSON trước/sau), `createdAt` | G2 | Chỉ ghi thêm, không sửa/xoá; ADMIN xem được |
 | `Reservation` | `customerName`, `phone`, `partySize`, `reservedAt`, `note?`, `consentAt`, `status` | Sau MVP | Dữ liệu cá nhân → cần chính sách & ô đồng ý (D4) |
@@ -101,7 +101,6 @@ erDiagram
     Branch ||--o{ SpecialHours : "ngày lễ"
     MediaAsset ||--o{ MenuItem : "ảnh món"
     MediaAsset ||--o{ Post : "ảnh bìa"
-    MediaAsset ||--o{ Promotion : "ảnh bìa"
     User ||--o{ Post : "tác giả"
     User ||--o{ MediaAsset : "tải lên"
     User ||--o{ AuditLog : "thực hiện"

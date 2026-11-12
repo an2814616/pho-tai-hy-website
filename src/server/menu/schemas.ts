@@ -21,7 +21,7 @@ const optionalText = (max: number) =>
 const nameVi = z.string().trim().min(1, "Nhập tên tiếng Việt").max(100, "Tối đa 100 ký tự");
 
 /** Ô đường dẫn để trống → tự tạo từ tên tiếng Việt. */
-const slugField = z
+export const slugField = z
   .string()
   .trim()
   .toLowerCase()

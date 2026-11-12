@@ -45,6 +45,19 @@ export const ui = {
     followUs: "Theo dõi quán",
     printedMenu: "Thực đơn",
     status: "Tình trạng",
+    news: "Tin tức",
+    newsAndOffers: "Tin tức & khuyến mãi",
+    newsIntro: "Món mới, ưu đãi và thông báo từ quán.",
+    currentOffers: "Khuyến mãi",
+    latestNews: "Tin mới",
+    promotion: "Khuyến mãi",
+    offerEnded: "Chương trình này đã kết thúc.",
+    validUntil: "Đến hết",
+    validFrom: "Từ",
+    startsSoon: "Sắp diễn ra",
+    noPosts: "Chưa có bài viết nào.",
+    readMore: "Đọc tiếp",
+    allNews: "Tất cả tin tức",
     allRightsReserved: "Bảo lưu mọi quyền.",
     notFoundTitle: "Không tìm thấy trang",
     notFoundBack: "Về trang chủ",
@@ -91,6 +104,19 @@ export const ui = {
     followUs: "Follow us",
     printedMenu: "Menu",
     status: "Status",
+    news: "News",
+    newsAndOffers: "News & offers",
+    newsIntro: "New dishes, offers and announcements from the restaurant.",
+    currentOffers: "Offers",
+    latestNews: "Latest news",
+    promotion: "Offer",
+    offerEnded: "This offer has ended.",
+    validUntil: "Until",
+    validFrom: "From",
+    startsSoon: "Coming soon",
+    noPosts: "No posts yet.",
+    readMore: "Read more",
+    allNews: "All news",
     allRightsReserved: "All rights reserved.",
     notFoundTitle: "Page not found",
     notFoundBack: "Back to home",
@@ -128,6 +154,15 @@ export function menuPath(lang: Lang): string {
   return lang === "vi" ? "/thuc-don" : "/en/menu";
 }
 
+export function newsPath(lang: Lang): string {
+  return lang === "vi" ? "/tin-tuc" : "/en/news";
+}
+
+/** Trang chi tiết bài; slug dùng chung cho cả hai ngôn ngữ. */
+export function postPath(lang: Lang, slug: string): string {
+  return `${newsPath(lang)}/${encodeURIComponent(slug)}`;
+}
+
 export function aboutPath(lang: Lang): string {
   return lang === "vi" ? "/gioi-thieu" : "/en/about";
 }
@@ -144,6 +179,7 @@ export function mainNavItems(lang: Lang): NavItem[] {
   return [
     { href: homePath[lang], label: t.home },
     { href: menuPath(lang), label: t.menu },
+    { href: newsPath(lang), label: t.news },
     { href: aboutPath(lang), label: t.about },
     { href: contactPath(lang), label: t.contact },
   ];

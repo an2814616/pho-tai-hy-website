@@ -10,6 +10,7 @@ export const ENTITY_TYPES = {
   MediaAsset: "Ảnh",
   Branch: "Chi nhánh & giờ mở cửa",
   SiteSetting: "Nội dung website",
+  Post: "Bài viết & khuyến mãi",
   User: "Đăng nhập / tài khoản",
 } as const;
 

@@ -1,14 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
-import { DAY_NAMES, describeInterval, formatShopDate, todayStatus, WEEK_ORDER } from "@/lib/hours";
-import { aboutPath, formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { DAY_NAMES, describeInterval, formatShopDate, shopNow, todayStatus, WEEK_ORDER } from "@/lib/hours";
+import { aboutPath, formatPrice, menuItemPath, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
 import { mediaDefaultSrc, mediaSrcSet, type MediaImage } from "@/lib/media";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
+import { getHomePosts, type PublicPost } from "@/server/dal/posts";
 import { getSiteSetting, paragraphs, type PublicSiteSetting } from "@/server/dal/site";
 import { ArrowRightIcon, ChatIcon, ClockIcon, PhoneIcon, PinIcon } from "../icons";
 import { MenuImage } from "../MenuImage";
+import { PostCard } from "../news/PostCard";
 
 const container = "mx-auto max-w-6xl px-4 md:px-6";
 const eyebrow = "text-xs font-semibold uppercase tracking-[0.18em] text-brass";
@@ -27,11 +29,19 @@ const FALLBACK: Record<Lang, { title: string; text: string; storyTitle: string }
  * Đọc lúc request → trang bọc trong `<Suspense fallback={<HomeViewFallback />}>`.
  */
 export async function HomeView({ lang }: { lang: Lang }) {
-  const [site, branch, items] = await Promise.all([getSiteSetting(), getMainBranch(), getSignatureItems(6)]);
+  const [site, branch, items, posts] = await Promise.all([
+    getSiteSetting(),
+    getMainBranch(),
+    getSignatureItems(6),
+    getHomePosts(),
+  ]);
+  // Khuyến mãi đang chạy ưu tiên trước, rồi tin mới – tối đa 3 thẻ.
+  const highlights = [...posts.offers, ...posts.news].slice(0, 3);
   return (
     <>
       <Hero lang={lang} site={site} branch={branch} />
       {items.length > 0 && <SignatureDishes lang={lang} items={items} />}
+      {highlights.length > 0 && <NewsHighlights lang={lang} posts={highlights} />}
       {site && <Story lang={lang} site={site} />}
       {branch && <Visit lang={lang} branch={branch} />}
     </>
@@ -234,6 +244,32 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
           })}
         </ul>
       )}
+    </section>
+  );
+}
+
+function NewsHighlights({ lang, posts }: { lang: Lang; posts: PublicPost[] }) {
+  const t = ui[lang];
+  const today = shopNow().date;
+  const action = (
+    <Link
+      href={newsPath(lang)}
+      className="inline-flex items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
+    >
+      {t.allNews}
+      <ArrowRightIcon width={18} height={18} />
+    </Link>
+  );
+  return (
+    <section className={`${container} border-t border-line py-16 md:py-24`} aria-labelledby="home-news">
+      <SectionHeading id="home-news" kicker={t.news} title={t.newsAndOffers} action={action} />
+      <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <li key={post.id}>
+            <PostCard post={post} lang={lang} today={today} tone={post.type === "PROMOTION" ? "offer" : "light"} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -60,7 +60,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|
 | G0 – Môi trường | Phần code xong (PR #1–#5). Anh Tài còn tự làm: cài Node 24 LTS, `npm uninstall -g node`, chuyển repo vào Organization, bật 2FA/secret scanning, cài MCP Context7 + Playwright |
 | G1 – Phạm vi & thiết kế | Xong (PR #6). Câu hỏi Q1–Q4 chưa có trả lời |
-| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** + **Nhật ký thay đổi** + **Thư viện ảnh** + **Cấu hình chi nhánh & giờ mở cửa** + **Liên hệ** + **Nội dung website / Giới thiệu / landing page** xong |
+| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** + **Nhật ký thay đổi** + **Thư viện ảnh** + **Cấu hình chi nhánh & giờ mở cửa** + **Liên hệ** + **Nội dung website / Giới thiệu / landing page** + **Tin tức & khuyến mãi** xong |
 | G3 – CMS chủ quán dùng được | Chưa bắt đầu |
 | G4 – Hoàn thiện nội dung, SEO | Chưa bắt đầu |
 | G5 – Triển khai (VPS, tên miền, sao lưu, khôi phục thử) | Chưa bắt đầu – cần ngân sách & quyết định chủ quán |
@@ -72,7 +72,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|---|
 | `main` | `b5a52a2` | Đồng bộ với `origin/main` (PR #1–#6 đã merge) |
 | `feat/seed-sample-menu` | `69eaff7` feat: add sample menu seed data | **Chưa push** |
-| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · `a3eaffe` nhật ký · `f10fde6` thư viện ảnh · `54516a6` giờ mở cửa · `3664864` Liên hệ · `0ed507c` SiteSetting · (+ commit giao diện & landing) | **Chưa push, nhánh đang đứng** |
+| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · `a3eaffe` nhật ký · `f10fde6` thư viện ảnh · `54516a6` giờ mở cửa · `3664864` Liên hệ · `0ed507c` SiteSetting · `d178685` giao diện & landing · (+ commit bài viết) | **Chưa push, nhánh đang đứng** |
 
 Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn làm xong hết rồi mới push (lo hạn mức GitHub miễn phí). Lưu ý: push không tốn tiền; chỉ GitHub Actions tính phút. Từ khi chuyển Private, mọi lượt CI đều kẹt `queued` (nghi do billing). Đề xuất (chưa duyệt): đổi `.github/workflows/ci.yml` sang `workflow_dispatch` để push không kích hoạt CI. Các nhánh cũ đã merge trên remote chưa xoá.
 
@@ -107,11 +107,14 @@ Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn l�
 - **Nội dung website (bước 8a)** (`SiteSetting` 1 dòng `id = "site"`, migration `20261112105454_add_site_settings`): tiêu đề/đoạn mở đầu/ảnh trang chủ, tiêu đề + nội dung câu chuyện (văn bản thuần, cách đoạn bằng dòng trống) + ảnh, năm thành lập (tuỳ chọn, 1900–năm nay), Facebook/Instagram/TikTok (chỉ `https` + đúng tên miền), mô tả SEO vi/en (≤ 160). CMS `/admin/settings/site` (**chỉ ADMIN**), ô chọn ảnh dùng lại `ImagePicker` (prop `name`). Ảnh đang dùng trên website **không xoá được** (thư viện hiện "dùng trên website"). Nhật ký `entityType: "SiteSetting"`. Seed tạo nội dung mẫu **chỉ khi chưa có** (không ghi đè nội dung chủ quán đã sửa) – **dữ liệu tạm, chủ quán cần duyệt câu chữ**.
 - **Giao diện công khai + landing page (bước 8b)**: font `Be Vietnam Pro` (chữ) + `Newsreader` (tiêu đề serif) qua `next/font/google` (tự host lúc build – **build cần mạng** để tải font lần đầu), khai báo ở `src/app/fonts.ts`. Bảng màu token Tailwind trong `globals.css`: `paper`, `paper-deep`, `ink`, `ink-soft`, `line`, `brand` (#8e1f16), `brand-dark`, `brass`; class `font-display`. Nguyên tắc: góc vuông nhẹ (`rounded-sm`), đường kẻ mảnh, không gradient/emoji/số liệu tiếp thị viết cứng, icon SVG nét mảnh tự vẽ (`components/public/icons.tsx`). Header mới (chữ ký serif, nút "Xem thực đơn"), menu ☰ icon SVG, footer nền mực (mạng xã hội, giờ hôm nay), thanh dưới di động icon SVG. **Trang chủ** `/` + `/en` (`components/public/home/HomeView.tsx`): mở đầu (tiêu đề, đoạn dẫn, nút Thực đơn/Chỉ đường, giờ hôm nay + địa chỉ; ảnh trang chủ hoặc thẻ đỏ "giờ mở cửa hôm nay" khi chưa có ảnh) · Món nên thử (món ★; ≥ 3 món đều có ảnh → lưới ảnh, không thì kiểu thực đơn in có đường chấm) · Câu chuyện · Ghé quán (nền mực, bảng giờ tuần, ngày nghỉ sắp tới). **Trang Giới thiệu** `/gioi-thieu` + `/en/about`. Trang Thực đơn: danh mục chưa có ảnh nào → kiểu thực đơn in thay vì khung "Chưa có ảnh". `PageHeader` dùng chung cho trang con. Route cũ `/about` đã xoá. Đã kiểm tra bằng ảnh chụp Chrome headless (desktop 1440 + di động 500px) và test 25/25.
 
+- **Tin tức & khuyến mãi (bước 9)** (migration `20261112113426_add_posts`; một model `Post` có `type` NEWS/PROMOTION – tài liệu cũ tách `Promotion`, đã gộp, xem `DATA_MODEL.md`): nội dung **văn bản thuần** (cách đoạn bằng dòng trống, hiển thị bằng `<p>` nên không thể chèn HTML/script). CMS `/admin/content` (ADMIN + EDITOR; lọc Tất cả/Tin tức/Khuyến mãi; nhãn Nháp/Hẹn giờ/Đã đăng/KM đã kết thúc), `/admin/content/new` (`?type=PROMOTION`), `/admin/content/[id]`. Hai nút: **Đăng** (ngày giờ đăng trống = ngay; tương lai = hẹn giờ, giờ VN qua `datetime-local`) và **Lưu nháp / Gỡ xuống**. Khuyến mãi bắt buộc ngày kết thúc (ngày bắt đầu tuỳ chọn). Ảnh bìa từ thư viện (ảnh đang làm ảnh bìa không xoá được). Xoá chỉ ADMIN. Nhật ký `entityType: "Post"`. Công khai: `/tin-tuc` + `/en/news` (khuyến mãi còn hạn – đang/sắp diễn ra – ở trên, tin mới bên dưới, tối đa 30 tin, **chưa phân trang**), `/tin-tuc/[slug]` + `/en/news/[slug]` (khuyến mãi hết hạn vẫn mở được qua link cũ nhưng hiện "đã kết thúc"). Trang chủ có khối "Tin tức & khuyến mãi" (khuyến mãi đang chạy trước, tối đa 3 thẻ). Menu thêm "Tin tức"; route cũ `/articles` đã xoá. Đã thử 38/38.
+- ⚠️ **Soft 404**: với `cacheComponents` (PPR), trang chi tiết món / bài không tồn tại hiện nội dung "Không tìm thấy trang" + `noindex` nhưng **mã HTTP vẫn 200** (khung trang đã gửi trước khi biết không có dữ liệu; đã thử gọi `notFound()` trong `generateMetadata`, kể cả với user-agent Googlebot vẫn 200). Google tôn trọng `noindex` nên chấp nhận được; xem lại ở bước SEO (12).
+
 ### 3.4 Còn là trang trống / file rỗng
 
-- Trang công khai cũ chưa đổi URL theo SITEMAP: `src/app/(vi)/{articles,faq}/page.tsx` (cần thành `/tin-tuc`, `/hoi-dap` + bản `/en/...`).
+- Trang công khai cũ chưa đổi URL theo SITEMAP: `src/app/(vi)/faq/page.tsx` (cần thành `/hoi-dap` + `/en/faq`).
 - Footer chưa có link Chính sách quyền riêng tư (trang chưa làm – bước 12).
-- CMS `src/app/(admin)/admin/(workspace)/{page,content,settings,users}` vẫn là trang "Đang được xây dựng" (đã có bảo vệ đăng nhập).
+- CMS `src/app/(admin)/admin/(workspace)/{page,users}` vẫn là trang "Đang được xây dựng" (đã có bảo vệ đăng nhập).
 - File rỗng (0 byte): `src/modules/*/index.ts` (audit, auth, content, media, menu, opening-hours, publishing, restaurant, seo, users), `src/server/security/index.ts`. Thư mục `tests/{unit,integration,e2e}`, `scripts/` trống. Chưa có test runner (đã bỏ script jest).
 - `src/app/api/health/route.ts` trả JSON đơn giản.
 
@@ -212,7 +215,7 @@ Lệnh thường dùng: `docker compose up -d` · `npx prisma migrate dev --name
 - ~~`MenuItem.imageUrl` → `imageId`~~ → đã làm (bước 6).
 - ~~`SpecialHours`, giờ mở cửa có cấu trúc~~ → đã làm (bước 7a).
 - ~~`SiteSetting`~~ → đã làm (bước 8a).
-- Chưa có: `Post`, `Promotion` (P4). (`AuditLog` đã có – bước 5.) `Reservation` để sau MVP.
+- ~~`Post`, `Promotion`~~ → gộp thành `Post` (bước 9). (`AuditLog` đã có – bước 5.) `Reservation` để sau MVP.
 
 ---
 
@@ -230,11 +233,11 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 6 | ✅ Thư viện ảnh + ảnh món (`sharp` 0.35 đã được duyệt và cài) | Xong. Chưa có: HEIC, tải nhiều ảnh một lần, ảnh bìa bài viết (bước 9 dùng lại) |
 | 7 | ✅ CMS Chi nhánh + giờ mở cửa + `SpecialHours` (`54516a6`); trang `/lien-he` + `/en/contact` | Xong. Chỉ nút Chỉ đường, không nhúng bản đồ |
 | 8 | ✅ `SiteSetting` + `/gioi-thieu` + `/en/about` (`0ed507c`) + **giao diện mới & landing page** (làm sớm phần lớn bước 10) | Xong. Chưa có: logo ảnh (đang dùng chữ ký serif), ảnh OpenGraph |
-| 9 | Bài viết & khuyến mãi (nháp/đăng, lịch đăng, ảnh bìa); `/tin-tuc`, `/tin-tuc/[slug]` + bản en | **Hỏi**: ô văn bản đơn giản hay trình soạn thảo (cần thư viện) |
-| 10 | Trang chủ: thêm khối khuyến mãi / bài viết mới khi bước 9 xong (phần còn lại đã làm ở bước 8) | Bước 9 |
+| 9 | ✅ Bài viết & khuyến mãi (nháp/đăng/hẹn giờ, ảnh bìa); `/tin-tuc`, `/tin-tuc/[slug]` + bản en; khối tin trên trang chủ | Xong – anh Tài chọn (a) ô văn bản thuần. Chưa có: phân trang, tìm kiếm bài |
+| 10 | ✅ Trang chủ đầy đủ (làm ở bước 8 + khối tin ở bước 9) | Xong |
 | 11 | Quản lý người dùng (chỉ ADMIN): thêm, đổi vai trò, khoá | Bước 3 |
 | 12 | `/hoi-dap`, `/chinh-sach-quyen-rieng-tu` (+ en); SEO: `sitemap.xml`, `robots.txt` (chặn `/admin`, `/api`), JSON-LD `Restaurant` + `Menu`, ảnh OpenGraph | — |
-| 13 | Xoá trang/route cũ (`articles`, `faq`), điền hoặc xoá file module rỗng; rà bảo mật tổng; kiểm tra toàn bộ trên điện thoại | — |
+| 13 | Xoá trang/route cũ (`faq`), điền hoặc xoá file module rỗng; rà bảo mật tổng; kiểm tra toàn bộ trên điện thoại | — |
 
 Sau đó: G3 (chủ quán tự dùng thử CMS), G5 (VPS, tên miền, SSL, sao lưu hằng ngày ra ngoài VPS, **khôi phục thử thành công trước khi mở web**), G6.
 
@@ -242,7 +245,7 @@ Sau đó: G3 (chủ quán tự dùng thử CMS), G5 (VPS, tên miền, SSL, sao 
 
 1. Cho phép làm liền mạch nhiều bước hay duyệt từng bước?
 2. Thêm `sharp` cho thư viện ảnh?
-3. Cách soạn bài viết (ô văn bản đơn giản / trình soạn thảo)?
+3. ~~Cách soạn bài viết~~ → (a) ô văn bản thuần (đã duyệt).
 4. Đổi CI sang chạy tay (`workflow_dispatch`)?
 5. Q1–Q4 với chủ quán; dữ liệu thật: địa chỉ, SĐT, Zalo, link Google Maps, giờ mở cửa, giá Phở Tái Viên, mô tả món, ảnh.
 
