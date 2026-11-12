@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { directionsUrl, phoneDigits } from "@/lib/branch-links";
 import { describeInterval, todayStatus } from "@/lib/hours";
-import { mainNavItems, pick, ui, type Lang } from "@/lib/i18n";
+import { faqPath, mainNavItems, pick, privacyPath, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 import { getSiteSetting } from "@/server/dal/site";
 
@@ -10,7 +10,6 @@ const linkClass = "text-paper/80 underline-offset-4 transition-colors hover:text
 /**
  * Footer nền mực: thương hiệu + mạng xã hội · địa chỉ / SĐT / giờ hôm nay · điều hướng.
  * Đọc DB lúc request → PublicShell bọc trong `<Suspense fallback={<SiteFooterFallback />}>`.
- * Link chính sách quyền riêng tư sẽ thêm khi trang đó được làm (bước 12 HANDOFF).
  */
 export async function SiteFooter({ lang }: { lang: Lang }) {
   const t = ui[lang];
@@ -84,7 +83,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
 
         <nav aria-label={t.mainNav} className="md:col-span-3">
           <ul className="space-y-2.5">
-            {mainNavItems(lang).map((item) => (
+            {[...mainNavItems(lang), { href: faqPath(lang), label: t.faq }].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className={linkClass}>
                   {item.label}
@@ -95,9 +94,14 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
         </nav>
       </div>
       <div className="border-t border-paper/10">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-paper/50 md:px-6">
-          © {year} {t.siteName}. {t.allRightsReserved}
-        </p>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 text-xs text-paper/50 md:px-6">
+          <p>
+            © {year} {t.siteName}. {t.allRightsReserved}
+          </p>
+          <Link href={privacyPath(lang)} className="underline-offset-4 hover:text-paper hover:underline">
+            {t.privacy}
+          </Link>
+        </div>
       </div>
     </footer>
   );

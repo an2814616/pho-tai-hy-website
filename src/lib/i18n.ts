@@ -61,6 +61,12 @@ export const ui = {
     allRightsReserved: "Bảo lưu mọi quyền.",
     notFoundTitle: "Không tìm thấy trang",
     notFoundBack: "Về trang chủ",
+    faq: "Hỏi đáp",
+    faqTitle: "Câu hỏi thường gặp",
+    faqIntro: "Những điều khách hay hỏi trước khi ghé quán.",
+    privacy: "Chính sách quyền riêng tư",
+    lastUpdated: "Cập nhật lần cuối",
+    stillHaveQuestions: "Còn thắc mắc? Gọi hoặc nhắn Zalo cho quán.",
   },
   en: {
     siteName: "Phở Tài Hy",
@@ -120,6 +126,12 @@ export const ui = {
     allRightsReserved: "All rights reserved.",
     notFoundTitle: "Page not found",
     notFoundBack: "Back to home",
+    faq: "FAQ",
+    faqTitle: "Frequently asked questions",
+    faqIntro: "What guests often ask before visiting.",
+    privacy: "Privacy policy",
+    lastUpdated: "Last updated",
+    stillHaveQuestions: "Still have a question? Call or message us on Zalo.",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 
@@ -165,6 +177,14 @@ export function postPath(lang: Lang, slug: string): string {
 
 export function aboutPath(lang: Lang): string {
   return lang === "vi" ? "/gioi-thieu" : "/en/about";
+}
+
+export function faqPath(lang: Lang): string {
+  return lang === "vi" ? "/hoi-dap" : "/en/faq";
+}
+
+export function privacyPath(lang: Lang): string {
+  return lang === "vi" ? "/chinh-sach-quyen-rieng-tu" : "/en/privacy-policy";
 }
 
 export function contactPath(lang: Lang): string {

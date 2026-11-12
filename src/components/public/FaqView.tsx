@@ -1,0 +1,208 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { DAY_NAMES, describeInterval, formatShopDate, shopNow, WEEK_ORDER } from "@/lib/hours";
+import { contactPath, faqPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
+
+type Faq = { q: string; a: ReactNode };
+
+const linkClass = "font-medium text-brand underline underline-offset-4 hover:text-brand-dark";
+
+/**
+ * Chỉ gồm câu trả lời lấy từ dữ liệu thật (giờ, địa chỉ, SĐT trong CMS) hoặc từ cách website hoạt động.
+ * Câu cần chủ quán xác nhận (đỗ xe, thanh toán, mang về, giao hàng, món chay…) chưa đưa lên – xem docs/HANDOFF.md.
+ */
+function faqs(lang: Lang, branch: PublicBranch | null): Faq[] {
+  const t = ui[lang];
+  const vi = lang === "vi";
+  const today = shopNow().date;
+  const upcoming = branch?.specialHours.filter((s) => s.date >= today).slice(0, 3) ?? [];
+
+  const hours = branch && (
+    <>
+      <ul className="mt-1 grid max-w-sm grid-cols-[auto_1fr] gap-x-6 gap-y-1">
+        {WEEK_ORDER.map((dow) => {
+          const day = branch.openingHours.find((d) => d.dayOfWeek === dow);
+          const interval = day && !day.isClosed ? { opens: day.opensMinute, closes: day.closesMinute } : null;
+          return (
+            <li key={dow} className="contents">
+              <span>{DAY_NAMES[lang][dow]}</span>
+              <span className="tabular-nums text-ink">{describeInterval(interval, lang)}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {branch.hoursNoteVi && (
+        <p className="mt-2 whitespace-pre-line">{pick(branch.hoursNoteVi, branch.hoursNoteEn, lang)}</p>
+      )}
+    </>
+  );
+
+  const contactLine = branch && (
+    <>
+      <a href={`tel:${phoneDigits(branch.phone)}`} className={linkClass}>
+        {branch.phone}
+      </a>{" "}
+      {vi ? "hoặc" : "or"}{" "}
+      <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        {vi ? "nhắn Zalo" : "message us on Zalo"}
+      </a>
+    </>
+  );
+
+  const list: (Faq | false | null)[] = [
+    branch && {
+      q: vi ? "Quán mở cửa lúc mấy giờ?" : "What are your opening hours?",
+      a: hours,
+    },
+    branch && {
+      q: vi ? "Ngày lễ, Tết quán có mở cửa không?" : "Are you open on public holidays and Tết?",
+      a: (
+        <>
+          <p>
+            {vi
+              ? "Ngày nghỉ và ngày đổi giờ được quán cập nhật trên trang "
+              : "Closures and changed hours are posted on our "}
+            <Link href={contactPath(lang)} className={linkClass}>
+              {t.contact}
+            </Link>
+            {vi ? "." : " page."}
+          </p>
+          {upcoming.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {upcoming.map((s) => (
+                <li key={s.date}>
+                  {formatShopDate(s.date, lang)}:{" "}
+                  <span className="text-ink">
+                    {s.isClosed || s.opensMinute === null || s.closesMinute === null
+                      ? t.closedAllDay
+                      : describeInterval({ opens: s.opensMinute, closes: s.closesMinute }, lang)}
+                  </span>
+                  {s.noteVi && ` · ${pick(s.noteVi, s.noteEn, lang)}`}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      ),
+    },
+    branch && {
+      q: vi ? "Quán ở đâu, đi đường nào?" : "Where are you and how do I get there?",
+      a: (
+        <p>
+          {branch.address}.{" "}
+          <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={linkClass}>
+            {vi ? "Mở chỉ đường trên Google Maps" : "Get directions on Google Maps"}
+          </a>
+          .
+        </p>
+      ),
+    },
+    {
+      q: vi ? "Có đặt bàn trước qua website được không?" : "Can I book a table on the website?",
+      a: (
+        <p>
+          {vi
+            ? "Hiện website chưa nhận đặt bàn trực tuyến. Muốn hỏi chỗ cho nhóm đông, anh chị gọi "
+            : "We don't take online bookings yet. For a large group, please call "}
+          {contactLine ?? (vi ? "cho quán" : "us")}.
+        </p>
+      ),
+    },
+    {
+      q: vi ? "Giá các món là bao nhiêu?" : "How much are the dishes?",
+      a: (
+        <p>
+          {vi ? "Giá từng món (VNĐ) có trên trang " : "Prices for every dish (in VND) are on our "}
+          <Link href={menuPath(lang)} className={linkClass}>
+            {t.menu}
+          </Link>
+          {vi
+            ? ". Quán tự cập nhật nên giá trên website là giá đang bán."
+            : " page. The restaurant updates it directly, so website prices are current."}
+        </p>
+      ),
+    },
+    {
+      q: vi ? "Làm sao biết món nào đang hết?" : "How do I know if a dish is sold out?",
+      a: (
+        <p>
+          {vi
+            ? `Món tạm hết được ghi “${ui.vi.soldOut}” ngay trên thực đơn và được bật lại khi có hàng.`
+            : `Dishes that are temporarily unavailable are marked “${ui.en.soldOut}” on the menu.`}
+        </p>
+      ),
+    },
+    {
+      q: vi ? "Có thực đơn tiếng Anh không?" : "Is there a Vietnamese version of this website?",
+      a: vi ? (
+        <p>
+          Có. Bấm <strong>EN</strong> ở đầu trang để xem website và thực đơn bằng tiếng Anh – tiện gửi cho bạn bè nước
+          ngoài.
+        </p>
+      ) : (
+        <p>
+          Yes. Tap <strong>VI</strong> at the top of the page to switch to Vietnamese. Dish names are kept in Vietnamese
+          with English descriptions where available.
+        </p>
+      ),
+    },
+  ];
+  return list.filter((f): f is Faq => Boolean(f));
+}
+
+/** Trang Hỏi đáp: danh sách câu hỏi dạng mở/đóng (`<details>`, chạy không cần JS). */
+export async function FaqView({ lang }: { lang: Lang }) {
+  const t = ui[lang];
+  const branch = await getMainBranch();
+  const items = faqs(lang, branch);
+
+  return (
+    <div className="grid gap-10 md:grid-cols-12 md:gap-16">
+      <div className="md:col-span-8">
+        <ul className="divide-y divide-line border-y border-line">
+          {items.map((f, index) => (
+            <li key={f.q}>
+              <details className="group py-5" data-faq="true" open={index === 0}>
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 font-display text-xl font-medium text-ink marker:hidden">
+                  {f.q}
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 text-2xl leading-none text-brass transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <div className="mt-3 max-w-2xl space-y-2 leading-relaxed text-ink-soft">{f.a}</div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <aside className="md:col-span-4">
+        <div className="border border-line bg-white/60 p-6">
+          <p className="font-display text-xl text-ink">{t.stillHaveQuestions}</p>
+          {branch && (
+            <p className="mt-3 text-ink-soft">
+              <a href={`tel:${phoneDigits(branch.phone)}`} className={linkClass}>
+                {branch.phone}
+              </a>
+            </p>
+          )}
+          <Link href={contactPath(lang)} className={`mt-3 inline-block ${linkClass}`}>
+            {t.contact}
+          </Link>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export function FaqViewFallback() {
+  return <div aria-hidden="true" className="h-[28rem] bg-paper-deep/60" />;
+}
+
+export function faqAlternates() {
+  return { languages: { vi: faqPath("vi"), en: faqPath("en") } };
+}
