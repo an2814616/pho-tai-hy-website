@@ -116,7 +116,7 @@ Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn l�
 
 ### 3.4 Còn là trang trống / file rỗng
 
-- File rỗng (0 byte): `src/modules/*/index.ts` (audit, auth, content, media, menu, opening-hours, publishing, restaurant, seo, users), `src/server/security/index.ts`. Thư mục `tests/{unit,integration,e2e}`, `scripts/` trống. Chưa có test runner (đã bỏ script jest).
+- Bước 13 đã xoá các file rỗng (`src/modules/*`, `src/server/security`, `src/types`, `src/lib/index.ts`, `src/server/dal/index.ts`) và 2 tài liệu rỗng (`MODULE_DESIGN.md`, `REQUIREMENT_TRACEABILITY.md` – cấu trúc code xem mục 4). Thư mục `tests/{unit,integration,e2e}` vẫn trống: **chưa có test runner** (đã bỏ script jest); các bài thử CMS hiện chạy bằng script ngoài repo, chưa đưa vào CI.
 - `src/app/api/health/route.ts` trả JSON đơn giản.
 
 ---

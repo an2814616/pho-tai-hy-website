@@ -28,19 +28,14 @@ flowchart TD
         APIRoute["api/ Health & Webhooks"]
     end
 
-    subgraph Business ["Domain & Business Modules (src/modules)"]
-        AuthMod["auth (Better Auth)"]
-        MenuMod["menu"]
-        RestMod["restaurant & branches"]
-        ContentMod["content & posts"]
-        MediaMod["media & uploads"]
-        SeoMod["seo & schema.org"]
-        AuditMod["audit logs"]
+    subgraph Business ["Nghiệp vụ (src/server/*: menu, branch, site, posts, users, media, seo, audit)"]
+        Actions["Server Actions (app/(admin)/.../actions.ts) + Zod schemas"]
+        AuthMod["auth (Better Auth) – requireUser / requireRole"]
     end
 
     subgraph ServerLayer ["Server Layer (src/server)"]
-        DAL["Data Access Layer (DAL)"]
-        Security["Security & Authorization"]
+        DAL["Data Access Layer (src/server/dal)"]
+        Security["Kiểm tra quyền trong DAL + Server Action (proxy.ts chỉ chặn sớm)"]
         DB["Database Client (Prisma 7)"]
     end
 

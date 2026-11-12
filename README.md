@@ -11,15 +11,14 @@ pho-tai-hy-website/
 ├── public/               # Static assets (images, icons, fonts)
 ├── prisma/               # Database schema, migrations, seed data
 ├── src/
-│   ├── app/              # Next.js App Router (Public web, Admin workspace, APIs)
-│   ├── modules/          # 10 Module nghiệp vụ lõi
-│   ├── components/       # UI Components (ui, public, admin)
+│   ├── app/              # Next.js App Router: (vi), (en) website, (admin) CMS, sitemap/robots, media, api
+│   ├── components/       # public/ (website), admin/ (CMS)
 │   ├── generated/        # Prisma Client (tự sinh, không commit)
-│   ├── server/           # Backend layer (db, dal, security)
-│   ├── lib/              # Shared utility functions
-│   └── types/            # TypeScript type definitions
-├── tests/                # Automated tests (unit, integration, e2e)
-└── scripts/              # CLI / scripts hỗ trợ quản trị và phát triển
+│   ├── server/           # Chỉ chạy trên server: db, auth, dal (đọc dữ liệu), schemas Zod, audit, media, seo
+│   ├── lib/              # Hàm dùng chung server + client (i18n, giờ mở cửa, slug, media)
+│   └── proxy.ts          # Chặn sớm /admin khi chưa đăng nhập
+├── tests/                # (chưa có test runner – xem docs/HANDOFF.md)
+└── scripts/              # create-admin.ts (tạo tài khoản CMS)
 ```
 
 ## 🛠️ Tech Stack
