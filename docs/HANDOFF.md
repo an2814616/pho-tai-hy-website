@@ -1,6 +1,6 @@
 # Bàn giao dự án – Website & CMS Phở Tài Hy
 
-> Cập nhật: 12/11/2026 · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
+> Cập nhật: 12/11/2026 (sau bước 2) · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
 > Đọc theo thứ tự: mục 1 (quy tắc) → 3 (tiến độ) → 4 (kiến trúc) → 7 (việc tiếp theo).
 
 ---
@@ -60,7 +60,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|
 | G0 – Môi trường | Phần code xong (PR #1–#5). Anh Tài còn tự làm: cài Node 24 LTS, `npm uninstall -g node`, chuyển repo vào Organization, bật 2FA/secret scanning, cài MCP Context7 + Playwright |
 | G1 – Phạm vi & thiết kế | Xong (PR #6). Câu hỏi Q1–Q4 chưa có trả lời |
-| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + trang thực đơn xong. Chưa có auth, CMS |
+| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động xong. Chưa có auth, CMS |
 | G3 – CMS chủ quán dùng được | Chưa bắt đầu |
 | G4 – Hoàn thiện nội dung, SEO | Chưa bắt đầu |
 | G5 – Triển khai (VPS, tên miền, sao lưu, khôi phục thử) | Chưa bắt đầu – cần ngân sách & quyết định chủ quán |
@@ -72,7 +72,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|---|
 | `main` | `b5a52a2` | Đồng bộ với `origin/main` (PR #1–#6 đã merge) |
 | `feat/seed-sample-menu` | `69eaff7` feat: add sample menu seed data | **Chưa push** |
-| `feat/public-layout-menu` (tách từ nhánh seed) | `ce063f9` feat: add public layout with i18n header and mobile action bar · `50da48f` feat: add public menu pages reading from database | **Chưa push, nhánh đang đứng** |
+| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · (+ commit cập nhật HANDOFF) | **Chưa push, nhánh đang đứng** |
 
 Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn làm xong hết rồi mới push (lo hạn mức GitHub miễn phí). Lưu ý: push không tốn tiền; chỉ GitHub Actions tính phút. Từ khi chuyển Private, mọi lượt CI đều kẹt `queued` (nghi do billing). Đề xuất (chưa duyệt): đổi `.github/workflows/ci.yml` sang `workflow_dispatch` để push không kích hoạt CI. Các nhánh cũ đã merge trên remote chưa xoá.
 
@@ -86,12 +86,16 @@ Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn l�
   - Danh mục **Súp tủy** (`sup-tuy`): Súp Tủy Tái Trứng Hàu 80.000 ★, Súp Tủy Trứng 40.000.
   - Chi nhánh `main-branch`: địa chỉ "Đang cập nhật", SĐT `0900000000`, giờ "6:00 – 22:00 hằng ngày" (**dữ liệu tạm**).
 - **Layout song ngữ**: 3 root layout `(vi)`, `(en)`, `(admin)` + `global-not-found.tsx` (404 chung). Header (logo, link Thực đơn, nút VI | EN), thanh hành động di động (Gọi `tel:` · Zalo `zalo.me` · Chỉ đường Google Maps) đọc từ `Branch`.
-- **Trang thực đơn** `/thuc-don` + `/en/menu`: đọc DB lúc có request, tab danh mục dính đầu trang, giá định dạng vi/en, nhãn ★ Nổi bật, nhãn Hết món, khung ảnh tạm 4:3, 1 cột di động / 2 cột desktop, `alternates.languages` (hreflang).
+- **Trang thực đơn** `/thuc-don` + `/en/menu`: đọc DB lúc có request, tab danh mục dính đầu trang, giá định dạng vi/en, nhãn ★ Nổi bật, nhãn Hết món, khung ảnh tạm 4:3, 1 cột di động / 2 cột desktop, `alternates.languages` (hreflang). Cả thẻ món là link sang trang chi tiết.
+- **Ẩn/hiện món**: cột `MenuItem.isActive` (migration `20261112080351_add_menu_item_is_active`). Món ẩn không hiện ở thực đơn, trang chi tiết trả 404 (đã thử).
+- **Trang chi tiết món** `/thuc-don/[slug]` + `/en/menu/[slug]`: danh mục (link về `#slug` của thực đơn), tên, giá, nhãn, mô tả, nút quay lại, `generateMetadata` với hreflang. Slug sai / món ẩn → `notFound()` → `(vi)/not-found.tsx` / `(en)/not-found.tsx`.
+- **Footer** (`SiteFooter`): địa chỉ (link chỉ đường), SĐT, giờ mở cửa theo ngôn ngữ, điều hướng, ©. **Menu ☰ di động** (`MobileNav`, client): đóng bằng Esc / bấm nền / chọn link; desktop hiện link ngay trên header. Menu ☰ mới kiểm tra qua HTML, **chưa bấm thử trên trình duyệt thật**.
 
 ### 3.4 Còn là trang trống / file rỗng
 
 - Trang công khai cũ chưa đổi URL theo SITEMAP: `src/app/(vi)/{about,articles,contact,faq}/page.tsx` (cần thành `/gioi-thieu`, `/tin-tuc`, `/lien-he`, `/hoi-dap` + bản `/en/...`).
-- Trang chủ `/` còn nội dung tĩnh viết tay; `/en` là bản tạm.
+- Trang chủ `/` còn nội dung tĩnh viết tay (nút "Liên Hệ & Chi Nhánh" vẫn trỏ `/contact` cũ); `/en` là bản tạm.
+- Footer chưa có link Chính sách quyền riêng tư (trang chưa làm – bước 12).
 - CMS `src/app/(admin)/admin/...`: `login`, `(workspace)/{page,menu,content,media,settings,users}` đều là trang "Đang được xây dựng", **chưa có bảo vệ đăng nhập**.
 - File rỗng (0 byte): `src/modules/*/index.ts` (audit, auth, content, media, menu, opening-hours, publishing, restaurant, seo, users), `src/server/security/index.ts`. Thư mục `tests/{unit,integration,e2e}`, `scripts/` trống. Chưa có test runner (đã bỏ script jest).
 - `src/app/api/health/route.ts` trả JSON đơn giản.
@@ -104,17 +108,22 @@ Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn l�
 src/
 ├── app/
 │   ├── (vi)/layout.tsx        root layout <html lang="vi"> → PublicShell
-│   ├── (vi)/page.tsx, thuc-don/page.tsx, ...
+│   ├── (vi)/page.tsx, thuc-don/page.tsx, thuc-don/[slug]/page.tsx, not-found.tsx, ...
 │   ├── (en)/layout.tsx        root layout <html lang="en">
-│   ├── (en)/en/page.tsx, en/menu/page.tsx
+│   ├── (en)/en/page.tsx, en/menu/page.tsx, en/menu/[slug]/page.tsx, not-found.tsx
 │   ├── (admin)/layout.tsx     root layout CMS (noindex)
 │   ├── (admin)/admin/...
 │   ├── global-not-found.tsx   404 chung (experimental.globalNotFound)
 │   └── api/health/route.ts
-├── components/public/         SiteHeader, LanguageSwitcher (client), MobileActionBar, PublicShell, MenuView
-├── lib/i18n.ts                Lang, ui (chuỗi giao diện vi/en), pick, formatPrice, homePath, menuPath, counterpartPath
+├── components/public/         PublicShell, SiteHeader, MobileNav (client), LanguageSwitcher (client),
+│                              SiteFooter, MobileActionBar, MenuView (+ MenuItemBadges), MenuItemDetail,
+│                              NotFoundContent
+├── lib/i18n.ts                Lang, ui (chuỗi vi/en), pick, formatPrice, homePath, menuPath, menuItemPath,
+│                              mainNavItems, counterpartPath
+├── lib/branch-links.ts        phoneDigits, zaloUrl, directionsUrl (dùng chung header bar + footer)
 ├── server/db/index.ts         Prisma client singleton (PrismaPg adapter, throw nếu thiếu DATABASE_URL)
-├── server/dal/                Data Access Layer: branch.ts (getMainBranch), menu.ts (getPublicMenu)
+├── server/dal/                Data Access Layer: branch.ts (getMainBranch),
+│                              menu.ts (getPublicMenu, getPublicMenuItem – bọc React `cache`)
 └── generated/prisma/          (sinh tự động, không commit)
 ```
 
@@ -126,6 +135,9 @@ Quy ước:
 - Thêm cặp URL vi ↔ en mới vào `ROUTE_PAIRS` (i18n.ts) để nút chuyển ngôn ngữ chạy đúng; trang con dùng chung slug (`/thuc-don/pho-tai` ↔ `/en/menu/pho-tai`).
 - Mỗi trang public khai báo `metadata` có `alternates.languages`.
 - Layout dùng kiểu toàn cục `LayoutProps<"/">` (Next 16 typed routes).
+- **Route động `[slug]`**: trang truyền nguyên `params` (Promise) vào component con nằm trong `<Suspense>`; con `await params` rồi gọi DAL. Hàm DAL dùng cho cả `generateMetadata` và trang thì bọc `cache` của React.
+- **Client hook đọc URL** (`usePathname`…) chỉ có lúc request trên route động → component dùng hook phải nằm trong `<Suspense>` có fallback (xem `LanguageSwitcher` / `LanguageSwitcherFallback`), nếu không build lỗi `CLIENT_HOOK_DYNAMIC`.
+- Thêm trang mới vào điều hướng: sửa `mainNavItems()` trong `i18n.ts` (header, menu ☰, footer dùng chung).
 - Mobile-first: body có `pb` chừa chỗ cho thanh hành động; header `sticky top-0 h-14`, phần dính bên dưới dùng `top-14`.
 - Màu chủ đạo: `red-700` (nhấn), `stone-*` (chữ/nền), `amber-*` (nhãn nổi bật).
 
@@ -143,6 +155,9 @@ Quy ước:
 | Kiểm tra DB bằng script | `npx tsx --env-file=.env --tsconfig tsconfig.json <script.ts>` import `src/server/db/index.ts` (không in nội dung `.env`) |
 | Chạy thử | `npx next dev -p 3123` rồi `curl`; nhớ tắt server sau khi xong (máy ít RAM) |
 | `next dev` tự chèn block vào `AGENTS.md` | Bình thường, có thể commit kèm |
+| Prisma 7: `migrate dev` **không tự chạy `generate`** → build lỗi kiểu "field không tồn tại" | Sau mỗi migration chạy `npx prisma generate` |
+| Script tsx dùng `await` cấp ngoài cùng | Đặt đuôi `.mts`; import file tuyệt đối trên Windows phải dạng `file:///E:/photaihy/...` |
+| Slug sai trên trang `[slug]` trả HTTP **200** (nội dung 404 + `noindex`) | Do `notFound()` nằm trong Suspense sau khi khung trang đã gửi. Chấp nhận ở MVP; muốn 404 thật phải đổi cách render (hỏi trước) |
 
 Lệnh thường dùng: `docker compose up -d` · `npx prisma migrate dev --name <ten>` (local) · `npm run db:seed` · `npx prisma studio` · `npm run lint` · `npm run build`.
 
@@ -150,7 +165,7 @@ Lệnh thường dùng: `docker compose up -d` · `npx prisma migrate dev --name
 
 ## 6. Mô hình dữ liệu – việc còn thiếu (xem `docs/architecture/DATA_MODEL.md`)
 
-- `MenuItem` thiếu `isActive` (ẩn/hiện món, khác `isAvailable` = hết món). Khi thêm, `getPublicMenu()` phải lọc `isActive: true`.
+- ~~`MenuItem` thiếu `isActive`~~ → đã thêm (bước 1).
 - `MenuItem.imageUrl` → dự kiến đổi thành `imageId` liên kết `MediaAsset`.
 - Chưa có: `MediaAsset`, `SiteSetting`, `Post`, `Promotion` (P4), `SpecialHours` (ngày lễ/Tết), `AuditLog`. `Reservation` để sau MVP.
 
@@ -162,8 +177,8 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 
 | # | Việc | Phụ thuộc / quyết định |
 |---|---|---|
-| 1 | Trang chi tiết món `/thuc-don/[slug]` + `/en/menu/[slug]`; thêm `MenuItem.isActive` (migration local) | — |
-| 2 | Footer (địa chỉ, giờ mở cửa, link chính sách) + menu ☰ trên di động | — |
+| 1 | ✅ Trang chi tiết món + `MenuItem.isActive` (`7f605e4`) | Xong |
+| 2 | ✅ Footer + menu ☰ di động (`1660197`) | Xong (link chính sách chờ bước 12) |
 | 3 | **Better Auth**: email/mật khẩu, vai trò ADMIN/EDITOR, tắt tự đăng ký, script tạo tài khoản chủ quán, bảo vệ `/admin/*` (kiểm tra session ở server/DAL, không chỉ dựa vào proxy), trang `/admin/login` | Đọc docs Better Auth 1.7 + Prisma adapter; cần `BETTER_AUTH_SECRET` trong `.env` (anh Tài tự thêm) |
 | 4 | CMS Thực đơn: CRUD danh mục & món, sắp xếp, ẩn/hiện, hết món, ô vi/en cạnh nhau; Server Actions + Zod + kiểm tra quyền | Bước 3 |
 | 5 | `AuditLog`: ghi ai sửa gì, lúc nào; trang `/admin/audit` (ADMIN) | Bước 3 |
