@@ -44,7 +44,7 @@ export function PostCard({
           className="mb-5 rounded-sm"
         />
       )}
-      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-brass">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-brass-ink md:tracking-[0.16em]">
         {isOffer ? (upcoming ? t.startsSoon : t.promotion) : post.publishedAt ? formatShopDay(post.publishedAt, lang) : t.news}
       </p>
       <h3 className="font-display text-2xl font-medium leading-snug text-ink">

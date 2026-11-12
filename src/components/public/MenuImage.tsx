@@ -23,7 +23,7 @@ export function MenuImage({
   if (!image) {
     return (
       <div
-        className={`flex aspect-[4/3] items-center justify-center bg-paper-deep font-display text-lg italic text-ink-soft/60 ${className}`}
+        className={`flex aspect-[4/3] items-center justify-center bg-paper-deep font-display text-lg italic text-ink-soft ${className}`}
       >
         {ui[lang].noImage}
       </div>

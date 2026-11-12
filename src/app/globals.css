@@ -19,7 +19,12 @@
   --color-line: #ddd2c2;
   --color-brand: #8e1f16;
   --color-brand-dark: #6c160f;
+  /* brass: chỉ cho hoạ tiết / đường kẻ (3.7:1 trên giấy – không đủ cho chữ). */
   --color-brass: #a47439;
+  /* Chữ nhãn đồng thau trên nền sáng: 5.8:1 trên paper (AA). */
+  --color-brass-ink: #7d5626;
+  /* Chữ nhãn đồng thau trên nền tối (ink, brand, lớp phủ ảnh). */
+  --color-brass-light: #e9c99b;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-heading), ui-serif, Georgia, "Times New Roman", serif;
 }

@@ -28,7 +28,7 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
       <Link href={newsPath(lang)} className="mb-8 inline-block text-sm font-medium text-ink-soft hover:text-ink">
         ← {t.allNews}
       </Link>
-      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-brass">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-brass-ink md:tracking-[0.18em]">
         {isOffer ? t.promotion : t.news}
         {post.publishedAt ? ` · ${formatShopDay(post.publishedAt, lang)}` : ""}
       </p>

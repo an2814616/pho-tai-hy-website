@@ -13,7 +13,7 @@ import { MenuImage } from "../MenuImage";
 import { PostCard } from "../news/PostCard";
 
 const container = "mx-auto max-w-6xl px-4 md:px-6";
-const eyebrow = "text-xs font-semibold uppercase tracking-[0.18em] text-brass";
+const eyebrow = "text-xs font-semibold uppercase tracking-[0.1em] md:tracking-[0.18em]";
 
 /** Nội dung mặc định khi chưa có SiteSetting (chưa seed). */
 const FALLBACK: Record<Lang, { title: string; text: string; storyTitle: string }> = {
@@ -72,8 +72,8 @@ function Hero({ lang, site, branch }: { lang: Lang; site: PublicSiteSetting | nu
       )}
       <div className={`${container} flex min-h-[34rem] flex-col justify-end py-14 md:min-h-[38rem] md:py-20`}>
         <div className="max-w-2xl">
-          <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#e9c99b]">
-            <span aria-hidden="true" className="h-px w-8 bg-[#e9c99b]/70" />
+          <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-brass-light md:tracking-[0.22em]">
+            <span aria-hidden="true" className="h-px w-8 bg-brass-light/70" />
             {t.siteName}
             {site?.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ` · ${t.tagline}`}
           </p>
@@ -134,7 +134,7 @@ function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
       <div className={`${container} flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between md:gap-10`}>
         <dl className="grid gap-4 text-sm sm:grid-cols-2 sm:gap-10">
           <div className="flex gap-3">
-            <ClockIcon className="mt-0.5 shrink-0 text-[#e9c99b]" />
+            <ClockIcon className="mt-0.5 shrink-0 text-brass-light" />
             <div>
               <dt className="text-xs uppercase tracking-[0.16em] text-paper/70">{t.today}</dt>
               <dd className="mt-0.5 font-medium">
@@ -150,7 +150,7 @@ function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
             </div>
           </div>
           <div className="flex gap-3">
-            <PinIcon className="mt-0.5 shrink-0 text-[#e9c99b]" />
+            <PinIcon className="mt-0.5 shrink-0 text-brass-light" />
             <div>
               <dt className="text-xs uppercase tracking-[0.16em] text-paper/70">{t.address}</dt>
               <dd className="mt-0.5 font-medium">{branch.address}</dd>
@@ -176,7 +176,7 @@ function SectionHeading({ id, kicker, title, action }: { id: string; kicker: str
   return (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-12">
       <div>
-        <p className={`${eyebrow} mb-3 flex items-center gap-3`}>
+        <p className={`${eyebrow} text-brass-ink mb-3 flex items-center gap-3`}>
           <span aria-hidden="true" className="h-px w-8 bg-brass/60" />
           {kicker}
         </p>
@@ -311,7 +311,7 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
           </div>
         )}
         <div className={site.storyImage ? "md:col-span-7" : "md:col-span-8"}>
-          <p className={`${eyebrow} mb-3`}>
+          <p className={`${eyebrow} text-brass-ink mb-3`}>
             {t.about}
             {site.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ""}
           </p>
@@ -346,7 +346,7 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
       <div className={`${container} grid gap-12 py-16 md:grid-cols-12 md:py-24`}>
         <div className="md:col-span-5">
           <Ornament className="mb-6 text-brass" />
-          <p className={`${eyebrow} mb-3`}>{t.visitUs}</p>
+          <p className={`${eyebrow} text-brass-light mb-3`}>{t.visitUs}</p>
           <h2 id="visit-title" className="font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
             {branch.address}
           </h2>
@@ -397,7 +397,7 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
                   >
                     <th scope="row" className={`py-2.5 ${isToday ? "font-semibold" : "font-normal"}`}>
                       {DAY_NAMES[lang][d]}
-                      {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-[#e9c99b]">{t.today}</span>}
+                      {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
                     </th>
                     <td className={`py-2.5 text-right tabular-nums ${isToday ? "font-semibold" : ""}`}>
                       {describeInterval(interval, lang)}
@@ -410,7 +410,7 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
           {note && <p className="mt-4 whitespace-pre-line text-sm text-paper/60">{note}</p>}
           {upcoming.length > 0 && (
             <div className="mt-6">
-              <p className="mb-2 text-sm font-semibold text-[#e9c99b]">{t.upcomingChanges}</p>
+              <p className="mb-2 text-sm font-semibold text-brass-light">{t.upcomingChanges}</p>
               <ul className="space-y-1 text-sm text-paper/80">
                 {upcoming.map((s) => (
                   <li key={s.date}>

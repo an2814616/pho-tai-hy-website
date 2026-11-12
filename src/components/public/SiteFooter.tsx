@@ -34,7 +34,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
           </p>
           {socials.length > 0 && (
             <div className="mt-6">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brass">{t.followUs}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.followUs}</p>
               <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {socials.map((s) => (
                   <li key={s.label}>
@@ -52,7 +52,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
           <address className="not-italic md:col-span-4">
             <dl className="space-y-4">
               <div>
-                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass">{t.address}</dt>
+                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.address}</dt>
                 <dd>
                   <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={linkClass}>
                     {branch.address}
@@ -60,7 +60,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
                 </dd>
               </div>
               <div>
-                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass">{t.phone}</dt>
+                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.phone}</dt>
                 <dd>
                   <a href={`tel:${phoneDigits(branch.phone)}`} className={linkClass}>
                     {branch.phone}
@@ -68,7 +68,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
                 </dd>
               </div>
               <div>
-                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass">{t.openingHours}</dt>
+                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.openingHours}</dt>
                 <dd>
                   {t.today}: {describeInterval(status?.today ?? null, lang)}{" "}
                   <span className={status?.isOpen ? "text-[#b9d8b0]" : "text-paper/60"}>

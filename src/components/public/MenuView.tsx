@@ -57,15 +57,21 @@ export async function MenuView({ lang }: { lang: Lang }) {
   );
 }
 
+/**
+ * Món hết: không làm mờ cả món (chữ/giá sẽ tụt dưới AA 4.5:1) – chỉ ảnh mờ + xám,
+ * giá chuyển màu chữ phụ, nhãn "Hết món" báo trạng thái.
+ */
+function priceColor(item: Pick<PublicMenuItem, "isAvailable">) {
+  return item.isAvailable ? "text-brand" : "text-ink-soft";
+}
+
 function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
 
   return (
     <li
-      className={`relative overflow-hidden rounded-sm border border-line bg-white/70 transition-colors hover:border-ink/40 ${
-        item.isAvailable ? "" : "opacity-60"
-      }`}
+      className="relative overflow-hidden rounded-sm border border-line bg-white/70 transition-colors hover:border-ink/40"
     >
       {item.image && (
         <MenuImage
@@ -73,6 +79,7 @@ function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
           fallbackAlt={name}
           lang={lang}
           sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
+          className={item.isAvailable ? "" : "opacity-50 grayscale"}
         />
       )}
       <div className="p-4">
@@ -83,7 +90,7 @@ function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
               {name}
             </Link>
           </h3>
-          <p className="shrink-0 font-semibold tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
+          <p className={`shrink-0 font-semibold tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
         </div>
         <MenuItemBadges item={item} lang={lang} className="mb-2" />
         {description && (
@@ -98,7 +105,7 @@ function MenuItemRow({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   return (
-    <li className={`relative ${item.isAvailable ? "" : "opacity-60"}`}>
+    <li className="relative">
       <div className="flex items-baseline gap-3">
         <h3 className="font-display text-xl font-medium text-ink md:text-2xl">
           <Link
@@ -109,7 +116,7 @@ function MenuItemRow({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
           </Link>
         </h3>
         <span aria-hidden="true" className="mb-1.5 min-w-6 flex-1 border-b border-dotted border-ink/30" />
-        <p className="shrink-0 tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
+        <p className={`shrink-0 tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
       </div>
       <MenuItemBadges item={item} lang={lang} className="mt-2" />
       {description && <p className="mt-1.5 text-ink-soft">{description}</p>}
@@ -133,7 +140,7 @@ export function MenuItemBadges({
   return (
     <div className={`flex gap-2 ${className}`}>
       {item.isFeatured && (
-        <span className="rounded-sm bg-brass/15 px-2 py-0.5 text-xs font-semibold text-[#7a5326]">
+        <span className="rounded-sm bg-brass/15 px-2 py-0.5 text-xs font-semibold text-brass-ink">
           <span aria-hidden="true">★ </span>
           {t.featured}
         </span>

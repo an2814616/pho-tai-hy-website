@@ -104,7 +104,7 @@ export async function ContactView({ lang }: { lang: Lang }) {
                 >
                   <th scope="row" className="px-3 py-2 font-[inherit]">
                     {DAY_NAMES[lang][d]}
-                    {isToday && <span className="ml-2 text-xs font-semibold text-brass">({t.today})</span>}
+                    {isToday && <span className="ml-2 text-xs font-semibold text-brass-ink">({t.today})</span>}
                   </th>
                   <td className="px-3 py-2 text-right tabular-nums">{describeInterval(interval, lang)}</td>
                 </tr>
