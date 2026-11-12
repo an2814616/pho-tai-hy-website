@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { requireRole, requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
@@ -11,7 +12,9 @@ import {
   directionSchema,
   fieldErrorsOf,
   idSchema,
+  menuItemSchema,
   readCategoryForm,
+  readMenuItemForm,
   text,
   type FormState,
 } from "@/server/menu/schemas";
@@ -91,5 +94,100 @@ export async function moveCategory(id: string, direction: string): Promise<void>
       }),
     ),
   );
+  refresh();
+}
+
+/* ───────────── Món ───────────── */
+
+async function nextItemOrder(categoryId: string): Promise<number> {
+  const last = await db.menuItem.aggregate({
+    where: { categoryId },
+    _max: { displayOrder: true },
+  });
+  return (last._max.displayOrder ?? 0) + ORDER_STEP;
+}
+
+/** Thêm (không có `id`) hoặc sửa món. ADMIN + EDITOR. Đổi danh mục → đưa món xuống cuối danh mục mới. */
+export async function saveMenuItem(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireUser();
+  const raw = readMenuItemForm(formData);
+  const parsed = menuItemSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: fieldErrorsOf(parsed.error), values: raw };
+  }
+  const data = parsed.data;
+
+  const category = await db.menuCategory.findUnique({ where: { id: data.categoryId }, select: { id: true } });
+  if (!category) {
+    return { status: "error", fieldErrors: { categoryId: "Danh mục không tồn tại" }, values: raw };
+  }
+
+  const idRaw = text(formData, "id");
+  try {
+    if (idRaw) {
+      const id = idSchema.parse(idRaw);
+      const current = await db.menuItem.findUnique({ where: { id }, select: { categoryId: true } });
+      if (!current) return { status: "error", message: "Món này không còn tồn tại." };
+      const moved = current.categoryId !== data.categoryId;
+      await db.menuItem.update({
+        where: { id },
+        data: { ...data, ...(moved ? { displayOrder: await nextItemOrder(data.categoryId) } : {}) },
+      });
+    } else {
+      await db.menuItem.create({
+        data: { ...data, displayOrder: await nextItemOrder(data.categoryId) },
+      });
+    }
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return { status: "error", fieldErrors: { slug: SLUG_TAKEN }, values: raw };
+    }
+    throw error;
+  }
+  redirect(MENU_PATH);
+}
+
+/** Xoá món: chỉ ADMIN. */
+export async function deleteMenuItem(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireRole("ADMIN");
+  const id = idSchema.parse(text(formData, "id"));
+  await db.menuItem.deleteMany({ where: { id } });
+  redirect(MENU_PATH);
+}
+
+/** Đổi thứ tự món trong cùng danh mục (▲▼). ADMIN + EDITOR. */
+export async function moveMenuItem(id: string, direction: string): Promise<void> {
+  await requireUser();
+  const safeId = idSchema.parse(id);
+  const dir = directionSchema.parse(direction);
+
+  const item = await db.menuItem.findUnique({ where: { id: safeId }, select: { categoryId: true } });
+  if (!item) return;
+  const siblings = await db.menuItem.findMany({
+    where: { categoryId: item.categoryId },
+    orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
+    select: { id: true },
+  });
+  const order = moveInOrder(siblings.map((s) => s.id), safeId, dir);
+  if (!order) return;
+
+  await db.$transaction(
+    order.map((itemId, index) =>
+      db.menuItem.update({ where: { id: itemId }, data: { displayOrder: (index + 1) * ORDER_STEP } }),
+    ),
+  );
+  refresh();
+}
+
+const flagSchema = z.enum(["isActive", "isAvailable", "isFeatured"]);
+
+/** Bật/tắt nhanh: hiện trên web / còn món / nổi bật. Truyền giá trị mới để bấm lặp không bị đảo ngược. */
+export async function setMenuItemFlag(id: string, flag: string, value: boolean): Promise<void> {
+  await requireUser();
+  const safeId = idSchema.parse(id);
+  const field = flagSchema.parse(flag);
+  const next = z.boolean().parse(value);
+
+  await db.menuItem.updateMany({ where: { id: safeId }, data: { [field]: next } });
   refresh();
 }

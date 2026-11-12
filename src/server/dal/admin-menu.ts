@@ -36,3 +36,61 @@ export async function getAdminCategory(id: string) {
 }
 
 export type AdminCategory = NonNullable<Awaited<ReturnType<typeof getAdminCategory>>>;
+
+/** Toàn bộ thực đơn cho trang CMS: danh mục kèm mọi món (kể cả ẩn). */
+export async function getAdminMenu() {
+  await requireUser();
+  return db.menuCategory.findMany({
+    orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
+    select: {
+      id: true,
+      nameVi: true,
+      nameEn: true,
+      slug: true,
+      isActive: true,
+      items: {
+        orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
+        select: {
+          id: true,
+          nameVi: true,
+          slug: true,
+          price: true,
+          isActive: true,
+          isAvailable: true,
+          isFeatured: true,
+        },
+      },
+    },
+  });
+}
+
+export type AdminMenuCategory = Awaited<ReturnType<typeof getAdminMenu>>[number];
+
+export async function getAdminMenuItem(id: string) {
+  await requireUser();
+  return db.menuItem.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      nameVi: true,
+      nameEn: true,
+      slug: true,
+      descriptionVi: true,
+      descriptionEn: true,
+      price: true,
+      categoryId: true,
+      isActive: true,
+      isAvailable: true,
+      isFeatured: true,
+    },
+  });
+}
+
+/** Danh sách chọn danh mục trong form món. */
+export async function getCategoryOptions() {
+  await requireUser();
+  return db.menuCategory.findMany({
+    orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
+    select: { id: true, nameVi: true, isActive: true },
+  });
+}
