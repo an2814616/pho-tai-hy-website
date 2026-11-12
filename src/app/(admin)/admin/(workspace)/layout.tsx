@@ -44,9 +44,10 @@ async function AdminFrame({ children }: { children: ReactNode }) {
             Quản trị Phở Tài Hy
           </Link>
           <div className="flex items-center gap-3 text-sm">
-            <span className="hidden text-stone-600 sm:inline">
-              {user.name} · {ROLE_LABEL[user.role]}
-            </span>
+            <Link href="/admin/account" className="text-stone-600 hover:text-stone-900 hover:underline" title="Tài khoản của tôi / đổi mật khẩu">
+              <span className="hidden sm:inline">{user.name} · {ROLE_LABEL[user.role]}</span>
+              <span className="sm:hidden">Tài khoản</span>
+            </Link>
             <SignOutButton />
           </div>
         </div>

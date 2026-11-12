@@ -29,14 +29,14 @@ type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   hint?: ReactNode;
 };
 
-export function TextField({ name, label, error, hint, ...input }: TextFieldProps) {
+export function TextField({ name, label, error, hint, id = name, ...input }: TextFieldProps) {
   return (
-    <FieldShell id={name} label={label} error={error} hint={hint}>
+    <FieldShell id={id} label={label} error={error} hint={hint}>
       <input
-        id={name}
+        id={id}
         name={name}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${name}-error` : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={inputClass}
         {...input}
       />

@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { db } from "@/server/db";
 import { auth } from "./index";
 
 export type Role = "ADMIN" | "EDITOR";
@@ -21,6 +22,9 @@ export const LOGIN_PATH = "/admin/login";
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
+  // Lớp chặn thứ hai: tài khoản bị khoá sau khi đăng nhập (phiên đã xoá, nhưng cookie cache có thể còn).
+  const account = await db.user.findUnique({ where: { id: session.user.id }, select: { disabledAt: true } });
+  if (!account || account.disabledAt) return null;
 
   const { id, name, email, role } = session.user;
   return { id, name, email, role: role === "ADMIN" ? "ADMIN" : "EDITOR" };

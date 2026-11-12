@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { recordAudit } from "@/server/audit/log";
 import { db } from "@/server/db";
@@ -10,7 +11,8 @@ export const MIN_PASSWORD_LENGTH = 12;
 /**
  * Cấu hình Better Auth cho CMS.
  * - Biến môi trường: BETTER_AUTH_SECRET, BETTER_AUTH_URL (Better Auth tự đọc).
- * - Không cho tự đăng ký: tài khoản tạo bằng `npm run admin:create`.
+ * - Không cho tự đăng ký: tài khoản tạo ở CMS (/admin/users) hoặc `npm run admin:create`.
+ * - Tài khoản bị khoá (`disabledAt`) không tạo được phiên.
  * - `role` không nhận từ client (`input: false`).
  */
 export const auth = betterAuth({
@@ -41,6 +43,13 @@ export const auth = betterAuth({
   databaseHooks: {
     session: {
       create: {
+        /** Tài khoản bị khoá → không tạo phiên (đăng nhập thất bại). */
+        before: async (session) => {
+          const user = await db.user.findUnique({ where: { id: session.userId }, select: { disabledAt: true } });
+          if (!user || user.disabledAt) {
+            throw new APIError("FORBIDDEN", { message: "Tài khoản đã bị khoá. Liên hệ chủ quán." });
+          }
+        },
         /** Ghi nhật ký mỗi lần đăng nhập thành công (không lưu IP / thiết bị). */
         after: async (session) => {
           try {

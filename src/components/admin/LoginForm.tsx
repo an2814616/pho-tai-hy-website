@@ -41,7 +41,10 @@ export function LoginForm() {
       setError(
         signInError.status === 429
           ? "Bạn thử quá nhiều lần. Vui lòng đợi 1 phút rồi thử lại."
-          : GENERIC_ERROR,
+          : signInError.status === 403
+            ? // Chỉ trả 403 khi mật khẩu đã đúng → không lộ email nào có tài khoản.
+              "Tài khoản đã bị khoá. Liên hệ chủ quán."
+            : GENERIC_ERROR,
       );
       return;
     }
