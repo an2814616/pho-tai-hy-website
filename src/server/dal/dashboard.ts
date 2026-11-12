@@ -1,11 +1,9 @@
 import { addDays, shopNow, todayStatus } from "@/lib/hours";
+import { SEED_ADDRESS, SEED_PHONE } from "@/lib/placeholders";
 import type { CurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { specialDaySelect, toIsoDate } from "./branch";
 
-/** Giá trị mẫu do seed tạo – còn giữ nguyên nghĩa là chưa điền thông tin thật. */
-export const SEED_ADDRESS = "Đang cập nhật";
-export const SEED_PHONE = "0900000000";
 
 export type ChecklistItem = { label: string; href: string; done: boolean };
 

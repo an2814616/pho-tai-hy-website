@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HomeView, HomeViewFallback } from "@/components/public/home/HomeView";
+import { RestaurantStructuredData } from "@/components/public/StructuredData";
 import { getSiteSetting } from "@/server/dal/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,8 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<HomeViewFallback />}>
-      <HomeView lang="vi" />
-    </Suspense>
+    <>
+      <Suspense fallback={<HomeViewFallback />}>
+        <HomeView lang="vi" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <RestaurantStructuredData lang="vi" />
+      </Suspense>
+    </>
   );
 }

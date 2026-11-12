@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MenuView, MenuViewFallback } from "@/components/public/MenuView";
 import { PageHeader } from "@/components/public/PageHeader";
+import { MenuStructuredData } from "@/components/public/StructuredData";
 import { ui } from "@/lib/i18n";
 
 export const metadata: Metadata = {
@@ -16,6 +17,9 @@ export default function MenuPage() {
       <PageHeader eyebrow={ui.vi.siteName} title={ui.vi.menu} />
       <Suspense fallback={<MenuViewFallback lang="vi" />}>
         <MenuView lang="vi" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <MenuStructuredData lang="vi" />
       </Suspense>
     </div>
   );

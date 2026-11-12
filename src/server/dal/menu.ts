@@ -44,8 +44,9 @@ const publicMenuItemSelect = {
  * Món bị ẩn (`isActive: false`) không hiện; danh mục không còn món bị bỏ qua.
  * Món hết hàng vẫn hiện (gắn nhãn "Hết món").
  * Đọc lúc có request (`io()`), nên phải gọi bên trong `<Suspense>`.
+ * `cache`: trang Thực đơn và JSON-LD dùng chung một lần đọc.
  */
-export async function getPublicMenu(): Promise<PublicMenuCategory[]> {
+export const getPublicMenu = cache(async (): Promise<PublicMenuCategory[]> => {
   await io();
   const categories = await db.menuCategory.findMany({
     where: { isActive: true },
@@ -63,7 +64,7 @@ export async function getPublicMenu(): Promise<PublicMenuCategory[]> {
     },
   });
   return categories.filter((category) => category.items.length > 0);
-}
+});
 
 export type PublicMenuItemDetail = PublicMenuItem & {
   category: { slug: string; nameVi: string; nameEn: string | null };

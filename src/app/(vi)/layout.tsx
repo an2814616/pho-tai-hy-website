@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/public/PublicShell";
+import { SITE_URL } from "@/lib/site-url";
 import "../globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  openGraph: { type: "website", siteName: "Phở Tài Hy", locale: "vi_VN", alternateLocale: "en_US" },
   title: {
     default: "Phở Tài Hy - Đậm Đà Phong Vị Truyền Thống",
     template: "%s | Phở Tài Hy",

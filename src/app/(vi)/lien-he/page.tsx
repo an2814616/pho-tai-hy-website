@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ContactView, ContactViewFallback } from "@/components/public/ContactView";
 import { PageHeader } from "@/components/public/PageHeader";
+import { RestaurantStructuredData } from "@/components/public/StructuredData";
 import { ui } from "@/lib/i18n";
 
 export const metadata: Metadata = {
@@ -16,6 +17,9 @@ export default function ContactPage() {
       <PageHeader eyebrow={ui.vi.siteName} title={ui.vi.contact} intro={ui.vi.contactIntro} />
       <Suspense fallback={<ContactViewFallback />}>
         <ContactView lang="vi" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <RestaurantStructuredData lang="vi" />
       </Suspense>
     </div>
   );

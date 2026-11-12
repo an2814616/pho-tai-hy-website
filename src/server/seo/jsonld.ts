@@ -1,0 +1,98 @@
+import { DAY_NAMES, formatMinute } from "@/lib/hours";
+import { homePath, menuItemPath, menuPath, pick, type Lang } from "@/lib/i18n";
+import { mediaUrl } from "@/lib/media";
+import { SEED_ADDRESS, SEED_PHONE } from "@/lib/placeholders";
+import { absoluteUrl } from "@/lib/site-url";
+import type { PublicBranch } from "@/server/dal/branch";
+import type { PublicMenuCategory } from "@/server/dal/menu";
+import type { PublicSiteSetting } from "@/server/dal/site";
+
+
+type Json = Record<string, unknown>;
+
+const time = (minute: number) => formatMinute(minute % 1440);
+
+/** Giờ tuần (gộp các ngày cùng khung giờ) + ngày đặc biệt sắp tới (đóng cửa = 00:00–00:00 theo schema.org). */
+function openingHours(branch: PublicBranch, today: string): Json[] {
+  const groups = new Map<string, string[]>();
+  for (const day of branch.openingHours) {
+    if (day.isClosed) continue;
+    const key = `${time(day.opensMinute)}-${time(day.closesMinute)}`;
+    groups.set(key, [...(groups.get(key) ?? []), DAY_NAMES.en[day.dayOfWeek]]);
+  }
+  const weekly = [...groups].map(([key, days]) => {
+    const [opens, closes] = key.split("-");
+    return { "@type": "OpeningHoursSpecification", dayOfWeek: days, opens, closes };
+  });
+  const special = branch.specialHours
+    .filter((s) => s.date >= today)
+    .map((s) => {
+      const closed = s.isClosed || s.opensMinute === null || s.closesMinute === null;
+      return {
+        "@type": "OpeningHoursSpecification",
+        validFrom: s.date,
+        validThrough: s.date,
+        opens: closed ? "00:00" : time(s.opensMinute!),
+        closes: closed ? "00:00" : time(s.closesMinute!),
+      };
+    });
+  return [...weekly, ...special];
+}
+
+/** schema.org `Restaurant` cho trang chủ và Liên hệ. Bỏ địa chỉ / SĐT nếu còn là giá trị mẫu. */
+export function restaurantJsonLd(
+  branch: PublicBranch,
+  site: PublicSiteSetting | null,
+  lang: Lang,
+  today: string,
+): Json {
+  const sameAs = [site?.facebookUrl, site?.instagramUrl, site?.tiktokUrl].filter(Boolean);
+  const hero = site?.heroImage;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "@id": absoluteUrl("/#restaurant"),
+    name: branch.name,
+    url: absoluteUrl(homePath[lang]),
+    servesCuisine: lang === "vi" ? "Phở, món Việt" : "Pho, Vietnamese",
+    hasMenu: absoluteUrl(menuPath(lang)),
+    currenciesAccepted: "VND",
+    ...(branch.address !== SEED_ADDRESS && {
+      address: { "@type": "PostalAddress", streetAddress: branch.address, addressCountry: "VN" },
+    }),
+    ...(branch.phone !== SEED_PHONE && { telephone: branch.phone }),
+    ...(branch.googleMapsUrl && { hasMap: branch.googleMapsUrl }),
+    ...(hero && { image: absoluteUrl(mediaUrl(hero.storageKey, Math.max(...hero.widths))) }),
+    ...(site?.establishedYear && { foundingDate: String(site.establishedYear) }),
+    ...(sameAs.length > 0 && { sameAs }),
+    ...(site && { description: pick(site.seoDescriptionVi ?? site.heroTextVi, site.seoDescriptionEn ?? site.heroTextEn, lang) }),
+    openingHoursSpecification: openingHours(branch, today),
+  };
+}
+
+/** schema.org `Menu` → `MenuSection` → `MenuItem` (giá VND). Món hết hàng tạm thời vẫn liệt kê. */
+export function menuJsonLd(categories: PublicMenuCategory[], lang: Lang): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Menu",
+    url: absoluteUrl(menuPath(lang)),
+    inLanguage: lang,
+    hasMenuSection: categories.map((c) => ({
+      "@type": "MenuSection",
+      name: pick(c.nameVi, c.nameEn, lang),
+      hasMenuItem: c.items.map((item) => ({
+        "@type": "MenuItem",
+        name: pick(item.nameVi, item.nameEn, lang),
+        description: pick(item.descriptionVi, item.descriptionEn, lang),
+        url: absoluteUrl(menuItemPath(lang, item.slug)),
+        ...(item.image && { image: absoluteUrl(mediaUrl(item.image.storageKey, Math.max(...item.image.widths))) }),
+        offers: { "@type": "Offer", price: item.price, priceCurrency: "VND" },
+      })),
+    })),
+  };
+}
+
+/** JSON an toàn để nhúng vào <script>: thoát "<" để nội dung CMS không đóng được thẻ script. */
+export function serializeJsonLd(data: Json): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
