@@ -14,6 +14,12 @@ const NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/users", label: "Người dùng", roles: ["ADMIN"] },
 ];
 
+/**
+ * CMS luôn kiểm tra phiên đăng nhập lúc request nên không thể "chuyển trang tức thì";
+ * cho phép chặn chờ (Next 16 instant navigation). Trang con vẫn có loading.tsx.
+ */
+export const instant = false;
+
 const ROLE_LABEL: Record<Role, string> = { ADMIN: "Chủ quán", EDITOR: "Biên tập" };
 
 /** Khung CMS: phiên đăng nhập đọc lúc request nên nằm trong Suspense (Cache Components). */
