@@ -21,12 +21,12 @@ export default function HomePage() {
           >
             Xem Thực Đơn
           </Link>
-          <a
-            href="/contact"
+          <Link
+            href="/lien-he"
             className="px-6 py-3 bg-stone-100 hover:bg-stone-200 text-stone-800 font-medium rounded-lg transition duration-200"
           >
             Liên Hệ & Chi Nhánh
-          </a>
+          </Link>
         </div>
 
         <div className="mt-10 pt-6 border-t border-stone-100 grid grid-cols-3 gap-4 text-center">

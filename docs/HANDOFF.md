@@ -72,7 +72,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|---|
 | `main` | `b5a52a2` | Đồng bộ với `origin/main` (PR #1–#6 đã merge) |
 | `feat/seed-sample-menu` | `69eaff7` feat: add sample menu seed data | **Chưa push** |
-| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · `a3eaffe` nhật ký · `f10fde6` thư viện ảnh · (+ commit 7a giờ mở cửa) | **Chưa push, nhánh đang đứng** |
+| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · `a3eaffe` nhật ký · `f10fde6` thư viện ảnh · `54516a6` giờ mở cửa · (+ commit trang Liên hệ) | **Chưa push, nhánh đang đứng** |
 
 Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn làm xong hết rồi mới push (lo hạn mức GitHub miễn phí). Lưu ý: push không tốn tiền; chỉ GitHub Actions tính phút. Từ khi chuyển Private, mọi lượt CI đều kẹt `queued` (nghi do billing). Đề xuất (chưa duyệt): đổi `.github/workflows/ci.yml` sang `workflow_dispatch` để push không kích hoạt CI. Các nhánh cũ đã merge trên remote chưa xoá.
 
@@ -102,10 +102,12 @@ Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn l�
 
 - **Chi nhánh & giờ mở cửa (bước 7a)** (migration `20261112101948_branch_structured_hours`): `Branch.openingHoursVi/En` → `hoursNoteVi/En` (ghi chú, có thể trống), thêm `zaloPhone` (trống → dùng `phone`); bảng `OpeningHours` (7 dòng/chi nhánh, `dayOfWeek` 0 = CN, phút trong ngày; **giờ đóng ≤ giờ mở = qua nửa đêm**) và `SpecialHours` (ngày lễ/đổi giờ, `@db.Date`, ghi đè giờ tuần). `src/lib/hours.ts`: mọi tính toán theo **Asia/Ho_Chi_Minh** (`shopNow`, `hoursOn`, `isOpenAt` có xét khung qua nửa đêm của hôm qua, `todayStatus`). CMS `/admin/settings/branch` (**chỉ ADMIN**): tên, địa chỉ, SĐT, Zalo (Zod: số VN `^(\+84|0)\d{9,10}$`, cho phép dấu cách), link Google Maps (chỉ `https:`), giờ 7 ngày (`<input type="time">` + ô Nghỉ), ghi chú vi/en; thêm/xoá ngày đặc biệt (từ hôm nay đến 1 năm tới, chặn trùng ngày). Nhật ký `entityType: "Branch"`. Footer hiện "Hôm nay: 06:00 – 22:00 · Đang mở cửa/Đã đóng cửa" + ghi chú; nút Zalo dùng `zaloPhone`. Đã thử 42/42 + chạy lại 4a/4b/5/6 (99/99).
 
+- **Trang Liên hệ (bước 7b)** `/lien-he` + `/en/contact` (`ContactView` trong Suspense): địa chỉ, SĐT, nút Gọi · Nhắn Zalo · Chỉ đường (**không nhúng bản đồ**), nhãn Đang mở/Đã đóng cửa theo giờ VN, dòng "Hôm nay" (có ghi chú ngày đặc biệt), bảng giờ tuần Thứ hai → Chủ nhật với hôm nay tô đậm (`aria-current="date"`), ghi chú giờ, danh sách ngày nghỉ/đổi giờ sắp tới; hreflang vi ↔ en. Menu chính thêm mục Liên hệ; route cũ `/contact` đã xoá (404); nút trên trang chủ trỏ `/lien-he`. Đã thử 24/24 + chạy lại 7a 42/42.
+
 ### 3.4 Còn là trang trống / file rỗng
 
-- Trang công khai cũ chưa đổi URL theo SITEMAP: `src/app/(vi)/{about,articles,contact,faq}/page.tsx` (cần thành `/gioi-thieu`, `/tin-tuc`, `/lien-he`, `/hoi-dap` + bản `/en/...`).
-- Trang chủ `/` còn nội dung tĩnh viết tay (nút "Liên Hệ & Chi Nhánh" vẫn trỏ `/contact` cũ); `/en` là bản tạm.
+- Trang công khai cũ chưa đổi URL theo SITEMAP: `src/app/(vi)/{about,articles,faq}/page.tsx` (cần thành `/gioi-thieu`, `/tin-tuc`, `/hoi-dap` + bản `/en/...`).
+- Trang chủ `/` còn nội dung tĩnh viết tay; `/en` là bản tạm.
 - Footer chưa có link Chính sách quyền riêng tư (trang chưa làm – bước 12).
 - CMS `src/app/(admin)/admin/(workspace)/{page,content,settings,users}` vẫn là trang "Đang được xây dựng" (đã có bảo vệ đăng nhập).
 - File rỗng (0 byte): `src/modules/*/index.ts` (audit, auth, content, media, menu, opening-hours, publishing, restaurant, seo, users), `src/server/security/index.ts`. Thư mục `tests/{unit,integration,e2e}`, `scripts/` trống. Chưa có test runner (đã bỏ script jest).
@@ -223,13 +225,13 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 4 | ✅ CMS Thực đơn (`55394f3` danh mục, + commit món) | Xong. Ảnh món chờ bước 6, nhật ký chờ bước 5 |
 | 5 | ✅ Nhật ký thay đổi + `/admin/audit` | Xong |
 | 6 | ✅ Thư viện ảnh + ảnh món (`sharp` 0.35 đã được duyệt và cài) | Xong. Chưa có: HEIC, tải nhiều ảnh một lần, ảnh bìa bài viết (bước 9 dùng lại) |
-| 7 | 🟡 7a ✅ CMS Chi nhánh + giờ mở cửa + `SpecialHours`; 7b trang `/lien-he` + `/en/contact` (đang làm) | Chỉ nút Chỉ đường, không nhúng bản đồ |
+| 7 | ✅ CMS Chi nhánh + giờ mở cửa + `SpecialHours` (`54516a6`); trang `/lien-he` + `/en/contact` | Xong. Chỉ nút Chỉ đường, không nhúng bản đồ |
 | 8 | `SiteSetting` (tên, logo, Zalo, mạng xã hội, câu chuyện thương hiệu, SEO mặc định); trang `/gioi-thieu` + `/en/about` | — |
 | 9 | Bài viết & khuyến mãi (nháp/đăng, lịch đăng, ảnh bìa); `/tin-tuc`, `/tin-tuc/[slug]` + bản en | **Hỏi**: ô văn bản đơn giản hay trình soạn thảo (cần thư viện) |
 | 10 | Trang chủ đầy đủ (món nổi bật, khuyến mãi đang chạy, chi nhánh) vi/en | Bước 6–9 |
 | 11 | Quản lý người dùng (chỉ ADMIN): thêm, đổi vai trò, khoá | Bước 3 |
 | 12 | `/hoi-dap`, `/chinh-sach-quyen-rieng-tu` (+ en); SEO: `sitemap.xml`, `robots.txt` (chặn `/admin`, `/api`), JSON-LD `Restaurant` + `Menu`, ảnh OpenGraph | — |
-| 13 | Xoá trang/route cũ (`about`, `articles`, `contact`, `faq`), điền hoặc xoá file module rỗng; rà bảo mật tổng; kiểm tra toàn bộ trên điện thoại | — |
+| 13 | Xoá trang/route cũ (`about`, `articles`, `faq`), điền hoặc xoá file module rỗng; rà bảo mật tổng; kiểm tra toàn bộ trên điện thoại | — |
 
 Sau đó: G3 (chủ quán tự dùng thử CMS), G5 (VPS, tên miền, SSL, sao lưu hằng ngày ra ngoài VPS, **khôi phục thử thành công trước khi mở web**), G6.
 

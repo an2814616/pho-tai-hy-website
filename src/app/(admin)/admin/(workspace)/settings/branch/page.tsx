@@ -40,8 +40,8 @@ export default async function BranchSettingsPage() {
       <div>
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-2xl font-bold text-stone-900">Thông tin quán &amp; giờ mở cửa</h1>
-          <Link href="/" target="_blank" className="text-sm font-medium text-red-700 hover:underline">
-            Xem website ↗
+          <Link href="/lien-he" target="_blank" className="text-sm font-medium text-red-700 hover:underline">
+            Xem trang Liên hệ ↗
           </Link>
         </div>
         <BranchForm action={saveBranch} initial={initial} />

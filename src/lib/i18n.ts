@@ -29,6 +29,13 @@ export const ui = {
     today: "Hôm nay",
     openNow: "Đang mở cửa",
     closedNow: "Đã đóng cửa",
+    contact: "Liên hệ",
+    contactIntro: "Gọi, nhắn Zalo hoặc chỉ đường tới quán.",
+    weeklyHours: "Giờ mở cửa trong tuần",
+    upcomingChanges: "Ngày nghỉ & đổi giờ sắp tới",
+    closedAllDay: "Nghỉ cả ngày",
+    zaloChat: "Nhắn Zalo",
+    callNow: "Gọi",
     allRightsReserved: "Bảo lưu mọi quyền.",
     notFoundTitle: "Không tìm thấy trang",
     notFoundBack: "Về trang chủ",
@@ -59,6 +66,13 @@ export const ui = {
     today: "Today",
     openNow: "Open now",
     closedNow: "Closed now",
+    contact: "Contact",
+    contactIntro: "Call, message us on Zalo or get directions.",
+    weeklyHours: "Weekly opening hours",
+    upcomingChanges: "Upcoming closures & changed hours",
+    closedAllDay: "Closed all day",
+    zaloChat: "Message on Zalo",
+    callNow: "Call",
     allRightsReserved: "All rights reserved.",
     notFoundTitle: "Page not found",
     notFoundBack: "Back to home",
@@ -96,6 +110,10 @@ export function menuPath(lang: Lang): string {
   return lang === "vi" ? "/thuc-don" : "/en/menu";
 }
 
+export function contactPath(lang: Lang): string {
+  return lang === "vi" ? "/lien-he" : "/en/contact";
+}
+
 export type NavItem = { href: string; label: string };
 
 /** Mục điều hướng chính (header + menu di động). Thêm trang mới vào đây khi trang đó xong. */
@@ -104,6 +122,7 @@ export function mainNavItems(lang: Lang): NavItem[] {
   return [
     { href: homePath[lang], label: t.home },
     { href: menuPath(lang), label: t.menu },
+    { href: contactPath(lang), label: t.contact },
   ];
 }
 
