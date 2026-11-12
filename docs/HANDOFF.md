@@ -1,0 +1,201 @@
+# Bàn giao dự án – Website & CMS Phở Tài Hy
+
+> Cập nhật: 12/11/2026 · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
+> Đọc theo thứ tự: mục 1 (quy tắc) → 3 (tiến độ) → 4 (kiến trúc) → 7 (việc tiếp theo).
+
+---
+
+## 1. Quy tắc bắt buộc (từ `CLAUDE.md`, người duyệt: anh Tài)
+
+1. **Trước mỗi việc: trình bày kế hoạch + danh sách file sẽ sửa, CHỜ anh Tài đồng ý rồi mới làm.**
+2. Không cài thêm thư viện, không đổi kiến trúc, không mở rộng phạm vi khi chưa hỏi.
+3. Mỗi lần một việc nhỏ; chạy `npm run lint` và `npm run build` trước khi báo xong.
+4. **Không đọc, in ra hay sửa file `.env`.** Không đưa bí mật vào code.
+5. Migration chỉ chạy trên database **local**. Không kết nối staging/production.
+6. **Không tự `git push`** (bị chặn trong `.claude/settings.json`; anh Tài tự push). Commit message tiếng Anh: `feat: ...`, `fix: ...`, `chore: ...`, `docs: ...`.
+7. Trả lời và viết tài liệu bằng tiếng Việt; code, tên biến, commit bằng tiếng Anh.
+8. Đối chiếu kế hoạch với thứ tự cổng G0–G6 trong file `Lộ trình triển khai Website & CMS Phở Tài Hy.md` trước khi làm.
+
+`.claude/settings.json` chặn: đọc `.env*`, `git push`, `npx prisma migrate reset`. Hỏi lại khi: `npm install`, `git commit`.
+
+### Công nghệ đã chốt (không tự ý đổi)
+
+| Thành phần | Phiên bản / ghi chú |
+|---|---|
+| Node | 24 LTS (`engines.node >=24`). Máy hiện tại đang chạy Node 26 – xem mục 5 |
+| Next.js | 16.4.x, App Router, thư mục `src/`, `cacheComponents: true`, `partialPrefetching: true` |
+| React | 19.3 |
+| TypeScript | strict |
+| Tailwind CSS | 4 (`@tailwindcss/postcss`, `postcss.config.mjs`) |
+| ESLint | 9 flat config, `eslint-config-next` (core-web-vitals + typescript) |
+| PostgreSQL | 17 (Docker) |
+| Prisma | **7** (`prisma`, `@prisma/client`, `@prisma/adapter-pg` ^7). **Không dùng Prisma 8.** Docs: https://www.prisma.io/docs/orm/v7 |
+| Xác thực | Better Auth 1.7.21 (đã cài, **chưa tích hợp**). Không dùng Auth.js/NextAuth |
+| Validation | Zod 4 cho mọi dữ liệu vào từ form/API |
+
+> ⚠️ `AGENTS.md`: Next 16 khác nhiều so với kiến thức cũ. Đọc tài liệu trong `node_modules/next/dist/docs/` trước khi viết code Next.
+
+---
+
+## 2. Phạm vi sản phẩm (G1 đã chốt – `docs/architecture/decisions/0001-g1-scope.md`)
+
+- **D1** 1 chi nhánh (bảng `Branch` vẫn giữ để mở rộng).
+- **D2** Một bảng giá chung; giá lưu `Int` VNĐ.
+- **D3** Song ngữ vi/en: tiếng Việt không tiền tố (`/thuc-don`), tiếng Anh dưới `/en` (`/en/menu`). Trường nội dung có cặp `xxxVi` / `xxxEn?`; thiếu bản en thì hiện bản vi.
+- **D4** Đặt bàn để **sau MVP** → MVP không thu thập dữ liệu cá nhân khách.
+- **D5** Ưu tiên di động (thanh Gọi · Zalo · Chỉ đường cố định dưới màn hình).
+- **D6** Nhập thực đơn tay trong CMS (không đồng bộ POS).
+- Đề xuất đã áp dụng: **P1** URL tiếng Việt. Còn chờ: **P2** ảnh lưu ổ đĩa VPS, **P3** nội dung bài viết dạng JSON/đoạn văn, **P4** bảng `Promotion` riêng.
+- Câu hỏi còn mở với chủ quán: Q1 ai cập nhật nội dung; Q2 tên miền/logo/ảnh; Q3 đồng bộ POS; Q4 ngân sách & ra mắt trước Tết (~6/2/2027).
+
+Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLIST}.md`, `docs/design/WIREFRAMES.md`, `docs/architecture/DATA_MODEL.md`. **SITEMAP.md là nguồn chuẩn cho URL và danh sách trang.**
+
+---
+
+## 3. Tiến độ hiện tại
+
+### 3.1 Theo cổng lộ trình
+
+| Cổng | Trạng thái |
+|---|---|
+| G0 – Môi trường | Phần code xong (PR #1–#5). Anh Tài còn tự làm: cài Node 24 LTS, `npm uninstall -g node`, chuyển repo vào Organization, bật 2FA/secret scanning, cài MCP Context7 + Playwright |
+| G1 – Phạm vi & thiết kế | Xong (PR #6). Câu hỏi Q1–Q4 chưa có trả lời |
+| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + trang thực đơn xong. Chưa có auth, CMS |
+| G3 – CMS chủ quán dùng được | Chưa bắt đầu |
+| G4 – Hoàn thiện nội dung, SEO | Chưa bắt đầu |
+| G5 – Triển khai (VPS, tên miền, sao lưu, khôi phục thử) | Chưa bắt đầu – cần ngân sách & quyết định chủ quán |
+| G6 – Ra mắt & vận hành | Chưa bắt đầu |
+
+### 3.2 Git
+
+| Nhánh | Commit | Trạng thái |
+|---|---|---|
+| `main` | `b5a52a2` | Đồng bộ với `origin/main` (PR #1–#6 đã merge) |
+| `feat/seed-sample-menu` | `69eaff7` feat: add sample menu seed data | **Chưa push** |
+| `feat/public-layout-menu` (tách từ nhánh seed) | `ce063f9` feat: add public layout with i18n header and mobile action bar · `50da48f` feat: add public menu pages reading from database | **Chưa push, nhánh đang đứng** |
+
+Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn làm xong hết rồi mới push (lo hạn mức GitHub miễn phí). Lưu ý: push không tốn tiền; chỉ GitHub Actions tính phút. Từ khi chuyển Private, mọi lượt CI đều kẹt `queued` (nghi do billing). Đề xuất (chưa duyệt): đổi `.github/workflows/ci.yml` sang `workflow_dispatch` để push không kích hoạt CI. Các nhánh cũ đã merge trên remote chưa xoá.
+
+### 3.3 Đã làm xong (đã kiểm tra lint + build + chạy thử)
+
+- **Khung**: Next 16, ESLint 9, Tailwind 4, CI GitHub Actions (`npm ci → lint → build`, Node 24, `DATABASE_URL` giả).
+- **Prisma 7**: `prisma.config.ts` (`defineConfig, env` từ `prisma/config`), generator `prisma-client` → `src/generated/prisma` (gitignore, sinh lại bằng `postinstall`). Migration `20261111185352_init_core_schema`.
+- **Model**: `User` (enum `Role` ADMIN/EDITOR, mặc định EDITOR), `Session`, `Account`, `Verification` (lõi Better Auth), `Branch`, `MenuCategory`, `MenuItem`. Bảng đặt tên snake_case số nhiều.
+- **Seed** `prisma/seed.ts` (`npm run db:seed`): chỉ chạy với DB local (từ chối `NODE_ENV=production` hoặc host không phải local), upsert nên chạy lại được. Dữ liệu mẫu đã được anh Tài duyệt:
+  - Danh mục **Phở** (`pho`): Phở Tái 45.000 ★, Phở Tái Gầu / Nạm / Gân / Viên / Bắp 55.000 (giá Phở Tái Viên là **giả định**).
+  - Danh mục **Súp tủy** (`sup-tuy`): Súp Tủy Tái Trứng Hàu 80.000 ★, Súp Tủy Trứng 40.000.
+  - Chi nhánh `main-branch`: địa chỉ "Đang cập nhật", SĐT `0900000000`, giờ "6:00 – 22:00 hằng ngày" (**dữ liệu tạm**).
+- **Layout song ngữ**: 3 root layout `(vi)`, `(en)`, `(admin)` + `global-not-found.tsx` (404 chung). Header (logo, link Thực đơn, nút VI | EN), thanh hành động di động (Gọi `tel:` · Zalo `zalo.me` · Chỉ đường Google Maps) đọc từ `Branch`.
+- **Trang thực đơn** `/thuc-don` + `/en/menu`: đọc DB lúc có request, tab danh mục dính đầu trang, giá định dạng vi/en, nhãn ★ Nổi bật, nhãn Hết món, khung ảnh tạm 4:3, 1 cột di động / 2 cột desktop, `alternates.languages` (hreflang).
+
+### 3.4 Còn là trang trống / file rỗng
+
+- Trang công khai cũ chưa đổi URL theo SITEMAP: `src/app/(vi)/{about,articles,contact,faq}/page.tsx` (cần thành `/gioi-thieu`, `/tin-tuc`, `/lien-he`, `/hoi-dap` + bản `/en/...`).
+- Trang chủ `/` còn nội dung tĩnh viết tay; `/en` là bản tạm.
+- CMS `src/app/(admin)/admin/...`: `login`, `(workspace)/{page,menu,content,media,settings,users}` đều là trang "Đang được xây dựng", **chưa có bảo vệ đăng nhập**.
+- File rỗng (0 byte): `src/modules/*/index.ts` (audit, auth, content, media, menu, opening-hours, publishing, restaurant, seo, users), `src/server/security/index.ts`. Thư mục `tests/{unit,integration,e2e}`, `scripts/` trống. Chưa có test runner (đã bỏ script jest).
+- `src/app/api/health/route.ts` trả JSON đơn giản.
+
+---
+
+## 4. Kiến trúc & quy ước code (đã áp dụng – giữ nguyên)
+
+```
+src/
+├── app/
+│   ├── (vi)/layout.tsx        root layout <html lang="vi"> → PublicShell
+│   ├── (vi)/page.tsx, thuc-don/page.tsx, ...
+│   ├── (en)/layout.tsx        root layout <html lang="en">
+│   ├── (en)/en/page.tsx, en/menu/page.tsx
+│   ├── (admin)/layout.tsx     root layout CMS (noindex)
+│   ├── (admin)/admin/...
+│   ├── global-not-found.tsx   404 chung (experimental.globalNotFound)
+│   └── api/health/route.ts
+├── components/public/         SiteHeader, LanguageSwitcher (client), MobileActionBar, PublicShell, MenuView
+├── lib/i18n.ts                Lang, ui (chuỗi giao diện vi/en), pick, formatPrice, homePath, menuPath, counterpartPath
+├── server/db/index.ts         Prisma client singleton (PrismaPg adapter, throw nếu thiếu DATABASE_URL)
+├── server/dal/                Data Access Layer: branch.ts (getMainBranch), menu.ts (getPublicMenu)
+└── generated/prisma/          (sinh tự động, không commit)
+```
+
+Quy ước:
+
+- **Đọc DB ở trang công khai**: hàm DAL gọi `await io()` (từ `next/cache`) trước khi truy vấn → đọc lúc request; component gọi DAL phải nằm trong `<Suspense>` (có fallback). Nhờ vậy `npm run build` **không cần DB thật**.
+- Chỉ `select` đúng cột cần dùng; trả kiểu `Public...` khai báo rõ trong DAL.
+- Chuỗi giao diện cố định thêm vào `ui.vi` và `ui.en` trong `src/lib/i18n.ts` (cả hai cùng key). Nội dung từ DB dùng `pick(vi, en, lang)`.
+- Thêm cặp URL vi ↔ en mới vào `ROUTE_PAIRS` (i18n.ts) để nút chuyển ngôn ngữ chạy đúng; trang con dùng chung slug (`/thuc-don/pho-tai` ↔ `/en/menu/pho-tai`).
+- Mỗi trang public khai báo `metadata` có `alternates.languages`.
+- Layout dùng kiểu toàn cục `LayoutProps<"/">` (Next 16 typed routes).
+- Mobile-first: body có `pb` chừa chỗ cho thanh hành động; header `sticky top-0 h-14`, phần dính bên dưới dùng `top-14`.
+- Màu chủ đạo: `red-700` (nhấn), `stone-*` (chữ/nền), `amber-*` (nhãn nổi bật).
+
+---
+
+## 5. Môi trường & cạm bẫy đã gặp
+
+| Vấn đề | Cách xử lý |
+|---|---|
+| Máy Windows có shim `node` hỏng ở `AppData\Roaming\npm\node` (gói `node` cài global) | Trong Git Bash: `export PATH="/c/Program Files/nodejs:$PATH"` trước mọi lệnh npm/npx. Node thực tế là v26.13.0 (chưa phải 24) |
+| Dịch vụ Windows `postgresql-x64-16` chiếm cổng 5432 | Docker PG17 (`photaihy_postgres`) map ra **5433**; `.env` và `.env.example` dùng 5433 |
+| Build cần `DATABASE_URL` (Prisma `env()` throw) | `DATABASE_URL="postgresql://dummy:dummy@localhost:5433/dummy" npm run build` |
+| npm 11 chặn install script của dependency (prisma engines, esbuild) | Schema engine vẫn có sẵn và chạy được; không cần xử lý thêm |
+| Đổi tên cả thư mục bị "Permission denied" (editor đang khoá) | Dùng `git mv` từng file |
+| Kiểm tra DB bằng script | `npx tsx --env-file=.env --tsconfig tsconfig.json <script.ts>` import `src/server/db/index.ts` (không in nội dung `.env`) |
+| Chạy thử | `npx next dev -p 3123` rồi `curl`; nhớ tắt server sau khi xong (máy ít RAM) |
+| `next dev` tự chèn block vào `AGENTS.md` | Bình thường, có thể commit kèm |
+
+Lệnh thường dùng: `docker compose up -d` · `npx prisma migrate dev --name <ten>` (local) · `npm run db:seed` · `npx prisma studio` · `npm run lint` · `npm run build`.
+
+---
+
+## 6. Mô hình dữ liệu – việc còn thiếu (xem `docs/architecture/DATA_MODEL.md`)
+
+- `MenuItem` thiếu `isActive` (ẩn/hiện món, khác `isAvailable` = hết món). Khi thêm, `getPublicMenu()` phải lọc `isActive: true`.
+- `MenuItem.imageUrl` → dự kiến đổi thành `imageId` liên kết `MediaAsset`.
+- Chưa có: `MediaAsset`, `SiteSetting`, `Post`, `Promotion` (P4), `SpecialHours` (ngày lễ/Tết), `AuditLog`. `Reservation` để sau MVP.
+
+---
+
+## 7. Việc cần làm để hoàn chỉnh MVP (đề xuất – **chưa được anh Tài duyệt**)
+
+Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế hoạch từng bước theo quy tắc 1 (trừ khi anh Tài cho phép làm liền mạch).
+
+| # | Việc | Phụ thuộc / quyết định |
+|---|---|---|
+| 1 | Trang chi tiết món `/thuc-don/[slug]` + `/en/menu/[slug]`; thêm `MenuItem.isActive` (migration local) | — |
+| 2 | Footer (địa chỉ, giờ mở cửa, link chính sách) + menu ☰ trên di động | — |
+| 3 | **Better Auth**: email/mật khẩu, vai trò ADMIN/EDITOR, tắt tự đăng ký, script tạo tài khoản chủ quán, bảo vệ `/admin/*` (kiểm tra session ở server/DAL, không chỉ dựa vào proxy), trang `/admin/login` | Đọc docs Better Auth 1.7 + Prisma adapter; cần `BETTER_AUTH_SECRET` trong `.env` (anh Tài tự thêm) |
+| 4 | CMS Thực đơn: CRUD danh mục & món, sắp xếp, ẩn/hiện, hết món, ô vi/en cạnh nhau; Server Actions + Zod + kiểm tra quyền | Bước 3 |
+| 5 | `AuditLog`: ghi ai sửa gì, lúc nào; trang `/admin/audit` (ADMIN) | Bước 3 |
+| 6 | Thư viện ảnh: tải lên, nén WebP, nhiều cỡ, lưu ổ đĩa (P2); gắn ảnh cho món | **Hỏi**: thêm `sharp` vào package.json (đã có trong node_modules qua Next) |
+| 7 | CMS Chi nhánh + giờ mở cửa + `SpecialHours`; trang `/lien-he` + `/en/contact` | — |
+| 8 | `SiteSetting` (tên, logo, Zalo, mạng xã hội, câu chuyện thương hiệu, SEO mặc định); trang `/gioi-thieu` + `/en/about` | — |
+| 9 | Bài viết & khuyến mãi (nháp/đăng, lịch đăng, ảnh bìa); `/tin-tuc`, `/tin-tuc/[slug]` + bản en | **Hỏi**: ô văn bản đơn giản hay trình soạn thảo (cần thư viện) |
+| 10 | Trang chủ đầy đủ (món nổi bật, khuyến mãi đang chạy, chi nhánh) vi/en | Bước 6–9 |
+| 11 | Quản lý người dùng (chỉ ADMIN): thêm, đổi vai trò, khoá | Bước 3 |
+| 12 | `/hoi-dap`, `/chinh-sach-quyen-rieng-tu` (+ en); SEO: `sitemap.xml`, `robots.txt` (chặn `/admin`, `/api`), JSON-LD `Restaurant` + `Menu`, ảnh OpenGraph | — |
+| 13 | Xoá trang/route cũ (`about`, `articles`, `contact`, `faq`), điền hoặc xoá file module rỗng; rà bảo mật tổng; kiểm tra toàn bộ trên điện thoại | — |
+
+Sau đó: G3 (chủ quán tự dùng thử CMS), G5 (VPS, tên miền, SSL, sao lưu hằng ngày ra ngoài VPS, **khôi phục thử thành công trước khi mở web**), G6.
+
+### Quyết định đang chờ anh Tài
+
+1. Cho phép làm liền mạch nhiều bước hay duyệt từng bước?
+2. Thêm `sharp` cho thư viện ảnh?
+3. Cách soạn bài viết (ô văn bản đơn giản / trình soạn thảo)?
+4. Đổi CI sang chạy tay (`workflow_dispatch`)?
+5. Q1–Q4 với chủ quán; dữ liệu thật: địa chỉ, SĐT, Zalo, link Google Maps, giờ mở cửa, giá Phở Tái Viên, mô tả món, ảnh.
+
+---
+
+## 8. Cách kiểm tra nhanh trạng thái khi nhận việc
+
+```bash
+export PATH="/c/Program Files/nodejs:$PATH"
+git status && git log --oneline -5          # phải ở feat/public-layout-menu, sạch
+docker compose up -d                         # Postgres 17 cổng 5433
+npx prisma migrate status                    # 1 migration, đã áp dụng
+npm run lint
+DATABASE_URL="postgresql://dummy:dummy@localhost:5433/dummy" npm run build
+npx next dev -p 3123                         # mở /thuc-don, /en/menu → 8 món, 2 danh mục, 2 ★
+```
