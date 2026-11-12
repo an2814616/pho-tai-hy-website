@@ -1,6 +1,6 @@
 # Bàn giao dự án – Website & CMS Phở Tài Hy
 
-> Cập nhật: 12/11/2026 (sau bước 12) · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
+> Cập nhật: 12/11/2026 (sau bước 13 – xong danh sách MVP ở mục 7) · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
 > Đọc theo thứ tự: mục 1 (quy tắc) → 3 (tiến độ) → 4 (kiến trúc) → 7 (việc tiếp theo).
 
 ---
@@ -239,7 +239,7 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 10 | ✅ Trang chủ đầy đủ (làm ở bước 8 + khối tin ở bước 9) | Xong |
 | 11 | ✅ Quản lý người dùng (thêm, đổi vai trò, khoá, đặt lại mật khẩu) + Tài khoản của tôi + trang Tổng quan | Xong. Chưa có: quên mật khẩu qua email, 2FA, xoá phiên hết hạn định kỳ |
 | 12 | ✅ `/hoi-dap`, `/chinh-sach-quyen-rieng-tu` (+ en); `sitemap.xml`, `robots.txt`, JSON-LD `Restaurant` + `Menu`, ảnh chia sẻ | Xong. Chờ: câu trả lời FAQ của chủ quán, rà pháp lý chính sách, `NEXT_PUBLIC_APP_URL` thật |
-| 13 | Xoá trang/route cũ (`faq`), điền hoặc xoá file module rỗng; rà bảo mật tổng; kiểm tra toàn bộ trên điện thoại | — |
+| 13 | ✅ Dọn file rỗng (`e2b3d46`), rà bảo mật + header (`85a517a`), kiểm tra giao diện điện thoại | Xong. Chụp ở bề rộng 500px (Chrome headless không nhỏ hơn được) – **cần thử trên điện thoại thật 360–390px**; CMS chưa chụp được ở chế độ đăng nhập |
 
 Sau đó: G3 (chủ quán tự dùng thử CMS), G5 (VPS, tên miền, SSL, sao lưu hằng ngày ra ngoài VPS, **khôi phục thử thành công trước khi mở web**), G6.
 
