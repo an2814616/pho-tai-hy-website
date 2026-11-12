@@ -14,9 +14,37 @@ export const MIN_PASSWORD_LENGTH = 12;
  * - Không cho tự đăng ký: tài khoản tạo ở CMS (/admin/users) hoặc `npm run admin:create`.
  * - Tài khoản bị khoá (`disabledAt`) không tạo được phiên.
  * - `role` không nhận từ client (`input: false`).
+ * - Chỉ mở qua HTTP các API mà website dùng: đăng nhập, đăng xuất, đọc phiên. Còn lại tắt bằng `disabledPaths`
+ *   (vd. /update-user cho tự đổi tên không qua nhật ký, /change-password vượt giới hạn nhập sai của trang Tài khoản).
+ *   Gọi phía server (`auth.api.*`) không bị ảnh hưởng.
  */
 export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
+  disabledPaths: [
+    "/sign-up/email",
+    "/sign-in/social",
+    "/update-user",
+    "/change-email",
+    "/change-password",
+    "/verify-password",
+    "/delete-user",
+    "/delete-user/callback",
+    "/request-password-reset",
+    "/reset-password",
+    "/send-verification-email",
+    "/verify-email",
+    "/link-social",
+    "/unlink-account",
+    "/list-accounts",
+    "/account-info",
+    "/get-access-token",
+    "/refresh-token",
+    "/update-session",
+    "/list-sessions",
+    "/revoke-session",
+    "/revoke-sessions",
+    "/revoke-other-sessions",
+  ],
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,
