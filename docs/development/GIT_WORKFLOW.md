@@ -33,7 +33,7 @@ Mọi tính năng dù lớn hay nhỏ đều phải tuân thủ nghiêm ngặt c
    gh pr create --fill
    ```
 8. **Kiểm duyệt & Gộp vào `main`**:
-   - Chờ CI kiểm tra xanh (Pass).
+   - Chạy CI bằng tay (GitHub → Actions → CI → Run workflow, chọn nhánh) và chờ xanh (Pass) – CI không tự chạy khi push / mở PR.
    - Review và gộp (Squash & Merge hoặc Rebase).
    - Xóa nhánh tính năng sau khi gộp.
 

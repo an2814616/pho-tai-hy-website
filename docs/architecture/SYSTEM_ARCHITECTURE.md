@@ -54,6 +54,6 @@ flowchart TD
 ## 3. Chiến lược kiểm thử & Vận hành
 
 1. **Local Dev**: Docker Compose chạy PostgreSQL 17 (`docker-compose.yml`), biến môi trường dev trong `.env.local` (không commit).
-2. **CI Pipeline**: Tự động chạy Lint, Type Check và Unit Test trên GitHub Actions trước khi cho phép gộp Pull Request.
+2. **CI Pipeline**: GitHub Actions chạy `npm ci` → Lint → Build (Build có kiểm tra kiểu TypeScript). Hiện **chỉ chạy tay** (`workflow_dispatch`) để tiết kiệm phút Actions của repo Private; chưa có Unit Test.
 3. **Backup & Recovery**: Sao lưu cơ sở dữ liệu định kỳ hằng ngày ra lưu trữ độc lập ngoài VPS; định kỳ kiểm tra khôi phục mẫu.
 

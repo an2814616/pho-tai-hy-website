@@ -74,11 +74,11 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 | `feat/seed-sample-menu` | `69eaff7` feat: add sample menu seed data | **Chưa push** |
 | `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · `a3eaffe` nhật ký · `f10fde6` thư viện ảnh · `54516a6` giờ mở cửa · `3664864` Liên hệ · `0ed507c` SiteSetting · `d178685` giao diện & landing · (+ commit bài viết) | **Chưa push, nhánh đang đứng** |
 
-Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn làm xong hết rồi mới push (lo hạn mức GitHub miễn phí). Lưu ý: push không tốn tiền; chỉ GitHub Actions tính phút. Từ khi chuyển Private, mọi lượt CI đều kẹt `queued` (nghi do billing). Đề xuất (chưa duyệt): đổi `.github/workflows/ci.yml` sang `workflow_dispatch` để push không kích hoạt CI. Các nhánh cũ đã merge trên remote chưa xoá.
+Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn làm xong hết rồi mới push (lo hạn mức GitHub miễn phí). Lưu ý: push không tốn tiền; chỉ GitHub Actions tính phút. Từ khi chuyển Private, mọi lượt CI đều kẹt `queued` (nghi do billing). **CI giờ chỉ chạy tay** (`workflow_dispatch`, anh Tài duyệt 13/11/2026): push / PR không kích hoạt CI; chạy ở GitHub → Actions → CI → Run workflow. Các nhánh cũ đã merge trên remote chưa xoá.
 
 ### 3.3 Đã làm xong (đã kiểm tra lint + build + chạy thử)
 
-- **Khung**: Next 16, ESLint 9, Tailwind 4, CI GitHub Actions (`npm ci → lint → build`, Node 24, `DATABASE_URL` giả).
+- **Khung**: Next 16, ESLint 9, Tailwind 4, CI GitHub Actions (`npm ci → lint → build`, Node 24, `DATABASE_URL` giả; **chỉ chạy tay**).
 - **Prisma 7**: `prisma.config.ts` (`defineConfig, env` từ `prisma/config`), generator `prisma-client` → `src/generated/prisma` (gitignore, sinh lại bằng `postinstall`). Migration `20261111185352_init_core_schema`.
 - **Model**: `User` (enum `Role` ADMIN/EDITOR, mặc định EDITOR), `Session`, `Account`, `Verification` (lõi Better Auth), `Branch`, `MenuCategory`, `MenuItem`. Bảng đặt tên snake_case số nhiều.
 - **Seed** `prisma/seed.ts` (`npm run db:seed`): chỉ chạy với DB local (từ chối `NODE_ENV=production` hoặc host không phải local), upsert nên chạy lại được. Dữ liệu mẫu đã được anh Tài duyệt:
@@ -248,7 +248,7 @@ Sau đó: G3 (chủ quán tự dùng thử CMS), G5 (VPS, tên miền, SSL, sao 
 1. Cho phép làm liền mạch nhiều bước hay duyệt từng bước?
 2. Thêm `sharp` cho thư viện ảnh?
 3. ~~Cách soạn bài viết~~ → (a) ô văn bản thuần (đã duyệt).
-4. Đổi CI sang chạy tay (`workflow_dispatch`)?
+4. ~~Đổi CI sang chạy tay~~ → đã đổi sang `workflow_dispatch`.
 5. Q1–Q4 với chủ quán; dữ liệu thật: địa chỉ, SĐT, Zalo, link Google Maps, giờ mở cửa, giá Phở Tái Viên, mô tả món, ảnh.
 
 ---
