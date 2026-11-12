@@ -1,0 +1,207 @@
+# Frontend & giao diện – Phở Tài Hy
+
+> Cập nhật: 13/11/2026 (sau khi làm lại trang chủ theo hướng **"Đậm chất quán"**).
+> Tài liệu mô tả giao diện **đang có trong code**. `WIREFRAMES.md` là phác thảo bố cục ban đầu (G1); chỗ nào khác nhau thì theo tài liệu này.
+> Trạng thái dữ liệu, quy ước DAL / Suspense: xem `docs/HANDOFF.md` mục 4.
+
+---
+
+## 1. Tinh thần thiết kế
+
+Website nhìn như **một quán phở có biển hiệu, tờ thực đơn in và tô phở thật**, không giống mẫu SaaS chung chung.
+
+| Nguyên tắc | Cụ thể |
+|---|---|
+| Vật liệu | Nền **giấy kem hơi sần**, chữ **mực nâu đen**, nhấn **đỏ sơn mài / đỏ biển hiệu**, điểm **đồng thau** rất ít |
+| Hình khối | Góc vuông nhẹ (`rounded-sm`), đường kẻ mảnh 1px, khung viền đôi kiểu thực đơn in |
+| Không dùng | Gradient, emoji, bóng đổ đậm, bo tròn lớn, số liệu tiếp thị viết cứng ("10.000 khách hài lòng"…) |
+| Hoạ tiết | Nét mảnh tự vẽ: **tô phở bốc khói, hoa hồi, nhánh húng quế**, đường phân cách hoa hồi; luôn mờ, chỉ để trang trí (`aria-hidden`) |
+| Nội dung | Mọi chữ / ảnh / giờ / địa chỉ lấy từ CMS. Thiếu dữ liệu thì **ẩn khối** hoặc dùng bản thay thế có chủ đích, không để chỗ trống xấu |
+| Ưu tiên | Di động trước (D5): Gọi · Zalo · Chỉ đường luôn trong tầm ngón cái |
+
+---
+
+## 2. Design token
+
+### 2.1 Màu (`src/app/globals.css`, `@theme inline` → dùng được như class Tailwind)
+
+| Token | Mã | Dùng cho |
+|---|---|---|
+| `paper` | `#f7f2ea` | Nền chính, chữ trên nền tối |
+| `paper-deep` | `#efe6d8` | Nền khối xen kẽ (Câu chuyện), khung ảnh chờ |
+| `ink` | `#1d1916` | Chữ chính; nền tối (Ghé quán, footer, lớp phủ ảnh) |
+| `ink-soft` | `#5a524b` | Chữ phụ, mô tả |
+| `line` | `#ddd2c2` | Đường kẻ, viền khung |
+| `brand` | `#8e1f16` | Đỏ biển hiệu: nút chính, giá, dải TodayBand, logo chữ |
+| `brand-dark` | `#6c160f` | Hover của nút đỏ |
+| `brass` | `#a47439` | Nhãn nhỏ (eyebrow), hoạ tiết, Ornament |
+
+Màu lẻ dùng trực tiếp (chưa thành token; chỉ trên nền tối/đỏ):
+
+| Mã | Ở đâu |
+|---|---|
+| `#e9c99b` | Đồng thau sáng: eyebrow hero, icon trên dải đỏ, nhãn "Hôm nay" trong bảng giờ |
+| `#9fd49a` | Chấm "Đang mở cửa" trên dải đỏ |
+| `#b9d8b0` | Chữ "Đang mở cửa" trên nền mực (Visit, footer) |
+| `#4f6b3a` | Nhánh húng quế (ở độ mờ 20%) |
+
+`::selection` = nền `brand`, chữ `paper`.
+
+### 2.2 Chữ (`src/app/fonts.ts`, `next/font/google`, tự host lúc build)
+
+| Biến | Font | Class | Dùng cho |
+|---|---|---|---|
+| `--font-body` | **Be Vietnam Pro** 400/500/600/700 | `font-sans` (mặc định) | Thân bài, nút, nhãn |
+| `--font-heading` | **Newsreader** 400/500/600 (+ italic) | `font-display` | Tiêu đề, tên món, logo chữ, đoạn dẫn câu chuyện |
+
+Cả hai có subset `vietnamese`. **Build cần mạng** lần đầu để tải font.
+
+Thang chữ hay dùng:
+
+| Vai trò | Class |
+|---|---|
+| H1 hero | `font-display text-[2.75rem] md:text-7xl font-medium leading-[1.04] tracking-tight` |
+| H1 trang con (`PageHeader`) / H2 khối | `font-display text-4xl md:text-5xl font-medium tracking-tight` |
+| Tên món | `font-display text-2xl font-medium` |
+| Eyebrow | `text-xs font-semibold uppercase tracking-[0.18em] text-brass` (hero: `tracking-[0.22em]`, màu `#e9c99b`) |
+| Đoạn dẫn | `text-lg leading-relaxed text-ink-soft` |
+| Số (giá, giờ) | luôn `tabular-nums` |
+
+### 2.3 Kết cấu nền (CSS thuần, không file ảnh)
+
+| Class | Biến CSS | Mô tả |
+|---|---|---|
+| `.paper-grain` | `--grain` | Nhiễu `feTurbulence` SVG nội tuyến, màu nâu độ mờ 9%: giấy hơi sần. Gắn trên `<body>` của **website công khai** (`PublicShell`) và khối Câu chuyện. **CMS không dùng** |
+| `.pattern-anise` | `--anise` | Hoa hồi lặp lại ô 72px, nét kem mờ 11%. Dùng trên nền `brand` (TodayBand, hero khi chưa có ảnh) |
+
+### 2.4 Bố cục
+
+- Khung nội dung: `mx-auto max-w-6xl px-4 md:px-6` (biến `container` trong `HomeView`).
+- Khoảng đệm khối: `py-16 md:py-24`.
+- Header dính `sticky top-0 h-16`; phần dính bên dưới (tab danh mục thực đơn) dùng `top-16`.
+- `body` chừa `pb-[calc(3.5rem+env(safe-area-inset-bottom))]` cho thanh hành động di động; `md:pb-0`.
+- Breakpoint: `sm` 640 · `md` 768 (đổi sang bố cục desktop) · `lg` 1024 (lưới 3 cột).
+
+---
+
+## 3. Icon & hoạ tiết (`src/components/public/icons.tsx`)
+
+Tự vẽ, không thư viện; màu theo `currentColor`; mặc định `aria-hidden` + `focusable="false"`.
+
+| Nhóm | Thành phần | Ghi chú |
+|---|---|---|
+| Icon 24×24, nét 1.5 | `PhoneIcon`, `ChatIcon` (Zalo), `PinIcon`, `ClockIcon`, `ArrowRightIcon`, `MenuIcon`, `CloseIcon` | Mặc định 20px |
+| Hoạ tiết 120×120, nét 1.25 | `BowlMotif` (tô phở + khói + đũa), `StarAniseMotif` (hoa hồi 8 cánh), `HerbMotif` (nhánh húng quế) | Đặt `absolute`, `pointer-events-none`, độ mờ 15–20%. Kích thước chỉnh bằng class `w-*` |
+| Phân cách 160×16 | `Ornament` | Nét – chấm – hoa hồi nhỏ – chấm – nét; màu `text-brass` |
+
+Quy tắc: hoạ tiết **không được đè lên chữ / link** (đặt ở mép, cho tràn ra ngoài khối bằng `overflow-hidden` của section).
+
+---
+
+## 4. Khung chung (`src/components/public/`)
+
+| Thành phần | Mô tả |
+|---|---|
+| `PublicShell` | `<html lang>` + font + `<body class="paper-grain bg-paper text-ink">` → Header · `<main>` · Footer (Suspense) · MobileActionBar (Suspense). Dùng cho root layout `(vi)` và `(en)` |
+| `SiteHeader` | Dính trên cùng, nền `paper/95` + blur, viền dưới `line`. Trái: logo chữ serif đỏ "Phở Tài Hy". Phải (desktop): menu chính (`mainNavItems()`), `VI / EN`, nút đỏ "Xem thực đơn". Di động: `VI / EN` + ☰ |
+| `MobileNav` (client) | Ngăn thả xuống dưới header, nền mờ `ink/40`; đóng bằng Esc, bấm nền, chọn link. Link chữ serif `text-xl` |
+| `LanguageSwitcher` (client) | `VI / EN`, chuyển sang **đúng trang tương ứng** (`counterpartPath`). Cần `<Suspense>` + `LanguageSwitcherFallback` |
+| `MobileActionBar` | Chỉ di động, cố định đáy: **Gọi** (`tel:`) · **Zalo** (`zalo.me`, dùng `zaloPhone` nếu có) · **Chỉ đường** (Google Maps). Icon đỏ trên nền giấy |
+| `SiteFooter` | Nền `ink`. 3 cột: tên quán + tagline + "Theo dõi quán" (MXH từ CMS) · địa chỉ / SĐT / giờ hôm nay + trạng thái · điều hướng. Dòng dưới: © + link Chính sách quyền riêng tư |
+| `PageHeader` | Đầu trang con: eyebrow + H1 serif + đoạn dẫn, kẻ `line` bên dưới |
+| `MenuImage` | Dùng cho ảnh món, ảnh bìa bài, ảnh câu chuyện. `<img srcset sizes>` tỉ lệ 4:3 (ghi đè bằng class, vd. `aspect-[4/5]!`), `priority` → tải ngay (ảnh WebP 400/800/1600 từ `/media`); chưa có ảnh → khung `paper-deep` chữ nghiêng |
+| `NotFoundContent` | "404" serif đỏ + 2 nút (Thực đơn / Trang chủ) |
+| `StructuredData` | JSON-LD (không hiển thị) |
+
+Mọi component đọc DB đều có **bản Fallback** cùng kích thước để trang không nhảy bố cục khi stream.
+
+---
+
+## 5. Trang chủ `/` · `/en` (`src/components/public/home/HomeView.tsx`)
+
+Thứ tự khối và nhịp nền: **ảnh tối → đỏ → kem → (kem, kẻ trên) → kem đậm → mực → footer mực**.
+
+### 5.1 Hero (`<section data-hero="image|brand">`)
+- **Có ảnh trang chủ** (CMS → Nội dung website): ảnh tràn viền `object-cover` (`sizes="100vw"`, `fetchPriority="high"`), phủ lớp mực **phẳng** `bg-ink/60` (`md:bg-ink/55`) để chữ kem đọc rõ. Không gradient.
+- **Chưa có ảnh**: nền `brand` + `pattern-anise` + `BowlMotif` lớn mờ ở góc phải.
+- Nội dung căn đáy (`min-h-[34rem] md:min-h-[38rem]`): eyebrow "PHỞ TÀI HY · TỪ NĂM {năm}" (không có năm → tagline) · H1 = tiêu đề trang chủ · đoạn mở đầu · nút **Xem thực đơn** (đỏ khi có ảnh, kem khi nền đỏ) + link gạch chân **Chỉ đường**.
+
+### 5.2 TodayBand – dải đỏ biển hiệu
+- Nền `brand` + `pattern-anise`. Hai mục `<dl>`: **Hôm nay** (giờ + chấm xanh/xám + Đang mở/Đã đóng cửa, theo giờ Asia/Ho_Chi_Minh, có xét ngày đặc biệt) và **Địa chỉ**.
+- Desktop thêm 2 nút viền kem: SĐT (`tel:`) và Zalo. Di động bỏ 2 nút này vì đã có thanh hành động đáy.
+
+### 5.3 Món nên thử (`SignatureDishes`)
+- Lấy tối đa 6 món ★ Nổi bật. Không có món nào → ẩn khối.
+- **≥ 3 món và món nào cũng có ảnh** → lưới ảnh 1/2/3 cột (ảnh 4:3, tên serif, giá đỏ, mô tả 2 dòng).
+- Ngược lại → **thực đơn in**: khung viền đôi (`border line` + `p-1.5` + `border line`), `Ornament` ở giữa phía trên, mỗi món: tên serif · đường chấm · giá; mô tả bên dưới; 2 cột trên desktop.
+- Hoạ tiết: hoa hồi (đồng thau 15%) tràn góc trên phải; nhánh húng (desktop) góc dưới trái.
+- Cả dòng món bấm được (`after:absolute after:inset-0`) → trang chi tiết món.
+
+### 5.4 Tin tức & khuyến mãi (`NewsHighlights`)
+- Chỉ hiện khi có bài: khuyến mãi đang chạy trước, rồi tin mới, tối đa 3 thẻ `PostCard` (khuyến mãi dùng `tone="offer"`: khung viền nền trắng mờ).
+
+### 5.5 Câu chuyện (`Story`)
+- Nền `paper-deep` + `paper-grain`, nhánh húng xoay 90° góc trên phải.
+- Có ảnh câu chuyện → ảnh 4:5 cột trái (5/12). Không có → vòng tròn kem viền đỏ nhạt chứa `BowlMotif` (chỉ desktop).
+- Eyebrow "GIỚI THIỆU · TỪ NĂM …", H2, **đoạn đầu** in serif cỡ lớn, đoạn thứ hai chữ thường, link "Đọc câu chuyện của quán".
+
+### 5.6 Ghé quán (`Visit`, `id="ghe-quan"`)
+- Nền `ink`. Trái: `Ornament`, eyebrow, **địa chỉ làm tiêu đề H2**, SĐT, nút **Chỉ đường** (nền kem) + **Gọi** + **Zalo** (viền).
+- Phải: bảng giờ Thứ hai → Chủ nhật, hôm nay in đậm + nhãn "HÔM NAY" (`aria-current="date"`), trạng thái mở/đóng, ghi chú giờ, tối đa 3 ngày nghỉ/đổi giờ sắp tới.
+
+### 5.7 Fallback
+`HomeViewFallback`: khối mực cao bằng hero + dải đỏ cao 6rem.
+
+---
+
+## 6. Các trang khác
+
+| Trang | Component | Điểm giao diện chính |
+|---|---|---|
+| `/thuc-don` · `/en/menu` | `MenuView` | Tab danh mục dính `top-16` (neo `#slug`). Danh mục có ảnh → thẻ ảnh 1/2 cột; danh mục chưa có ảnh nào → kiểu thực đơn in (tên · chấm · giá). Nhãn **★ Nổi bật** / **Hết món** (`MenuItemBadges`); món hết → mờ 60%, vẫn hiện |
+| `/thuc-don/[slug]` · `/en/menu/[slug]` | `MenuItemDetail` | Link "← Quay lại thực đơn", danh mục, tên, giá, nhãn, mô tả, ảnh lớn ưu tiên tải |
+| `/tin-tuc` · `/en/news` | `NewsView`, `PostCard` | Khuyến mãi còn hạn ở trên (thẻ `offer`), tin mới bên dưới; ảnh bìa dùng `MenuImage` (4:3 – `WIREFRAMES.md` ghi 16:9 nhưng chưa làm) |
+| `/tin-tuc/[slug]` · `/en/news/[slug]` | `PostDetail` | Nhãn, tiêu đề, ngày, ảnh bìa, nội dung văn bản thuần → các `<p>`; khuyến mãi hết hạn hiện "đã kết thúc" |
+| `/gioi-thieu` · `/en/about` | `AboutView` | Ảnh câu chuyện 4:5 dính `md:top-24` bên trái, nội dung bên phải |
+| `/lien-he` · `/en/contact` | `ContactView` | Nút Gọi / Zalo / Chỉ đường, trạng thái mở cửa, bảng giờ tuần, ngày đặc biệt. **Không nhúng bản đồ** |
+| `/hoi-dap` · `/en/faq` | `FaqView` | `<details>` (không cần JS), câu đầu mở sẵn |
+| `/chinh-sach-quyen-rieng-tu` · `/en/privacy-policy` | `PrivacyView` | Mục lục + các phần; khối liên hệ đọc từ CMS |
+| 404 | `NotFoundContent`, `global-not-found.tsx` | Xem mục 4 |
+
+Các trang con dùng `PageHeader` và nền giấy chung. **Chỉ trang chủ** dùng hero tràn viền, dải đỏ, hoạ tiết lớn.
+
+---
+
+## 7. CMS (`/admin`)
+
+Giao diện **công cụ làm việc**, cố ý tách khỏi website công khai: nền `stone-50`, header trắng, nhấn `red-700`, font Be Vietnam Pro, **không** có `paper-grain` / hoạ tiết. Form dùng `FormFields` (`TextField`…), ô vi/en đặt cạnh nhau. Trang đăng nhập vẫn kiểu cũ (có thể làm đẹp sau – chưa duyệt).
+
+---
+
+## 8. Truy cập (a11y) & hiệu năng
+
+- Hoạ tiết / icon: `aria-hidden`; icon đứng cạnh chữ nên không cần nhãn riêng.
+- Tương phản: chữ kem trên ảnh luôn có lớp mực ≥ 55%; chữ kem trên `brand` / `ink` đạt AA.
+- Vùng chạm ≥ 44px cho nút chính và thanh hành động; bảng giờ dùng `<th scope="row">`, hôm nay `aria-current="date"`.
+- Trạng thái mở/đóng **không chỉ dựa vào màu**: luôn có chữ "Đang mở cửa / Đã đóng cửa".
+- Ảnh: WebP nhiều cỡ + `srcset/sizes`, có `width/height` → không nhảy bố cục; chỉ ảnh hero có `fetchPriority="high"`.
+- Kết cấu nền là SVG nội tuyến vài trăm byte; không gọi font / bản đồ / script bên thứ ba khi khách xem.
+
+---
+
+## 9. Thêm / sửa giao diện – quy ước
+
+1. Màu mới → thêm token trong `@theme inline` (`globals.css`), không rải mã hex mới.
+2. Chuỗi cố định → `ui.vi` + `ui.en` (`src/lib/i18n.ts`), cùng key.
+3. Khối đọc DB → nằm trong `<Suspense>` với Fallback cùng kích thước.
+4. Hoạ tiết mới → thêm vào `icons.tsx` dùng `Motif`, nét mảnh, `currentColor`, đặt ở mép và không đè chữ.
+5. Kiểm tra bằng ảnh chụp Chrome headless: desktop `--window-size=1440,…` và di động `500,…` (Chrome headless không nhỏ hơn 500px – **cần thử trên điện thoại thật 360–390px**). Ảnh chụp cố định chiều cao có thể làm `main` giãn ra thành khoảng trống trước footer: đó là do ảnh chụp, không phải lỗi giao diện.
+6. Ảnh chụp tham khảo của lần làm lại 13/11/2026 (không commit): trang chủ desktop 1440px và di động 500px, có ảnh trang chủ thật.
+
+## 10. Còn mở
+
+- Logo ảnh (đang dùng chữ ký serif) – chờ chủ quán (Q2).
+- Ảnh món thật → khi ≥ 3 món nổi bật có ảnh, "Món nên thử" tự chuyển sang lưới ảnh.
+- Thử trên điện thoại thật 360–390px.
+- Làm đẹp trang đăng nhập CMS (đề xuất, chưa duyệt).
+- `establishedYear` đang là 2026 → hero hiện "Từ năm 2026"; cần chủ quán xác nhận năm thật.
