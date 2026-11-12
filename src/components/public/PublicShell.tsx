@@ -9,7 +9,7 @@ import { SiteHeader } from "./SiteHeader";
 export function PublicShell({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
     <html lang={lang} className={`${fontVariables} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-paper text-ink pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <body className="paper-grain flex min-h-full flex-col bg-paper text-ink pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <SiteHeader lang={lang} />
         <main className="flex-1">{children}</main>
         <Suspense fallback={<SiteFooterFallback />}>

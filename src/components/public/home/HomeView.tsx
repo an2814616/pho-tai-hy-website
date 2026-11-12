@@ -8,14 +8,12 @@ import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
 import { getHomePosts, type PublicPost } from "@/server/dal/posts";
 import { getSiteSetting, paragraphs, type PublicSiteSetting } from "@/server/dal/site";
-import { ArrowRightIcon, ChatIcon, ClockIcon, PhoneIcon, PinIcon } from "../icons";
+import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, PhoneIcon, PinIcon, StarAniseMotif } from "../icons";
 import { MenuImage } from "../MenuImage";
 import { PostCard } from "../news/PostCard";
 
 const container = "mx-auto max-w-6xl px-4 md:px-6";
 const eyebrow = "text-xs font-semibold uppercase tracking-[0.18em] text-brass";
-const primaryButton =
-  "inline-flex items-center gap-2 rounded-sm bg-brand px-6 py-3.5 font-medium text-paper transition-colors hover:bg-brand-dark";
 
 /** Nội dung mặc định khi chưa có SiteSetting (chưa seed). */
 const FALLBACK: Record<Lang, { title: string; text: string; storyTitle: string }> = {
@@ -40,6 +38,7 @@ export async function HomeView({ lang }: { lang: Lang }) {
   return (
     <>
       <Hero lang={lang} site={site} branch={branch} />
+      {branch && <TodayBand lang={lang} branch={branch} />}
       {items.length > 0 && <SignatureDishes lang={lang} items={items} />}
       {highlights.length > 0 && <NewsHighlights lang={lang} posts={highlights} />}
       {site && <Story lang={lang} site={site} />}
@@ -48,26 +47,45 @@ export async function HomeView({ lang }: { lang: Lang }) {
   );
 }
 
+/**
+ * Mở đầu tràn viền: ảnh trang chủ (CMS) phủ lớp mực phẳng để chữ kem đọc rõ.
+ * Chưa có ảnh → nền đỏ biển hiệu + hoạ tiết tô phở. Không dùng gradient.
+ */
 function Hero({ lang, site, branch }: { lang: Lang; site: PublicSiteSetting | null; branch: PublicBranch | null }) {
   const t = ui[lang];
   const title = site ? pick(site.heroTitleVi, site.heroTitleEn, lang) : FALLBACK[lang].title;
   const text = site ? pick(site.heroTextVi, site.heroTextEn, lang) : FALLBACK[lang].text;
-  const status = branch && todayStatus(branch.openingHours, branch.specialHours);
+  const image = site?.heroImage ?? null;
 
   return (
-    <section className="border-b border-line">
-      <div className={`${container} grid items-center gap-10 py-12 md:grid-cols-12 md:gap-12 md:py-20`}>
-        <div className="md:col-span-6">
-          <p className={`${eyebrow} mb-5`}>
+    <section
+      data-hero={image ? "image" : "brand"}
+      className={`relative isolate overflow-hidden text-paper ${image ? "bg-ink" : "pattern-anise bg-brand"}`}
+    >
+      {image ? (
+        <>
+          <HeroImage image={image} alt={title} lang={lang} />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink/60 md:bg-ink/55" />
+        </>
+      ) : (
+        <BowlMotif className="pointer-events-none absolute -right-10 bottom-0 -z-10 w-[22rem] text-paper/15 md:right-8 md:w-[30rem]" />
+      )}
+      <div className={`${container} flex min-h-[34rem] flex-col justify-end py-14 md:min-h-[38rem] md:py-20`}>
+        <div className="max-w-2xl">
+          <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#e9c99b]">
+            <span aria-hidden="true" className="h-px w-8 bg-[#e9c99b]/70" />
             {t.siteName}
             {site?.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ` · ${t.tagline}`}
           </p>
-          <h1 className="font-display text-[2.6rem] font-medium leading-[1.05] tracking-tight text-ink md:text-6xl">
-            {title}
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">{text}</p>
+          <h1 className="font-display text-[2.75rem] font-medium leading-[1.04] tracking-tight md:text-7xl">{title}</h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/85">{text}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Link href={menuPath(lang)} className={primaryButton}>
+            <Link
+              href={menuPath(lang)}
+              className={`inline-flex items-center gap-2 rounded-sm px-6 py-3.5 font-medium transition-colors ${
+                image ? "bg-brand text-paper hover:bg-brand-dark" : "bg-paper text-brand hover:bg-paper-deep"
+              }`}
+            >
               {t.viewMenu}
               <ArrowRightIcon width={18} height={18} />
             </Link>
@@ -76,45 +94,13 @@ function Hero({ lang, site, branch }: { lang: Lang; site: PublicSiteSetting | nu
                 href={directionsUrl(branch)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-medium text-ink underline decoration-line decoration-1 underline-offset-[6px] hover:decoration-ink"
+                className="inline-flex items-center gap-2 font-medium text-paper underline decoration-paper/40 decoration-1 underline-offset-[6px] hover:decoration-paper"
               >
                 <PinIcon width={18} height={18} />
                 {t.directions}
               </a>
             )}
           </div>
-
-          {branch && status && (
-            <dl className="mt-12 grid gap-6 border-t border-line pt-6 text-sm sm:grid-cols-2">
-              <div className="flex gap-3">
-                <ClockIcon className="mt-0.5 shrink-0 text-brand" />
-                <div>
-                  <dt className="text-ink-soft">{t.today}</dt>
-                  <dd className="font-medium text-ink">
-                    {describeInterval(status.today, lang)}{" "}
-                    <span className={status.isOpen ? "text-[#2f5a2a]" : "text-ink-soft"}>
-                      · {status.isOpen ? t.openNow : t.closedNow}
-                    </span>
-                  </dd>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <PinIcon className="mt-0.5 shrink-0 text-brand" />
-                <div>
-                  <dt className="text-ink-soft">{t.address}</dt>
-                  <dd className="font-medium text-ink">{branch.address}</dd>
-                </div>
-              </div>
-            </dl>
-          )}
-        </div>
-
-        <div className="md:col-span-6">
-          {site?.heroImage ? (
-            <HeroImage image={site.heroImage} alt={title} lang={lang} />
-          ) : (
-            <TodayCard lang={lang} branch={branch} />
-          )}
         </div>
       </div>
     </section>
@@ -127,47 +113,62 @@ function HeroImage({ image, alt, lang }: { image: MediaImage; alt: string; lang:
     <img
       src={mediaDefaultSrc(image)}
       srcSet={mediaSrcSet(image)}
-      sizes="(min-width: 768px) 50vw, 100vw"
+      sizes="100vw"
       alt={pick(image.altVi, image.altEn, lang) || alt}
       width={image.width}
       height={image.height}
       fetchPriority="high"
-      className="aspect-[4/5] w-full rounded-sm bg-paper-deep object-cover md:aspect-[5/6]"
+      className="absolute inset-0 -z-20 h-full w-full object-cover"
     />
   );
 }
 
-/** Khi chưa có ảnh trang chủ: tấm thẻ kiểu bảng hiệu in – giờ mở cửa hôm nay (dữ liệu thật). */
-function TodayCard({ lang, branch }: { lang: Lang; branch: PublicBranch | null }) {
+/** Dải đỏ biển hiệu ngay dưới phần mở đầu: giờ hôm nay + trạng thái · địa chỉ · gọi / Zalo. */
+function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   const t = ui[lang];
-  const status = branch && todayStatus(branch.openingHours, branch.specialHours);
+  const status = todayStatus(branch.openingHours, branch.specialHours);
+  const pill =
+    "inline-flex items-center gap-2 rounded-sm border border-paper/35 px-4 py-2 text-sm font-medium transition-colors hover:border-paper hover:bg-paper/10";
   return (
-    <div className="relative bg-brand p-3 text-paper">
-      <div className="flex min-h-80 flex-col justify-between gap-8 border border-paper/30 p-7 md:aspect-[5/6] md:p-10">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#e9c99b]">{t.openingHours}</p>
-          <p className="mt-3 font-display text-4xl italic md:text-5xl">{t.siteName}</p>
-        </div>
-        {status && (
-          <div>
-            <p className="text-sm uppercase tracking-[0.18em] text-paper/70">{t.today}</p>
-            <p className="mt-2 font-display text-5xl font-medium tabular-nums md:text-6xl">
-              {describeInterval(status.today, lang)}
-            </p>
-            <p className="mt-3 text-paper/80">{status.isOpen ? t.openNow : t.closedNow}</p>
+    <section aria-label={t.openingHours} className="pattern-anise bg-brand text-paper">
+      <div className={`${container} flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between md:gap-10`}>
+        <dl className="grid gap-4 text-sm sm:grid-cols-2 sm:gap-10">
+          <div className="flex gap-3">
+            <ClockIcon className="mt-0.5 shrink-0 text-[#e9c99b]" />
+            <div>
+              <dt className="text-xs uppercase tracking-[0.16em] text-paper/70">{t.today}</dt>
+              <dd className="mt-0.5 font-medium">
+                <span className="tabular-nums">{describeInterval(status.today, lang)}</span>
+                <span className="ml-2 inline-flex items-center gap-1.5 text-paper/85">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full ${status.isOpen ? "bg-[#9fd49a]" : "bg-paper/45"}`}
+                  />
+                  {status.isOpen ? t.openNow : t.closedNow}
+                </span>
+              </dd>
+            </div>
           </div>
-        )}
-        {branch && (
-          <a
-            href={`tel:${phoneDigits(branch.phone)}`}
-            className="inline-flex items-center gap-2 self-start border-b border-paper/40 pb-1 text-paper hover:border-paper"
-          >
-            <PhoneIcon width={18} height={18} />
+          <div className="flex gap-3">
+            <PinIcon className="mt-0.5 shrink-0 text-[#e9c99b]" />
+            <div>
+              <dt className="text-xs uppercase tracking-[0.16em] text-paper/70">{t.address}</dt>
+              <dd className="mt-0.5 font-medium">{branch.address}</dd>
+            </div>
+          </div>
+        </dl>
+        <div className="hidden shrink-0 gap-3 md:flex">
+          <a href={`tel:${phoneDigits(branch.phone)}`} className={pill}>
+            <PhoneIcon width={16} height={16} />
             {branch.phone}
           </a>
-        )}
+          <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={pill}>
+            <ChatIcon width={16} height={16} />
+            Zalo
+          </a>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -175,7 +176,10 @@ function SectionHeading({ id, kicker, title, action }: { id: string; kicker: str
   return (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-12">
       <div>
-        <p className={`${eyebrow} mb-3`}>{kicker}</p>
+        <p className={`${eyebrow} mb-3 flex items-center gap-3`}>
+          <span aria-hidden="true" className="h-px w-8 bg-brass/60" />
+          {kicker}
+        </p>
         <h2 id={id} className="font-display text-4xl font-medium tracking-tight text-ink md:text-5xl">
           {title}
         </h2>
@@ -199,7 +203,10 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
   );
 
   return (
-    <section className={`${container} py-16 md:py-24`} aria-labelledby="signature">
+    <section className="relative overflow-hidden" aria-labelledby="signature">
+      <StarAniseMotif className="pointer-events-none absolute -right-24 -top-20 w-60 text-brass/15 md:-right-20 md:-top-24 md:w-96" />
+      <HerbMotif className="pointer-events-none absolute -bottom-6 -left-10 hidden w-56 text-[#4f6b3a]/20 md:block" />
+      <div className={`${container} relative py-16 md:py-24`}>
       <SectionHeading id="signature" kicker={t.printedMenu} title={t.signatureDishes} action={action} />
       {withPhotos ? (
         <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -223,6 +230,11 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
           })}
         </ul>
       ) : (
+        <div className="border border-line bg-paper/70 p-1.5 shadow-[0_1px_0_rgba(29,25,22,0.04)]">
+        <div className="border border-line px-5 py-8 md:px-12 md:py-12">
+        <div className="mb-8 flex justify-center text-brass">
+          <Ornament />
+        </div>
         <ul className="grid gap-x-16 gap-y-8 md:grid-cols-2">
           {items.map((item) => {
             const name = pick(item.nameVi, item.nameEn, lang);
@@ -243,7 +255,10 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
             );
           })}
         </ul>
+        </div>
+        </div>
       )}
+      </div>
     </section>
   );
 }
@@ -281,14 +296,21 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
   const [lede, ...rest] = story;
 
   return (
-    <section className="bg-paper-deep" aria-labelledby="story-title">
-      <div className={`${container} grid items-center gap-10 py-16 md:grid-cols-12 md:gap-16 md:py-24`}>
-        {site.storyImage && (
+    <section className="paper-grain relative overflow-hidden bg-paper-deep" aria-labelledby="story-title">
+      <HerbMotif className="pointer-events-none absolute -right-8 -top-8 w-48 rotate-90 text-[#4f6b3a]/20 md:w-64" />
+      <div className={`${container} relative grid items-center gap-10 py-16 md:grid-cols-12 md:gap-16 md:py-24`}>
+        {site.storyImage ? (
           <div className="md:col-span-5">
             <MenuImage image={site.storyImage} fallbackAlt={title} lang={lang} sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[4/5]! rounded-sm" />
           </div>
+        ) : (
+          <div aria-hidden="true" className="hidden md:col-span-4 md:flex md:justify-center">
+            <div className="flex aspect-square w-72 items-center justify-center rounded-full border border-brand/25 bg-paper/60">
+              <BowlMotif className="w-48 text-brand" />
+            </div>
+          </div>
         )}
-        <div className={site.storyImage ? "md:col-span-7" : "md:col-span-8 md:col-start-3"}>
+        <div className={site.storyImage ? "md:col-span-7" : "md:col-span-8"}>
           <p className={`${eyebrow} mb-3`}>
             {t.about}
             {site.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ""}
@@ -323,6 +345,7 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
     <section id="ghe-quan" className="bg-ink text-paper" aria-labelledby="visit-title">
       <div className={`${container} grid gap-12 py-16 md:grid-cols-12 md:py-24`}>
         <div className="md:col-span-5">
+          <Ornament className="mb-6 text-brass" />
           <p className={`${eyebrow} mb-3`}>{t.visitUs}</p>
           <h2 id="visit-title" className="font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
             {branch.address}
@@ -410,16 +433,9 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
 /** Khung giữ chỗ: giữ bố cục phần mở đầu để trang không nhảy khi dữ liệu về. */
 export function HomeViewFallback() {
   return (
-    <div aria-hidden="true" className="border-b border-line">
-      <div className={`${container} grid gap-12 py-12 md:grid-cols-12 md:py-20`}>
-        <div className="space-y-5 md:col-span-6">
-          <div className="h-3 w-40 bg-line" />
-          <div className="h-14 w-full bg-paper-deep" />
-          <div className="h-14 w-3/4 bg-paper-deep" />
-          <div className="h-20 w-full bg-paper-deep/60" />
-        </div>
-        <div className="aspect-[4/5] bg-paper-deep md:col-span-6 md:aspect-[5/6]" />
-      </div>
+    <div aria-hidden="true">
+      <div className="min-h-[34rem] bg-ink/90 md:min-h-[38rem]" />
+      <div className="h-24 bg-brand" />
     </div>
   );
 }
