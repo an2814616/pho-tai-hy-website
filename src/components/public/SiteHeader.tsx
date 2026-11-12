@@ -1,27 +1,30 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { homePath, mainNavItems, ui, type Lang } from "@/lib/i18n";
+import { homePath, mainNavItems, menuPath, ui, type Lang } from "@/lib/i18n";
 import { LanguageSwitcher, LanguageSwitcherFallback } from "./LanguageSwitcher";
 import { MobileNav } from "./MobileNav";
 
+/** Header: chữ ký thương hiệu (serif) · điều hướng · VI|EN · nút Thực đơn (desktop). */
 export function SiteHeader({ lang }: { lang: Lang }) {
   const t = ui[lang];
   const navItems = mainNavItems(lang);
+  // Logo đã dẫn về trang chủ → desktop không cần mục "Trang chủ".
+  const desktopItems = navItems.filter((item) => item.href !== homePath[lang]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200 bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
-        <Link href={homePath[lang]} className="text-lg font-bold tracking-tight text-red-700">
-          {t.siteName}
+    <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
+        <Link href={homePath[lang]} className="group flex items-baseline gap-2" aria-label={t.siteName}>
+          <span className="font-display text-2xl font-medium tracking-tight text-brand">{t.siteName}</span>
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2 md:gap-6">
           <nav aria-label={t.mainNav} className="hidden md:block">
-            <ul className="flex items-center gap-1">
-              {navItems.map((item) => (
+            <ul className="flex items-center gap-7">
+              {desktopItems.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="rounded px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                    className="text-[0.95rem] text-ink-soft underline-offset-[6px] transition-colors hover:text-ink hover:underline"
                   >
                     {item.label}
                   </Link>
@@ -32,10 +35,13 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           <Suspense fallback={<LanguageSwitcherFallback lang={lang} />}>
             <LanguageSwitcher lang={lang} />
           </Suspense>
-          <MobileNav
-            items={navItems}
-            labels={{ open: t.openNav, close: t.closeNav, nav: t.mainNav }}
-          />
+          <Link
+            href={menuPath(lang)}
+            className="hidden rounded-sm bg-brand px-4 py-2 text-sm font-medium text-paper transition-colors hover:bg-brand-dark md:inline-block"
+          >
+            {t.viewMenu}
+          </Link>
+          <MobileNav items={navItems} labels={{ open: t.openNav, close: t.closeNav, nav: t.mainNav }} />
         </div>
       </div>
     </header>

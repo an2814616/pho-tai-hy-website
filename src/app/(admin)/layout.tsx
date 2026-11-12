@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fontVariables } from "../fonts";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -8,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function AdminRootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className="h-full antialiased">
-      <body className="min-h-full">{children}</body>
+    <html lang="vi" className={`${fontVariables} h-full antialiased`}>
+      <body className="min-h-full bg-stone-50">{children}</body>
     </html>
   );
 }

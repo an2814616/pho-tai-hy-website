@@ -16,7 +16,7 @@ export async function generateMetadata({
 
 export default function EnglishMenuItemPage({ params }: PageProps<"/en/menu/[slug]">) {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
       <BackToMenuLink lang="en" />
       <Suspense fallback={<MenuItemDetailFallback lang="en" />}>
         <MenuItemDetail params={params} lang="en" />

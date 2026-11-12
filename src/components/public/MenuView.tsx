@@ -9,21 +9,21 @@ export async function MenuView({ lang }: { lang: Lang }) {
   const categories = await getPublicMenu();
 
   if (categories.length === 0) {
-    return <p className="py-12 text-center text-stone-500">{t.emptyMenu}</p>;
+    return <p className="py-12 text-center text-ink-soft">{t.emptyMenu}</p>;
   }
 
   return (
     <>
       <nav
         aria-label={t.menuCategories}
-        className="sticky top-14 z-20 -mx-4 mb-6 border-b border-stone-200 bg-background/95 px-4 backdrop-blur"
+        className="sticky top-16 z-20 -mx-4 mb-6 border-b border-line bg-paper/95 px-4 backdrop-blur"
       >
         <ul className="flex gap-2 overflow-x-auto py-2">
           {categories.map((category) => (
             <li key={category.id} className="shrink-0">
               <a
                 href={`#${category.slug}`}
-                className="block rounded-full bg-stone-100 px-4 py-2 text-sm font-medium text-stone-800 hover:bg-stone-200"
+                className="block rounded-sm border border-line px-4 py-2 text-sm font-medium text-ink-soft hover:border-ink hover:text-ink"
               >
                 {pick(category.nameVi, category.nameEn, lang)}
               </a>
@@ -33,15 +33,24 @@ export async function MenuView({ lang }: { lang: Lang }) {
       </nav>
 
       {categories.map((category) => (
-        <section key={category.id} id={category.slug} className="mb-10 scroll-mt-32">
-          <h2 className="mb-4 text-2xl font-bold text-stone-900">
+        <section key={category.id} id={category.slug} className="mb-10 scroll-mt-36">
+          <h2 className="mb-5 border-b border-line pb-3 font-display text-3xl font-medium text-ink">
             {pick(category.nameVi, category.nameEn, lang)}
           </h2>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {category.items.map((item) => (
-              <MenuItemCard key={item.id} item={item} lang={lang} />
-            ))}
-          </ul>
+          {category.items.some((item) => item.image) ? (
+            <ul className="grid gap-4 md:grid-cols-2">
+              {category.items.map((item) => (
+                <MenuItemCard key={item.id} item={item} lang={lang} />
+              ))}
+            </ul>
+          ) : (
+            // Cả danh mục chưa có ảnh → trình bày như thực đơn in (tên · đường chấm · giá).
+            <ul className="grid gap-x-16 gap-y-7 md:grid-cols-2">
+              {category.items.map((item) => (
+                <MenuItemRow key={item.id} item={item} lang={lang} />
+              ))}
+            </ul>
+          )}
         </section>
       ))}
     </>
@@ -54,31 +63,56 @@ function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
 
   return (
     <li
-      className={`relative overflow-hidden rounded-xl border border-stone-200 bg-white hover:border-stone-300 hover:shadow-sm ${
+      className={`relative overflow-hidden rounded-sm border border-line bg-white/70 transition-colors hover:border-ink/40 ${
         item.isAvailable ? "" : "opacity-60"
       }`}
     >
-      <MenuImage
-        image={item.image}
-        fallbackAlt={name}
-        lang={lang}
-        sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
-      />
+      {item.image && (
+        <MenuImage
+          image={item.image}
+          fallbackAlt={name}
+          lang={lang}
+          sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
+        />
+      )}
       <div className="p-4">
         <div className="mb-1 flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold text-stone-900">
+          <h3 className="font-display text-xl font-medium text-ink">
             {/* Link phủ cả thẻ (after:inset-0) để bấm chỗ nào cũng mở chi tiết. */}
             <Link href={menuItemPath(lang, item.slug)} className="after:absolute after:inset-0">
               {name}
             </Link>
           </h3>
-          <p className="shrink-0 font-semibold text-red-700">{formatPrice(item.price, lang)}</p>
+          <p className="shrink-0 font-semibold tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
         </div>
         <MenuItemBadges item={item} lang={lang} className="mb-2" />
         {description && (
-          <p className="line-clamp-3 text-sm leading-relaxed text-stone-600">{description}</p>
+          <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{description}</p>
         )}
       </div>
+    </li>
+  );
+}
+
+function MenuItemRow({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
+  const name = pick(item.nameVi, item.nameEn, lang);
+  const description = pick(item.descriptionVi, item.descriptionEn, lang);
+  return (
+    <li className={`relative ${item.isAvailable ? "" : "opacity-60"}`}>
+      <div className="flex items-baseline gap-3">
+        <h3 className="font-display text-xl font-medium text-ink md:text-2xl">
+          <Link
+            href={menuItemPath(lang, item.slug)}
+            className="after:absolute after:inset-0 hover:underline hover:underline-offset-4"
+          >
+            {name}
+          </Link>
+        </h3>
+        <span aria-hidden="true" className="mb-1.5 min-w-6 flex-1 border-b border-dotted border-ink/30" />
+        <p className="shrink-0 tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
+      </div>
+      <MenuItemBadges item={item} lang={lang} className="mt-2" />
+      {description && <p className="mt-1.5 text-ink-soft">{description}</p>}
     </li>
   );
 }
@@ -99,13 +133,13 @@ export function MenuItemBadges({
   return (
     <div className={`flex gap-2 ${className}`}>
       {item.isFeatured && (
-        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+        <span className="rounded-sm bg-brass/15 px-2 py-0.5 text-xs font-semibold text-[#7a5326]">
           <span aria-hidden="true">★ </span>
           {t.featured}
         </span>
       )}
       {!item.isAvailable && (
-        <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-semibold text-stone-700">
+        <span className="rounded-sm bg-ink/10 px-2 py-0.5 text-xs font-semibold text-ink-soft">
           {t.soldOut}
         </span>
       )}
@@ -116,7 +150,7 @@ export function MenuItemBadges({
 /** Khung chờ khi đang đọc thực đơn. */
 export function MenuViewFallback({ lang }: { lang: Lang }) {
   return (
-    <p role="status" className="py-12 text-center text-stone-500">
+    <p role="status" className="py-12 text-center text-ink-soft">
       {ui[lang].loading}
     </p>
   );

@@ -60,7 +60,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|
 | G0 – Môi trường | Phần code xong (PR #1–#5). Anh Tài còn tự làm: cài Node 24 LTS, `npm uninstall -g node`, chuyển repo vào Organization, bật 2FA/secret scanning, cài MCP Context7 + Playwright |
 | G1 – Phạm vi & thiết kế | Xong (PR #6). Câu hỏi Q1–Q4 chưa có trả lời |
-| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** + **Nhật ký thay đổi** + **Thư viện ảnh** + **Cấu hình chi nhánh & giờ mở cửa** xong |
+| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** + **Nhật ký thay đổi** + **Thư viện ảnh** + **Cấu hình chi nhánh & giờ mở cửa** + **Liên hệ** + **Nội dung website / Giới thiệu / landing page** xong |
 | G3 – CMS chủ quán dùng được | Chưa bắt đầu |
 | G4 – Hoàn thiện nội dung, SEO | Chưa bắt đầu |
 | G5 – Triển khai (VPS, tên miền, sao lưu, khôi phục thử) | Chưa bắt đầu – cần ngân sách & quyết định chủ quán |
@@ -72,7 +72,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|---|
 | `main` | `b5a52a2` | Đồng bộ với `origin/main` (PR #1–#6 đã merge) |
 | `feat/seed-sample-menu` | `69eaff7` feat: add sample menu seed data | **Chưa push** |
-| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · `a3eaffe` nhật ký · `f10fde6` thư viện ảnh · `54516a6` giờ mở cửa · (+ commit trang Liên hệ) | **Chưa push, nhánh đang đứng** |
+| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · `a3eaffe` nhật ký · `f10fde6` thư viện ảnh · `54516a6` giờ mở cửa · `3664864` Liên hệ · `0ed507c` SiteSetting · (+ commit giao diện & landing) | **Chưa push, nhánh đang đứng** |
 
 Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn làm xong hết rồi mới push (lo hạn mức GitHub miễn phí). Lưu ý: push không tốn tiền; chỉ GitHub Actions tính phút. Từ khi chuyển Private, mọi lượt CI đều kẹt `queued` (nghi do billing). Đề xuất (chưa duyệt): đổi `.github/workflows/ci.yml` sang `workflow_dispatch` để push không kích hoạt CI. Các nhánh cũ đã merge trên remote chưa xoá.
 
@@ -104,10 +104,12 @@ Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn l�
 
 - **Trang Liên hệ (bước 7b)** `/lien-he` + `/en/contact` (`ContactView` trong Suspense): địa chỉ, SĐT, nút Gọi · Nhắn Zalo · Chỉ đường (**không nhúng bản đồ**), nhãn Đang mở/Đã đóng cửa theo giờ VN, dòng "Hôm nay" (có ghi chú ngày đặc biệt), bảng giờ tuần Thứ hai → Chủ nhật với hôm nay tô đậm (`aria-current="date"`), ghi chú giờ, danh sách ngày nghỉ/đổi giờ sắp tới; hreflang vi ↔ en. Menu chính thêm mục Liên hệ; route cũ `/contact` đã xoá (404); nút trên trang chủ trỏ `/lien-he`. Đã thử 24/24 + chạy lại 7a 42/42.
 
+- **Nội dung website (bước 8a)** (`SiteSetting` 1 dòng `id = "site"`, migration `20261112105454_add_site_settings`): tiêu đề/đoạn mở đầu/ảnh trang chủ, tiêu đề + nội dung câu chuyện (văn bản thuần, cách đoạn bằng dòng trống) + ảnh, năm thành lập (tuỳ chọn, 1900–năm nay), Facebook/Instagram/TikTok (chỉ `https` + đúng tên miền), mô tả SEO vi/en (≤ 160). CMS `/admin/settings/site` (**chỉ ADMIN**), ô chọn ảnh dùng lại `ImagePicker` (prop `name`). Ảnh đang dùng trên website **không xoá được** (thư viện hiện "dùng trên website"). Nhật ký `entityType: "SiteSetting"`. Seed tạo nội dung mẫu **chỉ khi chưa có** (không ghi đè nội dung chủ quán đã sửa) – **dữ liệu tạm, chủ quán cần duyệt câu chữ**.
+- **Giao diện công khai + landing page (bước 8b)**: font `Be Vietnam Pro` (chữ) + `Newsreader` (tiêu đề serif) qua `next/font/google` (tự host lúc build – **build cần mạng** để tải font lần đầu), khai báo ở `src/app/fonts.ts`. Bảng màu token Tailwind trong `globals.css`: `paper`, `paper-deep`, `ink`, `ink-soft`, `line`, `brand` (#8e1f16), `brand-dark`, `brass`; class `font-display`. Nguyên tắc: góc vuông nhẹ (`rounded-sm`), đường kẻ mảnh, không gradient/emoji/số liệu tiếp thị viết cứng, icon SVG nét mảnh tự vẽ (`components/public/icons.tsx`). Header mới (chữ ký serif, nút "Xem thực đơn"), menu ☰ icon SVG, footer nền mực (mạng xã hội, giờ hôm nay), thanh dưới di động icon SVG. **Trang chủ** `/` + `/en` (`components/public/home/HomeView.tsx`): mở đầu (tiêu đề, đoạn dẫn, nút Thực đơn/Chỉ đường, giờ hôm nay + địa chỉ; ảnh trang chủ hoặc thẻ đỏ "giờ mở cửa hôm nay" khi chưa có ảnh) · Món nên thử (món ★; ≥ 3 món đều có ảnh → lưới ảnh, không thì kiểu thực đơn in có đường chấm) · Câu chuyện · Ghé quán (nền mực, bảng giờ tuần, ngày nghỉ sắp tới). **Trang Giới thiệu** `/gioi-thieu` + `/en/about`. Trang Thực đơn: danh mục chưa có ảnh nào → kiểu thực đơn in thay vì khung "Chưa có ảnh". `PageHeader` dùng chung cho trang con. Route cũ `/about` đã xoá. Đã kiểm tra bằng ảnh chụp Chrome headless (desktop 1440 + di động 500px) và test 25/25.
+
 ### 3.4 Còn là trang trống / file rỗng
 
-- Trang công khai cũ chưa đổi URL theo SITEMAP: `src/app/(vi)/{about,articles,faq}/page.tsx` (cần thành `/gioi-thieu`, `/tin-tuc`, `/hoi-dap` + bản `/en/...`).
-- Trang chủ `/` còn nội dung tĩnh viết tay; `/en` là bản tạm.
+- Trang công khai cũ chưa đổi URL theo SITEMAP: `src/app/(vi)/{articles,faq}/page.tsx` (cần thành `/tin-tuc`, `/hoi-dap` + bản `/en/...`).
 - Footer chưa có link Chính sách quyền riêng tư (trang chưa làm – bước 12).
 - CMS `src/app/(admin)/admin/(workspace)/{page,content,settings,users}` vẫn là trang "Đang được xây dựng" (đã có bảo vệ đăng nhập).
 - File rỗng (0 byte): `src/modules/*/index.ts` (audit, auth, content, media, menu, opening-hours, publishing, restaurant, seo, users), `src/server/security/index.ts`. Thư mục `tests/{unit,integration,e2e}`, `scripts/` trống. Chưa có test runner (đã bỏ script jest).
@@ -209,7 +211,8 @@ Lệnh thường dùng: `docker compose up -d` · `npx prisma migrate dev --name
 - ~~`MenuItem` thiếu `isActive`~~ → đã thêm (bước 1).
 - ~~`MenuItem.imageUrl` → `imageId`~~ → đã làm (bước 6).
 - ~~`SpecialHours`, giờ mở cửa có cấu trúc~~ → đã làm (bước 7a).
-- Chưa có: `SiteSetting`, `Post`, `Promotion` (P4). (`AuditLog` đã có – bước 5.) `Reservation` để sau MVP.
+- ~~`SiteSetting`~~ → đã làm (bước 8a).
+- Chưa có: `Post`, `Promotion` (P4). (`AuditLog` đã có – bước 5.) `Reservation` để sau MVP.
 
 ---
 
@@ -226,12 +229,12 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 5 | ✅ Nhật ký thay đổi + `/admin/audit` | Xong |
 | 6 | ✅ Thư viện ảnh + ảnh món (`sharp` 0.35 đã được duyệt và cài) | Xong. Chưa có: HEIC, tải nhiều ảnh một lần, ảnh bìa bài viết (bước 9 dùng lại) |
 | 7 | ✅ CMS Chi nhánh + giờ mở cửa + `SpecialHours` (`54516a6`); trang `/lien-he` + `/en/contact` | Xong. Chỉ nút Chỉ đường, không nhúng bản đồ |
-| 8 | `SiteSetting` (tên, logo, Zalo, mạng xã hội, câu chuyện thương hiệu, SEO mặc định); trang `/gioi-thieu` + `/en/about` | — |
+| 8 | ✅ `SiteSetting` + `/gioi-thieu` + `/en/about` (`0ed507c`) + **giao diện mới & landing page** (làm sớm phần lớn bước 10) | Xong. Chưa có: logo ảnh (đang dùng chữ ký serif), ảnh OpenGraph |
 | 9 | Bài viết & khuyến mãi (nháp/đăng, lịch đăng, ảnh bìa); `/tin-tuc`, `/tin-tuc/[slug]` + bản en | **Hỏi**: ô văn bản đơn giản hay trình soạn thảo (cần thư viện) |
-| 10 | Trang chủ đầy đủ (món nổi bật, khuyến mãi đang chạy, chi nhánh) vi/en | Bước 6–9 |
+| 10 | Trang chủ: thêm khối khuyến mãi / bài viết mới khi bước 9 xong (phần còn lại đã làm ở bước 8) | Bước 9 |
 | 11 | Quản lý người dùng (chỉ ADMIN): thêm, đổi vai trò, khoá | Bước 3 |
 | 12 | `/hoi-dap`, `/chinh-sach-quyen-rieng-tu` (+ en); SEO: `sitemap.xml`, `robots.txt` (chặn `/admin`, `/api`), JSON-LD `Restaurant` + `Menu`, ảnh OpenGraph | — |
-| 13 | Xoá trang/route cũ (`about`, `articles`, `faq`), điền hoặc xoá file module rỗng; rà bảo mật tổng; kiểm tra toàn bộ trên điện thoại | — |
+| 13 | Xoá trang/route cũ (`articles`, `faq`), điền hoặc xoá file module rỗng; rà bảo mật tổng; kiểm tra toàn bộ trên điện thoại | — |
 
 Sau đó: G3 (chủ quán tự dùng thử CMS), G5 (VPS, tên miền, SSL, sao lưu hằng ngày ra ngoài VPS, **khôi phục thử thành công trước khi mở web**), G6.
 

@@ -18,14 +18,14 @@ export function LanguageSwitcherFallback({ lang }: { lang: Lang }) {
 
 function LanguageLinks({ lang, pathname }: { lang: Lang; pathname: string }) {
   return (
-    <nav aria-label={ui[lang].switchLanguage} className="flex items-center text-sm font-semibold">
+    <nav aria-label={ui[lang].switchLanguage} className="flex items-center text-xs font-semibold tracking-wider">
       {(["vi", "en"] as const).map((target, index) => {
         const isCurrent = target === lang;
         return (
           <span key={target} className="flex items-center">
-            {index > 0 && <span className="px-1 text-stone-300" aria-hidden="true">|</span>}
+            {index > 0 && <span className="text-line" aria-hidden="true">/</span>}
             {isCurrent ? (
-              <span aria-current="true" className="rounded px-2 py-2 text-red-700">
+              <span aria-current="true" className="px-1.5 py-2 text-ink">
                 {target.toUpperCase()}
               </span>
             ) : (
@@ -34,7 +34,7 @@ function LanguageLinks({ lang, pathname }: { lang: Lang; pathname: string }) {
                 href={counterpartPath(pathname, target)}
                 hrefLang={target}
                 lang={target}
-                className="rounded px-2 py-2 text-stone-500 hover:text-stone-900"
+                className="px-1.5 py-2 text-ink-soft/70 hover:text-ink"
               >
                 {target.toUpperCase()}
               </a>

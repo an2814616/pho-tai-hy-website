@@ -23,7 +23,7 @@ export function MenuImage({
   if (!image) {
     return (
       <div
-        className={`flex aspect-[4/3] items-center justify-center bg-stone-100 text-sm text-stone-400 ${className}`}
+        className={`flex aspect-[4/3] items-center justify-center bg-paper-deep font-display text-lg italic text-ink-soft/60 ${className}`}
       >
         {ui[lang].noImage}
       </div>
@@ -42,7 +42,7 @@ export function MenuImage({
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
-      className={`aspect-[4/3] w-full bg-stone-100 object-cover ${className}`}
+      className={`aspect-[4/3] w-full bg-paper-deep object-cover ${className}`}
     />
   );
 }

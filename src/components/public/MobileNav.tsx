@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { NavItem } from "@/lib/i18n";
+import { CloseIcon, MenuIcon } from "./icons";
 
 type Labels = { open: string; close: string; nav: string };
 
@@ -33,9 +34,9 @@ export function MobileNav({ items, labels }: { items: NavItem[]; labels: Labels 
         aria-controls={panelId}
         aria-label={open ? labels.close : labels.open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-10 w-10 items-center justify-center rounded text-2xl leading-none text-stone-800 hover:bg-stone-100"
+        className="flex h-10 w-10 items-center justify-center rounded-sm text-ink hover:bg-paper-deep"
       >
-        <span aria-hidden="true">{open ? "✕" : "☰"}</span>
+        {open ? <CloseIcon width={22} height={22} /> : <MenuIcon width={22} height={22} />}
       </button>
 
       {open && (
@@ -43,20 +44,20 @@ export function MobileNav({ items, labels }: { items: NavItem[]; labels: Labels 
           <div
             aria-hidden="true"
             onClick={() => setOpen(false)}
-            className="fixed inset-x-0 bottom-0 top-14 z-30 bg-stone-900/30"
+            className="fixed inset-x-0 bottom-0 top-16 z-30 bg-ink/40"
           />
           <nav
             id={panelId}
             aria-label={labels.nav}
-            className="fixed inset-x-0 top-14 z-40 border-b border-stone-200 bg-white shadow-lg"
+            className="fixed inset-x-0 top-16 z-40 border-b border-line bg-paper shadow-lg"
           >
-            <ul className="mx-auto max-w-5xl px-2 py-2">
+            <ul className="mx-auto max-w-6xl divide-y divide-line px-4 py-2">
               {items.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className="block rounded px-3 py-3 text-base font-medium text-stone-800 hover:bg-stone-100"
+                    className="block py-3.5 font-display text-xl text-ink"
                   >
                     {item.label}
                   </Link>

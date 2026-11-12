@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MenuView, MenuViewFallback } from "@/components/public/MenuView";
+import { PageHeader } from "@/components/public/PageHeader";
 import { ui } from "@/lib/i18n";
 
 export const metadata: Metadata = {
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function EnglishMenuPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-6 text-3xl font-bold tracking-tight text-stone-900">{ui.en.menu}</h1>
+    <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
+      <PageHeader eyebrow={ui.en.siteName} title={ui.en.menu} />
       <Suspense fallback={<MenuViewFallback lang="en" />}>
         <MenuView lang="en" />
       </Suspense>

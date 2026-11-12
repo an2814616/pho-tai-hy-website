@@ -29,6 +29,9 @@ export default async function SiteSettingsPage() {
           <Link href="/" target="_blank" className="text-red-700 hover:underline">
             Xem trang chủ ↗
           </Link>
+          <Link href="/gioi-thieu" target="_blank" className="text-red-700 hover:underline">
+            Xem trang Giới thiệu ↗
+          </Link>
         </div>
       </div>
       <SiteSettingForm action={saveSiteSetting} initial={initial} images={images} />

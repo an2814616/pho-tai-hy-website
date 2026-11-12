@@ -36,6 +36,15 @@ export const ui = {
     closedAllDay: "Nghỉ cả ngày",
     zaloChat: "Nhắn Zalo",
     callNow: "Gọi",
+    about: "Giới thiệu",
+    since: "Từ năm",
+    signatureDishes: "Món nên thử",
+    viewFullMenu: "Xem toàn bộ thực đơn",
+    readOurStory: "Đọc câu chuyện của quán",
+    visitUs: "Ghé quán",
+    followUs: "Theo dõi quán",
+    printedMenu: "Thực đơn",
+    status: "Tình trạng",
     allRightsReserved: "Bảo lưu mọi quyền.",
     notFoundTitle: "Không tìm thấy trang",
     notFoundBack: "Về trang chủ",
@@ -73,6 +82,15 @@ export const ui = {
     closedAllDay: "Closed all day",
     zaloChat: "Message on Zalo",
     callNow: "Call",
+    about: "About",
+    since: "Since",
+    signatureDishes: "Signature dishes",
+    viewFullMenu: "See the full menu",
+    readOurStory: "Read our story",
+    visitUs: "Visit us",
+    followUs: "Follow us",
+    printedMenu: "Menu",
+    status: "Status",
     allRightsReserved: "All rights reserved.",
     notFoundTitle: "Page not found",
     notFoundBack: "Back to home",
@@ -110,6 +128,10 @@ export function menuPath(lang: Lang): string {
   return lang === "vi" ? "/thuc-don" : "/en/menu";
 }
 
+export function aboutPath(lang: Lang): string {
+  return lang === "vi" ? "/gioi-thieu" : "/en/about";
+}
+
 export function contactPath(lang: Lang): string {
   return lang === "vi" ? "/lien-he" : "/en/contact";
 }
@@ -122,6 +144,7 @@ export function mainNavItems(lang: Lang): NavItem[] {
   return [
     { href: homePath[lang], label: t.home },
     { href: menuPath(lang), label: t.menu },
+    { href: aboutPath(lang), label: t.about },
     { href: contactPath(lang), label: t.contact },
   ];
 }

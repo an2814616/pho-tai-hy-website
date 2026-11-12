@@ -85,3 +85,21 @@ export const getPublicMenuItem = cache(
     });
   },
 );
+
+/**
+ * Món cho trang chủ: món ★ nổi bật (đang hiển thị, theo thứ tự thực đơn); chưa đánh dấu món nào
+ * thì lấy các món đầu thực đơn. Tối đa `limit` món.
+ */
+export async function getSignatureItems(limit = 6): Promise<PublicMenuItem[]> {
+  await io();
+  const visible = { isActive: true, category: { isActive: true } };
+  const orderBy = [{ category: { displayOrder: "asc" as const } }, { displayOrder: "asc" as const }];
+  const featured = await db.menuItem.findMany({
+    where: { ...visible, isFeatured: true },
+    orderBy,
+    take: limit,
+    select: publicMenuItemSelect,
+  });
+  if (featured.length > 0) return featured;
+  return db.menuItem.findMany({ where: visible, orderBy, take: limit, select: publicMenuItemSelect });
+}

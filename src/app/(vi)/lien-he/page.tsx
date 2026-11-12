@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ContactView, ContactViewFallback } from "@/components/public/ContactView";
+import { PageHeader } from "@/components/public/PageHeader";
 import { ui } from "@/lib/i18n";
 
 export const metadata: Metadata = {
@@ -11,9 +12,8 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-2 text-3xl font-bold tracking-tight text-stone-900">{ui.vi.contact}</h1>
-      <p className="mb-8 text-stone-600">{ui.vi.contactIntro}</p>
+    <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
+      <PageHeader eyebrow={ui.vi.siteName} title={ui.vi.contact} intro={ui.vi.contactIntro} />
       <Suspense fallback={<ContactViewFallback />}>
         <ContactView lang="vi" />
       </Suspense>

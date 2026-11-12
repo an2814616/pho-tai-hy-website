@@ -44,20 +44,20 @@ export async function MenuItemDetail({
         lang={lang}
         sizes="(min-width: 768px) 480px, 100vw"
         priority
-        className="mb-6 rounded-xl md:mb-0"
+        className="mb-6 rounded-sm md:mb-0"
       />
       <div>
         <Link
           href={`${menuPath(lang)}#${item.category.slug}`}
-          className="mb-2 inline-block text-sm font-medium text-red-700 hover:underline"
+          className="mb-2 inline-block text-sm font-medium text-brand hover:underline"
         >
           {categoryName}
         </Link>
-        <h1 className="mb-2 text-3xl font-bold tracking-tight text-stone-900">{name}</h1>
-        <p className="mb-3 text-2xl font-semibold text-red-700">{formatPrice(item.price, lang)}</p>
+        <h1 className="mb-2 font-display text-4xl font-medium tracking-tight text-ink">{name}</h1>
+        <p className="mb-3 text-2xl font-semibold text-brand">{formatPrice(item.price, lang)}</p>
         <MenuItemBadges item={item} lang={lang} className="mb-4" />
         {description && (
-          <p className="whitespace-pre-line leading-relaxed text-stone-700">{description}</p>
+          <p className="whitespace-pre-line leading-relaxed text-ink-soft">{description}</p>
         )}
       </div>
     </article>
@@ -69,7 +69,7 @@ export function BackToMenuLink({ lang }: { lang: Lang }) {
   return (
     <Link
       href={menuPath(lang)}
-      className="mb-6 inline-block text-sm font-medium text-stone-600 hover:text-stone-900"
+      className="mb-6 inline-block text-sm font-medium text-ink-soft hover:text-ink"
     >
       <span aria-hidden="true">← </span>
       {ui[lang].backToMenu}

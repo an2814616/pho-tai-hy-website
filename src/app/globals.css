@@ -1,17 +1,36 @@
 @import "tailwindcss";
 
+/*
+ * Bộ màu công khai: giấy kem + mực nâu đen + đỏ sơn mài trầm, điểm nhấn đồng thau rất ít.
+ * Font: Be Vietnam Pro (chữ thường) + Newsreader (tiêu đề), nạp qua next/font trong PublicShell.
+ */
 :root {
-  --background: #fdfbf7;
-  --foreground: #1c1917;
+  --background: #f7f2ea;
+  --foreground: #1d1916;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-paper: #f7f2ea;
+  --color-paper-deep: #efe6d8;
+  --color-ink: #1d1916;
+  --color-ink-soft: #5a524b;
+  --color-line: #ddd2c2;
+  --color-brand: #8e1f16;
+  --color-brand-dark: #6c160f;
+  --color-brass: #a47439;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, "Times New Roman", serif;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: #8e1f16;
+  color: #f7f2ea;
 }

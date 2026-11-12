@@ -2,9 +2,10 @@ import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { DAY_NAMES, describeInterval, formatShopDate, todayStatus, WEEK_ORDER } from "@/lib/hours";
 import { pick, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
+import { ChatIcon, PhoneIcon, PinIcon } from "./icons";
 
 const buttonBase =
-  "flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 font-semibold transition-colors";
+  "flex min-h-12 items-center justify-center gap-2 rounded-sm px-5 py-3 font-semibold transition-colors";
 
 /**
  * Nội dung trang Liên hệ: nút Gọi/Zalo/Chỉ đường, trạng thái mở cửa (giờ VN), bảng giờ tuần
@@ -29,13 +30,13 @@ export async function ContactView({ lang }: { lang: Lang }) {
         <h2 id="contact-info" className="sr-only">
           {t.contact}
         </h2>
-        <address className="space-y-3 not-italic text-stone-700">
+        <address className="space-y-3 not-italic text-ink-soft">
           <p>
-            <span className="block text-sm font-semibold text-stone-900">{t.address}</span>
+            <span className="block text-sm font-semibold text-ink">{t.address}</span>
             {branch.address}
           </p>
           <p>
-            <span className="block text-sm font-semibold text-stone-900">{t.phone}</span>
+            <span className="block text-sm font-semibold text-ink">{t.phone}</span>
             <a href={`tel:${phoneDigits(branch.phone)}`} className="hover:underline">
               {branch.phone}
             </a>
@@ -43,26 +44,26 @@ export async function ContactView({ lang }: { lang: Lang }) {
         </address>
 
         <div className="grid gap-3 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
-          <a href={`tel:${phoneDigits(branch.phone)}`} className={`${buttonBase} bg-red-700 text-white hover:bg-red-800`}>
-            <span aria-hidden="true">📞</span>
+          <a href={`tel:${phoneDigits(branch.phone)}`} className={`${buttonBase} bg-brand text-paper hover:bg-brand-dark`}>
+            <PhoneIcon />
             {t.callNow}
           </a>
           <a
             href={zaloUrl(branch.zaloPhone ?? branch.phone)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${buttonBase} bg-blue-600 text-white hover:bg-blue-700`}
+            className={`${buttonBase} bg-ink text-paper hover:bg-ink/85`}
           >
-            <span aria-hidden="true">💬</span>
+            <ChatIcon />
             {t.zaloChat}
           </a>
           <a
             href={directionsUrl(branch)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${buttonBase} bg-stone-100 text-stone-900 hover:bg-stone-200`}
+            className={`${buttonBase} border border-ink/25 text-ink hover:border-ink`}
           >
-            <span aria-hidden="true">📍</span>
+            <PinIcon />
             {t.directions}
           </a>
         </div>
@@ -70,26 +71,26 @@ export async function ContactView({ lang }: { lang: Lang }) {
 
       <section aria-labelledby="opening-hours" className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 id="opening-hours" className="text-xl font-bold text-stone-900">
+          <h2 id="opening-hours" className="font-display text-2xl font-medium text-ink">
             {t.weeklyHours}
           </h2>
           <span
             data-open-status={status.isOpen ? "open" : "closed"}
-            className={`rounded-full px-3 py-1 text-sm font-semibold ${
-              status.isOpen ? "bg-green-100 text-green-800" : "bg-stone-200 text-stone-700"
+            className={`rounded-sm px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${
+              status.isOpen ? "bg-[#e3ecdf] text-[#2f5a2a]" : "bg-ink/10 text-ink-soft"
             }`}
           >
             {status.isOpen ? t.openNow : t.closedNow}
           </span>
         </div>
 
-        <p className="text-stone-700">
+        <p className="text-ink-soft">
           {t.today}: <strong>{describeInterval(status.today, lang)}</strong>
           {specialNote && ` · ${specialNote}`}
         </p>
 
-        <table className="w-full text-left text-stone-700">
-          <tbody className="divide-y divide-stone-100">
+        <table className="w-full text-left text-ink-soft">
+          <tbody className="divide-y divide-line">
             {WEEK_ORDER.map((d) => {
               const day = branch.openingHours.find((h) => h.dayOfWeek === d);
               const isToday = d === status.dayOfWeek;
@@ -99,11 +100,11 @@ export async function ContactView({ lang }: { lang: Lang }) {
                 <tr
                   key={d}
                   aria-current={isToday ? "date" : undefined}
-                  className={isToday ? "bg-amber-50 font-bold text-stone-900" : undefined}
+                  className={isToday ? "bg-paper-deep font-semibold text-ink" : undefined}
                 >
                   <th scope="row" className="px-3 py-2 font-[inherit]">
                     {DAY_NAMES[lang][d]}
-                    {isToday && <span className="ml-2 text-xs font-semibold text-amber-700">({t.today})</span>}
+                    {isToday && <span className="ml-2 text-xs font-semibold text-brass">({t.today})</span>}
                   </th>
                   <td className="px-3 py-2 text-right tabular-nums">{describeInterval(interval, lang)}</td>
                 </tr>
@@ -111,12 +112,12 @@ export async function ContactView({ lang }: { lang: Lang }) {
             })}
           </tbody>
         </table>
-        {note && <p className="whitespace-pre-line text-sm text-stone-600">{note}</p>}
+        {note && <p className="whitespace-pre-line text-sm text-ink-soft">{note}</p>}
 
         {upcoming.length > 0 && (
           <div>
-            <h3 className="mb-2 font-semibold text-stone-900">{t.upcomingChanges}</h3>
-            <ul className="space-y-1 text-stone-700" data-upcoming="true">
+            <h3 className="mb-2 font-semibold text-ink">{t.upcomingChanges}</h3>
+            <ul className="space-y-1 text-ink-soft" data-upcoming="true">
               {upcoming.map((s) => {
                 const hours =
                   s.isClosed || s.opensMinute === null || s.closesMinute === null
@@ -139,5 +140,5 @@ export async function ContactView({ lang }: { lang: Lang }) {
 }
 
 export function ContactViewFallback() {
-  return <div aria-hidden="true" className="h-96 animate-pulse rounded-xl bg-stone-100" />;
+  return <div aria-hidden="true" className="h-96 animate-pulse rounded-sm bg-paper-deep" />;
 }

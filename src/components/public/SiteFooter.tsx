@@ -3,70 +3,90 @@ import { directionsUrl, phoneDigits } from "@/lib/branch-links";
 import { describeInterval, todayStatus } from "@/lib/hours";
 import { mainNavItems, pick, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
+import { getSiteSetting } from "@/server/dal/site";
+
+const linkClass = "text-paper/80 underline-offset-4 transition-colors hover:text-paper hover:underline";
 
 /**
- * Footer: thông tin chi nhánh (địa chỉ, SĐT, giờ mở cửa) + điều hướng.
+ * Footer nền mực: thương hiệu + mạng xã hội · địa chỉ / SĐT / giờ hôm nay · điều hướng.
  * Đọc DB lúc request → PublicShell bọc trong `<Suspense fallback={<SiteFooterFallback />}>`.
  * Link chính sách quyền riêng tư sẽ thêm khi trang đó được làm (bước 12 HANDOFF).
  */
 export async function SiteFooter({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const branch = await getMainBranch();
+  const [branch, site] = await Promise.all([getMainBranch(), getSiteSetting()]);
   const year = new Date().getFullYear();
   const status = branch && todayStatus(branch.openingHours, branch.specialHours);
   const note = branch?.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
+  const socials = [
+    { label: "Facebook", href: site?.facebookUrl },
+    { label: "Instagram", href: site?.instagramUrl },
+    { label: "TikTok", href: site?.tiktokUrl },
+  ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
   return (
-    <footer className="border-t border-stone-200 bg-stone-50 text-sm text-stone-600">
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 md:grid-cols-3">
-        <div>
-          <p className="mb-1 text-base font-bold text-red-700">{t.siteName}</p>
-          <p>{t.tagline}</p>
+    <footer className="border-t border-paper/10 bg-ink text-sm text-paper/80">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-12 md:px-6">
+        <div className="md:col-span-5">
+          <p className="font-display text-3xl font-medium text-paper">{t.siteName}</p>
+          <p className="mt-2 max-w-xs leading-relaxed">
+            {t.tagline}
+            {site?.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ""}
+          </p>
+          {socials.length > 0 && (
+            <div className="mt-6">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brass">{t.followUs}</p>
+              <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                {socials.map((s) => (
+                  <li key={s.label}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         {branch && (
-          <address className="not-italic">
-            <dl className="space-y-2">
+          <address className="not-italic md:col-span-4">
+            <dl className="space-y-4">
               <div>
-                <dt className="font-semibold text-stone-800">{t.address}</dt>
+                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass">{t.address}</dt>
                 <dd>
-                  <a
-                    href={directionsUrl(branch)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-stone-900 hover:underline"
-                  >
+                  <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={linkClass}>
                     {branch.address}
                   </a>
                 </dd>
               </div>
               <div>
-                <dt className="font-semibold text-stone-800">{t.phone}</dt>
+                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass">{t.phone}</dt>
                 <dd>
-                  <a href={`tel:${phoneDigits(branch.phone)}`} className="hover:text-stone-900 hover:underline">
+                  <a href={`tel:${phoneDigits(branch.phone)}`} className={linkClass}>
                     {branch.phone}
                   </a>
                 </dd>
               </div>
               <div>
-                <dt className="font-semibold text-stone-800">{t.openingHours}</dt>
+                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass">{t.openingHours}</dt>
                 <dd>
                   {t.today}: {describeInterval(status?.today ?? null, lang)}{" "}
-                  <span className={status?.isOpen ? "font-semibold text-green-700" : "font-semibold text-stone-500"}>
+                  <span className={status?.isOpen ? "text-[#b9d8b0]" : "text-paper/60"}>
                     · {status?.isOpen ? t.openNow : t.closedNow}
                   </span>
                 </dd>
-                {note && <dd className="mt-1 whitespace-pre-line text-xs">{note}</dd>}
+                {note && <dd className="mt-1 whitespace-pre-line text-xs text-paper/60">{note}</dd>}
               </div>
             </dl>
           </address>
         )}
 
-        <nav aria-label={t.mainNav}>
-          <ul className="space-y-2">
+        <nav aria-label={t.mainNav} className="md:col-span-3">
+          <ul className="space-y-2.5">
             {mainNavItems(lang).map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="hover:text-stone-900 hover:underline">
+                <Link href={item.href} className={linkClass}>
                   {item.label}
                 </Link>
               </li>
@@ -74,14 +94,16 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
           </ul>
         </nav>
       </div>
-      <p className="border-t border-stone-200 px-4 py-4 text-center text-xs text-stone-500">
-        © {year} {t.siteName}. {t.allRightsReserved}
-      </p>
+      <div className="border-t border-paper/10">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-paper/50 md:px-6">
+          © {year} {t.siteName}. {t.allRightsReserved}
+        </p>
+      </div>
     </footer>
   );
 }
 
 /** Khung giữ chỗ khi đang đọc thông tin chi nhánh. */
 export function SiteFooterFallback() {
-  return <footer aria-hidden="true" className="h-48 border-t border-stone-200 bg-stone-50" />;
+  return <footer aria-hidden="true" className="h-72 bg-ink" />;
 }
