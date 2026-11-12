@@ -1,6 +1,6 @@
 export default function HomePage() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-8 text-center bg-[#fdfbf7]">
+    <section className="min-h-[calc(100vh-3.5rem)] flex flex-col items-center justify-center p-8 text-center bg-[#fdfbf7]">
       <div className="max-w-2xl bg-white p-10 rounded-2xl shadow-sm border border-stone-200">
         <span className="inline-block px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-semibold tracking-wider uppercase mb-4">
           Hương Vị Gia Truyền
@@ -46,7 +46,7 @@ export default function HomePage() {
       <p className="mt-8 text-xs text-stone-400">
         © 2026 Phở Tài Hy. Hệ thống Website & Quản trị CMS.
       </p>
-    </main>
+    </section>
   );
 }
 
