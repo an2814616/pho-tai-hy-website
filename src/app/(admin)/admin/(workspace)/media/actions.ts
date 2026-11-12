@@ -138,10 +138,16 @@ export async function deleteMedia(_prev: FormState, formData: FormData): Promise
       originalName: true,
       width: true,
       height: true,
-      _count: { select: { menuItems: true } },
+      _count: { select: { menuItems: true, heroFor: true, storyFor: true } },
     },
   });
   if (!asset) return { status: "error", message: "Ảnh này không còn tồn tại." };
+  if (asset._count.heroFor + asset._count.storyFor > 0) {
+    return {
+      status: "error",
+      message: "Ảnh đang dùng trên trang chủ / trang Giới thiệu. Hãy đổi ảnh ở Cấu hình → Nội dung website trước.",
+    };
+  }
   if (asset._count.menuItems > 0) {
     return {
       status: "error",

@@ -9,6 +9,11 @@ export const metadata: Metadata = { title: "Cấu hình" };
 
 const SECTIONS = [
   {
+    href: "/admin/settings/site",
+    title: "Nội dung website",
+    description: "Tiêu đề và ảnh trang chủ, câu chuyện của quán, mạng xã hội, mô tả khi chia sẻ link.",
+  },
+  {
     href: "/admin/settings/branch",
     title: "Thông tin quán & giờ mở cửa",
     description: "Địa chỉ, số điện thoại, Zalo, link bản đồ, giờ mở cửa từng thứ và ngày nghỉ lễ.",

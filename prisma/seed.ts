@@ -148,6 +148,27 @@ const weeklyHours = [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
   closesMinute: 22 * 60,
 }));
 
+/** Nội dung website mẫu (dữ liệu tạm – chủ quán sửa ở /admin/settings/site). Không ghi đè nếu đã có. */
+const siteSetting = {
+  id: "site",
+  heroTitleVi: "Phở bò gia truyền, nấu mới mỗi ngày",
+  heroTitleEn: "Family-recipe beef pho, made fresh every day",
+  heroTextVi:
+    "Nước dùng trong, ngọt vị xương bò. Bánh phở mềm, thịt bò thái tại quán. Một bát phở đúng vị, giá rõ ràng.",
+  heroTextEn:
+    "Clear broth simmered from beef bones, soft rice noodles and beef sliced in-house. Honest pho at honest prices.",
+  storyTitleVi: "Câu chuyện của quán",
+  storyTitleEn: "Our story",
+  storyVi: [
+    "Phở Tài Hy bắt đầu từ công thức nấu phở của gia đình, được giữ nguyên qua nhiều năm.",
+    "Mỗi ngày, quán ninh nước dùng từ sớm, chọn thịt bò trong ngày và chuẩn bị rau thơm tươi. Chúng tôi muốn mỗi bát phở đều giống nhau: đậm đà, sạch sẽ và đáng đồng tiền.",
+  ].join("\n\n"),
+  storyEn: [
+    "Phở Tài Hy began with a family pho recipe that has been kept unchanged for years.",
+    "Every day we start the broth early, choose fresh beef and prepare fresh herbs. We want every bowl to taste the same: rich, clean and good value.",
+  ].join("\n\n"),
+};
+
 async function main() {
   const connectionString = assertLocalDatabase(process.env.DATABASE_URL);
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
@@ -167,6 +188,8 @@ async function main() {
           update: hours,
         });
       }
+
+      await tx.siteSetting.upsert({ where: { id: siteSetting.id }, create: siteSetting, update: {} });
 
       const categoryIds = new Map<string, string>();
       for (const { slug, ...data } of categories) {

@@ -19,14 +19,14 @@ enum Role {
 }
 
 model User {
-  id            String    @id
+  id            String       @id
   name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
+  email         String       @unique
+  emailVerified Boolean      @default(false)
   image         String?
-  role          Role      @default(EDITOR)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  role          Role         @default(EDITOR)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
   sessions      Session[]
   accounts      Account[]
   auditLogs     AuditLog[]
@@ -87,7 +87,7 @@ model Verification {
 // ---------------------------------------------------------------------------
 
 model Branch {
-  id            String           @id @default(cuid())
+  id            String         @id @default(cuid())
   name          String
   address       String
   phone         String
@@ -97,9 +97,9 @@ model Branch {
   /// Ghi chú thêm về giờ mở cửa (vd. "Bếp nhận món cuối lúc 21:30"); giờ chính nằm ở OpeningHours
   hoursNoteVi   String?
   hoursNoteEn   String?
-  isActive      Boolean          @default(true)
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   openingHours  OpeningHours[]
   specialHours  SpecialHours[]
 
@@ -215,9 +215,9 @@ model AuditLog {
 
 /// Ảnh đã tải lên (lưu trên ổ đĩa, xem src/server/media). Mỗi ảnh có 3 cỡ WebP: 400/800/1600px.
 model MediaAsset {
-  id           String     @id @default(cuid())
+  id           String        @id @default(cuid())
   /// Tên thư mục trên đĩa (ngẫu nhiên, không đoán được), chứa 400.webp, 800.webp, 1600.webp
-  storageKey   String     @unique
+  storageKey   String        @unique
   originalName String
   /// Kích thước ảnh gốc sau khi xoay đúng chiều
   width        Int
@@ -226,14 +226,44 @@ model MediaAsset {
   sizeBytes    Int
   /// Các cỡ đã tạo (px, theo chiều rộng), vd. [400, 800, 1600]
   widths       Int[]
-  altVi        String     @default("")
+  altVi        String        @default("")
   altEn        String?
   uploadedById String?
-  uploadedBy   User?      @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  uploadedBy   User?         @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
   menuItems    MenuItem[]
+  heroFor      SiteSetting[] @relation("SiteHeroImage")
+  storyFor     SiteSetting[] @relation("SiteStoryImage")
 
   @@index([createdAt])
   @@map("media_assets")
+}
+
+/// Nội dung chung của website (1 dòng, id = "site"): trang chủ, câu chuyện, mạng xã hội, SEO.
+model SiteSetting {
+  id               String      @id @default("site")
+  heroTitleVi      String
+  heroTitleEn      String?
+  heroTextVi       String
+  heroTextEn       String?
+  heroImageId      String?
+  heroImage        MediaAsset? @relation("SiteHeroImage", fields: [heroImageId], references: [id], onDelete: SetNull)
+  storyTitleVi     String
+  storyTitleEn     String?
+  /// Văn bản thuần, đoạn cách nhau bằng dòng trống
+  storyVi          String
+  storyEn          String?
+  storyImageId     String?
+  storyImage       MediaAsset? @relation("SiteStoryImage", fields: [storyImageId], references: [id], onDelete: SetNull)
+  /// Năm thành lập (tuỳ chọn) – chỉ hiện khi chủ quán nhập
+  establishedYear  Int?
+  facebookUrl      String?
+  instagramUrl     String?
+  tiktokUrl        String?
+  seoDescriptionVi String?
+  seoDescriptionEn String?
+  updatedAt        DateTime    @updatedAt
+
+  @@map("site_settings")
 }

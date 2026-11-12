@@ -56,7 +56,12 @@ export default async function MediaPage() {
                   </p>
                   <p>
                     {asset.width}×{asset.height} · {formatKb(asset.sizeBytes)} ·{" "}
-                    {asset._count.menuItems > 0 ? `${asset._count.menuItems} món đang dùng` : "chưa dùng"}
+                    {[
+                      asset._count.menuItems > 0 ? `${asset._count.menuItems} món đang dùng` : "",
+                      asset._count.heroFor + asset._count.storyFor > 0 ? "dùng trên website" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "chưa dùng"}
                   </p>
                 </div>
                 <AltForm
@@ -65,7 +70,7 @@ export default async function MediaPage() {
                   altVi={asset.altVi}
                   altEn={asset.altEn ?? ""}
                 />
-                {user.role === "ADMIN" && asset._count.menuItems === 0 && (
+                {user.role === "ADMIN" && asset._count.menuItems + asset._count.heroFor + asset._count.storyFor === 0 && (
                   <DeleteForm
                     action={deleteMedia}
                     id={asset.id}

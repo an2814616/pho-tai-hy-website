@@ -3,22 +3,26 @@ import { mediaUrl } from "@/lib/media";
 
 export type ImageOption = { id: string; storageKey: string; widths: number[]; altVi: string; originalName: string };
 
-/** Chọn ảnh món từ thư viện (radio, chạy cả khi chưa tải JS). */
+/** Chọn ảnh từ thư viện (radio, chạy cả khi chưa tải JS). */
 export function ImagePicker({
   images,
   defaultValue,
   error,
+  name = "imageId",
+  legend = "Ảnh món",
 }: {
   images: ImageOption[];
   defaultValue: string;
   error?: string;
+  name?: string;
+  legend?: string;
 }) {
   const optionClass =
     "relative block cursor-pointer overflow-hidden rounded-lg border-2 border-transparent bg-stone-100 has-[:checked]:border-red-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-red-300";
 
   return (
     <fieldset>
-      <legend className="mb-1 text-sm font-medium text-stone-800">Ảnh món</legend>
+      <legend className="mb-1 text-sm font-medium text-stone-800">{legend}</legend>
       {images.length === 0 && (
         <p className="mb-2 text-sm text-stone-500">
           Thư viện chưa có ảnh.{" "}
@@ -30,14 +34,14 @@ export function ImagePicker({
       )}
       <div className="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4 md:grid-cols-6">
         <label className={`${optionClass} flex aspect-[4/3] items-center justify-center text-xs text-stone-500`}>
-          <input type="radio" name="imageId" value="" defaultChecked={!defaultValue} className="sr-only" />
+          <input type="radio" name={name} value="" defaultChecked={!defaultValue} className="sr-only" />
           Không có ảnh
         </label>
         {images.map((image) => (
           <label key={image.id} className={optionClass} title={image.originalName}>
             <input
               type="radio"
-              name="imageId"
+              name={name}
               value={image.id}
               defaultChecked={defaultValue === image.id}
               className="sr-only"

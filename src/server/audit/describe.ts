@@ -38,9 +38,37 @@ const LABELS: Record<string, string> = {
   googleMapsUrl: "link bản đồ",
   hoursNoteVi: "ghi chú giờ mở cửa",
   hoursNoteEn: "ghi chú giờ mở cửa tiếng Anh",
+  heroTitleVi: "tiêu đề trang chủ",
+  heroTitleEn: "tiêu đề trang chủ tiếng Anh",
+  heroTextVi: "đoạn giới thiệu trang chủ",
+  heroTextEn: "đoạn giới thiệu trang chủ tiếng Anh",
+  heroImageId: "ảnh trang chủ",
+  storyTitleVi: "tiêu đề câu chuyện",
+  storyTitleEn: "tiêu đề câu chuyện tiếng Anh",
+  storyVi: "câu chuyện",
+  storyEn: "câu chuyện tiếng Anh",
+  storyImageId: "ảnh câu chuyện",
+  establishedYear: "năm thành lập",
+  facebookUrl: "Facebook",
+  instagramUrl: "Instagram",
+  tiktokUrl: "TikTok",
+  seoDescriptionVi: "mô tả SEO",
+  seoDescriptionEn: "mô tả SEO tiếng Anh",
 };
 
-const LONG_TEXT = new Set(["descriptionVi", "descriptionEn", "imageId"]);
+const LONG_TEXT = new Set([
+  "descriptionVi",
+  "descriptionEn",
+  "imageId",
+  "heroTextVi",
+  "heroTextEn",
+  "heroImageId",
+  "storyVi",
+  "storyEn",
+  "storyImageId",
+  "seoDescriptionVi",
+  "seoDescriptionEn",
+]);
 
 function formatValue(key: string, value: unknown, names: Record<string, string>): string {
   if (value === null || value === undefined || value === "") return "(trống)";
