@@ -19,6 +19,7 @@ export const ui = {
     noImage: "Chưa có ảnh",
     loading: "Đang tải…",
     emptyMenu: "Thực đơn đang được cập nhật.",
+    backToMenu: "Quay lại thực đơn",
     notFoundTitle: "Không tìm thấy trang",
     notFoundBack: "Về trang chủ",
   },
@@ -38,6 +39,7 @@ export const ui = {
     noImage: "No photo yet",
     loading: "Loading…",
     emptyMenu: "Our menu is being updated.",
+    backToMenu: "Back to menu",
     notFoundTitle: "Page not found",
     notFoundBack: "Back to home",
   },
@@ -72,6 +74,11 @@ export const homePath: Record<Lang, string> = { vi: "/", en: "/en" };
 
 export function menuPath(lang: Lang): string {
   return lang === "vi" ? "/thuc-don" : "/en/menu";
+}
+
+/** Trang chi tiết món; slug dùng chung cho cả hai ngôn ngữ. */
+export function menuItemPath(lang: Lang, slug: string): string {
+  return `${menuPath(lang)}/${encodeURIComponent(slug)}`;
 }
 
 /**

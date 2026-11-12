@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { homePath, menuPath, ui, type Lang } from "@/lib/i18n";
-import { LanguageSwitcher } from "./LanguageSwitcher";
+import { LanguageSwitcher, LanguageSwitcherFallback } from "./LanguageSwitcher";
 
 export function SiteHeader({ lang }: { lang: Lang }) {
   const t = ui[lang];
@@ -18,7 +19,9 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           >
             {t.menu}
           </Link>
-          <LanguageSwitcher lang={lang} />
+          <Suspense fallback={<LanguageSwitcherFallback lang={lang} />}>
+            <LanguageSwitcher lang={lang} />
+          </Suspense>
         </div>
       </div>
     </header>

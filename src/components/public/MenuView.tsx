@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { getPublicMenu, type PublicMenuItem } from "@/server/dal/menu";
-import { formatPrice, pick, ui, type Lang } from "@/lib/i18n";
+import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
 
 /** Trang thực đơn: tab danh mục (neo #slug) + danh sách món. Gọi trong `<Suspense>`. */
 export async function MenuView({ lang }: { lang: Lang }) {
@@ -53,7 +54,7 @@ function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
 
   return (
     <li
-      className={`overflow-hidden rounded-xl border border-stone-200 bg-white ${
+      className={`relative overflow-hidden rounded-xl border border-stone-200 bg-white hover:border-stone-300 hover:shadow-sm ${
         item.isAvailable ? "" : "opacity-60"
       }`}
     >
@@ -63,27 +64,50 @@ function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
       </div>
       <div className="p-4">
         <div className="mb-1 flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold text-stone-900">{name}</h3>
+          <h3 className="text-lg font-semibold text-stone-900">
+            {/* Link phủ cả thẻ (after:inset-0) để bấm chỗ nào cũng mở chi tiết. */}
+            <Link href={menuItemPath(lang, item.slug)} className="after:absolute after:inset-0">
+              {name}
+            </Link>
+          </h3>
           <p className="shrink-0 font-semibold text-red-700">{formatPrice(item.price, lang)}</p>
         </div>
-        {(item.isFeatured || !item.isAvailable) && (
-          <div className="mb-2 flex gap-2">
-            {item.isFeatured && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
-                <span aria-hidden="true">★ </span>
-                {t.featured}
-              </span>
-            )}
-            {!item.isAvailable && (
-              <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-semibold text-stone-700">
-                {t.soldOut}
-              </span>
-            )}
-          </div>
+        <MenuItemBadges item={item} lang={lang} className="mb-2" />
+        {description && (
+          <p className="line-clamp-3 text-sm leading-relaxed text-stone-600">{description}</p>
         )}
-        {description && <p className="text-sm leading-relaxed text-stone-600">{description}</p>}
       </div>
     </li>
+  );
+}
+
+/** Nhãn "★ Nổi bật" / "Hết món"; không có nhãn nào thì không render. */
+export function MenuItemBadges({
+  item,
+  lang,
+  className = "",
+}: {
+  item: Pick<PublicMenuItem, "isFeatured" | "isAvailable">;
+  lang: Lang;
+  className?: string;
+}) {
+  const t = ui[lang];
+  if (!item.isFeatured && item.isAvailable) return null;
+
+  return (
+    <div className={`flex gap-2 ${className}`}>
+      {item.isFeatured && (
+        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+          <span aria-hidden="true">★ </span>
+          {t.featured}
+        </span>
+      )}
+      {!item.isAvailable && (
+        <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-semibold text-stone-700">
+          {t.soldOut}
+        </span>
+      )}
+    </div>
   );
 }
 

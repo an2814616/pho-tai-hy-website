@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
     <section className="min-h-[calc(100vh-3.5rem)] flex flex-col items-center justify-center p-8 text-center bg-[#fdfbf7]">
@@ -13,12 +15,12 @@ export default function HomePage() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
+          <Link
             href="/thuc-don"
             className="px-6 py-3 bg-red-700 hover:bg-red-800 text-white font-medium rounded-lg shadow transition duration-200"
           >
             Xem Thực Đơn
-          </a>
+          </Link>
           <a
             href="/contact"
             className="px-6 py-3 bg-stone-100 hover:bg-stone-200 text-stone-800 font-medium rounded-lg transition duration-200"

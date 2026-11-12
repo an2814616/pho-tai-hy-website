@@ -1,11 +1,22 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { counterpartPath, ui, type Lang } from "@/lib/i18n";
+import { counterpartPath, homePath, ui, type Lang } from "@/lib/i18n";
 
+/**
+ * Nút VI | EN trỏ tới trang tương ứng. `usePathname()` chỉ có lúc request trên route động,
+ * nên SiteHeader bọc component này trong `<Suspense fallback={<LanguageSwitcherFallback />}>`.
+ */
 export function LanguageSwitcher({ lang }: { lang: Lang }) {
-  const pathname = usePathname() ?? "/";
+  return <LanguageLinks lang={lang} pathname={usePathname() ?? homePath[lang]} />;
+}
 
+/** Bản tạm trước khi biết đường dẫn: nút ngôn ngữ kia trỏ về trang chủ của nó. */
+export function LanguageSwitcherFallback({ lang }: { lang: Lang }) {
+  return <LanguageLinks lang={lang} pathname={homePath[lang]} />;
+}
+
+function LanguageLinks({ lang, pathname }: { lang: Lang; pathname: string }) {
   return (
     <nav aria-label={ui[lang].switchLanguage} className="flex items-center text-sm font-semibold">
       {(["vi", "en"] as const).map((target, index) => {

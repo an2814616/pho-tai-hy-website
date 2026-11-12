@@ -123,6 +123,8 @@ model MenuItem {
   /// Giá bán, số nguyên VNĐ (không dùng số thập phân)
   price         Int
   imageUrl      String?
+  /// Ẩn/hiện món trên website (khác isAvailable = hết món tạm thời)
+  isActive      Boolean      @default(true)
   isAvailable   Boolean      @default(true)
   isFeatured    Boolean      @default(false)
   displayOrder  Int          @default(0)

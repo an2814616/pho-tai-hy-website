@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import { cache } from "react";
 import { db } from "@/server/db";
 
 export type PublicMenuItem = {
@@ -21,9 +22,22 @@ export type PublicMenuCategory = {
   items: PublicMenuItem[];
 };
 
+const publicMenuItemSelect = {
+  id: true,
+  slug: true,
+  nameVi: true,
+  nameEn: true,
+  descriptionVi: true,
+  descriptionEn: true,
+  price: true,
+  isAvailable: true,
+  isFeatured: true,
+} as const;
+
 /**
  * Thực đơn công khai: danh mục đang hiển thị, kèm món theo thứ tự.
- * Danh mục không có món bị bỏ qua. Món hết hàng vẫn hiện (gắn nhãn "Hết món").
+ * Món bị ẩn (`isActive: false`) không hiện; danh mục không còn món bị bỏ qua.
+ * Món hết hàng vẫn hiện (gắn nhãn "Hết món").
  * Đọc lúc có request (`io()`), nên phải gọi bên trong `<Suspense>`.
  */
 export async function getPublicMenu(): Promise<PublicMenuCategory[]> {
@@ -37,20 +51,32 @@ export async function getPublicMenu(): Promise<PublicMenuCategory[]> {
       nameVi: true,
       nameEn: true,
       items: {
+        where: { isActive: true },
         orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
-        select: {
-          id: true,
-          slug: true,
-          nameVi: true,
-          nameEn: true,
-          descriptionVi: true,
-          descriptionEn: true,
-          price: true,
-          isAvailable: true,
-          isFeatured: true,
-        },
+        select: publicMenuItemSelect,
       },
     },
   });
   return categories.filter((category) => category.items.length > 0);
 }
+
+export type PublicMenuItemDetail = PublicMenuItem & {
+  category: { slug: string; nameVi: string; nameEn: string | null };
+};
+
+/**
+ * Một món theo slug, chỉ khi món và danh mục đều đang hiển thị; không có → `null`.
+ * Bọc `cache` để `generateMetadata` và trang dùng chung một lần truy vấn.
+ */
+export const getPublicMenuItem = cache(
+  async (slug: string): Promise<PublicMenuItemDetail | null> => {
+    await io();
+    return db.menuItem.findFirst({
+      where: { slug, isActive: true, category: { isActive: true } },
+      select: {
+        ...publicMenuItemSelect,
+        category: { select: { slug: true, nameVi: true, nameEn: true } },
+      },
+    });
+  },
+);
