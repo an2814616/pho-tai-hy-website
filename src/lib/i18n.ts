@@ -20,6 +20,13 @@ export const ui = {
     loading: "Đang tải…",
     emptyMenu: "Thực đơn đang được cập nhật.",
     backToMenu: "Quay lại thực đơn",
+    openNav: "Mở menu",
+    closeNav: "Đóng menu",
+    mainNav: "Điều hướng chính",
+    address: "Địa chỉ",
+    phone: "Điện thoại",
+    openingHours: "Giờ mở cửa",
+    allRightsReserved: "Bảo lưu mọi quyền.",
     notFoundTitle: "Không tìm thấy trang",
     notFoundBack: "Về trang chủ",
   },
@@ -40,6 +47,13 @@ export const ui = {
     loading: "Loading…",
     emptyMenu: "Our menu is being updated.",
     backToMenu: "Back to menu",
+    openNav: "Open menu",
+    closeNav: "Close menu",
+    mainNav: "Main navigation",
+    address: "Address",
+    phone: "Phone",
+    openingHours: "Opening hours",
+    allRightsReserved: "All rights reserved.",
     notFoundTitle: "Page not found",
     notFoundBack: "Back to home",
   },
@@ -74,6 +88,17 @@ export const homePath: Record<Lang, string> = { vi: "/", en: "/en" };
 
 export function menuPath(lang: Lang): string {
   return lang === "vi" ? "/thuc-don" : "/en/menu";
+}
+
+export type NavItem = { href: string; label: string };
+
+/** Mục điều hướng chính (header + menu di động). Thêm trang mới vào đây khi trang đó xong. */
+export function mainNavItems(lang: Lang): NavItem[] {
+  const t = ui[lang];
+  return [
+    { href: homePath[lang], label: t.home },
+    { href: menuPath(lang), label: t.menu },
+  ];
 }
 
 /** Trang chi tiết món; slug dùng chung cho cả hai ngôn ngữ. */
