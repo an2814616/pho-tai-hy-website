@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MenuItemForm } from "@/components/admin/menu/MenuItemForm";
+import { getMediaOptions } from "@/server/dal/admin-media";
 import { getCategoryOptions } from "@/server/dal/admin-menu";
 import { saveMenuItem } from "../../actions";
 
@@ -10,7 +11,11 @@ export const instant = false;
 export const metadata: Metadata = { title: "Thêm món" };
 
 export default async function NewMenuItemPage({ searchParams }: PageProps<"/admin/menu/items/new">) {
-  const [{ category }, categories] = await Promise.all([searchParams, getCategoryOptions()]);
+  const [{ category }, categories, images] = await Promise.all([
+    searchParams,
+    getCategoryOptions(),
+    getMediaOptions(),
+  ]);
   const preselected =
     typeof category === "string" && categories.some((c) => c.id === category) ? category : "";
 
@@ -31,6 +36,7 @@ export default async function NewMenuItemPage({ searchParams }: PageProps<"/admi
       <MenuItemForm
         action={saveMenuItem}
         categories={categories}
+        images={images}
         initial={{
           nameVi: "",
           nameEn: "",
@@ -39,6 +45,7 @@ export default async function NewMenuItemPage({ searchParams }: PageProps<"/admi
           descriptionEn: "",
           price: "",
           categoryId: preselected,
+          imageId: "",
           isActive: true,
           isAvailable: true,
           isFeatured: false,

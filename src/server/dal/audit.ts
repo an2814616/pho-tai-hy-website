@@ -7,6 +7,7 @@ export const AUDIT_PAGE_SIZE = 50;
 export const ENTITY_TYPES = {
   MenuItem: "Món",
   MenuCategory: "Danh mục",
+  MediaAsset: "Ảnh",
   User: "Đăng nhập / tài khoản",
 } as const;
 

@@ -1,8 +1,83 @@
-﻿export default function Page() {
+﻿import type { Metadata } from "next";
+import { DeleteForm } from "@/components/admin/DeleteForm";
+import { AltForm } from "@/components/admin/media/AltForm";
+import { UploadForm } from "@/components/admin/media/UploadForm";
+import { mediaUrl } from "@/lib/media";
+import { requireUser } from "@/server/auth/session";
+import { getAdminMedia } from "@/server/dal/admin-media";
+import { deleteMedia, updateMediaAlt, uploadMedia } from "./actions";
+
+/** Trang CMS đọc DB + phiên lúc request: cho phép chặn chờ khi chuyển trang. */
+export const instant = false;
+
+export const metadata: Metadata = { title: "Thư viện ảnh" };
+
+function formatKb(bytes: number): string {
+  return `${Math.round(bytes / 1024).toLocaleString("vi-VN")} KB`;
+}
+
+export default async function MediaPage() {
+  const [user, assets] = await Promise.all([requireUser(), getAdminMedia()]);
+
   return (
-    <div className="container mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-4">Quản Lý Media</h1>
-      <p className="text-stone-500">Trang đang được xây dựng.</p>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-stone-900">Thư viện ảnh</h1>
+        <p className="text-sm text-stone-500">
+          {assets.length} ảnh. Ảnh được tự nén sang WebP (3 cỡ) và xoá thông tin vị trí/EXIF.
+        </p>
+      </div>
+
+      <UploadForm action={uploadMedia} />
+
+      {assets.length === 0 ? (
+        <p className="text-stone-500">Chưa có ảnh nào.</p>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {assets.map((asset) => (
+            <li
+              key={asset.id}
+              data-media-card
+              className="overflow-hidden rounded-xl border border-stone-200 bg-white"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- ảnh đã được nén sẵn bằng sharp, phục vụ qua /media */}
+              <img
+                src={mediaUrl(asset.storageKey, asset.widths[0])}
+                alt={asset.altVi || asset.originalName}
+                width={400}
+                height={300}
+                loading="lazy"
+                className="aspect-[4/3] w-full bg-stone-100 object-cover"
+              />
+              <div className="space-y-3 p-3">
+                <div className="text-xs text-stone-500">
+                  <p className="truncate font-medium text-stone-800" title={asset.originalName}>
+                    {asset.originalName}
+                  </p>
+                  <p>
+                    {asset.width}×{asset.height} · {formatKb(asset.sizeBytes)} ·{" "}
+                    {asset._count.menuItems > 0 ? `${asset._count.menuItems} món đang dùng` : "chưa dùng"}
+                  </p>
+                </div>
+                <AltForm
+                  action={updateMediaAlt}
+                  id={asset.id}
+                  altVi={asset.altVi}
+                  altEn={asset.altEn ?? ""}
+                />
+                {user.role === "ADMIN" && asset._count.menuItems === 0 && (
+                  <DeleteForm
+                    action={deleteMedia}
+                    id={asset.id}
+                    confirmText={`Xoá ảnh "${asset.originalName}"? Không thể hoàn tác.`}
+                    label="Xoá ảnh"
+                  />
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

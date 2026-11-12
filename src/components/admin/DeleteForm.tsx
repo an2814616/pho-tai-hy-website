@@ -27,7 +27,7 @@ export function DeleteForm({
       className="space-y-2"
     >
       <input type="hidden" name="id" value={id} />
-      <FormMessage message={state.message} />
+      <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
       <button
         type="submit"
         disabled={pending}

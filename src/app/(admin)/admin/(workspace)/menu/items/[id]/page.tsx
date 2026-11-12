@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DeleteForm } from "@/components/admin/DeleteForm";
 import { MenuItemForm } from "@/components/admin/menu/MenuItemForm";
 import { requireUser } from "@/server/auth/session";
+import { getMediaOptions } from "@/server/dal/admin-media";
 import { getAdminMenuItem, getCategoryOptions } from "@/server/dal/admin-menu";
 import { deleteMenuItem, saveMenuItem } from "../../actions";
 
@@ -14,10 +15,11 @@ export const metadata: Metadata = { title: "Sửa món" };
 
 export default async function EditMenuItemPage({ params }: PageProps<"/admin/menu/items/[id]">) {
   const { id } = await params;
-  const [user, item, categories] = await Promise.all([
+  const [user, item, categories, images] = await Promise.all([
     requireUser(),
     getAdminMenuItem(id),
     getCategoryOptions(),
+    getMediaOptions(),
   ]);
   if (!item) notFound();
 
@@ -37,6 +39,7 @@ export default async function EditMenuItemPage({ params }: PageProps<"/admin/men
         <MenuItemForm
           action={saveMenuItem}
           categories={categories}
+          images={images}
           initial={{
             id: item.id,
             nameVi: item.nameVi,
@@ -46,6 +49,7 @@ export default async function EditMenuItemPage({ params }: PageProps<"/admin/men
             descriptionEn: item.descriptionEn ?? "",
             price: String(item.price),
             categoryId: item.categoryId,
+            imageId: item.imageId ?? "",
             isActive: item.isActive,
             isAvailable: item.isAvailable,
             isFeatured: item.isFeatured,

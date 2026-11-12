@@ -76,6 +76,11 @@ export const menuItemSchema = z.object({
   descriptionEn: optionalText(2000),
   price: priceField,
   categoryId: z.string().min(1, "Chọn danh mục"),
+  imageId: z
+    .string()
+    .trim()
+    .max(64)
+    .transform((value) => value || null),
   isActive: z.boolean(),
   isAvailable: z.boolean(),
   isFeatured: z.boolean(),
@@ -92,6 +97,7 @@ export function readMenuItemForm(formData: FormData) {
     descriptionEn: text(formData, "descriptionEn"),
     price: text(formData, "price"),
     categoryId: text(formData, "categoryId"),
+    imageId: text(formData, "imageId"),
     isActive: checked(formData, "isActive"),
     isAvailable: checked(formData, "isAvailable"),
     isFeatured: checked(formData, "isFeatured"),

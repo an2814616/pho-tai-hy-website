@@ -94,10 +94,15 @@ export function CheckboxField({
   );
 }
 
-export function FormMessage({ message }: { message?: string }) {
+export function FormMessage({ message, tone = "error" }: { message?: string; tone?: "error" | "success" }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+    <p
+      role={tone === "error" ? "alert" : "status"}
+      className={`rounded-lg px-3 py-2 text-sm ${
+        tone === "error" ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"
+      }`}
+    >
       {message}
     </p>
   );

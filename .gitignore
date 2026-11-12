@@ -33,3 +33,6 @@ next-env.d.ts
 
 # prisma generated client
 /src/generated/
+
+# Ảnh tải lên từ CMS (sao lưu riêng, không đưa vào git)
+/storage/

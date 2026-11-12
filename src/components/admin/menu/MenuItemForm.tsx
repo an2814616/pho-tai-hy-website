@@ -12,6 +12,7 @@ import {
   TextField,
 } from "../FormFields";
 import { SlugField } from "../SlugField";
+import { ImagePicker, type ImageOption } from "./ImagePicker";
 
 export type MenuItemFormValues = {
   id?: string;
@@ -22,6 +23,7 @@ export type MenuItemFormValues = {
   descriptionEn: string;
   price: string;
   categoryId: string;
+  imageId: string;
   isActive: boolean;
   isAvailable: boolean;
   isFeatured: boolean;
@@ -33,10 +35,12 @@ export function MenuItemForm({
   action,
   initial,
   categories,
+  images,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   initial: MenuItemFormValues;
   categories: CategoryOption[];
+  images: ImageOption[];
 }) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE);
   // Khi lỗi, React reset form → dùng lại giá trị vừa nhập do server trả về.
@@ -121,6 +125,8 @@ export function MenuItemForm({
           error={errors.descriptionEn}
         />
       </div>
+
+      <ImagePicker images={images} defaultValue={values.imageId ?? ""} error={errors.imageId} />
 
       <SlugField
         defaultValue={values.slug}

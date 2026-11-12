@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 import { cache } from "react";
+import type { MediaImage } from "@/lib/media";
 import { db } from "@/server/db";
 
 export type PublicMenuItem = {
@@ -12,6 +13,7 @@ export type PublicMenuItem = {
   price: number;
   isAvailable: boolean;
   isFeatured: boolean;
+  image: MediaImage | null;
 };
 
 export type PublicMenuCategory = {
@@ -32,6 +34,9 @@ const publicMenuItemSelect = {
   price: true,
   isAvailable: true,
   isFeatured: true,
+  image: {
+    select: { storageKey: true, widths: true, width: true, height: true, altVi: true, altEn: true },
+  },
 } as const;
 
 /**

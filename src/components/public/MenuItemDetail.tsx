@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { MenuImage } from "./MenuImage";
 import { MenuItemBadges } from "./MenuView";
 
 /** Metadata dùng chung cho trang chi tiết món vi/en. */
@@ -31,17 +32,20 @@ export async function MenuItemDetail({
   const item = await getPublicMenuItem(slug);
   if (!item) notFound();
 
-  const t = ui[lang];
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   const categoryName = pick(item.category.nameVi, item.category.nameEn, lang);
 
   return (
     <article className="md:grid md:grid-cols-2 md:gap-8">
-      {/* Ảnh món làm ở bước Media; tạm dùng khung 4:3 để giữ bố cục. */}
-      <div className="mb-6 flex aspect-[4/3] items-center justify-center rounded-xl bg-stone-100 text-stone-400 md:mb-0">
-        {t.noImage}
-      </div>
+      <MenuImage
+        image={item.image}
+        fallbackAlt={name}
+        lang={lang}
+        sizes="(min-width: 768px) 480px, 100vw"
+        priority
+        className="mb-6 rounded-xl md:mb-0"
+      />
       <div>
         <Link
           href={`${menuPath(lang)}#${item.category.slug}`}

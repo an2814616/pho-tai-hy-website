@@ -40,6 +40,7 @@ const ITEM_FIELDS = {
   descriptionEn: true,
   price: true,
   categoryId: true,
+  imageId: true,
   isActive: true,
   isAvailable: true,
   isFeatured: true,
@@ -201,6 +202,10 @@ export async function saveMenuItem(_prev: FormState, formData: FormData): Promis
   const category = await db.menuCategory.findUnique({ where: { id: data.categoryId }, select: { id: true } });
   if (!category) {
     return { status: "error", fieldErrors: { categoryId: "Danh mục không tồn tại" }, values: raw };
+  }
+  if (data.imageId) {
+    const image = await db.mediaAsset.findUnique({ where: { id: data.imageId }, select: { id: true } });
+    if (!image) return { status: "error", fieldErrors: { imageId: "Ảnh không còn tồn tại" }, values: raw };
   }
 
   const idRaw = text(formData, "id");

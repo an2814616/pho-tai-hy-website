@@ -28,9 +28,12 @@ const LABELS: Record<string, string> = {
   isActive: "hiện trên web",
   isAvailable: "còn món",
   isFeatured: "nổi bật",
+  imageId: "ảnh",
+  altVi: "chú thích ảnh",
+  altEn: "chú thích ảnh tiếng Anh",
 };
 
-const LONG_TEXT = new Set(["descriptionVi", "descriptionEn"]);
+const LONG_TEXT = new Set(["descriptionVi", "descriptionEn", "imageId"]);
 
 function formatValue(key: string, value: unknown, names: Record<string, string>): string {
   if (value === null || value === undefined || value === "") return "(trống)";

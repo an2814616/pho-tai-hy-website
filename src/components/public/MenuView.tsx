@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getPublicMenu, type PublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
+import { MenuImage } from "./MenuImage";
 
 /** Trang thực đơn: tab danh mục (neo #slug) + danh sách món. Gọi trong `<Suspense>`. */
 export async function MenuView({ lang }: { lang: Lang }) {
@@ -48,7 +49,6 @@ export async function MenuView({ lang }: { lang: Lang }) {
 }
 
 function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
-  const t = ui[lang];
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
 
@@ -58,10 +58,12 @@ function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
         item.isAvailable ? "" : "opacity-60"
       }`}
     >
-      {/* Ảnh món làm ở bước Media; tạm dùng khung 4:3 để giữ bố cục. */}
-      <div className="flex aspect-[4/3] items-center justify-center bg-stone-100 text-sm text-stone-400">
-        {t.noImage}
-      </div>
+      <MenuImage
+        image={item.image}
+        fallbackAlt={name}
+        lang={lang}
+        sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
+      />
       <div className="p-4">
         <div className="mb-1 flex items-start justify-between gap-3">
           <h3 className="text-lg font-semibold text-stone-900">
