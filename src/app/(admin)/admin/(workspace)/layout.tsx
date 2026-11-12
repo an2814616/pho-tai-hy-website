@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
+import { SignOutButton } from "@/components/admin/SignOutButton";
+import { requireUser, type Role } from "@/server/auth/session";
+
+type AdminNavItem = { href: string; label: string; roles: Role[] };
+
+const NAV_ITEMS: AdminNavItem[] = [
+  { href: "/admin", label: "Tổng quan", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/menu", label: "Thực đơn", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/content", label: "Bài viết", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/media", label: "Thư viện ảnh", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/settings", label: "Cấu hình", roles: ["ADMIN"] },
+  { href: "/admin/users", label: "Người dùng", roles: ["ADMIN"] },
+];
+
+const ROLE_LABEL: Record<Role, string> = { ADMIN: "Chủ quán", EDITOR: "Biên tập" };
+
+/** Khung CMS: phiên đăng nhập đọc lúc request nên nằm trong Suspense (Cache Components). */
+export default function WorkspaceLayout({ children }: LayoutProps<"/admin">) {
+  return (
+    <Suspense fallback={<p className="p-8 text-center text-stone-500">Đang tải…</p>}>
+      <AdminFrame>{children}</AdminFrame>
+    </Suspense>
+  );
+}
+
+async function AdminFrame({ children }: { children: ReactNode }) {
+  const user = await requireUser();
+  const navItems = NAV_ITEMS.filter((item) => item.roles.includes(user.role));
+
+  return (
+    <div className="min-h-screen bg-stone-50">
+      <header className="border-b border-stone-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+          <Link href="/admin" className="font-bold text-red-700">
+            Quản trị Phở Tài Hy
+          </Link>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="hidden text-stone-600 sm:inline">
+              {user.name} · {ROLE_LABEL[user.role]}
+            </span>
+            <SignOutButton />
+          </div>
+        </div>
+        <nav aria-label="Menu quản trị" className="mx-auto max-w-6xl px-2">
+          <ul className="flex gap-1 overflow-x-auto pb-2">
+            {navItems.map((item) => (
+              <li key={item.href} className="shrink-0">
+                <Link
+                  href={item.href}
+                  className="block rounded-lg px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+      <div className="mx-auto max-w-6xl px-4 py-6">{children}</div>
+    </div>
+  );
+}

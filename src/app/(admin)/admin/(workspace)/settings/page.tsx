@@ -1,7 +1,11 @@
-﻿export default function Page() {
+import { requireRole } from "@/server/auth/session";
+
+/** Chỉ ADMIN (chủ quán). Nội dung làm ở các bước sau trong docs/HANDOFF.md. */
+export default async function Page() {
+  await requireRole("ADMIN");
   return (
-    <div className="container mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-4">Cấu Hình Hệ Thống</h1>
+    <div>
+      <h1 className="mb-4 text-2xl font-bold">Cấu hình hệ thống</h1>
       <p className="text-stone-500">Trang đang được xây dựng.</p>
     </div>
   );
