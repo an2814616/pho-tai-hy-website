@@ -1,0 +1,52 @@
+import { formatPrice } from "@/lib/i18n";
+
+export type FieldChange = { from: unknown; to: unknown };
+export type Changes = Record<string, FieldChange>;
+
+/** Chỉ giữ các trường thật sự thay đổi. */
+export function diffFields<T extends Record<string, unknown>>(
+  before: T,
+  after: Partial<T>,
+): Changes {
+  const changes: Changes = {};
+  for (const key of Object.keys(after) as (keyof T & string)[]) {
+    const from = before[key] ?? null;
+    const to = after[key] ?? null;
+    if (from !== to) changes[key] = { from, to };
+  }
+  return changes;
+}
+
+const LABELS: Record<string, string> = {
+  nameVi: "tên",
+  nameEn: "tên tiếng Anh",
+  slug: "đường dẫn",
+  descriptionVi: "mô tả",
+  descriptionEn: "mô tả tiếng Anh",
+  price: "giá",
+  categoryId: "danh mục",
+  isActive: "hiện trên web",
+  isAvailable: "còn món",
+  isFeatured: "nổi bật",
+};
+
+const LONG_TEXT = new Set(["descriptionVi", "descriptionEn"]);
+
+function formatValue(key: string, value: unknown, names: Record<string, string>): string {
+  if (value === null || value === undefined || value === "") return "(trống)";
+  if (key === "price" && typeof value === "number") return formatPrice(value, "vi");
+  if (key === "categoryId" && typeof value === "string") return names[value] ?? value;
+  if (typeof value === "boolean") return value ? "bật" : "tắt";
+  return String(value);
+}
+
+/** "giá 45.000đ → 50.000đ, hiện trên web: bật → tắt, mô tả (đã sửa)". */
+export function describeChanges(changes: Changes, categoryNames: Record<string, string> = {}): string {
+  return Object.entries(changes)
+    .map(([key, { from, to }]) => {
+      const label = LABELS[key] ?? key;
+      if (LONG_TEXT.has(key)) return `${label} (đã sửa)`;
+      return `${label}: ${formatValue(key, from, categoryNames)} → ${formatValue(key, to, categoryNames)}`;
+    })
+    .join(", ");
+}

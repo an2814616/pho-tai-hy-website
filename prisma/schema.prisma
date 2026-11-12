@@ -29,6 +29,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  auditLogs     AuditLog[]
 
   @@map("users")
 }
@@ -135,4 +136,36 @@ model MenuItem {
 
   @@index([categoryId])
   @@map("menu_items")
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  REORDER
+  SIGN_IN
+}
+
+/// Nhật ký thao tác CMS: ai làm gì, lúc nào. Không lưu IP / dữ liệu khách.
+model AuditLog {
+  id         String      @id @default(cuid())
+  /// Null khi tài khoản đã bị xoá; email/tên vẫn giữ ở userEmail/userName
+  userId     String?
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userEmail  String
+  userName   String
+  action     AuditAction
+  /// "MenuCategory" | "MenuItem" | "User"
+  entityType String
+  entityId   String?
+  /// Mô tả ngắn tiếng Việt, vd. "Sửa món Phở Tái: giá 45.000đ → 50.000đ"
+  summary    String
+  /// { field: { from, to } } cho UPDATE; bản ghi đầy đủ cho CREATE/DELETE
+  changes    Json?
+  createdAt  DateTime    @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
 }

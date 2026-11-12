@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { recordAudit } from "@/server/audit/log";
 import { db } from "@/server/db";
 
 /** Độ dài mật khẩu tối thiểu – dùng chung cho Better Auth, form và script tạo tài khoản. */
@@ -35,6 +36,32 @@ export const auth = betterAuth({
     max: 100,
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        /** Ghi nhật ký mỗi lần đăng nhập thành công (không lưu IP / thiết bị). */
+        after: async (session) => {
+          try {
+            const user = await db.user.findUnique({
+              where: { id: session.userId },
+              select: { id: true, email: true, name: true },
+            });
+            if (user) {
+              await recordAudit(user, {
+                action: "SIGN_IN",
+                entityType: "User",
+                entityId: user.id,
+                summary: `${user.name} đăng nhập`,
+              });
+            }
+          } catch (error) {
+            // Không chặn đăng nhập vì lỗi ghi nhật ký.
+            console.error("[audit] sign-in log failed", error);
+          }
+        },
+      },
     },
   },
   telemetry: { enabled: false },

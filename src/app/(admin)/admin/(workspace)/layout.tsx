@@ -12,6 +12,7 @@ const NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/media", label: "Thư viện ảnh", roles: ["ADMIN", "EDITOR"] },
   { href: "/admin/settings", label: "Cấu hình", roles: ["ADMIN"] },
   { href: "/admin/users", label: "Người dùng", roles: ["ADMIN"] },
+  { href: "/admin/audit", label: "Nhật ký", roles: ["ADMIN"] },
 ];
 
 /**

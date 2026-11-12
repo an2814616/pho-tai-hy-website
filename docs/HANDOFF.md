@@ -1,6 +1,6 @@
 # Bàn giao dự án – Website & CMS Phở Tài Hy
 
-> Cập nhật: 12/11/2026 (sau bước 4) · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
+> Cập nhật: 12/11/2026 (sau bước 5) · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
 > Đọc theo thứ tự: mục 1 (quy tắc) → 3 (tiến độ) → 4 (kiến trúc) → 7 (việc tiếp theo).
 
 ---
@@ -60,7 +60,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|
 | G0 – Môi trường | Phần code xong (PR #1–#5). Anh Tài còn tự làm: cài Node 24 LTS, `npm uninstall -g node`, chuyển repo vào Organization, bật 2FA/secret scanning, cài MCP Context7 + Playwright |
 | G1 – Phạm vi & thiết kế | Xong (PR #6). Câu hỏi Q1–Q4 chưa có trả lời |
-| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** xong |
+| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** + **Nhật ký thay đổi** xong |
 | G3 – CMS chủ quán dùng được | Chưa bắt đầu |
 | G4 – Hoàn thiện nội dung, SEO | Chưa bắt đầu |
 | G5 – Triển khai (VPS, tên miền, sao lưu, khôi phục thử) | Chưa bắt đầu – cần ngân sách & quyết định chủ quán |
@@ -72,7 +72,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|---|
 | `main` | `b5a52a2` | Đồng bộ với `origin/main` (PR #1–#6 đã merge) |
 | `feat/seed-sample-menu` | `69eaff7` feat: add sample menu seed data | **Chưa push** |
-| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · (+ commit CMS món) | **Chưa push, nhánh đang đứng** |
+| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · (+ commit nhật ký) | **Chưa push, nhánh đang đứng** |
 
 Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn làm xong hết rồi mới push (lo hạn mức GitHub miễn phí). Lưu ý: push không tốn tiền; chỉ GitHub Actions tính phút. Từ khi chuyển Private, mọi lượt CI đều kẹt `queued` (nghi do billing). Đề xuất (chưa duyệt): đổi `.github/workflows/ci.yml` sang `workflow_dispatch` để push không kích hoạt CI. Các nhánh cũ đã merge trên remote chưa xoá.
 
@@ -95,6 +95,8 @@ Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn l�
 - **Tạo tài khoản / đặt lại mật khẩu**: `npm run admin:create -- --email ... --name "..." --role ADMIN` và `npm run admin:create -- --email ... --reset-password` (mật khẩu nhập ẩn, chỉ DB local, đặt lại thì đăng xuất mọi phiên). **DB local hiện chưa có tài khoản nào** – anh Tài tự tạo.
 
 - **CMS Thực đơn** (`/admin/menu`): danh mục + món nhóm theo danh mục; nút bật/tắt nhanh *Hiện/Ẩn*, *Còn/Hết món*, *★ Nổi bật* (giá trị mới được bind sẵn nên bấm lặp không đảo ngược); ▲▼ sắp xếp (displayOrder cách 10, chạy trong transaction); thêm/sửa danh mục và món (ô vi/en cạnh nhau, giá nhận `45000`/`45.000`, giới hạn 1.000–10.000.000đ, slug tự tạo từ tên tiếng Việt, **cảnh báo khi đổi slug đã lưu**, đổi danh mục → món xuống cuối danh mục mới). Quyền: **ADMIN + EDITOR thêm/sửa/ẩn/sắp xếp; chỉ ADMIN xoá**; danh mục còn món không xoá được. Form lỗi giữ lại dữ liệu đã nhập. Đã thử tự động 45 trường hợp (gửi form như trình duyệt không JS): 4a 18/18, 4b 27/27. **Chưa bấm thử trên trình duyệt thật.**
+
+- **Nhật ký thay đổi** (`AuditLog`, migration `20261112094212_add_audit_log`): mọi action CMS ghi nhật ký **trong cùng transaction** (`recordAudit(actor, entry, tx)`); UPDATE chỉ lưu trường đổi `{field: {from, to}}` + câu tóm tắt tiếng Việt ("Sửa món Phở Tái: giá: 45.000đ → 50.000đ"); lưu không đổi gì / bấm lặp → không ghi; DELETE lưu bản ghi cũ; đăng nhập ghi qua `databaseHooks.session.create.after` (lỗi ghi không chặn đăng nhập). Không lưu IP/thiết bị. Lưu `userEmail`/`userName` để vẫn đọc được khi tài khoản bị xoá (`userId` → SetNull). Trang `/admin/audit` (chỉ ADMIN): mới nhất trước, 50 dòng/trang, lọc theo người / loại, giờ Asia/Ho_Chi_Minh, xem JSON chi tiết. Đã thử 17/17 + chạy lại 4a/4b (18/18, 27/27). **Chưa có**: tự xoá nhật ký cũ (sẽ cần chính sách lưu giữ).
 
 ### 3.4 Còn là trang trống / file rỗng
 
@@ -135,6 +137,8 @@ src/
 ├── server/menu/               schemas.ts (Zod danh mục/món, đọc FormData), ordering.ts (moveInOrder)
 ├── server/dal/admin-menu.ts   Đọc thực đơn cho CMS (cả mục đang ẩn), mỗi hàm gọi requireUser()
 ├── app/(admin)/admin/(workspace)/menu/actions.ts   Server Actions thực đơn
+├── server/audit/              log.ts (recordAudit), describe.ts (diffFields, describeChanges tiếng Việt)
+├── server/dal/audit.ts        getAuditLogs / getAuditActors (requireRole ADMIN), parseAuditFilter (Zod, giá trị sai → bỏ qua)
 ├── proxy.ts                   Chặn sớm /admin/* khi không có cookie phiên (Next 16: proxy thay middleware)
 ├── server/db/index.ts         Prisma client singleton (PrismaPg adapter, throw nếu thiếu DATABASE_URL)
 ├── server/dal/                Data Access Layer: branch.ts (getMainBranch),
@@ -155,6 +159,7 @@ Quy ước:
 - Thêm trang mới vào điều hướng: sửa `mainNavItems()` trong `i18n.ts` (header, menu ☰, footer dùng chung).
 - **Mọi trang / Server Action trong CMS phải gọi `requireUser()` hoặc `requireRole()`** (không dựa vào proxy). Đọc phiên lúc request → nằm trong `<Suspense>` (layout workspace đã bọc sẵn cho các trang con).
 - **Server Action CMS**: `requireUser()/requireRole()` → Zod (`safeParse`, trả `fieldErrors` + `values`) → Prisma; lỗi trùng slug bắt mã `P2002`; xong thì `redirect()` (form) hoặc `refresh()` từ `next/cache` (bật/tắt, sắp xếp). Form client dùng `useActionState` và `key` theo `state.values` để giữ dữ liệu khi lỗi.
+- **Thao tác CMS mới (bài viết, ảnh, chi nhánh…) phải gọi `recordAudit()` trong cùng `db.$transaction(async (tx) => …)`**; thêm `entityType` mới vào `AuditEntry` và `ENTITY_TYPES` (dal/audit.ts), nhãn trường vào `LABELS` (audit/describe.ts).
 - **Trang CMS đọc DB** đặt `export const instant = false` (layout workspace cũng vậy) – nếu không, dev báo "uncached data during prerendering or a navigation".
 - Mobile-first: body có `pb` chừa chỗ cho thanh hành động; header `sticky top-0 h-14`, phần dính bên dưới dùng `top-14`.
 - Màu chủ đạo: `red-700` (nhấn), `stone-*` (chữ/nền), `amber-*` (nhãn nổi bật).
@@ -189,7 +194,7 @@ Lệnh thường dùng: `docker compose up -d` · `npx prisma migrate dev --name
 
 - ~~`MenuItem` thiếu `isActive`~~ → đã thêm (bước 1).
 - `MenuItem.imageUrl` → dự kiến đổi thành `imageId` liên kết `MediaAsset`.
-- Chưa có: `MediaAsset`, `SiteSetting`, `Post`, `Promotion` (P4), `SpecialHours` (ngày lễ/Tết), `AuditLog`. `Reservation` để sau MVP.
+- Chưa có: `MediaAsset`, `SiteSetting`, `Post`, `Promotion` (P4), `SpecialHours` (ngày lễ/Tết). (`AuditLog` đã có – bước 5.) `Reservation` để sau MVP.
 
 ---
 
@@ -203,7 +208,7 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 2 | ✅ Footer + menu ☰ di động (`1660197`) | Xong (link chính sách chờ bước 12) |
 | 3 | ✅ Đăng nhập CMS bằng Better Auth (vai trò, tắt đăng ký, script tạo tài khoản, proxy + DAL) | Xong. Chưa có: quên mật khẩu qua email, 2FA |
 | 4 | ✅ CMS Thực đơn (`55394f3` danh mục, + commit món) | Xong. Ảnh món chờ bước 6, nhật ký chờ bước 5 |
-| 5 | `AuditLog`: ghi ai sửa gì, lúc nào; trang `/admin/audit` (ADMIN) | Bước 3 |
+| 5 | ✅ Nhật ký thay đổi + `/admin/audit` | Xong |
 | 6 | Thư viện ảnh: tải lên, nén WebP, nhiều cỡ, lưu ổ đĩa (P2); gắn ảnh cho món | **Hỏi**: thêm `sharp` vào package.json (đã có trong node_modules qua Next) |
 | 7 | CMS Chi nhánh + giờ mở cửa + `SpecialHours`; trang `/lien-he` + `/en/contact` | — |
 | 8 | `SiteSetting` (tên, logo, Zalo, mạng xã hội, câu chuyện thương hiệu, SEO mặc định); trang `/gioi-thieu` + `/en/about` | — |

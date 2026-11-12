@@ -4,6 +4,9 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
+import { formatPrice } from "@/lib/i18n";
+import { describeChanges, diffFields } from "@/server/audit/describe";
+import { recordAudit } from "@/server/audit/log";
 import { requireRole, requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { moveInOrder, ORDER_STEP } from "@/server/menu/ordering";
@@ -21,31 +24,85 @@ import {
 
 const MENU_PATH = "/admin/menu";
 const SLUG_TAKEN = "Đường dẫn này đã được dùng, hãy chọn đường dẫn khác.";
+const DIRECTION_LABEL = { up: "lên", down: "xuống" } as const;
 
 function isUniqueViolation(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
+const CATEGORY_FIELDS = { id: true, nameVi: true, nameEn: true, slug: true, isActive: true } as const;
+const ITEM_FIELDS = {
+  id: true,
+  nameVi: true,
+  nameEn: true,
+  slug: true,
+  descriptionVi: true,
+  descriptionEn: true,
+  price: true,
+  categoryId: true,
+  isActive: true,
+  isAvailable: true,
+  isFeatured: true,
+} as const;
+
+async function categoryNames(): Promise<Record<string, string>> {
+  const rows = await db.menuCategory.findMany({ select: { id: true, nameVi: true } });
+  return Object.fromEntries(rows.map((row) => [row.id, row.nameVi]));
 }
 
 /* ───────────── Danh mục ───────────── */
 
 /** Thêm (không có `id`) hoặc sửa danh mục. ADMIN + EDITOR. */
 export async function saveCategory(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireUser();
+  const user = await requireUser();
   const raw = readCategoryForm(formData);
   const parsed = categorySchema.safeParse(raw);
   if (!parsed.success) {
     return { status: "error", fieldErrors: fieldErrorsOf(parsed.error), values: raw };
   }
+  const data = parsed.data;
 
   const idRaw = text(formData, "id");
   try {
     if (idRaw) {
       const id = idSchema.parse(idRaw);
-      await db.menuCategory.update({ where: { id }, data: parsed.data });
+      const before = await db.menuCategory.findUnique({ where: { id }, select: CATEGORY_FIELDS });
+      if (!before) return { status: "error", message: "Danh mục này không còn tồn tại." };
+      const changes = diffFields(before, data);
+      if (Object.keys(changes).length > 0) {
+        await db.$transaction(async (tx) => {
+          await tx.menuCategory.update({ where: { id }, data });
+          await recordAudit(
+            user,
+            {
+              action: "UPDATE",
+              entityType: "MenuCategory",
+              entityId: id,
+              summary: `Sửa danh mục ${before.nameVi}: ${describeChanges(changes)}`,
+              changes: changes as Prisma.InputJsonValue,
+            },
+            tx,
+          );
+        });
+      }
     } else {
-      const last = await db.menuCategory.aggregate({ _max: { displayOrder: true } });
-      await db.menuCategory.create({
-        data: { ...parsed.data, displayOrder: (last._max.displayOrder ?? 0) + ORDER_STEP },
+      await db.$transaction(async (tx) => {
+        const last = await tx.menuCategory.aggregate({ _max: { displayOrder: true } });
+        const created = await tx.menuCategory.create({
+          data: { ...data, displayOrder: (last._max.displayOrder ?? 0) + ORDER_STEP },
+          select: CATEGORY_FIELDS,
+        });
+        await recordAudit(
+          user,
+          {
+            action: "CREATE",
+            entityType: "MenuCategory",
+            entityId: created.id,
+            summary: `Thêm danh mục ${created.nameVi}`,
+            changes: created,
+          },
+          tx,
+        );
       });
     }
   } catch (error) {
@@ -59,7 +116,7 @@ export async function saveCategory(_prev: FormState, formData: FormData): Promis
 
 /** Xoá danh mục: chỉ ADMIN, chỉ khi không còn món. */
 export async function deleteCategory(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireRole("ADMIN");
+  const user = await requireRole("ADMIN");
   const id = idSchema.parse(text(formData, "id"));
 
   const itemCount = await db.menuItem.count({ where: { categoryId: id } });
@@ -69,38 +126,62 @@ export async function deleteCategory(_prev: FormState, formData: FormData): Prom
       message: `Danh mục còn ${itemCount} món. Hãy chuyển hoặc xoá các món trước, hoặc chọn "Ẩn" danh mục.`,
     };
   }
-  await db.menuCategory.delete({ where: { id } });
+  await db.$transaction(async (tx) => {
+    const deleted = await tx.menuCategory.delete({ where: { id }, select: CATEGORY_FIELDS });
+    await recordAudit(
+      user,
+      {
+        action: "DELETE",
+        entityType: "MenuCategory",
+        entityId: id,
+        summary: `Xoá danh mục ${deleted.nameVi}`,
+        changes: deleted,
+      },
+      tx,
+    );
+  });
   redirect(MENU_PATH);
 }
 
 /** Đổi thứ tự danh mục (▲▼). ADMIN + EDITOR. */
 export async function moveCategory(id: string, direction: string): Promise<void> {
-  await requireUser();
+  const user = await requireUser();
   const safeId = idSchema.parse(id);
   const dir = directionSchema.parse(direction);
 
   const siblings = await db.menuCategory.findMany({
     orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
-    select: { id: true },
+    select: { id: true, nameVi: true },
   });
   const order = moveInOrder(siblings.map((s) => s.id), safeId, dir);
   if (!order) return;
+  const name = siblings.find((s) => s.id === safeId)?.nameVi ?? safeId;
 
-  await db.$transaction(
-    order.map((categoryId, index) =>
-      db.menuCategory.update({
+  await db.$transaction(async (tx) => {
+    for (const [index, categoryId] of order.entries()) {
+      await tx.menuCategory.update({
         where: { id: categoryId },
         data: { displayOrder: (index + 1) * ORDER_STEP },
-      }),
-    ),
-  );
+      });
+    }
+    await recordAudit(
+      user,
+      {
+        action: "REORDER",
+        entityType: "MenuCategory",
+        entityId: safeId,
+        summary: `Đưa danh mục ${name} ${DIRECTION_LABEL[dir]}`,
+      },
+      tx,
+    );
+  });
   refresh();
 }
 
 /* ───────────── Món ───────────── */
 
-async function nextItemOrder(categoryId: string): Promise<number> {
-  const last = await db.menuItem.aggregate({
+async function nextItemOrder(tx: Prisma.TransactionClient, categoryId: string): Promise<number> {
+  const last = await tx.menuItem.aggregate({
     where: { categoryId },
     _max: { displayOrder: true },
   });
@@ -109,7 +190,7 @@ async function nextItemOrder(categoryId: string): Promise<number> {
 
 /** Thêm (không có `id`) hoặc sửa món. ADMIN + EDITOR. Đổi danh mục → đưa món xuống cuối danh mục mới. */
 export async function saveMenuItem(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireUser();
+  const user = await requireUser();
   const raw = readMenuItemForm(formData);
   const parsed = menuItemSchema.safeParse(raw);
   if (!parsed.success) {
@@ -126,16 +207,47 @@ export async function saveMenuItem(_prev: FormState, formData: FormData): Promis
   try {
     if (idRaw) {
       const id = idSchema.parse(idRaw);
-      const current = await db.menuItem.findUnique({ where: { id }, select: { categoryId: true } });
-      if (!current) return { status: "error", message: "Món này không còn tồn tại." };
-      const moved = current.categoryId !== data.categoryId;
-      await db.menuItem.update({
-        where: { id },
-        data: { ...data, ...(moved ? { displayOrder: await nextItemOrder(data.categoryId) } : {}) },
-      });
+      const before = await db.menuItem.findUnique({ where: { id }, select: ITEM_FIELDS });
+      if (!before) return { status: "error", message: "Món này không còn tồn tại." };
+      const changes = diffFields(before, data);
+      if (Object.keys(changes).length > 0) {
+        const names = changes.categoryId ? await categoryNames() : {};
+        await db.$transaction(async (tx) => {
+          const moved = before.categoryId !== data.categoryId;
+          await tx.menuItem.update({
+            where: { id },
+            data: { ...data, ...(moved ? { displayOrder: await nextItemOrder(tx, data.categoryId) } : {}) },
+          });
+          await recordAudit(
+            user,
+            {
+              action: "UPDATE",
+              entityType: "MenuItem",
+              entityId: id,
+              summary: `Sửa món ${before.nameVi}: ${describeChanges(changes, names)}`,
+              changes: changes as Prisma.InputJsonValue,
+            },
+            tx,
+          );
+        });
+      }
     } else {
-      await db.menuItem.create({
-        data: { ...data, displayOrder: await nextItemOrder(data.categoryId) },
+      await db.$transaction(async (tx) => {
+        const created = await tx.menuItem.create({
+          data: { ...data, displayOrder: await nextItemOrder(tx, data.categoryId) },
+          select: ITEM_FIELDS,
+        });
+        await recordAudit(
+          user,
+          {
+            action: "CREATE",
+            entityType: "MenuItem",
+            entityId: created.id,
+            summary: `Thêm món ${created.nameVi} – ${formatPrice(created.price, "vi")}`,
+            changes: created,
+          },
+          tx,
+        );
       });
     }
   } catch (error) {
@@ -147,21 +259,40 @@ export async function saveMenuItem(_prev: FormState, formData: FormData): Promis
   redirect(MENU_PATH);
 }
 
-/** Xoá món: chỉ ADMIN. */
+/** Xoá món: chỉ ADMIN. Nhật ký giữ lại toàn bộ bản ghi cũ. */
 export async function deleteMenuItem(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireRole("ADMIN");
+  const user = await requireRole("ADMIN");
   const id = idSchema.parse(text(formData, "id"));
-  await db.menuItem.deleteMany({ where: { id } });
+
+  await db.$transaction(async (tx) => {
+    const before = await tx.menuItem.findUnique({ where: { id }, select: ITEM_FIELDS });
+    if (!before) return;
+    await tx.menuItem.delete({ where: { id } });
+    await recordAudit(
+      user,
+      {
+        action: "DELETE",
+        entityType: "MenuItem",
+        entityId: id,
+        summary: `Xoá món ${before.nameVi}`,
+        changes: before,
+      },
+      tx,
+    );
+  });
   redirect(MENU_PATH);
 }
 
 /** Đổi thứ tự món trong cùng danh mục (▲▼). ADMIN + EDITOR. */
 export async function moveMenuItem(id: string, direction: string): Promise<void> {
-  await requireUser();
+  const user = await requireUser();
   const safeId = idSchema.parse(id);
   const dir = directionSchema.parse(direction);
 
-  const item = await db.menuItem.findUnique({ where: { id: safeId }, select: { categoryId: true } });
+  const item = await db.menuItem.findUnique({
+    where: { id: safeId },
+    select: { categoryId: true, nameVi: true },
+  });
   if (!item) return;
   const siblings = await db.menuItem.findMany({
     where: { categoryId: item.categoryId },
@@ -171,23 +302,57 @@ export async function moveMenuItem(id: string, direction: string): Promise<void>
   const order = moveInOrder(siblings.map((s) => s.id), safeId, dir);
   if (!order) return;
 
-  await db.$transaction(
-    order.map((itemId, index) =>
-      db.menuItem.update({ where: { id: itemId }, data: { displayOrder: (index + 1) * ORDER_STEP } }),
-    ),
-  );
+  await db.$transaction(async (tx) => {
+    for (const [index, itemId] of order.entries()) {
+      await tx.menuItem.update({ where: { id: itemId }, data: { displayOrder: (index + 1) * ORDER_STEP } });
+    }
+    await recordAudit(
+      user,
+      {
+        action: "REORDER",
+        entityType: "MenuItem",
+        entityId: safeId,
+        summary: `Đưa món ${item.nameVi} ${DIRECTION_LABEL[dir]}`,
+      },
+      tx,
+    );
+  });
   refresh();
 }
 
 const flagSchema = z.enum(["isActive", "isAvailable", "isFeatured"]);
+const FLAG_SUMMARY = {
+  isActive: { true: "hiện lại trên website", false: "ẩn khỏi website" },
+  isAvailable: { true: "còn món", false: "hết món" },
+  isFeatured: { true: "đánh dấu ★ nổi bật", false: "bỏ ★ nổi bật" },
+} as const;
 
 /** Bật/tắt nhanh: hiện trên web / còn món / nổi bật. Truyền giá trị mới để bấm lặp không bị đảo ngược. */
 export async function setMenuItemFlag(id: string, flag: string, value: boolean): Promise<void> {
-  await requireUser();
+  const user = await requireUser();
   const safeId = idSchema.parse(id);
   const field = flagSchema.parse(flag);
   const next = z.boolean().parse(value);
 
-  await db.menuItem.updateMany({ where: { id: safeId }, data: { [field]: next } });
+  const before = await db.menuItem.findUnique({ where: { id: safeId }, select: ITEM_FIELDS });
+  if (!before || before[field] === next) {
+    refresh();
+    return; // không đổi gì → không ghi nhật ký
+  }
+
+  await db.$transaction(async (tx) => {
+    await tx.menuItem.update({ where: { id: safeId }, data: { [field]: next } });
+    await recordAudit(
+      user,
+      {
+        action: "UPDATE",
+        entityType: "MenuItem",
+        entityId: safeId,
+        summary: `${before.nameVi}: ${FLAG_SUMMARY[field][String(next) as "true" | "false"]}`,
+        changes: { [field]: { from: before[field], to: next } },
+      },
+      tx,
+    );
+  });
   refresh();
 }
