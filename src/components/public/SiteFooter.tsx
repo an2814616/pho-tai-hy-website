@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { directionsUrl, phoneDigits } from "@/lib/branch-links";
+import { describeInterval, todayStatus } from "@/lib/hours";
 import { mainNavItems, pick, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 
@@ -12,6 +13,8 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
   const t = ui[lang];
   const branch = await getMainBranch();
   const year = new Date().getFullYear();
+  const status = branch && todayStatus(branch.openingHours, branch.specialHours);
+  const note = branch?.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
 
   return (
     <footer className="border-t border-stone-200 bg-stone-50 text-sm text-stone-600">
@@ -47,9 +50,13 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
               </div>
               <div>
                 <dt className="font-semibold text-stone-800">{t.openingHours}</dt>
-                <dd className="whitespace-pre-line">
-                  {pick(branch.openingHoursVi, branch.openingHoursEn, lang)}
+                <dd>
+                  {t.today}: {describeInterval(status?.today ?? null, lang)}{" "}
+                  <span className={status?.isOpen ? "font-semibold text-green-700" : "font-semibold text-stone-500"}>
+                    · {status?.isOpen ? t.openNow : t.closedNow}
+                  </span>
                 </dd>
+                {note && <dd className="mt-1 whitespace-pre-line text-xs">{note}</dd>}
               </div>
             </dl>
           </address>

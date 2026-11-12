@@ -87,18 +87,58 @@ model Verification {
 // ---------------------------------------------------------------------------
 
 model Branch {
-  id             String   @id @default(cuid())
-  name           String
-  address        String
-  phone          String
-  googleMapsUrl  String?
-  openingHoursVi String
-  openingHoursEn String?
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            String           @id @default(cuid())
+  name          String
+  address       String
+  phone         String
+  /// Số Zalo nếu khác số điện thoại; null → dùng `phone`
+  zaloPhone     String?
+  googleMapsUrl String?
+  /// Ghi chú thêm về giờ mở cửa (vd. "Bếp nhận món cuối lúc 21:30"); giờ chính nằm ở OpeningHours
+  hoursNoteVi   String?
+  hoursNoteEn   String?
+  isActive      Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  openingHours  OpeningHours[]
+  specialHours  SpecialHours[]
 
   @@map("branches")
+}
+
+/// Giờ mở cửa cố định theo thứ (7 dòng / chi nhánh). Phút tính từ 0:00, giờ Việt Nam.
+model OpeningHours {
+  id           String  @id @default(cuid())
+  branchId     String
+  branch       Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  /// 0 = Chủ nhật, 1 = Thứ hai … 6 = Thứ bảy (giống Date.getDay())
+  dayOfWeek    Int
+  isClosed     Boolean @default(false)
+  /// vd. 360 = 06:00
+  opensMinute  Int     @default(360)
+  /// vd. 1320 = 22:00; nhỏ hơn hoặc bằng opensMinute nghĩa là đóng sau nửa đêm
+  closesMinute Int     @default(1320)
+
+  @@unique([branchId, dayOfWeek])
+  @@map("opening_hours")
+}
+
+/// Ngày nghỉ / giờ đặc biệt (Tết, lễ). Ghi đè giờ cố định của ngày đó.
+model SpecialHours {
+  id           String   @id @default(cuid())
+  branchId     String
+  branch       Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  date         DateTime @db.Date
+  isClosed     Boolean  @default(true)
+  opensMinute  Int?
+  closesMinute Int?
+  noteVi       String?
+  noteEn       String?
+  createdAt    DateTime @default(now())
+
+  @@unique([branchId, date])
+  @@index([date])
+  @@map("special_hours")
 }
 
 model MenuCategory {

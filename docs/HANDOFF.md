@@ -60,7 +60,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|
 | G0 – Môi trường | Phần code xong (PR #1–#5). Anh Tài còn tự làm: cài Node 24 LTS, `npm uninstall -g node`, chuyển repo vào Organization, bật 2FA/secret scanning, cài MCP Context7 + Playwright |
 | G1 – Phạm vi & thiết kế | Xong (PR #6). Câu hỏi Q1–Q4 chưa có trả lời |
-| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** + **Nhật ký thay đổi** + **Thư viện ảnh** xong |
+| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** + **Nhật ký thay đổi** + **Thư viện ảnh** + **Cấu hình chi nhánh & giờ mở cửa** xong |
 | G3 – CMS chủ quán dùng được | Chưa bắt đầu |
 | G4 – Hoàn thiện nội dung, SEO | Chưa bắt đầu |
 | G5 – Triển khai (VPS, tên miền, sao lưu, khôi phục thử) | Chưa bắt đầu – cần ngân sách & quyết định chủ quán |
@@ -72,7 +72,7 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|---|
 | `main` | `b5a52a2` | Đồng bộ với `origin/main` (PR #1–#6 đã merge) |
 | `feat/seed-sample-menu` | `69eaff7` feat: add sample menu seed data | **Chưa push** |
-| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · `a3eaffe` nhật ký · (+ commit thư viện ảnh) | **Chưa push, nhánh đang đứng** |
+| `feat/public-layout-menu` (tách từ nhánh seed, đã chứa `69eaff7`) | `ce063f9` public layout · `50da48f` menu pages · `8ee6faf` HANDOFF · `7f605e4` menu item detail pages · `1660197` footer + mobile nav · `8ffbbe6` HANDOFF · `8f0a073` auth · `55394f3` CMS danh mục · `460506d` CMS món · `a3eaffe` nhật ký · `f10fde6` thư viện ảnh · (+ commit 7a giờ mở cửa) | **Chưa push, nhánh đang đứng** |
 
 Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn làm xong hết rồi mới push (lo hạn mức GitHub miễn phí). Lưu ý: push không tốn tiền; chỉ GitHub Actions tính phút. Từ khi chuyển Private, mọi lượt CI đều kẹt `queued` (nghi do billing). Đề xuất (chưa duyệt): đổi `.github/workflows/ci.yml` sang `workflow_dispatch` để push không kích hoạt CI. Các nhánh cũ đã merge trên remote chưa xoá.
 
@@ -84,7 +84,7 @@ Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn l�
 - **Seed** `prisma/seed.ts` (`npm run db:seed`): chỉ chạy với DB local (từ chối `NODE_ENV=production` hoặc host không phải local), upsert nên chạy lại được. Dữ liệu mẫu đã được anh Tài duyệt:
   - Danh mục **Phở** (`pho`): Phở Tái 45.000 ★, Phở Tái Gầu / Nạm / Gân / Viên / Bắp 55.000 (giá Phở Tái Viên là **giả định**).
   - Danh mục **Súp tủy** (`sup-tuy`): Súp Tủy Tái Trứng Hàu 80.000 ★, Súp Tủy Trứng 40.000.
-  - Chi nhánh `main-branch`: địa chỉ "Đang cập nhật", SĐT `0900000000`, giờ "6:00 – 22:00 hằng ngày" (**dữ liệu tạm**).
+  - Chi nhánh `main-branch`: địa chỉ "Đang cập nhật", SĐT `0900000000`, giờ 06:00 – 22:00 cả tuần (bảng `opening_hours`) (**dữ liệu tạm**).
 - **Layout song ngữ**: 3 root layout `(vi)`, `(en)`, `(admin)` + `global-not-found.tsx` (404 chung). Header (logo, link Thực đơn, nút VI | EN), thanh hành động di động (Gọi `tel:` · Zalo `zalo.me` · Chỉ đường Google Maps) đọc từ `Branch`.
 - **Trang thực đơn** `/thuc-don` + `/en/menu`: đọc DB lúc có request, tab danh mục dính đầu trang, giá định dạng vi/en, nhãn ★ Nổi bật, nhãn Hết món, khung ảnh tạm 4:3, 1 cột di động / 2 cột desktop, `alternates.languages` (hreflang). Cả thẻ món là link sang trang chi tiết.
 - **Ẩn/hiện món**: cột `MenuItem.isActive` (migration `20261112080351_add_menu_item_is_active`). Món ẩn không hiện ở thực đơn, trang chi tiết trả 404 (đã thử).
@@ -99,6 +99,8 @@ Repo GitHub `an2814616/pho-tai-hy-website` đang **Private**. Anh Tài muốn l�
 - **Nhật ký thay đổi** (`AuditLog`, migration `20261112094212_add_audit_log`): mọi action CMS ghi nhật ký **trong cùng transaction** (`recordAudit(actor, entry, tx)`); UPDATE chỉ lưu trường đổi `{field: {from, to}}` + câu tóm tắt tiếng Việt ("Sửa món Phở Tái: giá: 45.000đ → 50.000đ"); lưu không đổi gì / bấm lặp → không ghi; DELETE lưu bản ghi cũ; đăng nhập ghi qua `databaseHooks.session.create.after` (lỗi ghi không chặn đăng nhập). Không lưu IP/thiết bị. Lưu `userEmail`/`userName` để vẫn đọc được khi tài khoản bị xoá (`userId` → SetNull). Trang `/admin/audit` (chỉ ADMIN): mới nhất trước, 50 dòng/trang, lọc theo người / loại, giờ Asia/Ho_Chi_Minh, xem JSON chi tiết. Đã thử 17/17 + chạy lại 4a/4b (18/18, 27/27). **Chưa có**: tự xoá nhật ký cũ (sẽ cần chính sách lưu giữ).
 
 - **Thư viện ảnh** (`MediaAsset`, migration `20261112095815_add_media_assets`; `MenuItem.imageUrl` → `imageId`, SetNull): `/admin/media` tải 1 ảnh/lần ≤ 10MB (JPEG/PNG/WebP/AVIF; **HEIC chưa hỗ trợ** – báo lỗi hướng dẫn), kiểm tra định dạng bằng nội dung file (sharp), ảnh tối thiểu 200px, chặn ảnh > 50 triệu pixel; tự xoay theo EXIF; xuất WebP q80 các cỡ 400/800/1600 (không phóng to ảnh nhỏ); **xoá EXIF/GPS** (đã kiểm tra). File lưu ở `storage/media/<32 hex>/<w>.webp` (gitignore; đổi bằng env `MEDIA_STORAGE_DIR`), phục vụ qua route `/media/[key]/[file]` (chỉ nhận đúng mẫu tên → chống path traversal; `Cache-Control: immutable`). Sửa chú thích vi/en; xoá: chỉ ADMIN, chỉ khi không món nào dùng, xoá cả file. Có nhật ký. Form món có lưới chọn ảnh; trang công khai dùng `<img srcset sizes>` (`MenuImage`), trang chi tiết ưu tiên tải ảnh. `next.config.ts`: `serverActions.bodySizeLimit` và `proxyClientMaxBodySize` = `11mb`. Đã thử 37/37 + chạy lại các bước trước (62/62).
+
+- **Chi nhánh & giờ mở cửa (bước 7a)** (migration `20261112101948_branch_structured_hours`): `Branch.openingHoursVi/En` → `hoursNoteVi/En` (ghi chú, có thể trống), thêm `zaloPhone` (trống → dùng `phone`); bảng `OpeningHours` (7 dòng/chi nhánh, `dayOfWeek` 0 = CN, phút trong ngày; **giờ đóng ≤ giờ mở = qua nửa đêm**) và `SpecialHours` (ngày lễ/đổi giờ, `@db.Date`, ghi đè giờ tuần). `src/lib/hours.ts`: mọi tính toán theo **Asia/Ho_Chi_Minh** (`shopNow`, `hoursOn`, `isOpenAt` có xét khung qua nửa đêm của hôm qua, `todayStatus`). CMS `/admin/settings/branch` (**chỉ ADMIN**): tên, địa chỉ, SĐT, Zalo (Zod: số VN `^(\+84|0)\d{9,10}$`, cho phép dấu cách), link Google Maps (chỉ `https:`), giờ 7 ngày (`<input type="time">` + ô Nghỉ), ghi chú vi/en; thêm/xoá ngày đặc biệt (từ hôm nay đến 1 năm tới, chặn trùng ngày). Nhật ký `entityType: "Branch"`. Footer hiện "Hôm nay: 06:00 – 22:00 · Đang mở cửa/Đã đóng cửa" + ghi chú; nút Zalo dùng `zaloPhone`. Đã thử 42/42 + chạy lại 4a/4b/5/6 (99/99).
 
 ### 3.4 Còn là trang trống / file rỗng
 
@@ -204,7 +206,8 @@ Lệnh thường dùng: `docker compose up -d` · `npx prisma migrate dev --name
 
 - ~~`MenuItem` thiếu `isActive`~~ → đã thêm (bước 1).
 - ~~`MenuItem.imageUrl` → `imageId`~~ → đã làm (bước 6).
-- Chưa có: `SiteSetting`, `Post`, `Promotion` (P4), `SpecialHours` (ngày lễ/Tết). (`AuditLog` đã có – bước 5.) `Reservation` để sau MVP.
+- ~~`SpecialHours`, giờ mở cửa có cấu trúc~~ → đã làm (bước 7a).
+- Chưa có: `SiteSetting`, `Post`, `Promotion` (P4). (`AuditLog` đã có – bước 5.) `Reservation` để sau MVP.
 
 ---
 
@@ -220,7 +223,7 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 4 | ✅ CMS Thực đơn (`55394f3` danh mục, + commit món) | Xong. Ảnh món chờ bước 6, nhật ký chờ bước 5 |
 | 5 | ✅ Nhật ký thay đổi + `/admin/audit` | Xong |
 | 6 | ✅ Thư viện ảnh + ảnh món (`sharp` 0.35 đã được duyệt và cài) | Xong. Chưa có: HEIC, tải nhiều ảnh một lần, ảnh bìa bài viết (bước 9 dùng lại) |
-| 7 | CMS Chi nhánh + giờ mở cửa + `SpecialHours`; trang `/lien-he` + `/en/contact` | — |
+| 7 | 🟡 7a ✅ CMS Chi nhánh + giờ mở cửa + `SpecialHours`; 7b trang `/lien-he` + `/en/contact` (đang làm) | Chỉ nút Chỉ đường, không nhúng bản đồ |
 | 8 | `SiteSetting` (tên, logo, Zalo, mạng xã hội, câu chuyện thương hiệu, SEO mặc định); trang `/gioi-thieu` + `/en/about` | — |
 | 9 | Bài viết & khuyến mãi (nháp/đăng, lịch đăng, ảnh bìa); `/tin-tuc`, `/tin-tuc/[slug]` + bản en | **Hỏi**: ô văn bản đơn giản hay trình soạn thảo (cần thư viện) |
 | 10 | Trang chủ đầy đủ (món nổi bật, khuyến mãi đang chạy, chi nhánh) vi/en | Bước 6–9 |

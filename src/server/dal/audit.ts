@@ -8,6 +8,7 @@ export const ENTITY_TYPES = {
   MenuItem: "Món",
   MenuCategory: "Danh mục",
   MediaAsset: "Ảnh",
+  Branch: "Chi nhánh & giờ mở cửa",
   User: "Đăng nhập / tài khoản",
 } as const;
 

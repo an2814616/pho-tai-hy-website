@@ -1,0 +1,143 @@
+import type { Lang } from "./i18n";
+
+/** Múi giờ quán (mọi tính toán "hôm nay / đang mở" theo giờ Việt Nam, không theo máy chủ). */
+export const SHOP_TIME_ZONE = "Asia/Ho_Chi_Minh";
+
+export type DayHours = {
+  /** 0 = Chủ nhật … 6 = Thứ bảy */
+  dayOfWeek: number;
+  isClosed: boolean;
+  opensMinute: number;
+  closesMinute: number;
+};
+
+export type SpecialDay = {
+  /** "YYYY-MM-DD" theo giờ Việt Nam */
+  date: string;
+  isClosed: boolean;
+  opensMinute: number | null;
+  closesMinute: number | null;
+  noteVi: string | null;
+  noteEn: string | null;
+};
+
+export const DAY_NAMES: Record<Lang, string[]> = {
+  vi: ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"],
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+};
+
+/** Thứ tự hiển thị: Thứ hai → Chủ nhật. */
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+/** 360 → "06:00". */
+export function formatMinute(minute: number): string {
+  const m = ((minute % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+/** "06:00" → 360; sai định dạng → null. */
+export function parseTime(value: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+export function formatRange(opens: number, closes: number): string {
+  return `${formatMinute(opens)} – ${formatMinute(closes)}`;
+}
+
+/** Ngày, thứ, phút hiện tại theo giờ Việt Nam. */
+export function shopNow(now: Date = new Date()): { date: string; dayOfWeek: number; minute: number } {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: SHOP_TIME_ZONE,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      weekday: "short",
+    })
+      .formatToParts(now)
+      .map((p) => [p.type, p.value]),
+  );
+  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    dayOfWeek: weekdays.indexOf(parts.weekday),
+    minute: Number(parts.hour) * 60 + Number(parts.minute),
+  };
+}
+
+/** "YYYY-MM-DD" ± n ngày (không phụ thuộc múi giờ máy chủ). */
+export function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+type Interval = { opens: number; closes: number } | null;
+
+/** Khung giờ của một ngày cụ thể (ngày đặc biệt ghi đè giờ cố định); null = nghỉ. */
+export function hoursOn(
+  isoDate: string,
+  dayOfWeek: number,
+  weekly: DayHours[],
+  special: SpecialDay[],
+): Interval {
+  const sp = special.find((s) => s.date === isoDate);
+  if (sp) {
+    if (sp.isClosed || sp.opensMinute === null || sp.closesMinute === null) return null;
+    return { opens: sp.opensMinute, closes: sp.closesMinute };
+  }
+  const day = weekly.find((d) => d.dayOfWeek === dayOfWeek);
+  if (!day || day.isClosed) return null;
+  return { opens: day.opensMinute, closes: day.closesMinute };
+}
+
+/** Khung giờ qua nửa đêm khi giờ đóng ≤ giờ mở (vd. 18:00 – 02:00). */
+function spansMidnight(interval: NonNullable<Interval>): boolean {
+  return interval.closes <= interval.opens;
+}
+
+/** Quán có đang mở lúc `now` không (tính cả khung giờ của hôm qua kéo dài qua nửa đêm). */
+export function isOpenAt(weekly: DayHours[], special: SpecialDay[], now: Date = new Date()): boolean {
+  const { date, dayOfWeek, minute } = shopNow(now);
+  const today = hoursOn(date, dayOfWeek, weekly, special);
+  if (today) {
+    if (spansMidnight(today) ? minute >= today.opens : minute >= today.opens && minute < today.closes) {
+      return true;
+    }
+  }
+  const yesterday = hoursOn(addDays(date, -1), (dayOfWeek + 6) % 7, weekly, special);
+  return Boolean(yesterday && spansMidnight(yesterday) && minute < yesterday.closes);
+}
+
+/** "06:00 – 22:00" hoặc "Nghỉ"/"Closed" cho một ngày. */
+export function describeInterval(interval: Interval, lang: Lang): string {
+  if (!interval) return lang === "vi" ? "Nghỉ" : "Closed";
+  return formatRange(interval.opens, interval.closes);
+}
+
+/** "Thứ bảy, 14/02/2027" / "Saturday, 14 Feb 2027" cho ngày đặc biệt. */
+export function formatShopDate(isoDate: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "2-digit",
+    month: lang === "vi" ? "2-digit" : "short",
+    year: "numeric",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** Khung giờ hôm nay (giờ VN) + trạng thái đang mở – dùng cho footer và trang Liên hệ. */
+export function todayStatus(weekly: DayHours[], special: SpecialDay[], now: Date = new Date()) {
+  const { date, dayOfWeek } = shopNow(now);
+  return {
+    date,
+    dayOfWeek,
+    today: hoursOn(date, dayOfWeek, weekly, special),
+    special: special.find((s) => s.date === date) ?? null,
+    isOpen: isOpenAt(weekly, special, now),
+  };
+}

@@ -31,6 +31,13 @@ const LABELS: Record<string, string> = {
   imageId: "ảnh",
   altVi: "chú thích ảnh",
   altEn: "chú thích ảnh tiếng Anh",
+  name: "tên quán",
+  address: "địa chỉ",
+  phone: "số điện thoại",
+  zaloPhone: "số Zalo",
+  googleMapsUrl: "link bản đồ",
+  hoursNoteVi: "ghi chú giờ mở cửa",
+  hoursNoteEn: "ghi chú giờ mở cửa tiếng Anh",
 };
 
 const LONG_TEXT = new Set(["descriptionVi", "descriptionEn", "imageId"]);

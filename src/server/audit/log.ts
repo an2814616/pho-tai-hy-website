@@ -6,7 +6,7 @@ export type AuditActor = { id: string; email: string; name: string };
 
 export type AuditEntry = {
   action: AuditAction;
-  entityType: "MenuCategory" | "MenuItem" | "MediaAsset" | "User";
+  entityType: "MenuCategory" | "MenuItem" | "MediaAsset" | "Branch" | "User";
   entityId?: string | null;
   summary: string;
   changes?: Prisma.InputJsonValue;

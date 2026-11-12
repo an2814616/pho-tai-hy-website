@@ -21,7 +21,7 @@ export async function MobileActionBar({ lang }: { lang: Lang }) {
         {t.call}
       </a>
       <a
-        href={zaloUrl(branch.phone)}
+        href={zaloUrl(branch.zaloPhone ?? branch.phone)}
         target="_blank"
         rel="noopener noreferrer"
         className={itemClass}

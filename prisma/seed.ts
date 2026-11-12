@@ -133,11 +133,20 @@ const branch = {
   name: "Phở Tài Hy",
   address: "Đang cập nhật",
   phone: "0900000000",
+  zaloPhone: null,
   googleMapsUrl: null,
-  openingHoursVi: "6:00 – 22:00 hằng ngày",
-  openingHoursEn: "6:00 AM – 10:00 PM daily",
+  hoursNoteVi: null,
+  hoursNoteEn: null,
   isActive: true,
 };
+
+/** Giờ mở cửa mặc định: 06:00 – 22:00 cả tuần (0 = Chủ nhật … 6 = Thứ bảy). */
+const weeklyHours = [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
+  dayOfWeek,
+  isClosed: false,
+  opensMinute: 6 * 60,
+  closesMinute: 22 * 60,
+}));
 
 async function main() {
   const connectionString = assertLocalDatabase(process.env.DATABASE_URL);
@@ -151,6 +160,13 @@ async function main() {
         create: branch,
         update: branchData,
       });
+      for (const { dayOfWeek, ...hours } of weeklyHours) {
+        await tx.openingHours.upsert({
+          where: { branchId_dayOfWeek: { branchId: id, dayOfWeek } },
+          create: { branchId: id, dayOfWeek, ...hours },
+          update: hours,
+        });
+      }
 
       const categoryIds = new Map<string, string>();
       for (const { slug, ...data } of categories) {
