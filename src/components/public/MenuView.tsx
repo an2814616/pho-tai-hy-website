@@ -16,7 +16,7 @@ export async function MenuView({ lang }: { lang: Lang }) {
     <>
       <nav
         aria-label={t.menuCategories}
-        className="sticky top-16 z-20 -mx-4 mb-6 border-b border-line bg-paper/95 px-4 backdrop-blur"
+        className="below-header sticky top-16 z-20 -mx-4 mb-6 border-b border-line bg-paper/95 px-4 backdrop-blur"
       >
         <ul className="flex gap-2 overflow-x-auto py-2">
           {categories.map((category) => (
@@ -33,7 +33,7 @@ export async function MenuView({ lang }: { lang: Lang }) {
       </nav>
 
       {categories.map((category) => (
-        <section key={category.id} id={category.slug} className="mb-10 scroll-mt-36">
+        <section key={category.id} id={category.slug} className="anchor-below-header mb-10 scroll-mt-36">
           <h2 className="mb-5 border-b border-line pb-3 font-display text-3xl font-medium text-ink">
             {pick(category.nameVi, category.nameEn, lang)}
           </h2>

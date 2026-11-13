@@ -100,13 +100,18 @@ function Motif({ children, ...props }: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Tô phở bốc khói, đôi đũa gác miệng tô. */
+/**
+ * Tô phở bốc khói, đôi đũa gác miệng tô.
+ * Khói nằm trong `.motif-steam`; đặt class `steam-rise` lên SVG (hoặc thẻ cha) để khói bay nhẹ (CSS trong globals.css).
+ */
 export function BowlMotif(props: SVGProps<SVGSVGElement>) {
   return (
     <Motif {...props}>
-      <path d="M44 42c-5-6 5-10 0-17s5-10 0-15" />
-      <path d="M58 40c-5-6 5-10 0-17s5-10 0-15" />
-      <path d="M72 42c-5-6 5-10 0-17" />
+      <g className="motif-steam">
+        <path d="M44 42c-5-6 5-10 0-17s5-10 0-15" />
+        <path d="M58 40c-5-6 5-10 0-17s5-10 0-15" />
+        <path d="M72 42c-5-6 5-10 0-17" />
+      </g>
       <path d="M12 58h96" />
       <path d="M16 58c2 24 20 38 44 38s42-14 44-38" />
       <path d="M46 96l-3 10h34l-3-10" />

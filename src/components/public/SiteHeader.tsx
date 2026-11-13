@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { homePath, mainNavItems, menuPath, ui, type Lang } from "@/lib/i18n";
 import { LanguageSwitcher, LanguageSwitcherFallback } from "./LanguageSwitcher";
 import { MobileNav } from "./MobileNav";
+import { ScrollHeader } from "./ScrollHeader";
 
 /** Header: chữ ký thương hiệu (serif) · điều hướng · VI|EN · nút Thực đơn (desktop). */
 export function SiteHeader({ lang }: { lang: Lang }) {
@@ -12,7 +13,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   const desktopItems = navItems.filter((item) => item.href !== homePath[lang]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
+    <ScrollHeader className="site-header sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
         <Link href={homePath[lang]} className="group flex items-baseline gap-2" aria-label={t.siteName}>
           <span className="font-display text-2xl font-medium tracking-tight text-brand">{t.siteName}</span>
@@ -44,6 +45,6 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           <MobileNav items={navItems} labels={{ open: t.openNav, close: t.closeNav, nav: t.mainNav }} />
         </div>
       </div>
-    </header>
+    </ScrollHeader>
   );
 }

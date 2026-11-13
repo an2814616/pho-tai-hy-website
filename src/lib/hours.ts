@@ -142,6 +142,76 @@ export function todayStatus(weekly: DayHours[], special: SpecialDay[], now: Date
   };
 }
 
+/**
+ * Mốc thay đổi trạng thái kế tiếp (giờ VN), tính lúc khách xem trang:
+ * - đang mở → giờ đóng (`nextDay` khi khung giờ hôm nay kéo qua nửa đêm);
+ * - đang đóng → lần mở kế tiếp trong 7 ngày tới (`dayOffset` 0 = hôm nay, 1 = mai…), có xét ngày đặc biệt;
+ * - không có ngày mở nào trong 7 ngày tới → `opens: null`.
+ */
+export type NextChange =
+  | { isOpen: true; closesMinute: number; nextDay: boolean }
+  | { isOpen: false; opens: { minute: number; dayOffset: number; dayOfWeek: number } | null };
+
+export function nextChange(weekly: DayHours[], special: SpecialDay[], now: Date = new Date()): NextChange {
+  const { date, dayOfWeek, minute } = shopNow(now);
+  const today = hoursOn(date, dayOfWeek, weekly, special);
+  const yesterday = hoursOn(addDays(date, -1), (dayOfWeek + 6) % 7, weekly, special);
+
+  // Còn trong khung giờ qua đêm của hôm qua (vd. 01:00, khung 18:00 – 02:00).
+  if (yesterday && spansMidnight(yesterday) && minute < yesterday.closes) {
+    return { isOpen: true, closesMinute: yesterday.closes, nextDay: false };
+  }
+  if (today) {
+    if (spansMidnight(today) && minute >= today.opens) {
+      return { isOpen: true, closesMinute: today.closes, nextDay: true };
+    }
+    if (!spansMidnight(today) && minute >= today.opens && minute < today.closes) {
+      return { isOpen: true, closesMinute: today.closes, nextDay: false };
+    }
+    if (minute < today.opens) {
+      return { isOpen: false, opens: { minute: today.opens, dayOffset: 0, dayOfWeek } };
+    }
+  }
+  for (let offset = 1; offset <= 7; offset++) {
+    const dow = (dayOfWeek + offset) % 7;
+    const interval = hoursOn(addDays(date, offset), dow, weekly, special);
+    if (interval) return { isOpen: false, opens: { minute: interval.opens, dayOffset: offset, dayOfWeek: dow } };
+  }
+  return { isOpen: false, opens: null };
+}
+
+/** Buổi trong ngày cho câu "mở lại 06:00 sáng mai". */
+function partOfDay(minute: number): string {
+  if (minute < 11 * 60) return "sáng";
+  if (minute < 13 * 60) return "trưa";
+  if (minute < 18 * 60) return "chiều";
+  return "tối";
+}
+
+/**
+ * Câu trạng thái ngắn: "Đang mở · đến 22:00", "Đã đóng · mở lại 06:00 sáng mai",
+ * "Đã đóng · mở lại Thứ hai 06:00", "Tạm nghỉ" (en tương ứng).
+ */
+export function describeNextChange(change: NextChange, lang: Lang): string {
+  const vi = lang === "vi";
+  if (change.isOpen) {
+    const time = formatMinute(change.closesMinute);
+    if (vi) return `Đang mở · đến ${time}${change.nextDay ? ` ${partOfDay(change.closesMinute)} mai` : ""}`;
+    return `Open now · until ${time}${change.nextDay ? " tomorrow" : ""}`;
+  }
+  if (!change.opens) return vi ? "Tạm nghỉ" : "Temporarily closed";
+  const { minute, dayOffset, dayOfWeek } = change.opens;
+  const time = formatMinute(minute);
+  if (vi) {
+    if (dayOffset === 0) return `Đã đóng · mở lúc ${time}`;
+    if (dayOffset === 1) return `Đã đóng · mở lại ${time} ${partOfDay(minute)} mai`;
+    return `Đã đóng · mở lại ${DAY_NAMES.vi[dayOfWeek]} ${time}`;
+  }
+  if (dayOffset === 0) return `Closed · opens at ${time}`;
+  if (dayOffset === 1) return `Closed · opens ${time} tomorrow`;
+  return `Closed · opens ${DAY_NAMES.en[dayOfWeek]} ${time}`;
+}
+
 /** Việt Nam không đổi giờ mùa hè → luôn UTC+7. */
 const SHOP_UTC_OFFSET = "+07:00";
 

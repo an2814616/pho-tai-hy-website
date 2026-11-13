@@ -25,7 +25,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
 
   return (
     <footer className="border-t border-paper/10 bg-ink text-sm text-paper/80">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-12 md:px-6">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-12 md:gap-10 md:px-6 md:py-14">
         <div className="md:col-span-5">
           <p className="font-display text-3xl font-medium text-paper">{t.siteName}</p>
           <p className="mt-2 max-w-xs leading-relaxed">
@@ -50,7 +50,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
 
         {branch && (
           <address className="not-italic md:col-span-4">
-            <dl className="space-y-4">
+            <dl className="space-y-3 md:space-y-4">
               <div>
                 <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.address}</dt>
                 <dd>
@@ -67,7 +67,8 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
                   </a>
                 </dd>
               </div>
-              <div>
+              {/* Di động: bỏ dòng giờ cho gọn (trang chủ có dòng trạng thái ở hero, trang Liên hệ có bảng giờ). */}
+              <div className="hidden md:block">
                 <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.openingHours}</dt>
                 <dd>
                   {t.today}: {describeInterval(status?.today ?? null, lang)}{" "}
@@ -82,7 +83,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
         )}
 
         <nav aria-label={t.mainNav} className="md:col-span-3">
-          <ul className="space-y-2.5">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 md:block md:space-y-2.5">
             {[...mainNavItems(lang), { href: faqPath(lang), label: t.faq }].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className={linkClass}>

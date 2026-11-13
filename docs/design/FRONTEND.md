@@ -78,7 +78,8 @@ Thang chữ hay dùng:
 
 - Khung nội dung: `mx-auto max-w-6xl px-4 md:px-6` (biến `container` trong `HomeView`).
 - Khoảng đệm khối: `py-16 md:py-24`.
-- Header dính `sticky top-0 h-16`; phần dính bên dưới (tab danh mục thực đơn) dùng `top-16`.
+- Header dính `sticky top-0 h-16`; phần dính bên dưới (tab danh mục thực đơn) dùng `top-16` + class `below-header`, neo cuộn tới dùng `scroll-mt-36` + `anchor-below-header`.
+- **Di động (< md): header tự ẩn khi cuộn xuống, hiện khi cuộn lên** (`ScrollHeader`, xem mục 4). Cờ `html[data-header="hidden"]` → CSS trong `globals.css`: header `translateY(-100%)`, `.below-header` trượt lên `top: 0`, `.anchor-below-header` giảm `scroll-margin-top`. Phần dính mới bên dưới header phải gắn `below-header`, không thì sẽ hở khoảng trống khi header ẩn.
 - `body` chừa `pb-[calc(3.5rem+env(safe-area-inset-bottom))]` cho thanh hành động di động; `md:pb-0`.
 - Breakpoint: `sm` 640 · `md` 768 (đổi sang bố cục desktop) · `lg` 1024 (lưới 3 cột).
 
@@ -91,7 +92,7 @@ Tự vẽ, không thư viện; màu theo `currentColor`; mặc định `aria-hid
 | Nhóm | Thành phần | Ghi chú |
 |---|---|---|
 | Icon 24×24, nét 1.5 | `PhoneIcon`, `ChatIcon` (Zalo), `PinIcon`, `ClockIcon`, `ArrowRightIcon`, `MenuIcon`, `CloseIcon` | Mặc định 20px |
-| Hoạ tiết 120×120, nét 1.25 | `BowlMotif` (tô phở + khói + đũa), `StarAniseMotif` (hoa hồi 8 cánh), `HerbMotif` (nhánh húng quế) | Đặt `absolute`, `pointer-events-none`, độ mờ 15–20%. Kích thước chỉnh bằng class `w-*` |
+| Hoạ tiết 120×120, nét 1.25 | `BowlMotif` (tô phở + khói + đũa), `StarAniseMotif` (hoa hồi 8 cánh), `HerbMotif` (nhánh húng quế) | Đặt `absolute`, `pointer-events-none`, độ mờ 15–20%. Kích thước chỉnh bằng class `w-*`. `BowlMotif` thêm class `steam-rise` → khói bay nhẹ (chỉ opacity + transform, tắt khi `prefers-reduced-motion`) |
 | Phân cách 160×16 | `Ornament` | Nét – chấm – hoa hồi nhỏ – chấm – nét; màu `text-brass` |
 
 Quy tắc: hoạ tiết **không được đè lên chữ / link** (đặt ở mép, cho tràn ra ngoài khối bằng `overflow-hidden` của section).
@@ -104,10 +105,11 @@ Quy tắc: hoạ tiết **không được đè lên chữ / link** (đặt ở m
 |---|---|
 | `PublicShell` | `<html lang>` + font + `<body class="paper-grain bg-paper text-ink">` → Header · `<main>` · Footer (Suspense) · MobileActionBar (Suspense). Dùng cho root layout `(vi)` và `(en)` |
 | `SiteHeader` | Dính trên cùng, nền `paper/95` + blur, viền dưới `line`. Trái: logo chữ serif đỏ "Phở Tài Hy". Phải (desktop): menu chính (`mainNavItems()`), `VI / EN`, nút đỏ "Xem thực đơn". Di động: `VI / EN` + ☰ |
+| `ScrollHeader` (client) | Bọc `<header>` của `SiteHeader`. Chỉ dưới md: ẩn khi cuộn xuống quá 10px liên tục, hiện khi cuộn lên quá 10px; luôn hiện trong 64px đầu trang, khi menu ☰ đang mở hoặc focus bàn phím nằm trong header; bỏ qua cú nhảy > 400px/khung hình (bấm neo, Home/End) và phần nảy của iOS. Tắt hiệu ứng trượt khi `prefers-reduced-motion` |
 | `MobileNav` (client) | Ngăn thả xuống dưới header, nền mờ `ink/40`; đóng bằng Esc, bấm nền, chọn link. Link chữ serif `text-xl` |
 | `LanguageSwitcher` (client) | `VI / EN`, chuyển sang **đúng trang tương ứng** (`counterpartPath`). Cần `<Suspense>` + `LanguageSwitcherFallback` |
 | `MobileActionBar` | Chỉ di động, cố định đáy: **Gọi** (`tel:`) · **Zalo** (`zalo.me`, dùng `zaloPhone` nếu có) · **Chỉ đường** (Google Maps). Icon đỏ trên nền giấy |
-| `SiteFooter` | Nền `ink`. 3 cột: tên quán + tagline + "Theo dõi quán" (MXH từ CMS) · địa chỉ / SĐT / giờ hôm nay + trạng thái · điều hướng. Dòng dưới: © + link Chính sách quyền riêng tư |
+| `SiteFooter` | Nền `ink`. 3 cột: tên quán + tagline + "Theo dõi quán" (MXH từ CMS) · địa chỉ / SĐT / giờ hôm nay + trạng thái · điều hướng. Dòng dưới: © + link Chính sách quyền riêng tư. Di động: khoảng đệm gọn hơn, **ẩn dòng giờ hôm nay** (hero trang chủ đã có trạng thái, trang Liên hệ có bảng giờ), điều hướng chia 2 cột |
 | `PageHeader` | Đầu trang con: eyebrow + H1 serif + đoạn dẫn, kẻ `line` bên dưới |
 | `MenuImage` | Dùng cho ảnh món, ảnh bìa bài, ảnh câu chuyện. `<img srcset sizes>` tỉ lệ 4:3 (ghi đè bằng class, vd. `aspect-[4/5]!`), `priority` → tải ngay (ảnh WebP 400/800/1600 từ `/media`); chưa có ảnh → khung `paper-deep` chữ nghiêng |
 | `NotFoundContent` | "404" serif đỏ + 2 nút (Thực đơn / Trang chủ) |
@@ -124,6 +126,7 @@ Thứ tự khối và nhịp nền: **ảnh tối → đỏ → kem → (kem, k�
 ### 5.1 Hero (`<section data-hero="image|brand">`)
 - **Có ảnh trang chủ** (CMS → Nội dung website): ảnh tràn viền `object-cover` (`sizes="100vw"`, `fetchPriority="high"`), phủ lớp mực **phẳng** `bg-ink/60` (`md:bg-ink/55`) để chữ kem đọc rõ. Không gradient.
 - **Chưa có ảnh**: nền `brand` + `pattern-anise` + `BowlMotif` lớn mờ ở góc phải.
+- **Di động**: phía trên tiêu đề có dòng trạng thái `HeroStatus` (trong Suspense, fallback giữ chỗ 2 dòng): chấm xanh/xám + câu từ `describeNextChange()` (`src/lib/hours.ts`), vd. "Đang mở · đến 22:00", "Đã đóng · mở lại 06:00 sáng mai", "Đã đóng · mở lại Thứ ba 06:00", "Tạm nghỉ" + địa chỉ. `nextChange()` tính theo giờ VN, xét khung qua nửa đêm và ngày đặc biệt trong 7 ngày tới. Desktop giữ dải TodayBand.
 - Nội dung căn đáy (`min-h-[34rem] md:min-h-[38rem]`): eyebrow "PHỞ TÀI HY · TỪ NĂM {năm}" (không có năm → tagline) · H1 = tiêu đề trang chủ · đoạn mở đầu · nút **Xem thực đơn** (đỏ khi có ảnh, kem khi nền đỏ) + link gạch chân **Chỉ đường**.
 
 ### 5.2 TodayBand – dải đỏ biển hiệu
@@ -202,6 +205,6 @@ Giao diện **công cụ làm việc**, cố ý tách khỏi website công khai:
 
 - Logo ảnh (đang dùng chữ ký serif) – chờ chủ quán (Q2).
 - Ảnh món thật → khi ≥ 3 món nổi bật có ảnh, "Món nên thử" tự chuyển sang lưới ảnh.
-- Thử trên điện thoại thật 360–390px.
+- Thử trên điện thoại thật 360–390px – **nhất là header tự ẩn/hiện khi vuốt** (Chrome headless không cuộn thử được; 14/11/2026 mới kiểm tra ảnh chụp tĩnh và mã nguồn).
 - Làm đẹp trang đăng nhập CMS (đề xuất, chưa duyệt).
 - `establishedYear` đang là 2026 → hero hiện "Từ năm 2026"; cần chủ quán xác nhận năm thật.

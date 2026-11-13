@@ -1,7 +1,16 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
-import { DAY_NAMES, describeInterval, formatShopDate, shopNow, todayStatus, WEEK_ORDER } from "@/lib/hours";
+import {
+  DAY_NAMES,
+  describeInterval,
+  describeNextChange,
+  formatShopDate,
+  nextChange,
+  shopNow,
+  todayStatus,
+  WEEK_ORDER,
+} from "@/lib/hours";
 import { aboutPath, formatPrice, menuItemPath, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
 import { mediaDefaultSrc, mediaSrcSet, type MediaImage } from "@/lib/media";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
@@ -24,9 +33,24 @@ const FALLBACK: Record<Lang, { title: string; text: string; storyTitle: string }
 /**
  * Landing page (trang chủ vi/en): mở đầu · món nên thử · câu chuyện · ghé quán.
  * Mọi nội dung lấy từ DB (CMS) – không có số liệu "tiếp thị" viết cứng.
- * Đọc lúc request → trang bọc trong `<Suspense fallback={<HomeViewFallback />}>`.
+ * Tách 2 vùng Suspense: phần mở đầu chỉ chờ SiteSetting (ảnh hero quyết định LCP),
+ * phần còn lại chờ chi nhánh / món / bài. Mọi thứ đọc lúc request (DAL gọi `io()`),
+ * nên trạng thái mở cửa tính theo lúc khách xem, không theo lúc build.
  */
-export async function HomeView({ lang }: { lang: Lang }) {
+export function HomeView({ lang }: { lang: Lang }) {
+  return (
+    <>
+      <Suspense fallback={<HeroFallback />}>
+        <Hero lang={lang} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <HomeSections lang={lang} />
+      </Suspense>
+    </>
+  );
+}
+
+async function HomeSections({ lang }: { lang: Lang }) {
   const [site, branch, items, posts] = await Promise.all([
     getSiteSetting(),
     getMainBranch(),
@@ -37,7 +61,6 @@ export async function HomeView({ lang }: { lang: Lang }) {
   const highlights = [...posts.offers, ...posts.news].slice(0, 3);
   return (
     <>
-      <Hero lang={lang} site={site} branch={branch} />
       {branch && <TodayBand lang={lang} branch={branch} />}
       {items.length > 0 && <SignatureDishes lang={lang} items={items} />}
       {highlights.length > 0 && <NewsHighlights lang={lang} posts={highlights} />}
@@ -48,10 +71,14 @@ export async function HomeView({ lang }: { lang: Lang }) {
 }
 
 /**
- * Mở đầu tràn viền: ảnh trang chủ (CMS) phủ lớp mực phẳng để chữ kem đọc rõ.
- * Chưa có ảnh → nền đỏ biển hiệu + hoạ tiết tô phở. Không dùng gradient.
+ * Mở đầu. Không dùng gradient.
+ * - Di động: ảnh trang chủ khung 16:10 **không phủ** ở trên, khối chữ nền mực đặc bên dưới,
+ *   kèm dòng trạng thái mở cửa + địa chỉ (thay cho dải đỏ – dải đỏ chỉ hiện từ `md`).
+ * - Desktop: cùng một `<img>` chuyển sang tràn viền + lớp mực phẳng (không tải ảnh 2 lần).
+ * - Chưa có ảnh: nền đỏ biển hiệu + hoạ tiết tô phở.
  */
-function Hero({ lang, site, branch }: { lang: Lang; site: PublicSiteSetting | null; branch: PublicBranch | null }) {
+async function Hero({ lang }: { lang: Lang }) {
+  const site = await getSiteSetting();
   const t = ui[lang];
   const title = site ? pick(site.heroTitleVi, site.heroTitleEn, lang) : FALLBACK[lang].title;
   const text = site ? pick(site.heroTextVi, site.heroTextEn, lang) : FALLBACK[lang].text;
@@ -65,21 +92,41 @@ function Hero({ lang, site, branch }: { lang: Lang; site: PublicSiteSetting | nu
       {image ? (
         <>
           <HeroImage image={image} alt={title} lang={lang} />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink/60 md:bg-ink/55" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-ink/55 md:block" />
         </>
       ) : (
-        <BowlMotif className="pointer-events-none absolute -right-10 bottom-0 -z-10 w-[22rem] text-paper/15 md:right-8 md:w-[30rem]" />
+        <BowlMotif className="steam-rise pointer-events-none absolute -right-10 bottom-0 -z-10 w-[18rem] text-paper/15 md:right-8 md:w-[30rem]" />
       )}
-      <div className={`${container} flex min-h-[34rem] flex-col justify-end py-14 md:min-h-[38rem] md:py-20`}>
+      <div
+        className={`${container} relative flex flex-col justify-end md:min-h-[38rem] md:py-20 ${
+          image ? "py-7" : "min-h-[26rem] py-10"
+        }`}
+      >
+        {image && (
+          // Di động: con dấu tròn tô phở bốc khói, gối lên mép dưới ảnh – điểm nhấn riêng cho khổ nhỏ.
+          <div
+            aria-hidden="true"
+            className="absolute -top-8 right-4 flex h-16 w-16 items-center justify-center rounded-full bg-ink ring-1 ring-brass-light/35 md:hidden"
+          >
+            <BowlMotif className="steam-rise w-10 text-brass-light" />
+          </div>
+        )}
         <div className="max-w-2xl">
-          <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-brass-light md:tracking-[0.22em]">
+          <p className="mb-5 hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-brass-light md:flex">
             <span aria-hidden="true" className="h-px w-8 bg-brass-light/70" />
             {t.siteName}
             {site?.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ` · ${t.tagline}`}
           </p>
-          <h1 className="font-display text-[2.75rem] font-medium leading-[1.04] tracking-tight md:text-7xl">{title}</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/85">{text}</p>
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <div className="mb-5 md:hidden">
+            <Suspense fallback={<HeroStatusFallback />}>
+              <HeroStatus lang={lang} />
+            </Suspense>
+          </div>
+          <h1 className="font-display text-[2.25rem] font-medium leading-[1.06] tracking-tight md:text-7xl md:leading-[1.04]">
+            {title}
+          </h1>
+          <p className="mt-4 max-w-xl leading-relaxed text-paper/85 md:mt-6 md:text-lg">{text}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4 md:mt-9">
             <Link
               href={menuPath(lang)}
               className={`inline-flex items-center gap-2 rounded-sm px-6 py-3.5 font-medium transition-colors ${
@@ -89,17 +136,10 @@ function Hero({ lang, site, branch }: { lang: Lang; site: PublicSiteSetting | nu
               {t.viewMenu}
               <ArrowRightIcon width={18} height={18} />
             </Link>
-            {branch && (
-              <a
-                href={directionsUrl(branch)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-medium text-paper underline decoration-paper/40 decoration-1 underline-offset-[6px] hover:decoration-paper"
-              >
-                <PinIcon width={18} height={18} />
-                {t.directions}
-              </a>
-            )}
+            {/* Di động đã có nút Chỉ đường ở thanh dưới → link này chỉ hiện từ md. */}
+            <Suspense fallback={null}>
+              <HeroDirections lang={lang} />
+            </Suspense>
           </div>
         </div>
       </div>
@@ -118,8 +158,60 @@ function HeroImage({ image, alt, lang }: { image: MediaImage; alt: string; lang:
       width={image.width}
       height={image.height}
       fetchPriority="high"
-      className="absolute inset-0 -z-20 h-full w-full object-cover"
+      className="block aspect-[16/10] w-full object-cover md:absolute md:inset-0 md:-z-20 md:aspect-auto md:h-full"
     />
+  );
+}
+
+/** Dòng trạng thái trong hero (di động): "● Đang mở · đến 22:00" + địa chỉ. Tính lúc request. */
+async function HeroStatus({ lang }: { lang: Lang }) {
+  const branch = await getMainBranch();
+  if (!branch) return null;
+  const change = nextChange(branch.openingHours, branch.specialHours);
+  return (
+    <div className="space-y-1.5 text-sm">
+      <p className="flex items-center gap-2 font-semibold">
+        <span
+          aria-hidden="true"
+          className={`h-2 w-2 shrink-0 rounded-full ${change.isOpen ? "bg-[#9fd49a]" : "bg-paper/45"}`}
+        />
+        {describeNextChange(change, lang)}
+      </p>
+      <p className="flex items-start gap-2 text-paper/75">
+        <PinIcon width={14} height={14} className="mt-0.5 shrink-0" />
+        {branch.address}
+      </p>
+    </div>
+  );
+}
+
+/** Giữ chỗ khoảng 2 dòng để chữ bên dưới không nhảy khi trạng thái tới. */
+function HeroStatusFallback() {
+  return <div aria-hidden="true" className="h-[2.85rem]" />;
+}
+
+async function HeroDirections({ lang }: { lang: Lang }) {
+  const branch = await getMainBranch();
+  if (!branch) return null;
+  return (
+    <a
+      href={directionsUrl(branch)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="hidden items-center gap-2 font-medium text-paper underline decoration-paper/40 decoration-1 underline-offset-[6px] hover:decoration-paper md:inline-flex"
+    >
+      <PinIcon width={18} height={18} />
+      {ui[lang].directions}
+    </a>
+  );
+}
+
+function HeroFallback() {
+  return (
+    <div aria-hidden="true" className="bg-ink">
+      <div className="aspect-[16/10] md:hidden" />
+      <div className="h-[22rem] md:h-[38rem]" />
+    </div>
   );
 }
 
@@ -130,7 +222,7 @@ function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   const pill =
     "inline-flex items-center gap-2 rounded-sm border border-paper/35 px-4 py-2 text-sm font-medium transition-colors hover:border-paper hover:bg-paper/10";
   return (
-    <section aria-label={t.openingHours} className="pattern-anise bg-brand text-paper">
+    <section aria-label={t.openingHours} className="pattern-anise hidden bg-brand text-paper md:block">
       <div className={`${container} flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between md:gap-10`}>
         <dl className="grid gap-4 text-sm sm:grid-cols-2 sm:gap-10">
           <div className="flex gap-3">
@@ -189,9 +281,17 @@ function SectionHeading({ id, kicker, title, action }: { id: string; kicker: str
   );
 }
 
+/**
+ * Món nên thử – một luật cho mọi khổ màn hình:
+ * - Di động: danh sách gọn, thumbnail vuông bên trái (món chưa có ảnh → ô hoa hồi), tên + giá, mô tả 1 dòng.
+ * - Desktop: **đa số món có ảnh** (≥ 3 món và hơn một nửa có ảnh) → lưới thẻ ảnh 4:3; ngược lại → kiểu
+ *   thực đơn in 2 cột (khung viền đôi, đường chấm) vẫn kèm thumbnail. Món thiếu ảnh luôn dùng ô hoa hồi.
+ * Mỗi món chỉ có MỘT `<img>` (đổi kích thước bằng CSS, `sizes` theo khổ) → không tải ảnh 2 lần.
+ */
 function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] }) {
   const t = ui[lang];
-  const withPhotos = items.length >= 3 && items.every((item) => item.image);
+  const photoCount = items.filter((item) => item.image).length;
+  const grid = items.length >= 3 && photoCount * 2 > items.length;
   const action = (
     <Link
       href={menuPath(lang)}
@@ -202,64 +302,89 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
     </Link>
   );
 
+  const list = (
+    <ul
+      className={
+        grid
+          ? "grid gap-y-6 md:grid-cols-2 md:gap-x-8 md:gap-y-12 lg:grid-cols-3"
+          : "grid gap-y-6 md:grid-cols-2 md:gap-x-16 md:gap-y-8"
+      }
+    >
+      {items.map((item) => (
+        <DishRow key={item.id} item={item} lang={lang} grid={grid} />
+      ))}
+    </ul>
+  );
+
   return (
     <section className="relative overflow-hidden" aria-labelledby="signature">
       <StarAniseMotif className="pointer-events-none absolute -right-24 -top-20 w-60 text-brass/15 md:-right-20 md:-top-24 md:w-96" />
       <HerbMotif className="pointer-events-none absolute -bottom-6 -left-10 hidden w-56 text-[#4f6b3a]/20 md:block" />
-      <div className={`${container} relative py-16 md:py-24`}>
-      <SectionHeading id="signature" kicker={t.printedMenu} title={t.signatureDishes} action={action} />
-      {withPhotos ? (
-        <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => {
-            const name = pick(item.nameVi, item.nameEn, lang);
-            const description = pick(item.descriptionVi, item.descriptionEn, lang);
-            return (
-              <li key={item.id} className="group relative">
-                <MenuImage image={item.image} fallbackAlt={name} lang={lang} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="rounded-sm" />
-                <div className="mt-5 flex items-baseline justify-between gap-4">
-                  <h3 className="font-display text-2xl font-medium text-ink">
-                    <Link href={menuItemPath(lang, item.slug)} className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">
-                      {name}
-                    </Link>
-                  </h3>
-                  <p className="shrink-0 tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
-                </div>
-                {description && <p className="mt-2 line-clamp-2 text-ink-soft">{description}</p>}
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <div className="border border-line bg-paper/70 p-1.5 shadow-[0_1px_0_rgba(29,25,22,0.04)]">
-        <div className="border border-line px-5 py-8 md:px-12 md:py-12">
-        <div className="mb-8 flex justify-center text-brass">
-          <Ornament />
-        </div>
-        <ul className="grid gap-x-16 gap-y-8 md:grid-cols-2">
-          {items.map((item) => {
-            const name = pick(item.nameVi, item.nameEn, lang);
-            const description = pick(item.descriptionVi, item.descriptionEn, lang);
-            return (
-              <li key={item.id} className="relative">
-                <div className="flex items-baseline gap-3">
-                  <h3 className="font-display text-2xl font-medium text-ink">
-                    <Link href={menuItemPath(lang, item.slug)} className="after:absolute after:inset-0 hover:underline hover:underline-offset-4">
-                      {name}
-                    </Link>
-                  </h3>
-                  <span aria-hidden="true" className="mb-1.5 flex-1 border-b border-dotted border-ink/30" />
-                  <p className="shrink-0 tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
-                </div>
-                {description && <p className="mt-1.5 text-ink-soft">{description}</p>}
-              </li>
-            );
-          })}
-        </ul>
-        </div>
-        </div>
-      )}
+      <div className={`${container} relative py-14 md:py-24`}>
+        <SectionHeading id="signature" kicker={t.printedMenu} title={t.signatureDishes} action={action} />
+        {grid ? (
+          list
+        ) : (
+          <div className="md:border md:border-line md:bg-paper/70 md:p-1.5 md:shadow-[0_1px_0_rgba(29,25,22,0.04)]">
+            <div className="md:border md:border-line md:px-12 md:py-12">
+              <div className="mb-6 flex justify-center text-brass md:mb-8">
+                <Ornament />
+              </div>
+              {list}
+            </div>
+          </div>
+        )}
       </div>
     </section>
+  );
+}
+
+function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid: boolean }) {
+  const name = pick(item.nameVi, item.nameEn, lang);
+  const description = pick(item.descriptionVi, item.descriptionEn, lang);
+  const frame = `aspect-square w-full rounded-sm ${grid ? "md:aspect-[4/3]" : ""}`;
+  return (
+    <li className={`group relative flex gap-4 ${grid ? "md:flex-col md:gap-5" : ""}`}>
+      <div className={`w-16 shrink-0 sm:w-[4.5rem] ${grid ? "md:w-full" : ""}`}>
+        {item.image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- ảnh đã nén sẵn nhiều cỡ bằng sharp, phục vụ qua /media
+          <img
+            src={mediaDefaultSrc(item.image)}
+            srcSet={mediaSrcSet(item.image)}
+            sizes={grid ? "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 72px" : "72px"}
+            alt=""
+            width={item.image.width}
+            height={item.image.height}
+            loading="lazy"
+            className={`${frame} bg-paper-deep object-cover`}
+          />
+        ) : (
+          <div aria-hidden="true" className={`${frame} flex items-center justify-center bg-paper-deep`}>
+            <StarAniseMotif className={`w-9 text-brass/45 ${grid ? "md:w-20" : ""}`} />
+          </div>
+        )}
+      </div>
+      <div className="min-w-0 flex-1 self-center md:self-auto">
+        <div className="flex items-baseline gap-3">
+          <h3 className="line-clamp-2 font-display text-lg font-medium leading-snug text-ink md:text-2xl">
+            <Link
+              href={menuItemPath(lang, item.slug)}
+              className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4"
+            >
+              {name}
+            </Link>
+          </h3>
+          <span
+            aria-hidden="true"
+            className={`mb-1.5 flex-1 border-b border-dotted border-ink/30 ${grid ? "hidden" : "hidden md:block"}`}
+          />
+          <p className="ml-auto shrink-0 tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
+        </div>
+        {description && (
+          <p className="mt-1 line-clamp-1 text-sm text-ink-soft md:mt-1.5 md:line-clamp-2 md:text-base">{description}</p>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -306,11 +431,12 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
         ) : (
           <div aria-hidden="true" className="hidden md:col-span-4 md:flex md:justify-center">
             <div className="flex aspect-square w-72 items-center justify-center rounded-full border border-brand/25 bg-paper/60">
-              <BowlMotif className="w-48 text-brand" />
+              <BowlMotif className="steam-rise w-48 text-brand" />
             </div>
           </div>
         )}
         <div className={site.storyImage ? "md:col-span-7" : "md:col-span-8"}>
+          {!site.storyImage && <BowlMotif aria-hidden="true" className="steam-rise mb-4 w-14 text-brand md:hidden" />}
           <p className={`${eyebrow} text-brass-ink mb-3`}>
             {t.about}
             {site.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ""}
@@ -339,7 +465,7 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   const upcoming = branch.specialHours.filter((s) => s.date >= status.date).slice(0, 3);
   const note = branch.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
   const outline =
-    "inline-flex items-center gap-2 rounded-sm border border-paper/30 px-5 py-3 font-medium text-paper transition-colors hover:border-paper";
+    "items-center gap-2 rounded-sm border border-paper/30 px-5 py-3 font-medium text-paper transition-colors hover:border-paper";
 
   return (
     <section id="ghe-quan" className="bg-ink text-paper" aria-labelledby="visit-title">
@@ -365,11 +491,12 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
               <PinIcon width={18} height={18} />
               {t.directions}
             </a>
-            <a href={`tel:${phoneDigits(branch.phone)}`} className={outline}>
+            {/* Gọi / Zalo: di động đã có ở thanh dưới → chỉ hiện từ md. */}
+            <a href={`tel:${phoneDigits(branch.phone)}`} className={`${outline} hidden md:inline-flex`}>
               <PhoneIcon width={18} height={18} />
               {t.callNow}
             </a>
-            <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={outline}>
+            <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={`${outline} hidden md:inline-flex`}>
               <ChatIcon width={18} height={18} />
               Zalo
             </a>
@@ -432,10 +559,5 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
 
 /** Khung giữ chỗ: giữ bố cục phần mở đầu để trang không nhảy khi dữ liệu về. */
 export function HomeViewFallback() {
-  return (
-    <div aria-hidden="true">
-      <div className="min-h-[34rem] bg-ink/90 md:min-h-[38rem]" />
-      <div className="h-24 bg-brand" />
-    </div>
-  );
+  return <HeroFallback />;
 }
