@@ -176,6 +176,7 @@ model MenuItem {
   displayOrder  Int          @default(0)
   categoryId    String
   category      MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  orderItems    OrderItem[]
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
@@ -267,6 +268,13 @@ model SiteSetting {
   tiktokUrl        String?
   seoDescriptionVi String?
   seoDescriptionEn String?
+  /// Đặt hàng online (ADR 0002) – mặc định TẮT, chỉ ADMIN bật khi quán sẵn sàng
+  orderingEnabled  Boolean     @default(false)
+  /// Cho chọn "giao tận nơi" (cần orderingEnabled); tắt thì chỉ nhận mang về
+  deliveryEnabled  Boolean     @default(false)
+  /// Ghi chú vùng giao / phí giao (văn bản thuần) – phí không tính trên web
+  deliveryNoteVi   String?
+  deliveryNoteEn   String?
   updatedAt        DateTime    @updatedAt
 
   @@map("site_settings")
@@ -309,4 +317,70 @@ model Post {
   @@index([status, publishedAt])
   @@index([type, promoEndsOn])
   @@map("posts")
+}
+
+// ---------------------------------------------------------------------------
+// Đặt hàng online (ADR 0002) – trả khi nhận, không có thanh toán online
+// ---------------------------------------------------------------------------
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum FulfillmentType {
+  PICKUP
+  DELIVERY
+}
+
+/// Đơn đặt món từ website. Chứa dữ liệu cá nhân khách → sau 90 ngày xoá tên/SĐT/địa chỉ/ghi chú
+/// (đặt anonymizedAt), giữ món + tổng tiền. Không ghi dữ liệu khách vào AuditLog.
+model Order {
+  id              String          @id @default(cuid())
+  /// Mã ngắn hiện cho khách, vd. "TH-7K3P9" – dùng trong URL /dat-hang/[code]
+  code            String          @unique
+  status          OrderStatus     @default(NEW)
+  fulfillment     FulfillmentType
+  customerName    String
+  customerPhone   String
+  /// Bắt buộc khi fulfillment = DELIVERY
+  deliveryAddress String?
+  note            String?
+  /// Giờ khách muốn nhận; null = sớm nhất có thể
+  requestedTime   DateTime?
+  /// Tạm tính (Int VNĐ) = tổng unitPrice × quantity, tính trên máy chủ; chưa gồm phí giao
+  subtotal        Int
+  /// Ngôn ngữ khách dùng khi đặt ("vi" | "en")
+  lang            String          @default("vi")
+  /// Thời điểm khách tick ô đồng ý xử lý dữ liệu cá nhân
+  consentAt       DateTime
+  anonymizedAt    DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  items           OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+/// Một dòng món trong đơn. Lưu ảnh chụp tên + đơn giá lúc đặt để sửa thực đơn sau này không đổi đơn cũ.
+model OrderItem {
+  id         String    @id @default(cuid())
+  orderId    String
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// Null khi món đã bị xoá khỏi thực đơn
+  menuItemId String?
+  menuItem   MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  nameVi     String
+  nameEn     String?
+  /// Đơn giá lúc đặt (Int VNĐ)
+  unitPrice  Int
+  quantity   Int
+
+  @@index([orderId])
+  @@index([menuItemId])
+  @@map("order_items")
 }
