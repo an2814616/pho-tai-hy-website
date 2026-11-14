@@ -97,7 +97,29 @@ export async function getDashboard(user: CurrentUser) {
       ]
     : null;
 
-  return { today, menu, drafts, scheduled, endingOffers, hours, upcomingSpecial, checklist, recent };
+  // Đơn online (bước 17e): đang chờ / đang làm (mọi ngày) + hoàn tất & doanh thu hôm nay (giờ VN)
+  const dayStart = new Date(`${today}T00:00:00+07:00`);
+  const [activeOrders, doneToday] = await Promise.all([
+    db.order.groupBy({
+      by: ["status"],
+      where: { status: { in: ["NEW", "PREPARING", "DELIVERING"] } },
+      _count: { _all: true },
+    }),
+    db.order.aggregate({
+      where: { status: "COMPLETED", createdAt: { gte: dayStart } },
+      _count: { _all: true },
+      _sum: { total: true },
+    }),
+  ]);
+  const countOf = (status: string) => activeOrders.find((row) => row.status === status)?._count._all ?? 0;
+  const orders = {
+    waiting: countOf("NEW"),
+    inProgress: countOf("PREPARING") + countOf("DELIVERING"),
+    completedToday: doneToday._count._all,
+    revenueToday: doneToday._sum.total ?? 0,
+  };
+
+  return { today, menu, drafts, scheduled, endingOffers, hours, upcomingSpecial, checklist, recent, orders };
 }
 
 export type Dashboard = Awaited<ReturnType<typeof getDashboard>>;

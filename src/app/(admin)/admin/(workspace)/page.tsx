@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { IconArrowRight, IconBowl, IconClock, IconImage, IconNews, IconReceipt } from "@/components/admin/icons";
 import { describeInterval, formatShopDate, formatShopDateTime, formatShopDay } from "@/lib/hours";
+import { formatPrice } from "@/lib/i18n";
 import { requireUser } from "@/server/auth/session";
 import { getDashboard } from "@/server/dal/dashboard";
 import { POST_TYPE_LABEL } from "@/server/posts/schemas";
@@ -13,9 +15,9 @@ export const metadata: Metadata = { title: "Tổng quan" };
 
 function Card({ title, action, children, id }: { title: string; action?: ReactNode; children: ReactNode; id: string }) {
   return (
-    <section aria-labelledby={id} data-card={id} className="rounded-xl border border-stone-200 bg-white p-4">
+    <section aria-labelledby={id} data-card={id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 id={id} className="font-semibold text-stone-900">
+        <h2 id={id} className="font-display text-lg font-semibold text-stone-900">
           {title}
         </h2>
         {action}
@@ -38,11 +40,17 @@ export default async function DashboardPage() {
   const isAdmin = user.role === "ADMIN";
 
   const shortcuts = [
-    { href: "/admin/content/new", label: "Viết tin / khuyến mãi" },
-    { href: "/admin/menu/items/new", label: "Thêm món" },
-    { href: "/admin/media", label: "Tải ảnh" },
-    ...(isAdmin ? [{ href: "/admin/settings/branch", label: "Giờ mở cửa & ngày nghỉ" }] : []),
-  ] as const;
+    { href: "/admin/content/new", label: "Viết tin / khuyến mãi", Icon: IconNews },
+    { href: "/admin/menu/items/new", label: "Thêm món", Icon: IconBowl },
+    { href: "/admin/media", label: "Tải ảnh", Icon: IconImage },
+    ...(isAdmin ? [{ href: "/admin/settings/branch", label: "Giờ mở cửa & ngày nghỉ", Icon: IconClock }] : []),
+  ];
+  const orderStats = [
+    { label: "Chờ nhận", value: String(d.orders.waiting), tone: d.orders.waiting > 0 ? "text-amber-700" : "text-stone-900", key: "waiting" },
+    { label: "Đang làm", value: String(d.orders.inProgress), tone: "text-stone-900", key: "progress" },
+    { label: "Hoàn tất hôm nay", value: String(d.orders.completedToday), tone: "text-emerald-700", key: "done" },
+    { label: "Doanh thu online hôm nay", value: formatPrice(d.orders.revenueToday, "vi"), tone: "text-red-700", key: "revenue" },
+  ];
 
   const pending = d.checklist?.filter((c) => !c.done).length ?? 0;
 
@@ -53,14 +61,39 @@ export default async function DashboardPage() {
         <p className="mt-1 text-sm text-stone-600">{formatShopDate(d.today, "vi")}</p>
       </div>
 
+      <section
+        aria-labelledby="orders-today"
+        data-card="orders"
+        className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5"
+      >
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 id="orders-today" className="flex items-center gap-2 font-display text-lg font-semibold text-stone-900">
+            <IconReceipt className="text-red-700" />
+            Đơn online
+          </h2>
+          <Link href="/admin/orders" className={`inline-flex items-center gap-1 ${linkClass}`}>
+            Xem đơn <IconArrowRight width={16} height={16} />
+          </Link>
+        </div>
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {orderStats.map((s) => (
+            <div key={s.key} data-stat={s.key} className="rounded-lg bg-stone-50 px-3 py-3 ring-1 ring-stone-100">
+              <dt className="text-xs font-medium text-stone-600">{s.label}</dt>
+              <dd className={`mt-1 text-2xl font-bold tabular-nums ${s.tone}`}>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <nav aria-label="Lối tắt" className="flex flex-wrap gap-2">
-        {shortcuts.map((s) => (
+        {shortcuts.map(({ href, label, Icon }) => (
           <Link
-            key={s.href}
-            href={s.href}
-            className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-800 hover:border-red-700 hover:text-red-700"
+            key={href}
+            href={href}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-stone-800 ring-1 ring-stone-300 transition-colors hover:text-red-700 hover:ring-red-300"
           >
-            {s.label}
+            <Icon width={18} height={18} className="text-stone-500" />
+            {label}
           </Link>
         ))}
       </nav>
