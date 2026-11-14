@@ -59,7 +59,12 @@ export async function getDashboard(user: CurrentUser) {
         },
       },
     }),
-    isAdmin ? db.siteSetting.findUnique({ where: { id: "site" }, select: { heroImageId: true } }) : null,
+    isAdmin
+      ? db.siteSetting.findUnique({
+          where: { id: "site" },
+          select: { heroImageId: true, facebookUrl: true, instagramUrl: true, tiktokUrl: true, deliveryEnabled: true },
+        })
+      : null,
     isAdmin ? db.menuItem.count({ where: { isActive: true, imageId: null } }) : 0,
     isAdmin
       ? db.auditLog.findMany({
@@ -83,6 +88,16 @@ export async function getDashboard(user: CurrentUser) {
   const hours = branch ? todayStatus(branch.openingHours, special, now) : null;
   const upcomingSpecial = special.filter((s) => s.date > today).slice(0, 5);
 
+  // Bước 23: thêm việc nội dung cần xong trước khi mở web (chỉ ADMIN).
+  const [itemsWithoutEnglish, mediaWithoutAlt, publishedPosts] = isAdmin
+    ? await Promise.all([
+        db.menuItem.count({ where: { isActive: true, OR: [{ nameEn: null }, { nameEn: "" }] } }),
+        db.mediaAsset.count({ where: { altVi: "" } }),
+        db.post.count({ where: { status: "PUBLISHED", publishedAt: { lte: now } } }),
+      ])
+    : [0, 0, 0];
+  const hasSocial = Boolean(site?.facebookUrl || site?.instagramUrl || site?.tiktokUrl);
+
   const checklist: ChecklistItem[] | null = isAdmin
     ? [
         { label: "Điền địa chỉ thật của quán", href: "/admin/settings/branch", done: !!branch && branch.address !== SEED_ADDRESS },
@@ -93,6 +108,29 @@ export async function getDashboard(user: CurrentUser) {
           label: itemsWithoutImage > 0 ? `Thêm ảnh cho ${itemsWithoutImage} món đang hiện chưa có ảnh` : "Mọi món đang hiện đều có ảnh",
           href: "/admin/menu",
           done: itemsWithoutImage === 0,
+        },
+        {
+          label:
+            itemsWithoutEnglish > 0
+              ? `Thêm tên tiếng Anh cho ${itemsWithoutEnglish} món đang hiện`
+              : "Mọi món đang hiện đều có tên tiếng Anh",
+          href: "/admin/menu",
+          done: itemsWithoutEnglish === 0,
+        },
+        {
+          label: mediaWithoutAlt > 0 ? `Điền chú thích cho ${mediaWithoutAlt} ảnh` : "Mọi ảnh đều có chú thích",
+          href: "/admin/media",
+          done: mediaWithoutAlt === 0,
+        },
+        { label: "Đăng ít nhất 1 tin tức hoặc khuyến mãi", href: "/admin/content/new", done: publishedPosts > 0 },
+        { label: "Thêm link Facebook / TikTok của quán", href: "/admin/settings/site", done: hasSocial },
+        {
+          // Chỉ kiểm tra có/không – không đọc hay hiện giá trị khoá.
+          label: "Giao hàng đang bật nhưng chưa có khoá bản đồ Goong – khách chưa đặt giao được",
+          href: "/admin/settings/ordering",
+          done:
+            !site?.deliveryEnabled ||
+            (Boolean(process.env.GOONG_API_KEY) && Boolean(process.env.NEXT_PUBLIC_GOONG_MAPTILES_KEY)),
         },
       ]
     : null;

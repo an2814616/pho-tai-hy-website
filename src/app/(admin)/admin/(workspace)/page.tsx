@@ -99,29 +99,66 @@ export default async function DashboardPage() {
       </nav>
 
       {d.checklist && pending > 0 && (
-        <Card id="launch" title={`Trước khi ra mắt website (còn ${pending} việc)`}>
-          <ul className="space-y-2">
-            {d.checklist.map((c) => (
-              <li key={c.label} data-done={c.done} className="flex items-start gap-3 text-sm">
-                <span
-                  aria-hidden="true"
-                  className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${
-                    c.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-stone-400"
-                  }`}
-                >
-                  {c.done ? "✓" : ""}
-                </span>
-                {c.done ? (
-                  <span className="text-stone-500 line-through">{c.label}</span>
-                ) : (
-                  <Link href={c.href} className="text-stone-900 underline-offset-4 hover:text-red-700 hover:underline">
-                    {c.label}
+        <Card id="launch" title={`Sẵn sàng mở web (còn ${pending} việc)`}>
+          {/* Thanh tiến độ: việc đã xong / tổng số việc */}
+          <div className="mb-3 flex items-center gap-3 text-xs text-stone-600">
+            <div
+              role="progressbar"
+              aria-label="Tiến độ chuẩn bị mở web"
+              aria-valuemin={0}
+              aria-valuemax={d.checklist.length}
+              aria-valuenow={d.checklist.length - pending}
+              className="h-2 flex-1 overflow-hidden rounded-full bg-stone-100"
+            >
+              <div
+                className="h-full rounded-full bg-emerald-600"
+                style={{ width: `${Math.round(((d.checklist.length - pending) / d.checklist.length) * 100)}%` }}
+              />
+            </div>
+            <span className="tabular-nums">
+              {d.checklist.length - pending}/{d.checklist.length}
+            </span>
+          </div>
+          <ul className="divide-y divide-stone-100">
+            {d.checklist
+              .filter((c) => !c.done)
+              .map((c) => (
+                <li key={c.label} data-done="false">
+                  <Link
+                    href={c.href}
+                    className="flex min-h-11 items-center gap-3 py-1.5 text-sm text-stone-900 hover:text-red-700"
+                  >
+                    <span aria-hidden="true" className="inline-flex size-5 shrink-0 rounded-full border border-stone-400" />
+                    <span className="min-w-0 flex-1 break-words">{c.label}</span>
+                    <IconArrowRight width={16} height={16} className="shrink-0 text-stone-400" />
+                    <span className="sr-only">(chưa xong)</span>
                   </Link>
-                )}
-                <span className="sr-only">{c.done ? "(đã xong)" : "(chưa xong)"}</span>
-              </li>
-            ))}
+                </li>
+              ))}
           </ul>
+          {pending < d.checklist.length && (
+            <details className="mt-2 text-sm">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center text-stone-600">
+                Đã xong ({d.checklist.length - pending})
+              </summary>
+              <ul className="space-y-1.5 pb-1">
+                {d.checklist
+                  .filter((c) => c.done)
+                  .map((c) => (
+                    <li key={c.label} data-done="true" className="flex items-start gap-3 text-stone-500">
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs text-white"
+                      >
+                        ✓
+                      </span>
+                      <span className="line-through">{c.label}</span>
+                      <span className="sr-only">(đã xong)</span>
+                    </li>
+                  ))}
+              </ul>
+            </details>
+          )}
         </Card>
       )}
 
