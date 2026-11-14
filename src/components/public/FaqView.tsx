@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { DAY_NAMES, describeInterval, formatShopDate, shopNow, WEEK_ORDER } from "@/lib/hours";
-import { contactPath, faqPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { cartPath, contactPath, faqPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
+import { getOrderingSettings, type OrderingSettings } from "@/server/dal/site";
 
 type Faq = { q: string; a: ReactNode };
 
@@ -11,9 +12,10 @@ const linkClass = "font-medium text-brand underline underline-offset-4 hover:tex
 
 /**
  * Chỉ gồm câu trả lời lấy từ dữ liệu thật (giờ, địa chỉ, SĐT trong CMS) hoặc từ cách website hoạt động.
- * Câu cần chủ quán xác nhận (đỗ xe, thanh toán, mang về, giao hàng, món chay…) chưa đưa lên – xem docs/HANDOFF.md.
+ * Câu đặt món / mang về / giao hàng đọc công tắc trong CMS (ADR 0002). Câu còn chờ chủ quán xác nhận
+ * (đỗ xe, món chay, dị ứng…) chưa đưa lên – xem docs/HANDOFF.md.
  */
-function faqs(lang: Lang, branch: PublicBranch | null): Faq[] {
+function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSettings): Faq[] {
   const t = ui[lang];
   const vi = lang === "vi";
   const today = shopNow().date;
@@ -111,6 +113,47 @@ function faqs(lang: Lang, branch: PublicBranch | null): Faq[] {
       ),
     },
     {
+      // Trả lời theo công tắc thật trong CMS (ADR 0002) – đúng cả khi bật lẫn tắt nhận đơn.
+      q: vi ? "Có đặt món mang về hoặc giao tận nơi qua website không?" : "Can I order takeaway or delivery online?",
+      a: ordering.orderingEnabled ? (
+        <>
+          <p>
+            {vi ? "Có. Bấm “Thêm” cạnh món trên trang " : "Yes. Tap “Add” next to a dish on our "}
+            <Link href={menuPath(lang)} className={linkClass}>
+              {t.menu}
+            </Link>
+            {vi ? ", rồi vào " : " page, then open your "}
+            <Link href={cartPath(lang)} className={linkClass}>
+              {t.cart}
+            </Link>
+            {vi
+              ? " điền họ tên, số điện thoại và gửi đơn. Quán gọi lại xác nhận; anh chị thanh toán khi nhận món (tiền mặt hoặc chuyển khoản)."
+              : ", fill in your name and phone number and send the order. We will call to confirm; you pay when you receive it (cash or bank transfer)."}
+          </p>
+          <p>
+            {ordering.deliveryEnabled
+              ? vi
+                ? "Quán nhận cả mang về và giao tận nơi. Phí giao (nếu có) quán báo khi gọi xác nhận."
+                : "We offer pick-up and delivery. Any delivery fee is confirmed when we call you."
+              : vi
+                ? "Hiện quán chỉ nhận đơn mang về (đến quán lấy)."
+                : "We currently offer pick-up only."}
+          </p>
+          {ordering.deliveryEnabled && ordering.deliveryNoteVi && (
+            <p className="whitespace-pre-line">{pick(ordering.deliveryNoteVi, ordering.deliveryNoteEn, lang)}</p>
+          )}
+          <p>{vi ? "Website chỉ nhận đơn trong giờ mở cửa." : "Online orders are accepted during opening hours only."}</p>
+        </>
+      ) : (
+        <p>
+          {vi
+            ? "Hiện quán chưa nhận đặt món qua website. Muốn đặt mang về, anh chị gọi "
+            : "We are not taking online orders right now. For takeaway, please call "}
+          {contactLine ?? (vi ? "cho quán" : "us")}.
+        </p>
+      ),
+    },
+    {
       q: vi ? "Giá các món là bao nhiêu?" : "How much are the dishes?",
       a: (
         <p>
@@ -155,8 +198,8 @@ function faqs(lang: Lang, branch: PublicBranch | null): Faq[] {
 /** Trang Hỏi đáp: danh sách câu hỏi dạng mở/đóng (`<details>`, chạy không cần JS). */
 export async function FaqView({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const branch = await getMainBranch();
-  const items = faqs(lang, branch);
+  const [branch, ordering] = await Promise.all([getMainBranch(), getOrderingSettings()]);
+  const items = faqs(lang, branch, ordering);
 
   return (
     <div className="grid gap-10 md:grid-cols-12 md:gap-16">
