@@ -5,7 +5,7 @@ import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
 import { FormMessage } from "../FormFields";
 
 const inputClass =
-  "w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm focus:border-red-700 focus:outline-none";
+  "mt-1 block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-base font-normal text-stone-900 focus:border-red-700 focus:outline-none sm:text-sm";
 
 /** Sửa chú thích ảnh ngay trong thẻ ảnh. */
 export function AltForm({
@@ -37,7 +37,7 @@ export function AltForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-stone-100 px-3 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-200 disabled:opacity-60"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-stone-100 px-3 text-sm font-medium text-stone-800 hover:bg-stone-200 disabled:opacity-60"
       >
         {pending ? "Đang lưu…" : "Lưu chú thích"}
       </button>
