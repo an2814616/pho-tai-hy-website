@@ -19,7 +19,7 @@ export function MoveButtons({
   label: string;
 }) {
   const buttonClass =
-    "flex h-8 w-9 items-center justify-center rounded-md border border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-100 hover:text-stone-900 disabled:pointer-events-none disabled:opacity-30";
+    "flex size-11 items-center justify-center rounded-md sm:h-8 sm:w-9 border border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-100 hover:text-stone-900 disabled:pointer-events-none disabled:opacity-30";
   return (
     <div className="flex flex-col gap-0.5">
       <form action={moveUp}>

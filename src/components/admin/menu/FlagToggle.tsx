@@ -27,7 +27,7 @@ export function FlagToggle({
         type="submit"
         aria-pressed={on}
         aria-label={`${itemName}: ${on ? onLabel : offLabel} (bấm để đổi)`}
-        className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ring-1 transition-colors ${tone}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ring-1 transition-colors sm:min-h-9 ${tone}`}
       >
         <span aria-hidden="true" className={`size-1.5 rounded-full ${dot}`} />
         {on ? onLabel : offLabel}

@@ -114,4 +114,4 @@ export const primaryButtonClass =
 export const secondaryButtonClass =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 font-medium text-stone-800 ring-1 ring-stone-300 transition-colors hover:bg-stone-50 hover:ring-stone-400";
 export const smallLinkButtonClass =
-  "inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50";
+  "inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50 sm:min-h-10";
