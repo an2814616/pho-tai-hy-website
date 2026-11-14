@@ -36,12 +36,18 @@ export default async function UsersPage() {
         </p>
       </div>
 
-      <section aria-labelledby="new-user">
-        <h2 id="new-user" className="mb-3 text-lg font-semibold text-stone-900">
-          Thêm tài khoản
-        </h2>
-        <CreateUserForm action={createUser} />
-      </section>
+      {/* Thêm tài khoản: thu gọn (ít dùng), danh sách lên trước. Không đặt `open` để React giữ nguyên khi form báo lỗi. */}
+      <details data-new-user className="group rounded-xl border border-stone-200 bg-white">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold text-red-800 marker:hidden">
+          <span id="new-user">+ Thêm tài khoản</span>
+          <span aria-hidden="true" className="text-stone-400 transition-transform group-open:rotate-180">
+            ▾
+          </span>
+        </summary>
+        <section aria-labelledby="new-user" className="border-t border-stone-200 p-3 sm:p-4">
+          <CreateUserForm action={createUser} />
+        </section>
+      </details>
 
       <section aria-labelledby="user-list">
         <h2 id="user-list" className="mb-3 text-lg font-semibold text-stone-900">

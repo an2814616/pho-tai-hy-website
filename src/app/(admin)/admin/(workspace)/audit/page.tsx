@@ -54,13 +54,29 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
       </div>
 
       {/* Form GET thường: lọc chạy cả khi chưa tải JS. */}
-      <form method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-stone-200 bg-white p-3">
-        <label className="text-sm">
+      <details
+        data-audit-filter
+        open={Boolean(filter.user || filter.type)}
+        className="group rounded-xl border border-stone-200 bg-white"
+      >
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-stone-800 marker:hidden">
+          <span>
+            Lọc nhật ký
+            {(filter.user || filter.type) && (
+              <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-800">Đang lọc</span>
+            )}
+          </span>
+          <span aria-hidden="true" className="text-stone-400 transition-transform group-open:rotate-180">
+            ▾
+          </span>
+        </summary>
+      <form method="get" className="grid gap-3 border-t border-stone-200 p-3 sm:flex sm:flex-wrap sm:items-end">
+        <label className="min-w-0 text-sm">
           <span className="mb-1 block font-medium text-stone-800">Người thực hiện</span>
           <select
             name="user"
             defaultValue={filter.user ?? ""}
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2"
+            className="block min-h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-base sm:w-auto sm:max-w-xs sm:text-sm"
           >
             <option value="">Tất cả</option>
             {actors.map((actor) => (
@@ -70,12 +86,12 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
             ))}
           </select>
         </label>
-        <label className="text-sm">
+        <label className="min-w-0 text-sm">
           <span className="mb-1 block font-medium text-stone-800">Loại</span>
           <select
             name="type"
             defaultValue={filter.type ?? ""}
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2"
+            className="block min-h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-base sm:w-auto sm:text-sm"
           >
             <option value="">Tất cả</option>
             {Object.entries(ENTITY_TYPES).map(([value, label]) => (
@@ -85,15 +101,24 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded-lg bg-stone-800 px-4 py-2 text-sm font-medium text-white">
-          Lọc
-        </button>
-        {(filter.user || filter.type) && (
-          <Link href="/admin/audit" className="px-2 py-2 text-sm text-stone-600 underline">
-            Bỏ lọc
-          </Link>
-        )}
+        <div className="flex gap-3">
+          <button
+            type="submit"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-stone-800 px-5 text-sm font-medium text-white hover:bg-stone-900 sm:flex-none"
+          >
+            Lọc
+          </button>
+          {(filter.user || filter.type) && (
+            <Link
+              href="/admin/audit"
+              className="inline-flex min-h-11 items-center px-3 text-sm text-stone-600 underline underline-offset-4"
+            >
+              Bỏ lọc
+            </Link>
+          )}
+        </div>
       </form>
+      </details>
 
       {rows.length === 0 ? (
         <p className="text-stone-500">Chưa có nhật ký nào.</p>
@@ -114,7 +139,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
                 <p className="text-sm text-stone-900">{row.summary}</p>
                 {row.changes !== null && (
                   <details className="text-xs text-stone-600">
-                    <summary className="cursor-pointer select-none">Chi tiết</summary>
+                    <summary className="inline-flex min-h-11 cursor-pointer select-none items-center sm:min-h-0">Chi tiết</summary>
                     <pre className="mt-1 overflow-x-auto rounded bg-stone-50 p-2">
                       {JSON.stringify(row.changes, null, 2)}
                     </pre>
@@ -129,7 +154,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
       {pageCount > 1 && (
         <nav aria-label="Phân trang" className="flex items-center justify-between text-sm">
           {filter.page > 1 ? (
-            <Link href={hrefFor(filter, filter.page - 1)} className="font-medium text-red-700">
+            <Link href={hrefFor(filter, filter.page - 1)} className="inline-flex min-h-11 items-center font-medium text-red-700">
               ← Mới hơn
             </Link>
           ) : (
@@ -139,7 +164,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
             Trang {filter.page}/{pageCount}
           </span>
           {filter.page < pageCount ? (
-            <Link href={hrefFor(filter, filter.page + 1)} className="font-medium text-red-700">
+            <Link href={hrefFor(filter, filter.page + 1)} className="inline-flex min-h-11 items-center font-medium text-red-700">
               Cũ hơn →
             </Link>
           ) : (

@@ -20,7 +20,8 @@ export type UserRowData = {
   lastSignInLabel: string | null;
 };
 
-const smallButton = "rounded-lg border px-3 py-1.5 text-sm font-medium disabled:opacity-60";
+const smallButton =
+  "inline-flex min-h-11 items-center justify-center rounded-lg border px-4 text-sm font-medium disabled:opacity-60";
 
 /** Một tài khoản: sửa tên/vai trò, khoá/mở khoá, đặt lại mật khẩu. Dòng của chính mình chỉ sửa được tên. */
 export function UserRow({

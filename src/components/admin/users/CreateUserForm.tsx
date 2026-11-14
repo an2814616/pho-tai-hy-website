@@ -17,7 +17,7 @@ export function CreateUserForm({ action }: { action: Action }) {
   const formKey = state.status === "error" ? JSON.stringify(state.values) : "fresh";
 
   return (
-    <form key={formKey} action={formAction} className="space-y-4 rounded-xl border border-stone-200 bg-white p-4" noValidate>
+    <form key={formKey} action={formAction} className="space-y-4" noValidate>
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
       {state.status === "success" && state.secret && <SecretBox label="Mật khẩu tạm" secret={state.secret} />}
       <div className="grid gap-4 md:grid-cols-3">

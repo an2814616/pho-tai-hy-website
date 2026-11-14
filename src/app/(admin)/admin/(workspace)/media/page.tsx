@@ -40,7 +40,7 @@ export default async function MediaPage() {
       {assets.length === 0 ? (
         <p className="text-stone-500">Chưa có ảnh nào.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 items-start gap-3 sm:gap-4 lg:grid-cols-3">
           {assets.map((asset) => (
             <li
               key={asset.id}
