@@ -41,14 +41,16 @@ export async function MenuView({ lang }: { lang: Lang }) {
             {pick(category.nameVi, category.nameEn, lang)}
           </h2>
           {category.items.some((item) => item.image) ? (
-            <ul className="grid gap-4 md:grid-cols-2">
+            // Điện thoại: 1 cột. Từ md: 2 cột xếp liền (như thực đơn in – hết cột trái sang cột phải) để thẻ có ảnh
+            // không để lại khoảng trống bên cạnh thẻ không ảnh.
+            <ul className="grid gap-3 md:block md:columns-2 md:gap-4 [&>li]:break-inside-avoid md:[&>li]:mb-4">
               {category.items.map((item) => (
                 <MenuItemCard key={item.id} item={item} lang={lang} orderable={orderable} />
               ))}
             </ul>
           ) : (
             // Cả danh mục chưa có ảnh → trình bày như thực đơn in (tên · đường chấm · giá).
-            <ul className="grid gap-x-16 gap-y-7 md:grid-cols-2">
+            <ul className="grid gap-x-16 gap-y-5 md:grid-cols-2 md:gap-y-7">
               {category.items.map((item) => (
                 <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} />
               ))}
@@ -68,13 +70,14 @@ function priceColor(item: Pick<PublicMenuItem, "isAvailable">) {
   return item.isAvailable ? "text-brand" : "text-ink-soft";
 }
 
-/** Nút thêm vào giỏ – chỉ khi đang nhận đơn và món còn. */
+/** Nút "+" thêm vào giỏ (đã có → bộ − n +) – chỉ khi đang nhận đơn và món còn. Nằm bên phải hàng món. */
 function CartControl({ item, lang, orderable, className }: ItemProps & { className?: string }) {
   if (!orderable || !item.isAvailable) return null;
   return (
     <AddToCartButton
       product={{ slug: item.slug, nameVi: item.nameVi, nameEn: item.nameEn, price: item.price }}
       lang={lang}
+      size="icon"
       className={className}
     />
   );
@@ -99,21 +102,24 @@ function MenuItemCard({ item, lang, orderable }: ItemProps) {
           className={item.isAvailable ? "" : "opacity-50 grayscale"}
         />
       )}
-      <div className="p-4">
-        <div className="mb-1 flex items-start justify-between gap-3">
-          <h3 className="font-display text-xl font-medium text-ink">
+      {/* Một hàng: [tên / giá / nhãn / mô tả] | nút "+" – món không ảnh chỉ cao ~72px. */}
+      <div className={`flex items-center gap-3 ${item.image ? "p-4" : "px-4 py-3"}`}>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-xl font-medium leading-snug text-ink">
             {/* Link phủ cả thẻ (after:inset-0) để bấm chỗ nào cũng mở chi tiết. */}
             <Link href={menuItemPath(lang, item.slug)} className="after:absolute after:inset-0">
               {name}
             </Link>
           </h3>
-          <p className={`shrink-0 font-semibold tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
+          <p className={`mt-0.5 font-semibold tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
+          <MenuItemBadges item={item} lang={lang} className="mt-1.5" />
+          {description && (
+            <p className={`mt-1.5 text-sm leading-relaxed text-ink-soft ${item.image ? "line-clamp-3" : "line-clamp-2"}`}>
+              {description}
+            </p>
+          )}
         </div>
-        <MenuItemBadges item={item} lang={lang} className="mb-2" />
-        {description && (
-          <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{description}</p>
-        )}
-        <CartControl item={item} lang={lang} orderable={orderable} className="mt-3" />
+        <CartControl item={item} lang={lang} orderable={orderable} className="shrink-0" />
       </div>
     </li>
   );
@@ -123,22 +129,25 @@ function MenuItemRow({ item, lang, orderable }: ItemProps) {
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   return (
-    <li className="relative">
-      <div className="flex items-baseline gap-3">
-        <h3 className="font-display text-xl font-medium text-ink md:text-2xl">
-          <Link
-            href={menuItemPath(lang, item.slug)}
-            className="after:absolute after:inset-0 hover:underline hover:underline-offset-4"
-          >
-            {name}
-          </Link>
-        </h3>
-        <span aria-hidden="true" className="mb-1.5 min-w-6 flex-1 border-b border-dotted border-ink/30" />
-        <p className={`shrink-0 tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
+    // Kiểu thực đơn in: [tên ···· giá / nhãn / mô tả] | nút "+" bên phải.
+    <li className="relative flex items-center gap-4">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-3">
+          <h3 className="font-display text-xl font-medium text-ink md:text-2xl">
+            <Link
+              href={menuItemPath(lang, item.slug)}
+              className="after:absolute after:inset-0 hover:underline hover:underline-offset-4"
+            >
+              {name}
+            </Link>
+          </h3>
+          <span aria-hidden="true" className="mb-1.5 min-w-6 flex-1 border-b border-dotted border-ink/30" />
+          <p className={`shrink-0 tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
+        </div>
+        <MenuItemBadges item={item} lang={lang} className="mt-2" />
+        {description && <p className="mt-1.5 text-ink-soft">{description}</p>}
       </div>
-      <MenuItemBadges item={item} lang={lang} className="mt-2" />
-      {description && <p className="mt-1.5 text-ink-soft">{description}</p>}
-      <CartControl item={item} lang={lang} orderable={orderable} className="mt-2.5" />
+      <CartControl item={item} lang={lang} orderable={orderable} className="shrink-0" />
     </li>
   );
 }

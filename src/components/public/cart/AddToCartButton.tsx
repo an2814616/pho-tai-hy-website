@@ -15,7 +15,8 @@ export function AddToCartButton({
 }: {
   product: CartProduct;
   lang: Lang;
-  size?: "sm" | "lg";
+  /** `icon`: nút "+" tròn 44px (hàng món trong thực đơn); đã có trong giỏ thì hiện bộ − n + như `sm`. */
+  size?: "sm" | "lg" | "icon";
   className?: string;
 }) {
   const t = ui[lang];
@@ -23,6 +24,22 @@ export function AddToCartButton({
   const qty = cart.find((line) => line.slug === product.slug)?.qty ?? 0;
   const name = pick(product.nameVi, product.nameEn, lang);
   const text = size === "lg" ? "text-base" : "text-sm";
+
+  if (qty === 0 && size === "icon") {
+    return (
+      <button
+        type="button"
+        onClick={() => setQuantity(product, 1)}
+        aria-label={`${t.addToCartFor} ${name}`}
+        title={t.addToCart}
+        className={`relative z-10 inline-flex size-11 items-center justify-center rounded-full border border-brand bg-paper text-brand transition-colors hover:bg-brand hover:text-paper active:scale-95 ${className}`}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+    );
+  }
 
   if (qty === 0) {
     return (
