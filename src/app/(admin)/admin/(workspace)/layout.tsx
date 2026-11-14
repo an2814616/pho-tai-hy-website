@@ -1,22 +1,22 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { NewOrderBell } from "@/components/admin/orders/NewOrderBell";
+import { AdminNav, type AdminNavLink } from "@/components/admin/AdminNav";
+import { IconUser } from "@/components/admin/icons";
+import { BellToggle, NewOrderAlerts } from "@/components/admin/orders/NewOrderBell";
 import { SignOutButton } from "@/components/admin/SignOutButton";
 import { requireUser, type Role } from "@/server/auth/session";
 import { newOrdersSnapshot } from "@/server/dal/admin-orders";
 import { pollNewOrders } from "./orders/actions";
 
-type AdminNavItem = { href: string; label: string; roles: Role[] };
-
-const NAV_ITEMS: AdminNavItem[] = [
-  { href: "/admin", label: "Tổng quan", roles: ["ADMIN", "EDITOR"] },
-  { href: "/admin/orders", label: "Đơn hàng", roles: ["ADMIN", "EDITOR"] },
-  { href: "/admin/menu", label: "Thực đơn", roles: ["ADMIN", "EDITOR"] },
-  { href: "/admin/content", label: "Bài viết", roles: ["ADMIN", "EDITOR"] },
-  { href: "/admin/media", label: "Thư viện ảnh", roles: ["ADMIN", "EDITOR"] },
-  { href: "/admin/settings", label: "Cấu hình", roles: ["ADMIN"] },
-  { href: "/admin/users", label: "Người dùng", roles: ["ADMIN"] },
-  { href: "/admin/audit", label: "Nhật ký", roles: ["ADMIN"] },
+const NAV_ITEMS: (AdminNavLink & { roles: Role[] })[] = [
+  { href: "/admin", label: "Tổng quan", icon: "home", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/orders", label: "Đơn hàng", icon: "orders", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/menu", label: "Thực đơn", icon: "menu", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/content", label: "Bài viết", icon: "content", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/media", label: "Thư viện ảnh", icon: "media", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/settings", label: "Cấu hình", icon: "settings", roles: ["ADMIN"] },
+  { href: "/admin/users", label: "Người dùng", icon: "users", roles: ["ADMIN"] },
+  { href: "/admin/audit", label: "Nhật ký", icon: "audit", roles: ["ADMIN"] },
 ];
 
 /**
@@ -39,47 +39,46 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/admin">) {
 async function AdminFrame({ children }: { children: ReactNode }) {
   const user = await requireUser();
   const snapshot = await newOrdersSnapshot();
-  const newOrders = snapshot.count;
-  const navItems = NAV_ITEMS.filter((item) => item.roles.includes(user.role));
+  const navItems = NAV_ITEMS.filter((item) => item.roles.includes(user.role)).map(({ href, label, icon }) => ({
+    href,
+    label,
+    icon,
+  }));
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen">
       <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link href="/admin" className="font-bold text-red-700">
-            Quản trị Phở Tài Hy
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+          <Link href="/admin" className="flex min-h-11 items-baseline gap-2.5" aria-label="Phở Tài Hy – Tổng quan quản trị">
+            <span className="font-display text-xl font-semibold text-red-700">Phở Tài Hy</span>
+            <span className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-stone-500">Quản trị</span>
           </Link>
-          <div className="flex items-center gap-3 text-sm">
-            <Link href="/admin/account" className="text-stone-600 hover:text-stone-900 hover:underline" title="Tài khoản của tôi / đổi mật khẩu">
-              <span className="hidden sm:inline">{user.name} · {ROLE_LABEL[user.role]}</span>
-              <span className="sm:hidden">Tài khoản</span>
+          <div className="flex items-center gap-1.5">
+            <span className="md:hidden">
+              <BellToggle compact />
+            </span>
+            <span className="hidden md:inline-flex">
+              <BellToggle />
+            </span>
+            <Link
+              href="/admin/account"
+              title="Tài khoản của tôi / đổi mật khẩu"
+              className="hidden min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 md:inline-flex"
+            >
+              <IconUser className="text-stone-500" />
+              <span>
+                <span className="font-medium text-stone-800">{user.name}</span> · {ROLE_LABEL[user.role]}
+              </span>
             </Link>
-            <SignOutButton />
+            <span className="hidden md:inline-flex">
+              <SignOutButton />
+            </span>
           </div>
         </div>
-        <nav aria-label="Menu quản trị" className="mx-auto max-w-6xl px-2">
-          <ul className="flex gap-1 overflow-x-auto pb-2">
-            {navItems.map((item) => (
-              <li key={item.href} className="shrink-0">
-                <Link
-                  href={item.href}
-                  className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-100"
-                >
-                  {item.label}
-                  {item.href === "/admin/orders" && newOrders > 0 && (
-                    <span className="rounded-full bg-red-700 px-1.5 text-xs font-bold text-white">
-                      {newOrders}
-                      <span className="sr-only"> đơn mới</span>
-                    </span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <AdminNav items={navItems} newOrders={snapshot.count} />
       </header>
-      <NewOrderBell initial={snapshot} poll={pollNewOrders} />
-      <div className="mx-auto max-w-6xl px-4 py-6">{children}</div>
+      <NewOrderAlerts initial={snapshot} poll={pollNewOrders} />
+      <div className="mx-auto max-w-6xl px-4 pb-28 pt-6 md:pb-10">{children}</div>
     </div>
   );
 }

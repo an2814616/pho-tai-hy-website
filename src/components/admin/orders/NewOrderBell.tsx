@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { IconArrowRight, IconBell, IconBellOff } from "../icons";
+
+/**
+ * Báo đơn mới trên mọi trang CMS (bước 16d, giao diện bước 17b). Ba phần dùng chung trạng thái trong module này:
+ * - `NewOrderAlerts`: hỏi máy chủ mỗi 15 giây khi tab đang hiện → "ting" khi có đơn mới hơn (nếu máy này bật chuông),
+ *   tiêu đề tab "(n) …", dải "Có n đơn mới" ở các trang khác trang Đơn hàng.
+ * - `BellToggle`: nút bật/tắt chuông trên header. Trình duyệt chặn tự phát âm thanh nên phải bấm một lần (lưu trên máy).
+ * - `useLiveNewOrderCount`: số đơn Mới mới nhất cho huy hiệu trên menu.
+ */
 
 type Poll = { count: number; latest: string | null };
 
@@ -10,19 +19,18 @@ const STORAGE_KEY = "pth-order-bell";
 const POLL_SECONDS = 15;
 const TITLE_PREFIX = /^\(\d+\) /;
 
+/* ---------- Chuông bật/tắt (localStorage) ---------- */
+
+const CHANGE_EVENT = "pth-order-bell-change";
+let sessionValue: boolean | null = null; // khi không lưu được localStorage
+
 function readEnabled(): boolean {
+  if (sessionValue !== null) return sessionValue;
   try {
     return window.localStorage.getItem(STORAGE_KEY) === "on";
   } catch {
     return false;
   }
-}
-
-const CHANGE_EVENT = "pth-order-bell-change";
-let sessionValue: boolean | null = null; // khi không lưu được localStorage
-
-function getEnabled(): boolean {
-  return sessionValue ?? readEnabled();
 }
 
 function writeEnabled(on: boolean) {
@@ -45,6 +53,36 @@ function subscribeEnabled(onChange: () => void) {
   };
 }
 
+const useBellEnabled = () => useSyncExternalStore(subscribeEnabled, readEnabled, () => false);
+
+/* ---------- Âm thanh (một AudioContext cho cả trang) ---------- */
+
+let audio: AudioContext | null = null;
+const audioListeners = new Set<() => void>();
+
+function getAudio(): AudioContext {
+  if (!audio) {
+    audio = new AudioContext();
+    audio.addEventListener("statechange", () => audioListeners.forEach((l) => l()));
+  }
+  if (audio.state === "suspended") void audio.resume();
+  return audio;
+}
+
+function subscribeAudio(onChange: () => void) {
+  audioListeners.add(onChange);
+  return () => {
+    audioListeners.delete(onChange);
+  };
+}
+
+const useAudioState = () =>
+  useSyncExternalStore(
+    subscribeAudio,
+    () => audio?.state ?? "none",
+    () => "none",
+  );
+
 /** "Ting-ting" ngắn bằng Web Audio – không cần file âm thanh. */
 function ding(ctx: AudioContext) {
   const start = ctx.currentTime;
@@ -63,42 +101,48 @@ function ding(ctx: AudioContext) {
   });
 }
 
-/**
- * Báo đơn mới trên mọi trang CMS (bước 16d): hỏi máy chủ mỗi 15 giây khi tab đang hiện; có đơn mới hơn lần trước
- * → kêu "ting" (nếu máy này đã bật chuông), tiêu đề tab "(n) …", dải "Có n đơn mới" ở các trang khác trang Đơn hàng.
- * Trình duyệt chặn tự phát âm thanh nên phải bấm "Bật chuông" một lần (lưu trên máy này).
- */
-export function NewOrderBell({
-  initial,
-  poll,
-}: {
-  initial: Poll;
-  poll: () => Promise<Poll>;
-}) {
-  const pathname = usePathname();
-  const [state, setState] = useState(initial);
-  const enabled = useSyncExternalStore(subscribeEnabled, getEnabled, () => false);
-  const [audioState, setAudioState] = useState<AudioContextState | "none">("none");
-  const audio = useRef<AudioContext | null>(null);
-  const lastLatest = useRef(initial.latest);
+/* ---------- Số đơn Mới mới nhất (cho huy hiệu menu) ---------- */
 
-  const ensureAudio = useCallback(() => {
-    if (!audio.current) {
-      const ctx = new AudioContext();
-      ctx.addEventListener("statechange", () => setAudioState(ctx.state));
-      audio.current = ctx;
-      void Promise.resolve().then(() => setAudioState(ctx.state));
-    }
-    if (audio.current.state === "suspended") void audio.current.resume();
-    return audio.current;
-  }, []);
+let liveCount: number | null = null;
+const countListeners = new Set<() => void>();
+
+function setLiveCount(count: number) {
+  if (liveCount === count) return;
+  liveCount = count;
+  countListeners.forEach((l) => l());
+}
+
+function subscribeCount(onChange: () => void) {
+  countListeners.add(onChange);
+  return () => {
+    countListeners.delete(onChange);
+  };
+}
+
+/** Số đơn Mới: giá trị máy chủ lúc tải trang, rồi cập nhật theo mỗi lần chuông hỏi. */
+export function useLiveNewOrderCount(initial: number): number {
+  const live = useSyncExternalStore(
+    subscribeCount,
+    () => liveCount,
+    () => null,
+  );
+  return live ?? initial;
+}
+
+/* ---------- Thành phần ---------- */
+
+/** Nút chuông trên header. `compact`: chỉ icon (điện thoại). */
+export function BellToggle({ compact = false }: { compact?: boolean }) {
+  const enabled = useBellEnabled();
+  const audioState = useAudioState();
+  const suspended = enabled && audioState !== "running" && audioState !== "none";
 
   // Đã bật từ trước: tải lại trang thì trình duyệt treo âm thanh tới khi người dùng chạm vào trang.
   useEffect(() => {
     if (!enabled) return;
-    ensureAudio();
+    getAudio();
     const wake = () => {
-      void audio.current?.resume();
+      void audio?.resume();
     };
     window.addEventListener("pointerdown", wake);
     window.addEventListener("keydown", wake);
@@ -106,9 +150,47 @@ export function NewOrderBell({
       window.removeEventListener("pointerdown", wake);
       window.removeEventListener("keydown", wake);
     };
-  }, [enabled, ensureAudio]);
+  }, [enabled]);
 
-  // Hỏi máy chủ định kỳ.
+  const toggle = () => {
+    if (enabled) {
+      writeEnabled(false);
+      return;
+    }
+    ding(getAudio()); // chuông thử – cũng "mở khoá" âm thanh nhờ có thao tác bấm
+    writeEnabled(true);
+  };
+
+  const label = enabled ? (suspended ? "Chạm vào trang để mở âm thanh" : "Chuông đang bật") : "Bật chuông đơn mới";
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={enabled}
+      aria-label={compact ? label : undefined}
+      title={label}
+      data-bell-toggle
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors ${
+        enabled
+          ? suspended
+            ? "bg-amber-50 text-amber-900 ring-1 ring-amber-300"
+            : "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
+          : "text-stone-600 ring-1 ring-stone-300 hover:bg-stone-100 hover:text-stone-900"
+      }`}
+    >
+      {enabled ? <IconBell /> : <IconBellOff />}
+      {!compact && <span>{label}</span>}
+    </button>
+  );
+}
+
+/** Hỏi máy chủ + tiêu đề tab + dải báo (đặt ngay dưới header). */
+export function NewOrderAlerts({ initial, poll }: { initial: Poll; poll: () => Promise<Poll> }) {
+  const pathname = usePathname();
+  const enabled = useBellEnabled();
+  const count = useLiveNewOrderCount(initial.count);
+  const lastLatest = useRef(initial.latest);
+
   useEffect(() => {
     let stopped = false;
     const tick = async () => {
@@ -117,9 +199,9 @@ export function NewOrderBell({
         const next = await poll();
         if (stopped) return;
         const isNewer = next.latest !== null && (lastLatest.current === null || next.latest > lastLatest.current);
-        if (isNewer && enabled && audio.current?.state === "running") ding(audio.current);
+        if (isNewer && enabled && audio?.state === "running") ding(audio);
         if (next.latest !== null) lastLatest.current = next.latest;
-        setState(next);
+        setLiveCount(next.count);
       } catch {
         // Mất mạng / phiên hết hạn – thử lại lần sau.
       }
@@ -133,48 +215,31 @@ export function NewOrderBell({
     };
   }, [poll, enabled]);
 
-  // Tiêu đề tab: "(2) Đơn hàng – …"
+  // Tiêu đề tab: "(2) Đơn hàng | …"
   useEffect(() => {
     const base = document.title.replace(TITLE_PREFIX, "");
-    document.title = state.count > 0 ? `(${state.count}) ${base}` : base;
-  }, [state.count, pathname]);
+    document.title = count > 0 ? `(${count}) ${base}` : base;
+  }, [count, pathname]);
 
-  const toggle = () => {
-    if (enabled) {
-      writeEnabled(false);
-      return;
-    }
-    const ctx = ensureAudio();
-    ding(ctx); // chuông thử – cũng "mở khoá" âm thanh nhờ có thao tác bấm
-    writeEnabled(true);
-  };
-
-  const onOrdersPage = pathname.startsWith("/admin/orders");
-  const suspended = enabled && audioState !== "running" && audioState !== "none";
-
+  if (count === 0 || pathname.startsWith("/admin/orders")) return null;
   return (
-    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-2 px-4 pt-3 text-sm" data-order-bell>
-      {state.count > 0 && !onOrdersPage && (
-        <p
-          role="status"
-          className="mr-auto flex min-h-11 flex-1 items-center justify-between gap-3 rounded-lg bg-amber-100 px-3 font-medium text-amber-950"
-        >
-          Có {state.count} đơn mới chờ nhận
-          <Link href="/admin/orders" className="font-semibold text-red-800 underline underline-offset-2">
-            Xem đơn
-          </Link>
-        </p>
-      )}
-      <button
-        type="button"
-        onClick={toggle}
-        aria-pressed={enabled}
-        className={`min-h-11 rounded-lg px-3 font-medium ring-1 ${
-          enabled ? "bg-emerald-50 text-emerald-900 ring-emerald-200" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50"
-        }`}
+    <div className="mx-auto max-w-6xl px-4 pt-4" data-order-bell>
+      <Link
+        href="/admin/orders"
+        role="status"
+        className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 font-medium text-amber-950 hover:bg-amber-100"
       >
-        {enabled ? (suspended ? "🔔 Chạm vào trang để mở âm thanh" : "🔔 Chuông đang bật") : "🔕 Bật chuông đơn mới"}
-      </button>
+        <span className="flex items-center gap-2.5">
+          <span className="relative flex size-2.5" aria-hidden="true">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-500 opacity-60 motion-reduce:animate-none" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-amber-600" />
+          </span>
+          Có {count} đơn mới chờ nhận
+        </span>
+        <span className="flex items-center gap-1 text-sm font-semibold text-red-800">
+          Xem đơn <IconArrowRight width={16} height={16} />
+        </span>
+      </Link>
     </div>
   );
 }
