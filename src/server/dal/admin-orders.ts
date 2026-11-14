@@ -43,6 +43,8 @@ const orderSelect = {
   createdAt: true,
   updatedAt: true,
   statusChangedAt: true,
+  cancelReason: true,
+  cancelNote: true,
   anonymizedAt: true,
   items: { orderBy: { id: "asc" }, select: { nameVi: true, unitPrice: true, quantity: true } },
 } as const;
@@ -97,6 +99,7 @@ export async function anonymizeExpiredOrders(user: CurrentUser): Promise<number>
         deliveryLat: null,
         deliveryLng: null,
         note: null,
+        cancelNote: null,
         anonymizedAt: new Date(),
       },
     });

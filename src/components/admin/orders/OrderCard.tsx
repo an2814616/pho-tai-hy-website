@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { setOrderStatus } from "@/app/(admin)/admin/(workspace)/orders/actions";
+import { cancelOrder, setOrderStatus } from "@/app/(admin)/admin/(workspace)/orders/actions";
 import { phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { formatPrice } from "@/lib/i18n";
 import { formatKm } from "@/lib/order-pricing";
 import type { AdminOrder } from "@/server/dal/admin-orders";
+import { CANCEL_REASON_LABEL } from "@/server/orders/cancel";
 import { FULFILLMENT_LABEL, nextStatuses, ORDER_STATUS_LABEL, transitionLabel } from "@/server/orders/status";
+import { CancelForm } from "./CancelForm";
 import { StatusButton } from "./StatusButton";
 
 export const STATUS_CLASS: Record<AdminOrder["status"], string> = {
@@ -50,6 +52,7 @@ export function OrderCard({ order, now, detail = false }: { order: AdminOrder; n
   const isNew = order.status === "NEW";
   const anonymized = Boolean(order.anonymizedAt);
   const next = nextStatuses(order.status, order.fulfillment);
+  const forward = next.filter((to) => to !== "CANCELLED");
   const inProgress = order.status === "PREPARING" || order.status === "DELIVERING";
 
   return (
@@ -148,19 +151,28 @@ export function OrderCard({ order, now, detail = false }: { order: AdminOrder; n
         </div>
       </dl>
 
-      {next.length > 0 && (
+      {order.status === "CANCELLED" && order.cancelReason && (
+        <p className="mt-3 rounded bg-stone-100 px-2 py-1 text-sm text-stone-700" data-cancel-reason>
+          Lý do huỷ: <span className="font-medium">{CANCEL_REASON_LABEL[order.cancelReason]}</span>
+          {order.cancelNote && ` – ${order.cancelNote}`}
+        </p>
+      )}
+
+      {forward.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {next.map((to) => (
+          {forward.map((to) => (
             <form key={to} action={setOrderStatus.bind(null, order.id, order.status, to)}>
               <StatusButton
                 label={transitionLabel(to, order.fulfillment)}
                 orderCode={order.code}
-                tone={to === "CANCELLED" ? "danger" : to === "COMPLETED" ? "neutral" : "primary"}
-                confirmText={to === "CANCELLED" ? `Huỷ đơn ${order.code}? Nhớ gọi báo khách.` : undefined}
+                tone={to === "COMPLETED" ? "neutral" : "primary"}
               />
             </form>
           ))}
         </div>
+      )}
+      {next.includes("CANCELLED") && (
+        <CancelForm action={cancelOrder} orderId={order.id} orderCode={order.code} from={order.status} />
       )}
     </article>
   );

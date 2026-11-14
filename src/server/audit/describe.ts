@@ -1,5 +1,8 @@
 import { formatShopDateTime } from "@/lib/hours";
 import { formatPrice } from "@/lib/i18n";
+import type { CancelReason, OrderStatus } from "@/generated/prisma/enums";
+import { CANCEL_REASON_LABEL } from "@/server/orders/cancel";
+import { ORDER_STATUS_LABEL } from "@/server/orders/status";
 
 export type FieldChange = { from: unknown; to: unknown };
 export type Changes = Record<string, FieldChange>;
@@ -81,6 +84,7 @@ const LABELS: Record<string, string> = {
   surchargeAmount: "số tiền phụ phí",
   surchargeLabelVi: "tên phụ phí",
   surchargeLabelEn: "tên phụ phí tiếng Anh",
+  cancelReason: "lý do huỷ",
 };
 
 const LONG_TEXT = new Set([
@@ -112,7 +116,15 @@ function formatValue(key: string, value: unknown, names: Record<string, string>)
   if (key === "categoryId" && typeof value === "string") return names[value] ?? value;
   if (typeof value === "boolean") return value ? "bật" : "tắt";
   if (key === "publishedAt" && typeof value === "string") return formatShopDateTime(new Date(value), "vi");
-  if (key === "status") return value === "PUBLISHED" ? "đã đăng" : value === "DRAFT" ? "nháp" : String(value);
+  if (key === "status") {
+    if (value === "PUBLISHED") return "đã đăng";
+    if (value === "DRAFT") return "nháp";
+    if (typeof value === "string" && value in ORDER_STATUS_LABEL) return ORDER_STATUS_LABEL[value as OrderStatus];
+    return String(value);
+  }
+  if (key === "cancelReason" && typeof value === "string" && value in CANCEL_REASON_LABEL) {
+    return CANCEL_REASON_LABEL[value as CancelReason];
+  }
   if (key === "type") return value === "PROMOTION" ? "khuyến mãi" : value === "NEWS" ? "tin tức" : String(value);
   return String(value);
 }

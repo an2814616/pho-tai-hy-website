@@ -5,6 +5,8 @@ import { z } from "zod";
 import { recordAudit } from "@/server/audit/log";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
+import type { FormState } from "@/lib/form-state";
+import { CANCEL_REASON_LABEL, cancelOrderSchema } from "@/server/orders/cancel";
 import { nextStatuses, ORDER_STATUS_LABEL, ORDER_STATUSES } from "@/server/orders/status";
 
 const statusSchema = z.enum(ORDER_STATUSES);
@@ -20,6 +22,7 @@ export async function setOrderStatus(id: string, from: string, to: string): Prom
   const safeId = idSchema.parse(id);
   const fromStatus = statusSchema.parse(from);
   const toStatus = statusSchema.parse(to);
+  if (toStatus === "CANCELLED") return; // huỷ phải qua cancelOrder (bắt buộc lý do)
 
   await db.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: safeId }, select: { code: true, fulfillment: true } });
@@ -42,6 +45,54 @@ export async function setOrderStatus(id: string, from: string, to: string): Prom
     );
   });
   refresh();
+}
+
+/**
+ * Huỷ đơn kèm lý do (ADMIN + EDITOR). Ghi chú nội bộ không vào nhật ký (có thể chứa thông tin khách).
+ */
+export async function cancelOrder(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const parsed = cancelOrderSchema.safeParse({
+    id: formData.get("id"),
+    from: formData.get("from"),
+    reason: formData.get("reason") ?? undefined,
+    note: formData.get("note") ?? "",
+  });
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? "form");
+      fieldErrors[key] ??= issue.message;
+    }
+    return { status: "error", message: "Chưa huỷ được – xem lỗi bên dưới.", fieldErrors };
+  }
+  const { id, from, reason, note } = parsed.data;
+
+  const done = await db.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id }, select: { code: true, fulfillment: true } });
+    if (!order || !nextStatuses(from, order.fulfillment).includes("CANCELLED")) return false;
+    const updated = await tx.order.updateMany({
+      where: { id, status: from },
+      data: { status: "CANCELLED", cancelReason: reason, cancelNote: note, statusChangedAt: new Date() },
+    });
+    if (updated.count === 0) return false;
+    await recordAudit(
+      user,
+      {
+        action: "UPDATE",
+        entityType: "Order",
+        entityId: id,
+        summary: `Đơn ${order.code}: ${ORDER_STATUS_LABEL[from]} → Đã huỷ (${CANCEL_REASON_LABEL[reason]})`,
+        changes: { status: { from, to: "CANCELLED" }, cancelReason: { from: null, to: reason } },
+      },
+      tx,
+    );
+    return true;
+  });
+  refresh();
+  return done
+    ? { status: "success", message: "Đã huỷ đơn." }
+    : { status: "error", message: "Đơn vừa được người khác cập nhật – xem lại trạng thái." };
 }
 
 /**

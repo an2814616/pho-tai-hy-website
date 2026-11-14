@@ -1,11 +1,13 @@
 import { io } from "next/cache";
-import type { OrderStatus } from "@/generated/prisma/enums";
+import type { CancelReason, OrderStatus } from "@/generated/prisma/enums";
 import { db } from "@/server/db";
 import { ORDER_CODE_PATTERN } from "@/server/orders/schemas";
 
 export type PublicOrder = {
   code: string;
   status: OrderStatus;
+  /** Lý do huỷ (chỉ mã – khách thấy câu tương ứng; ghi chú nội bộ KHÔNG chọn) */
+  cancelReason: CancelReason | null;
   fulfillment: "PICKUP" | "DELIVERY";
   requestedTime: Date | null;
   subtotal: number;
@@ -31,6 +33,7 @@ export async function getPublicOrder(code: string): Promise<PublicOrder | null> 
     select: {
       code: true,
       status: true,
+      cancelReason: true,
       fulfillment: true,
       requestedTime: true,
       subtotal: true,

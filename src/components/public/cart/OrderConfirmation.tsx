@@ -49,6 +49,11 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
             >
               {t[statusKey]}
             </span>
+            {order.status === "CANCELLED" && order.cancelReason && (
+              <p className="mt-2 text-ink" data-cancel-reason>
+                {t[`cancel${order.cancelReason}`]}
+              </p>
+            )}
           </dd>
         </div>
         <div>

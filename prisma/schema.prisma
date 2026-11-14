@@ -348,6 +348,16 @@ enum OrderStatus {
   CANCELLED
 }
 
+/// Lý do huỷ đơn (bước 16b) – khách thấy câu tương ứng trên trang theo dõi đơn
+enum CancelReason {
+  SOLD_OUT
+  BUSY
+  OUT_OF_AREA
+  CUSTOMER_REQUEST
+  UNREACHABLE
+  OTHER
+}
+
 enum FulfillmentType {
   PICKUP
   DELIVERY
@@ -391,6 +401,10 @@ model Order {
   updatedAt       DateTime        @updatedAt
   /// Lần đổi trạng thái gần nhất (hiện "đang nấu 5 phút" trong CMS)
   statusChangedAt DateTime        @default(now())
+  /// Có khi status = CANCELLED
+  cancelReason    CancelReason?
+  /// Ghi chú nội bộ khi huỷ (≤ 200 ký tự) – khách KHÔNG thấy; xoá cùng dữ liệu khách sau 90 ngày
+  cancelNote      String?
   items           OrderItem[]
 
   @@index([status, createdAt])
