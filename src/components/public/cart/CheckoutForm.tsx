@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useId, useState, type ReactNode } from "react";
-import { orderPath, privacyPath, type Lang } from "@/lib/i18n";
+import { useActionState, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { formatPrice, orderPath, privacyPath, type Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
+import { amountToFreeDelivery, formatKm, orderTotals, type DeliveryPricing } from "@/lib/order-pricing";
 import { placeOrder } from "@/server/orders/actions";
 import type { OrderFormState } from "@/server/orders/schemas";
 import { clearCart, setQuantity, useCart } from "./cart-store";
+import { readSavedDelivery, writeSavedDelivery } from "./delivery-storage";
+import { DeliveryPicker, type DeliveryPickerHandle, type PickedDelivery } from "./DeliveryPicker";
 
 export type CheckoutLine = { slug: string; qty: number; price: number };
 
@@ -19,6 +22,8 @@ const inputClass =
 /**
  * Form gửi đơn. Input có kiểm soát (giữ dữ liệu khi máy chủ trả lỗi). Giỏ gửi dạng JSON trong ô ẩn,
  * kèm giá khách đang thấy để máy chủ phát hiện đổi giá. `token` chống gửi trùng khi bấm 2 lần.
+ * ADR 0003: hiện tổng tiền cuối (món + phí giao theo quãng đường + phụ phí) TRƯỚC khi đặt; gửi kèm báo giá đã ký
+ * và tổng đang thấy – máy chủ tính lại, khác thì không tạo đơn mà trả bảng giá mới để hiện lại.
  */
 export function CheckoutForm({
   lang,
@@ -26,12 +31,18 @@ export function CheckoutForm({
   slots,
   deliveryEnabled,
   deliveryNote,
+  pricing: initialPricing,
+  shopLocation,
+  shopLabel,
 }: {
   lang: Lang;
   lines: CheckoutLine[];
   slots: string[];
   deliveryEnabled: boolean;
   deliveryNote: string | null;
+  pricing: DeliveryPricing;
+  shopLocation: { lat: number; lng: number } | null;
+  shopLabel: string;
 }) {
   const t = orderUi[lang];
   const router = useRouter();
@@ -41,12 +52,39 @@ export function CheckoutForm({
   const [fulfillment, setFulfillment] = useState<"PICKUP" | "DELIVERY">("PICKUP");
   const [values, setValues] = useState({ customerName: "", customerPhone: "", deliveryAddress: "", note: "", time: "asap" });
   const [consent, setConsent] = useState(false);
+  const [pricing, setPricing] = useState(initialPricing);
+  const [picked, setPicked] = useState<PickedDelivery | null>(null);
+  const [saveAddress, setSaveAddress] = useState(false);
+  const picker = useRef<DeliveryPickerHandle>(null);
+
+  // Máy chủ trả bảng giá mới (quán vừa bật phụ phí / đổi đơn giá) → hiện tổng mới ngay trong lần render này.
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    if (state.pricing) setPricing(state.pricing);
+  }
   const errors = state.fieldErrors ?? {};
+  const canDeliver = deliveryEnabled && shopLocation !== null;
   const set = (key: keyof typeof values) => (event: { target: { value: string } }) =>
     setValues((v) => ({ ...v, [key]: event.target.value }));
 
   useEffect(() => {
+    // Có điểm giao đã lưu → mặc định tick "lưu cho lần sau" (bỏ tick = xoá khi đặt).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSaveAddress(readSavedDelivery() !== null);
+  }, []);
+
+  const onQuote = useCallback((value: PickedDelivery | null) => setPicked(value), []);
+  const onAddress = useCallback((address: string, replace: boolean) => {
+    setValues((v) => (replace || !v.deliveryAddress.trim() ? { ...v, deliveryAddress: address.slice(0, 200) } : v));
+  }, []);
+
+  useEffect(() => {
+    if (state.quoteExpired) picker.current?.requote(); // báo giá hết hạn → tính lại điểm đang ghim
     if (state.status === "success" && state.code) {
+      if (fulfillment === "DELIVERY" && picked) {
+        writeSavedDelivery(saveAddress ? { lat: picked.lat, lng: picked.lng, address: values.deliveryAddress } : null);
+      }
       clearCart();
       router.replace(orderPath(lang, state.code));
       return;
@@ -68,13 +106,24 @@ export function CheckoutForm({
   }, [state]);
 
   const done = state.status === "success";
-  const canSubmit = lines.length > 0 && !pending && !done;
+  const delivering = fulfillment === "DELIVERY";
+  const subtotal = lines.reduce((sum, line) => sum + line.price * line.qty, 0);
+  const totals = orderTotals(subtotal, fulfillment, delivering ? (picked?.meters ?? null) : null, pricing);
+  const missingForFree = delivering ? amountToFreeDelivery(subtotal, pricing) : null;
+  const canSubmit = lines.length > 0 && !pending && !done && (!delivering || picked !== null);
+  const surchargeLabel = pricing.surcharge
+    ? lang === "en"
+      ? pricing.surcharge.labelEn || pricing.surcharge.labelVi
+      : pricing.surcharge.labelVi
+    : "";
 
   return (
     <form action={formAction} className="space-y-5" noValidate>
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="cart" value={JSON.stringify(lines)} />
+      <input type="hidden" name="quote" value={delivering ? (picked?.quote ?? "") : ""} />
+      <input type="hidden" name="expectedTotal" value={totals.total} />
       {/* Ô bẫy cho bot – người dùng không thấy, trình đọc màn hình bỏ qua. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
@@ -95,7 +144,7 @@ export function CheckoutForm({
           <Choice name="fulfillment" value="PICKUP" checked={fulfillment === "PICKUP"} onChange={() => setFulfillment("PICKUP")}>
             {t.pickup}
           </Choice>
-          {deliveryEnabled ? (
+          {canDeliver ? (
             <Choice
               name="fulfillment"
               value="DELIVERY"
@@ -109,10 +158,30 @@ export function CheckoutForm({
           )}
         </div>
         {errors.fulfillment && <p className="mt-1.5 text-sm text-brand">{errors.fulfillment}</p>}
-        {deliveryEnabled && fulfillment === "DELIVERY" && deliveryNote && (
+        {canDeliver && delivering && (
+          <p className="mt-2 text-sm text-ink-soft">
+            {t.feeRule
+              .replace("{perKm}", formatPrice(pricing.feePerKm, lang))
+              .replace("{maxKm}", formatKm(pricing.maxMeters, lang))}
+          </p>
+        )}
+        {canDeliver && delivering && deliveryNote && (
           <p className="mt-2 whitespace-pre-line text-sm text-ink-soft">{deliveryNote}</p>
         )}
       </fieldset>
+
+      {canDeliver && delivering && shopLocation && (
+        <DeliveryPicker
+          ref={picker}
+          lang={lang}
+          shop={shopLocation}
+          shopLabel={shopLabel}
+          pricing={pricing}
+          error={errors.location}
+          onQuote={onQuote}
+          onAddress={onAddress}
+        />
+      )}
 
       <Field label={t.name} error={errors.customerName}>
         {(id, describedBy) => (
@@ -148,8 +217,8 @@ export function CheckoutForm({
         )}
       </Field>
 
-      {fulfillment === "DELIVERY" && (
-        <Field label={t.address} error={errors.deliveryAddress}>
+      {delivering && (
+        <Field label={t.addressDetail} error={errors.deliveryAddress}>
           {(id, describedBy) => (
             <textarea
               id={id}
@@ -157,6 +226,7 @@ export function CheckoutForm({
               autoComplete="street-address"
               rows={2}
               maxLength={200}
+              placeholder={t.addressPlaceholder}
               value={values.deliveryAddress}
               onChange={set("deliveryAddress")}
               aria-invalid={Boolean(errors.deliveryAddress)}
@@ -223,6 +293,41 @@ export function CheckoutForm({
         {errors.consent && <p className="ml-8 text-sm text-brand">{errors.consent}</p>}
       </div>
 
+      {delivering && (
+        <label className="flex cursor-pointer gap-3 text-sm leading-relaxed text-ink">
+          <input
+            type="checkbox"
+            checked={saveAddress}
+            onChange={(event) => setSaveAddress(event.target.checked)}
+            className="mt-0.5 size-5 shrink-0 accent-brand"
+          />
+          <span>{t.saveAddress}</span>
+        </label>
+      )}
+
+      <section aria-label={t.total} data-order-summary className="space-y-2 rounded-sm border border-line bg-paper px-4 py-3">
+        <SummaryRow label={t.subtotal} value={formatPrice(totals.subtotal, lang)} />
+        {delivering && (
+          <SummaryRow
+            label={picked ? `${t.deliveryFee} (${formatKm(picked.meters, lang)})` : t.deliveryFee}
+            value={picked ? (totals.deliveryFee === 0 ? t.deliveryFree : formatPrice(totals.deliveryFee, lang)) : "—"}
+          />
+        )}
+        {delivering && totals.surcharge > 0 && (
+          <SummaryRow label={surchargeLabel} value={formatPrice(totals.surcharge, lang)} />
+        )}
+        <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
+          <span className="text-lg font-medium text-ink">{t.total}</span>
+          <span data-order-total className="text-2xl font-semibold tabular-nums text-brand">
+            {delivering && !picked ? "—" : formatPrice(totals.total, lang)}
+          </span>
+        </div>
+        {missingForFree !== null && (
+          <p className="text-sm text-ink-soft">{t.freeDeliveryHint.replace("{amount}", formatPrice(missingForFree, lang))}</p>
+        )}
+        <p className="text-sm text-ink-soft">{delivering ? t.totalNote : `${t.pickupTotalNote} ${t.totalNote}`}</p>
+      </section>
+
       <p className="text-sm text-ink-soft">{t.payOnPickup}</p>
 
       <button
@@ -230,9 +335,22 @@ export function CheckoutForm({
         disabled={!canSubmit}
         className="flex min-h-12 w-full items-center justify-center rounded-sm bg-brand px-5 text-lg font-medium text-paper transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending || done ? t.submitting : t.submit}
+        {pending || done
+          ? t.submitting
+          : delivering && !picked
+            ? t.errLocation
+            : `${t.submit} · ${formatPrice(totals.total, lang)}`}
       </button>
     </form>
+  );
+}
+
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 text-ink">
+      <span>{label}</span>
+      <span className="tabular-nums">{value}</span>
+    </div>
   );
 }
 

@@ -1,8 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { orderUi } from "@/lib/order-i18n";
 import { fieldErrorsOf } from "@/server/menu/schemas";
+import { clientIp } from "@/server/request-ip";
 import { createOrder } from "./create";
 import { codeForToken, isRateLimited, recordOrder } from "./guard";
 import {
@@ -12,12 +12,6 @@ import {
   readLang,
   type OrderFormState,
 } from "./schemas";
-
-/** IP khách (sau reverse proxy ở G5 cần cấu hình tin `x-forwarded-for` từ proxy). */
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-}
 
 /** Khách gửi đơn từ trang giỏ hàng (công khai, không cần đăng nhập). */
 export async function placeOrder(_prev: OrderFormState, formData: FormData): Promise<OrderFormState> {

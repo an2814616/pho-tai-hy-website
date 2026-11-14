@@ -19,6 +19,7 @@
     "@prisma/client": "^7.0.0",
     "better-auth": "^1.1.0",
     "heic-convert": "^2.1.0",
+    "maplibre-gl": "^5.24.1",
     "next": "^16.4.6",
     "pg": "^8.13.0",
     "react": "^19.3.0",

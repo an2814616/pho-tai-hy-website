@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
+import type { DeliveryPricing, OrderTotals } from "@/lib/order-pricing";
 import { MAX_LINES, MAX_QTY } from "@/components/public/cart/limits";
 
 /** Kết quả trả về cho form đặt hàng (`useActionState`). */
@@ -14,6 +15,11 @@ export type OrderFormState = {
   removedSlugs?: string[];
   /** Tên + giá hiện tại – client cập nhật giỏ */
   updatedItems?: { slug: string; nameVi: string; nameEn: string | null; price: number }[];
+  /** Tổng tiền tính lại khác tổng khách đã thấy – client hiện tổng mới + bảng giá hiện tại */
+  totals?: OrderTotals;
+  pricing?: DeliveryPricing;
+  /** Báo giá quãng đường hết hạn / không hợp lệ – client báo giá lại điểm đang ghim */
+  quoteExpired?: boolean;
 };
 
 export const INITIAL_ORDER_STATE: OrderFormState = { status: "idle" };
@@ -53,10 +59,17 @@ export function checkoutSchema(lang: Lang) {
       cart: z.array(cartLine, { error: t.errCart }).min(1, t.errCart).max(MAX_LINES, t.errCart),
       /** Mã chống gửi trùng do form tạo mỗi lần mở */
       token: z.uuid(),
+      /** Báo giá quãng đường đã ký (src/server/orders/quote.ts) – bắt buộc khi giao */
+      quote: z.string().max(1000),
+      /** Tổng tiền khách đang thấy trên nút đặt – máy chủ tính lại, khác thì KHÔNG tạo đơn */
+      expectedTotal: z.number({ error: t.errGeneric }).int().min(0),
     })
     .superRefine((data, ctx) => {
       if (data.fulfillment === "DELIVERY" && data.deliveryAddress.length < 5) {
         ctx.addIssue({ code: "custom", path: ["deliveryAddress"], message: t.errAddress });
+      }
+      if (data.fulfillment === "DELIVERY" && !data.quote) {
+        ctx.addIssue({ code: "custom", path: ["location"], message: t.errLocation });
       }
       const slugs = new Set(data.cart.map((line) => line.slug));
       if (slugs.size !== data.cart.length) {
@@ -90,6 +103,8 @@ export function readCheckoutForm(formData: FormData) {
     consent: formData.get("consent") === "on",
     cart,
     token: text(formData, "token"),
+    quote: text(formData, "quote"),
+    expectedTotal: /^\d{1,10}$/.test(text(formData, "expectedTotal")) ? Number(text(formData, "expectedTotal")) : NaN,
   };
 }
 

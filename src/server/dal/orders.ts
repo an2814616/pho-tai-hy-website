@@ -8,6 +8,12 @@ export type PublicOrder = {
   fulfillment: "PICKUP" | "DELIVERY";
   requestedTime: Date | null;
   subtotal: number;
+  /** Quãng đường (không toạ độ) + phí đã chốt lúc đặt (ADR 0003) */
+  distanceMeters: number | null;
+  deliveryFee: number;
+  surcharge: number;
+  surchargeLabel: string | null;
+  total: number;
   createdAt: Date;
   items: { nameVi: string; nameEn: string | null; unitPrice: number; quantity: number }[];
 };
@@ -27,6 +33,11 @@ export async function getPublicOrder(code: string): Promise<PublicOrder | null> 
       fulfillment: true,
       requestedTime: true,
       subtotal: true,
+      distanceMeters: true,
+      deliveryFee: true,
+      surcharge: true,
+      surchargeLabel: true,
+      total: true,
       createdAt: true,
       items: {
         orderBy: { id: "asc" },

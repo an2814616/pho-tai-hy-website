@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { formatPrice, pick, ui, type Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
+import type { DeliveryPricing } from "@/lib/order-pricing";
 import { AddToCartButton } from "./AddToCartButton";
 import { setQuantity, useCart } from "./cart-store";
 import { CheckoutForm, type CheckoutLine } from "./CheckoutForm";
@@ -28,6 +29,9 @@ export function CartView({
   slots,
   deliveryEnabled,
   deliveryNote,
+  pricing,
+  shopLocation,
+  shopLabel,
   menuHref,
 }: {
   lang: Lang;
@@ -37,6 +41,9 @@ export function CartView({
   slots: string[];
   deliveryEnabled: boolean;
   deliveryNote: string | null;
+  pricing: DeliveryPricing;
+  shopLocation: { lat: number; lng: number } | null;
+  shopLabel: string;
   menuHref: string;
 }) {
   const t = orderUi[lang];
@@ -131,7 +138,6 @@ export function CartView({
           <p className="text-lg font-medium text-ink">{t.subtotal}</p>
           <p className="text-2xl font-semibold tabular-nums text-brand">{formatPrice(subtotal, lang)}</p>
         </div>
-        <p className="mt-1 text-sm text-ink-soft">{t.subtotalNote}</p>
       </section>
 
       <section aria-labelledby="checkout" className="rounded-sm border border-line bg-white/70 p-5 md:p-6">
@@ -146,6 +152,9 @@ export function CartView({
             slots={slots}
             deliveryEnabled={deliveryEnabled}
             deliveryNote={deliveryNote}
+            pricing={pricing}
+            shopLocation={shopLocation}
+            shopLabel={shopLabel}
           />
         ) : (
           <p className="text-ink-soft">{t.shopClosed}</p>

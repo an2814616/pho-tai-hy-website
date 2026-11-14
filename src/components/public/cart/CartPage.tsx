@@ -47,6 +47,9 @@ export async function CartPage({ lang }: { lang: Lang }) {
       deliveryNote={
         ordering.deliveryNoteVi ? pick(ordering.deliveryNoteVi, ordering.deliveryNoteEn, lang) : null
       }
+      pricing={ordering.pricing}
+      shopLocation={ordering.shopLocation}
+      shopLabel={branch.name}
       menuHref={menuPath(lang)}
     />
   );

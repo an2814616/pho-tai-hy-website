@@ -97,6 +97,9 @@ model Branch {
   /// Số Zalo nếu khác số điện thoại; null → dùng `phone`
   zaloPhone     String?
   googleMapsUrl String?
+  /// Toạ độ quán (WGS84) – điểm xuất phát tính quãng đường giao hàng (ADR 0003); null = chưa nhận giao
+  latitude      Float?
+  longitude     Float?
   /// Ghi chú thêm về giờ mở cửa (vd. "Bếp nhận món cuối lúc 21:30"); giờ chính nằm ở OpeningHours
   hoursNoteVi   String?
   hoursNoteEn   String?
@@ -272,9 +275,22 @@ model SiteSetting {
   orderingEnabled  Boolean     @default(false)
   /// Cho chọn "giao tận nơi" (cần orderingEnabled); tắt thì chỉ nhận mang về
   deliveryEnabled  Boolean     @default(false)
-  /// Ghi chú vùng giao / phí giao (văn bản thuần) – phí không tính trên web
+  /// Ghi chú thêm về giao hàng (văn bản thuần), vd. "Nước dùng đóng riêng" – phí tính tự động bên dưới
   deliveryNoteVi   String?
   deliveryNoteEn   String?
+  /// Phí giao (ADR 0003): quãng đường xe máy × đơn giá, km làm tròn lên 0,1, phí làm tròn lên 1.000đ
+  deliveryFeePerKm Int         @default(5000)
+  /// Bán kính giao tối đa theo quãng đường (mét)
+  deliveryMaxMeters Int        @default(5000)
+  /// Phí giao tối thiểu (VNĐ); null = không có
+  deliveryMinFee   Int?
+  /// Tiền món từ mức này trở lên → miễn phí giao; null = không miễn phí
+  freeDeliveryFrom Int?
+  /// Phụ phí mưa / cao điểm – nhân viên bật tay, hiện thành dòng riêng TRƯỚC khi khách đặt (chỉ đơn giao)
+  surchargeEnabled Boolean     @default(false)
+  surchargeAmount  Int         @default(0)
+  surchargeLabelVi String?
+  surchargeLabelEn String?
   updatedAt        DateTime    @updatedAt
 
   @@map("site_settings")
@@ -350,8 +366,20 @@ model Order {
   note            String?
   /// Giờ khách muốn nhận; null = sớm nhất có thể
   requestedTime   DateTime?
-  /// Tạm tính (Int VNĐ) = tổng unitPrice × quantity, tính trên máy chủ; chưa gồm phí giao
+  /// Tiền món (Int VNĐ) = tổng unitPrice × quantity, tính trên máy chủ
   subtotal        Int
+  /// Điểm giao khách ghim trên bản đồ (ADR 0003) – xoá cùng dữ liệu khách sau 90 ngày
+  deliveryLat     Float?
+  deliveryLng     Float?
+  /// Quãng đường xe máy quán → điểm giao (mét) lúc báo giá
+  distanceMeters  Int?
+  /// Phí giao, phụ phí, tổng – CHỐT lúc đặt, khách đã thấy trước khi bấm; không sửa sau
+  deliveryFee     Int             @default(0)
+  surcharge       Int             @default(0)
+  /// Tên phụ phí lúc đặt, vd. "Phụ phí trời mưa"
+  surchargeLabel  String?
+  /// = subtotal + deliveryFee + surcharge
+  total           Int
   /// Ngôn ngữ khách dùng khi đặt ("vi" | "en")
   lang            String          @default("vi")
   /// Thời điểm khách tick ô đồng ý xử lý dữ liệu cá nhân

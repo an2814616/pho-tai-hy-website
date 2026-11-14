@@ -3,9 +3,12 @@ import { Prisma } from "@/generated/prisma/client";
 import { isOpenAt } from "@/lib/hours";
 import type { Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
+import { formatKm, isWithinRange, orderTotals } from "@/lib/order-pricing";
 import { pickupSlots } from "@/lib/order-slots";
 import { readMainBranch } from "@/server/dal/branch";
 import { db } from "@/server/db";
+import { deliveryReady, pricingSelect, readShopOrigin, toDeliveryPricing } from "./pricing";
+import { originKey, verifyQuote, type DeliveryQuote } from "./quote";
 import type { CheckoutInput, OrderFormState } from "./schemas";
 
 const CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -24,17 +27,36 @@ function isUniqueViolation(error: unknown): boolean {
  * Tạo đơn từ dữ liệu đã qua Zod. Kiểm tra lại mọi thứ trên máy chủ:
  * công tắc nhận đơn / giao hàng, quán đang mở, giờ nhận còn hợp lệ, món còn bán và **giá lấy từ DB**.
  * Món hết / đổi giá → trả lỗi kèm danh sách để client cập nhật giỏ, khách xem lại rồi gửi lần nữa.
+ * ADR 0003: đơn giao cần báo giá quãng đường đã ký; phí giao + phụ phí + tổng tính lại trên máy chủ và phải
+ * khớp tổng khách đã thấy (`expectedTotal`), rồi được lưu cố định vào đơn.
  */
 export async function createOrder(input: CheckoutInput, lang: Lang, now = new Date()): Promise<OrderFormState> {
   const t = orderUi[lang];
 
   const settings = await db.siteSetting.findUnique({
     where: { id: "site" },
-    select: { orderingEnabled: true, deliveryEnabled: true },
+    select: { orderingEnabled: true, deliveryEnabled: true, ...pricingSelect },
   });
   if (!settings?.orderingEnabled) return { status: "error", message: t.orderingOff };
-  if (input.fulfillment === "DELIVERY" && !settings.deliveryEnabled) {
-    return { status: "error", fieldErrors: { fulfillment: t.errDeliveryOff }, message: t.fixErrors };
+  const pricing = toDeliveryPricing(settings);
+
+  // Giao hàng: báo giá quãng đường phải hợp lệ (chữ ký, còn hạn, đúng vị trí quán hiện tại) và trong bán kính.
+  let quote: DeliveryQuote | null = null;
+  if (input.fulfillment === "DELIVERY") {
+    const origin = await readShopOrigin();
+    if (!deliveryReady(settings.deliveryEnabled, origin)) {
+      return { status: "error", fieldErrors: { fulfillment: t.errDeliveryOff }, message: t.fixErrors };
+    }
+    quote = verifyQuote(input.quote, now.getTime());
+    if (!quote || quote.origin !== originKey(origin!)) {
+      return { status: "error", message: t.errQuoteExpired, quoteExpired: true };
+    }
+    if (!isWithinRange(quote.meters, pricing)) {
+      const message = t.errOutOfRange
+        .replace("{km}", formatKm(quote.meters, lang))
+        .replace("{maxKm}", formatKm(pricing.maxMeters, lang));
+      return { status: "error", fieldErrors: { location: message }, message: t.fixErrors };
+    }
   }
 
   const branch = await readMainBranch();
@@ -74,6 +96,19 @@ export async function createOrder(input: CheckoutInput, lang: Lang, now = new Da
   });
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
+  // Tổng tiền CHỐT: phải đúng bằng số khách đã thấy trên nút đặt. Khác (quán vừa bật phụ phí, đổi đơn giá/km…)
+  // → không tạo đơn, trả tổng mới để khách xem lại. Sau khi tạo, phí không bao giờ bị sửa.
+  const totals = orderTotals(subtotal, input.fulfillment, quote?.meters ?? null, pricing);
+  if (totals.total !== input.expectedTotal) {
+    return { status: "error", message: t.errTotalChanged, totals, pricing };
+  }
+  const surchargeLabel =
+    totals.surcharge > 0 && pricing.surcharge
+      ? lang === "en"
+        ? pricing.surcharge.labelEn || pricing.surcharge.labelVi
+        : pricing.surcharge.labelVi
+      : null;
+
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = newOrderCode();
     try {
@@ -87,6 +122,13 @@ export async function createOrder(input: CheckoutInput, lang: Lang, now = new Da
           note: input.note,
           requestedTime,
           subtotal,
+          deliveryLat: quote?.lat ?? null,
+          deliveryLng: quote?.lng ?? null,
+          distanceMeters: quote?.meters ?? null,
+          deliveryFee: totals.deliveryFee,
+          surcharge: totals.surcharge,
+          surchargeLabel,
+          total: totals.total,
           lang,
           consentAt: now,
           items: { create: items },

@@ -1,7 +1,9 @@
 import { io } from "next/cache";
 import { cache } from "react";
 import type { MediaImage } from "@/lib/media";
+import type { DeliveryPricing } from "@/lib/order-pricing";
 import { db } from "@/server/db";
+import { deliveryReady, pricingSelect, readShopOrigin, toDeliveryPricing } from "@/server/orders/pricing";
 
 const imageSelect = {
   select: { storageKey: true, widths: true, width: true, height: true, altVi: true, altEn: true },
@@ -57,9 +59,14 @@ export const getSiteSetting = cache(async (): Promise<PublicSiteSetting | null> 
 
 export type OrderingSettings = {
   orderingEnabled: boolean;
+  /** Giao hàng dùng được: công tắc bật + quán có toạ độ + có khoá Goong (ADR 0003) */
   deliveryEnabled: boolean;
   deliveryNoteVi: string | null;
   deliveryNoteEn: string | null;
+  /** Bảng giá phí giao / phụ phí hiện tại – trình duyệt dùng để hiện tổng trước khi đặt */
+  pricing: DeliveryPricing;
+  /** Toạ độ quán (công khai) – tâm bản đồ khi khách chọn điểm giao */
+  shopLocation: { lat: number; lng: number } | null;
 };
 
 const ORDERING_OFF: OrderingSettings = {
@@ -67,6 +74,8 @@ const ORDERING_OFF: OrderingSettings = {
   deliveryEnabled: false,
   deliveryNoteVi: null,
   deliveryNoteEn: null,
+  pricing: { feePerKm: 0, maxMeters: 0, minFee: null, freeFrom: null, surcharge: null },
+  shopLocation: null,
 };
 
 /**
@@ -77,10 +86,18 @@ export const getOrderingSettings = cache(async (): Promise<OrderingSettings> => 
   await io();
   const row = await db.siteSetting.findUnique({
     where: { id: "site" },
-    select: { orderingEnabled: true, deliveryEnabled: true, deliveryNoteVi: true, deliveryNoteEn: true },
+    select: { orderingEnabled: true, deliveryEnabled: true, deliveryNoteVi: true, deliveryNoteEn: true, ...pricingSelect },
   });
   if (!row?.orderingEnabled) return ORDERING_OFF;
-  return row;
+  const origin = await readShopOrigin();
+  return {
+    orderingEnabled: true,
+    deliveryEnabled: deliveryReady(row.deliveryEnabled, origin),
+    shopLocation: origin,
+    deliveryNoteVi: row.deliveryNoteVi,
+    deliveryNoteEn: row.deliveryNoteEn,
+    pricing: toDeliveryPricing(row),
+  };
 });
 
 /** Tách văn bản thuần thành các đoạn (cách nhau bằng dòng trống). */

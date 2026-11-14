@@ -3,6 +3,7 @@ import { phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { formatShopDateTime } from "@/lib/hours";
 import { formatPrice, pick, ui, type Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
+import { formatKm } from "@/lib/order-pricing";
 import { getMainBranch } from "@/server/dal/branch";
 import { getPublicOrder } from "@/server/dal/orders";
 
@@ -71,11 +72,29 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex items-baseline justify-between gap-4">
-          <span className="text-lg font-medium text-ink">{t.subtotal}</span>
-          <span className="text-2xl font-semibold tabular-nums text-brand">{formatPrice(order.subtotal, lang)}</span>
-        </div>
-        <p className="mt-1 text-sm text-ink-soft">{t.subtotalNote}</p>
+        <dl className="mt-4 space-y-2" data-order-summary>
+          <Row label={t.subtotal} value={formatPrice(order.subtotal, lang)} />
+          {order.fulfillment === "DELIVERY" && (
+            <Row
+              label={
+                order.distanceMeters !== null
+                  ? `${t.deliveryFee} (${formatKm(order.distanceMeters, lang)})`
+                  : t.deliveryFee
+              }
+              value={order.deliveryFee === 0 ? t.deliveryFree : formatPrice(order.deliveryFee, lang)}
+            />
+          )}
+          {order.surcharge > 0 && (
+            <Row label={order.surchargeLabel ?? t.deliveryFee} value={formatPrice(order.surcharge, lang)} />
+          )}
+          <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
+            <dt className="text-lg font-medium text-ink">{t.total}</dt>
+            <dd data-order-total className="text-2xl font-semibold tabular-nums text-brand">
+              {formatPrice(order.total, lang)}
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-1 text-sm text-ink-soft">{t.totalNote}</p>
         <p className="mt-1 text-sm text-ink-soft">{t.payOnPickup}</p>
       </section>
 
@@ -93,6 +112,15 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 text-ink">
+      <dt>{label}</dt>
+      <dd className="tabular-nums">{value}</dd>
     </div>
   );
 }
