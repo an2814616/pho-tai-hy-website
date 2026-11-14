@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { DAY_NAMES, describeInterval, formatShopDate, shopNow, WEEK_ORDER } from "@/lib/hours";
-import { cartPath, contactPath, faqPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { cartPath, contactPath, faqPath, formatPrice, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { formatKm } from "@/lib/order-pricing";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getOrderingSettings, type OrderingSettings } from "@/server/dal/site";
 
@@ -127,14 +128,14 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
               {t.cart}
             </Link>
             {vi
-              ? " điền họ tên, số điện thoại và gửi đơn. Quán gọi lại xác nhận; anh chị thanh toán khi nhận món (tiền mặt hoặc chuyển khoản)."
-              : ", fill in your name and phone number and send the order. We will call to confirm; you pay when you receive it (cash or bank transfer)."}
+              ? " điền họ tên, số điện thoại rồi bấm đặt món. Tổng tiền hiện ngay trên nút đặt và là số tiền cuối cùng; quán gọi lại xác nhận, anh chị thanh toán khi nhận món (tiền mặt hoặc chuyển khoản)."
+              : ", fill in your name and phone number and place the order. The total on the order button is the final amount; we will call to confirm and you pay when you receive it (cash or bank transfer)."}
           </p>
           <p>
             {ordering.deliveryEnabled
               ? vi
-                ? "Quán nhận cả mang về và giao tận nơi. Phí giao (nếu có) quán báo khi gọi xác nhận."
-                : "We offer pick-up and delivery. Any delivery fee is confirmed when we call you."
+                ? `Quán nhận cả mang về và giao tận nơi. Khi chọn giao, anh chị ghim điểm nhận trên bản đồ; phí giao ${formatPrice(ordering.pricing.feePerKm, lang)}/km theo quãng đường xe máy (giao trong ${formatKm(ordering.pricing.maxMeters, lang)}) và hiện cùng tổng tiền trước khi đặt – quán không thu thêm sau đó.`
+                : `We offer pick-up and delivery. For delivery, pin your location on the map; the fee is ${formatPrice(ordering.pricing.feePerKm, lang)}/km by motorbike route (up to ${formatKm(ordering.pricing.maxMeters, lang)}) and is shown with the total before you order – nothing is added afterwards.`
               : vi
                 ? "Hiện quán chỉ nhận đơn mang về (đến quán lấy)."
                 : "We currently offer pick-up only."}

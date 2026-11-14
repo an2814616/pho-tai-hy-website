@@ -4,7 +4,7 @@ import type { Lang } from "./i18n";
 export const orderUi = {
   vi: {
     cartTitle: "Giỏ hàng",
-    cartIntro: "Kiểm tra món, điền thông tin rồi gửi đơn. Thanh toán khi nhận món.",
+    cartIntro: "Kiểm tra món, điền thông tin, xem tổng tiền rồi đặt món. Thanh toán khi nhận món.",
     cartEmpty: "Giỏ hàng đang trống.",
     browseMenu: "Xem thực đơn",
     orderingOff: "Hiện quán chưa nhận đặt món qua website. Anh/chị vui lòng gọi hoặc nhắn Zalo cho quán.",
@@ -56,7 +56,7 @@ export const orderUi = {
     time: "Giờ nhận",
     asap: "Sớm nhất có thể",
     consent:
-      "Tôi đồng ý để Phở Tài Hy dùng họ tên, số điện thoại (và địa chỉ giao) để xử lý đơn này. Dữ liệu được xoá sau 90 ngày.",
+      "Tôi đồng ý để Phở Tài Hy dùng họ tên, số điện thoại (và điểm giao, địa chỉ giao) để xử lý đơn này. Dữ liệu được xoá sau 90 ngày.",
     privacyLink: "Xem chính sách quyền riêng tư",
     payOnPickup: "Thanh toán khi nhận món (tiền mặt hoặc chuyển khoản).",
     submit: "Đặt món",
@@ -89,7 +89,7 @@ export const orderUi = {
   },
   en: {
     cartTitle: "Your cart",
-    cartIntro: "Check your items, fill in your details and send the order. Pay when you collect.",
+    cartIntro: "Check your items, fill in your details, check the total and place your order. Pay when you receive it.",
     cartEmpty: "Your cart is empty.",
     browseMenu: "Browse the menu",
     orderingOff: "We are not taking online orders right now. Please call or message us on Zalo.",
@@ -141,7 +141,7 @@ export const orderUi = {
     time: "Time",
     asap: "As soon as possible",
     consent:
-      "I agree that Phở Tài Hy may use my name, phone number (and delivery address) to process this order. The data is deleted after 90 days.",
+      "I agree that Phở Tài Hy may use my name, phone number (and delivery point and address) to process this order. The data is deleted after 90 days.",
     privacyLink: "Read our privacy policy",
     payOnPickup: "Pay when you receive your order (cash or bank transfer).",
     submit: "Place order",

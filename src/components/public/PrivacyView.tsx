@@ -31,10 +31,11 @@ const SECTIONS: Record<Lang, Section[]> = {
     {
       title: "Khi anh chị đặt món trên website",
       body: [
-        "Thông tin thu thập: họ tên, số điện thoại, địa chỉ giao (chỉ khi chọn giao tận nơi), ghi chú cho quán, giờ muốn nhận và các món đã chọn. Chúng tôi chỉ nhận các thông tin này khi anh chị đánh dấu ô đồng ý và bấm “Gửi đơn”.",
+        "Thông tin thu thập: họ tên, số điện thoại, điểm giao anh chị ghim trên bản đồ và địa chỉ chi tiết (chỉ khi chọn giao tận nơi), ghi chú cho quán, giờ muốn nhận và các món đã chọn. Chúng tôi chỉ lưu các thông tin này khi anh chị đánh dấu ô đồng ý và bấm “Đặt món”.",
+        "Bản đồ và phí giao: khi anh chị chọn giao tận nơi, toạ độ điểm giao (và chữ anh chị gõ vào ô tìm địa chỉ) được gửi tới Goong – dịch vụ bản đồ của một công ty Việt Nam – để tìm địa chỉ và tính quãng đường xe máy từ quán. Phí giao tính theo quãng đường này và hiện cùng tổng tiền trước khi anh chị bấm đặt. Nút “Dùng vị trí hiện tại” chỉ lấy vị trí khi anh chị cho phép trên trình duyệt.",
         "Mục đích: chuẩn bị món, gọi điện xác nhận đơn, giao hàng (nếu chọn giao) và liên hệ lại khi đơn có vấn đề. Chúng tôi không dùng thông tin này để quảng cáo, không bán và không chia sẻ cho bên khác; người giao hàng chỉ nhận họ tên, số điện thoại và địa chỉ cần cho việc giao.",
         "Ai được xem: chỉ chủ quán và nhân viên có tài khoản quản trị của quán. Trang theo dõi đơn (mở bằng mã đơn) không hiển thị họ tên, số điện thoại hay địa chỉ.",
-        "Thời gian lưu: họ tên, số điện thoại, địa chỉ và ghi chú được xoá sau 90 ngày kể từ khi đặt. Sau đó quán chỉ giữ tên món và số tiền (không gắn với người đặt) để thống kê bán hàng.",
+        "Thời gian lưu: họ tên, số điện thoại, địa chỉ, toạ độ điểm giao và ghi chú được xoá sau 90 ngày kể từ khi đặt. Sau đó quán chỉ giữ tên món, số tiền và quãng đường giao (không gắn với người đặt) để thống kê bán hàng.",
         "Thanh toán: website không nhận thanh toán và không hỏi thông tin thẻ hay tài khoản ngân hàng. Anh chị trả tiền khi nhận món.",
         "Chống đơn rác: máy chủ dùng tạm địa chỉ IP của anh chị trong khoảng 10 phút để giới hạn số đơn gửi liên tiếp; địa chỉ IP không được lưu cùng đơn hàng.",
         "Muốn huỷ đơn, sửa hoặc xoá thông tin sớm hơn 90 ngày, hoặc rút lại sự đồng ý, anh chị liên hệ quán theo thông tin ở cuối trang.",
@@ -44,7 +45,8 @@ const SECTIONS: Record<Lang, Section[]> = {
       title: "Cookie và bộ nhớ trình duyệt",
       body: [
         "Website không dùng cookie quảng cáo, cookie theo dõi hay công cụ thống kê lượt truy cập. Cookie duy nhất là cookie đăng nhập dành cho nhân viên quản trị nội dung; khách xem website không nhận cookie này.",
-        "Giỏ hàng (tên món, giá, số lượng) được lưu trong bộ nhớ trình duyệt trên chính thiết bị của anh chị, không gửi về máy chủ cho tới khi anh chị gửi đơn. Giỏ được xoá khi gửi đơn xong, khi anh chị bỏ hết món, hoặc khi xoá dữ liệu trình duyệt.",
+        "Giỏ hàng (tên món, giá, số lượng) được lưu trong bộ nhớ trình duyệt trên chính thiết bị của anh chị, không gửi về máy chủ cho tới khi anh chị đặt món. Giỏ được xoá khi đặt xong, khi anh chị bỏ hết món, hoặc khi xoá dữ liệu trình duyệt.",
+        "Nếu anh chị tick “Lưu điểm giao trên máy này”, điểm giao và địa chỉ chi tiết được lưu trong bộ nhớ trình duyệt của chính thiết bị đó để lần sau chọn nhanh; bỏ tick ở lần đặt sau hoặc xoá dữ liệu trình duyệt là xoá.",
       ],
     },
     {
@@ -96,10 +98,11 @@ const SECTIONS: Record<Lang, Section[]> = {
     {
       title: "When you order through the website",
       body: [
-        "What we collect: your name, phone number, delivery address (only if you choose delivery), your note to the kitchen, the time you want your order and the dishes you chose. We receive this only after you tick the consent box and press “Send order”.",
+        "What we collect: your name, phone number, the delivery point you pin on the map and your address details (only if you choose delivery), your note to the kitchen, the time you want your order and the dishes you chose. We store this only after you tick the consent box and press “Place order”.",
+        "Map and delivery fee: when you choose delivery, the coordinates of your delivery point (and what you type into the address search) are sent to Goong – a map service run by a Vietnamese company – to find addresses and calculate the motorbike route from the restaurant. The delivery fee is based on that distance and is shown with the total before you place the order. “Use my location” only reads your location if you allow it in your browser.",
         "Why: to prepare your food, call you to confirm, deliver it (if you chose delivery) and contact you if there is a problem with the order. We do not use it for advertising and do not sell or share it; the person delivering only receives the name, phone number and address needed for the delivery.",
         "Who can see it: only the owner and staff with a restaurant admin account. The order status page (opened with your order code) does not show your name, phone number or address.",
-        "How long we keep it: your name, phone number, address and note are deleted 90 days after the order. After that we keep only the dishes and amounts (not linked to you) for sales statistics.",
+        "How long we keep it: your name, phone number, address, delivery coordinates and note are deleted 90 days after the order. After that we keep only the dishes, amounts and delivery distance (not linked to you) for sales statistics.",
         "Payment: the website does not take payments and never asks for card or bank details. You pay when you receive your order.",
         "Spam protection: the server briefly keeps your IP address in memory for about 10 minutes to limit repeated orders; it is not stored with your order.",
         "To cancel an order, correct or delete your details before the 90 days, or withdraw your consent, please contact us using the details at the end of this page.",
@@ -109,7 +112,8 @@ const SECTIONS: Record<Lang, Section[]> = {
       title: "Cookies and browser storage",
       body: [
         "We do not use advertising cookies, tracking cookies or visitor analytics. The only cookie is a sign-in cookie for staff who manage the website's content; visitors never receive it.",
-        "Your cart (dish names, prices, quantities) is kept in your browser's storage on your own device and is not sent to our server until you send the order. It is cleared once the order is sent, when you remove all items, or when you clear your browser data.",
+        "Your cart (dish names, prices, quantities) is kept in your browser's storage on your own device and is not sent to our server until you place the order. It is cleared once the order is placed, when you remove all items, or when you clear your browser data.",
+        "If you tick “Save this delivery point on this device”, the point and address details are kept in that device's browser storage for next time; untick it on your next order or clear your browser data to remove it.",
       ],
     },
     {

@@ -28,7 +28,7 @@ vì muốn đơn về thẳng CMS để quán quản lý trạng thái.
 
 ## 3. Giả định mặc định (chủ quán sửa nếu sai)
 
-- **Phí giao không tính trên web.** Chủ quán nhập ghi chú vùng giao / phí trong CMS; quán gọi báo phí khi xác nhận đơn.
+- ~~**Phí giao không tính trên web.** Chủ quán nhập ghi chú vùng giao / phí trong CMS; quán gọi báo phí khi xác nhận đơn.~~ → **Thay bởi ADR 0003** (14/11/2026): phí giao tính theo quãng đường trên bản đồ, khách thấy tổng tiền cuối trước khi đặt.
   Tổng trên web ghi là "tạm tính".
 - **Chỉ nhận đơn khi quán đang mở** (theo giờ mở cửa + ngày nghỉ trong CMS). Giờ nhận: "sớm nhất" hoặc mốc 15 phút trong giờ mở cửa hôm nay.
 - **Nhận đơn mặc định TẮT.** ADMIN tự bật khi chủ quán đã sẵn sàng (có người trực đơn, đã trả lời câu N3 trong `CONTENT_CHECKLIST.md`).
