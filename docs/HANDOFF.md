@@ -45,7 +45,7 @@
 - **D1** 1 chi nhánh (bảng `Branch` vẫn giữ để mở rộng).
 - **D2** Một bảng giá chung; giá lưu `Int` VNĐ.
 - **D3** Song ngữ vi/en: tiếng Việt không tiền tố (`/thuc-don`), tiếng Anh dưới `/en` (`/en/menu`). Trường nội dung có cặp `xxxVi` / `xxxEn?`; thiếu bản en thì hiện bản vi.
-- **D4** Đặt bàn để **sau MVP** → MVP không thu thập dữ liệu cá nhân khách.
+- **D4** Đặt bàn để **sau MVP**. ~~MVP không thu thập dữ liệu cá nhân khách~~ → **sửa bởi ADR 0002 (14/11/2026)**: MVP có **đặt hàng online** (giỏ hàng → đơn về CMS `/admin/orders`, trả khi nhận, mang về + giao tận nơi, không cổng thanh toán). Thu tên/SĐT/địa chỉ tối thiểu, ô đồng ý, xoá sau 90 ngày. Nhận đơn **mặc định tắt**; trước khi bật cần rà pháp lý (BVDLCN + thủ tục TMĐT với Bộ Công Thương).
 - **D5** Ưu tiên di động (thanh Gọi · Zalo · Chỉ đường cố định dưới màn hình).
 - **D6** Nhập thực đơn tay trong CMS (không đồng bộ POS).
 - Đề xuất đã áp dụng: **P1** URL tiếng Việt. Còn chờ: **P2** ảnh lưu ổ đĩa VPS, **P3** nội dung bài viết dạng JSON/đoạn văn, **P4** bảng `Promotion` riêng.
@@ -224,7 +224,7 @@ Lệnh thường dùng: `docker compose up -d` · `npx prisma migrate dev --name
 - ~~`MenuItem.imageUrl` → `imageId`~~ → đã làm (bước 6).
 - ~~`SpecialHours`, giờ mở cửa có cấu trúc~~ → đã làm (bước 7a).
 - ~~`SiteSetting`~~ → đã làm (bước 8a).
-- ~~`Post`, `Promotion`~~ → gộp thành `Post` (bước 9). (`AuditLog` đã có – bước 5.) `Reservation` để sau MVP.
+- ~~`Post`, `Promotion`~~ → gộp thành `Post` (bước 9). (`AuditLog` đã có – bước 5.) `Reservation` để sau MVP. `Order` / `OrderItem` thêm theo ADR 0002 (bước 14b).
 
 ---
 
@@ -247,6 +247,8 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 11 | ✅ Quản lý người dùng (thêm, đổi vai trò, khoá, đặt lại mật khẩu) + Tài khoản của tôi + trang Tổng quan | Xong. Chưa có: quên mật khẩu qua email, 2FA, xoá phiên hết hạn định kỳ |
 | 12 | ✅ `/hoi-dap`, `/chinh-sach-quyen-rieng-tu` (+ en); `sitemap.xml`, `robots.txt`, JSON-LD `Restaurant` + `Menu`, ảnh chia sẻ | Xong. Chờ: câu trả lời FAQ của chủ quán, rà pháp lý chính sách, `NEXT_PUBLIC_APP_URL` thật |
 | 13 | ✅ Dọn file rỗng (`e2b3d46`), rà bảo mật + header (`85a517a`), kiểm tra giao diện điện thoại | Xong. Chụp ở bề rộng 500px (Chrome headless không nhỏ hơn được) – **cần thử trên điện thoại thật 360–390px**; CMS chưa chụp được ở chế độ đăng nhập |
+
+| 14 | Đặt hàng online (ADR 0002) – **14a** ADR + tài liệu ✅; **14b** schema `Order`/`OrderItem` + công tắc trong `SiteSetting`; **14c** giỏ hàng + nút thêm món; **14d** trang giỏ + gửi đơn (Server Action, giá tính lại, chống spam) + trang xác nhận; **14e** CMS `/admin/orders`; **14f** cấu hình bật/tắt nhận đơn & giao hàng; **14g** chính sách quyền riêng tư + Hỏi đáp | Đang làm. Trước khi bật nhận đơn: chủ quán trả lời N3 (mang về / giao, ai trực đơn), rà pháp lý N4 + thủ tục TMĐT |
 
 Sau đó: G3 (chủ quán tự dùng thử CMS), G5 (VPS, tên miền, SSL, sao lưu hằng ngày ra ngoài VPS, **khôi phục thử thành công trước khi mở web**), G6.
 

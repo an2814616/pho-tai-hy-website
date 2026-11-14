@@ -94,6 +94,9 @@ erDiagram
 | ~~`Promotion`~~ | Gộp vào `Post` (`type = PROMOTION`) | — | Một CMS, một URL `/tin-tuc/[slug]` |
 | `SiteSetting` | 1 dòng: `siteNameVi/En`, `taglineVi/En`, `storyVi/En` (Giới thiệu), `logoId?`, `zaloUrl?`, `facebookUrl?`, `tiktokUrl?`, `seoTitleVi/En`, `seoDescriptionVi/En`, `ogImageId?` | G2 | Singleton – luôn đúng 1 bản ghi |
 | `AuditLog` | `userId`, `action` (`CREATE`/`UPDATE`/`DELETE`/`PUBLISH`/`LOGIN`), `entityType`, `entityId`, `changes` (JSON trước/sau), `createdAt` | G2 | Chỉ ghi thêm, không sửa/xoá; ADMIN xem được |
+| `Order` | `code` UK (mã ngắn, vd. `TH-7K3P9`), `status` (`NEW`/`CONFIRMED`/`COMPLETED`/`CANCELLED`), `fulfillment` (`PICKUP`/`DELIVERY`), `customerName`, `customerPhone`, `deliveryAddress?`, `note?`, `requestedTime?` (null = sớm nhất), `subtotal` (Int VNĐ), `lang`, `consentAt`, `anonymizedAt?` | MVP (ADR 0002) | Dữ liệu cá nhân → ô đồng ý + chính sách; xoá tên/SĐT/địa chỉ/ghi chú sau 90 ngày |
+| `OrderItem` | `orderId` (Cascade), `menuItemId?` (SetNull), `nameVi`, `unitPrice` (Int VNĐ), `quantity` | MVP (ADR 0002) | Ảnh chụp tên + giá lúc đặt; giá tính trên máy chủ |
+| `SiteSetting` (bổ sung) | `orderingEnabled` (mặc định `false`), `deliveryEnabled` (mặc định `false`), `deliveryNoteVi?`, `deliveryNoteEn?` | MVP (ADR 0002) | Công tắc nhận đơn / giao hàng; ghi chú vùng giao & phí |
 | `Reservation` | `customerName`, `phone`, `partySize`, `reservedAt`, `note?`, `consentAt`, `status` | Sau MVP | Dữ liệu cá nhân → cần chính sách & ô đồng ý (D4) |
 
 ```mermaid
@@ -104,6 +107,8 @@ erDiagram
     User ||--o{ Post : "tác giả"
     User ||--o{ MediaAsset : "tải lên"
     User ||--o{ AuditLog : "thực hiện"
+    Order ||--|{ OrderItem : "gồm"
+    MenuItem ||--o{ OrderItem : "món (có thể null)"
 ```
 
 ## 4. Quy tắc truy cập dữ liệu
