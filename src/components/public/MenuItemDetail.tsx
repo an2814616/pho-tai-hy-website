@@ -5,6 +5,7 @@ import { getPublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
 import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
+import { BowlMotif } from "./icons";
 import { AddToCartButton } from "./cart/AddToCartButton";
 import { MenuItemBadges } from "./MenuView";
 
@@ -39,35 +40,46 @@ export async function MenuItemDetail({
   const categoryName = pick(item.category.nameVi, item.category.nameEn, lang);
 
   return (
-    <article className="md:grid md:grid-cols-2 md:gap-8">
-      <MenuImage
-        image={item.image}
-        fallbackAlt={name}
-        lang={lang}
-        sizes="(min-width: 768px) 480px, 100vw"
-        priority
-        className="mb-6 rounded-sm md:mb-0"
-      />
+    <article className="md:grid md:grid-cols-2 md:items-start md:gap-10">
+      {item.image ? (
+        <MenuImage
+          image={item.image}
+          fallbackAlt={name}
+          lang={lang}
+          sizes="(min-width: 768px) 480px, 100vw"
+          priority
+          className="mb-6 rounded-sm md:mb-0"
+        />
+      ) : (
+        // Chưa có ảnh: khung thấp có hoạ tiết, không chiếm nửa màn hình điện thoại.
+        <div className="mb-6 flex h-28 items-center justify-center gap-3 rounded-sm border border-line bg-paper-deep/60 md:mb-0 md:aspect-[4/3] md:h-auto md:flex-col">
+          <BowlMotif className="w-14 text-brass md:w-28" />
+          <span className="font-display text-base italic text-ink-soft">{ui[lang].noImage}</span>
+        </div>
+      )}
       <div>
         <Link
           href={`${menuPath(lang)}#${item.category.slug}`}
-          className="mb-1 inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline"
+          className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink hover:text-brand"
         >
           {categoryName}
         </Link>
-        <h1 className="mb-2 font-display text-4xl font-medium tracking-tight text-ink">{name}</h1>
-        <p className="mb-3 text-2xl font-semibold text-brand">{formatPrice(item.price, lang)}</p>
+        <h1 className="mb-3 font-display text-3xl font-medium leading-tight tracking-tight text-ink sm:text-4xl">
+          {name}
+        </h1>
         <MenuItemBadges item={item} lang={lang} className="mb-4" />
-        {ordering.orderingEnabled && item.isAvailable && (
-          <AddToCartButton
-            product={{ slug: item.slug, nameVi: item.nameVi, nameEn: item.nameEn, price: item.price }}
-            lang={lang}
-            size="lg"
-            className="mb-5"
-          />
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-y border-line py-4">
+          <p className="font-display text-3xl font-medium text-brand">{formatPrice(item.price, lang)}</p>
+          {ordering.orderingEnabled && item.isAvailable && (
+            <AddToCartButton
+              product={{ slug: item.slug, nameVi: item.nameVi, nameEn: item.nameEn, price: item.price }}
+              lang={lang}
+              size="lg"
+            />
+          )}
+        </div>
         {description && (
-          <p className="whitespace-pre-line leading-relaxed text-ink-soft">{description}</p>
+          <p className="mt-5 whitespace-pre-line text-[1.0625rem] leading-relaxed text-ink-soft">{description}</p>
         )}
       </div>
     </article>
@@ -90,7 +102,7 @@ export function BackToMenuLink({ lang }: { lang: Lang }) {
 /** Khung chờ khi đang đọc món. */
 export function MenuItemDetailFallback({ lang }: { lang: Lang }) {
   return (
-    <p role="status" className="py-12 text-center text-stone-500">
+    <p role="status" className="py-12 text-center text-ink-soft">
       {ui[lang].loading}
     </p>
   );
