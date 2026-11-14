@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
+import { ConfirmSubmitButton } from "../ConfirmDialog";
 import { FormMessage, TextField } from "../FormFields";
 import { RoleSelect } from "./RoleSelect";
 import { SecretBox } from "./SecretBox";
@@ -85,40 +86,39 @@ export function UserRow({
 
       {!isSelf && (
         <div className="flex flex-wrap items-start gap-3 border-t border-stone-200 pt-3">
-          <form
-            action={lockAction}
-            onSubmit={(event) => {
-              const text = user.disabled
-                ? `Mở khoá tài khoản ${user.email}?`
-                : `Khoá tài khoản ${user.email}? Người này bị đăng xuất ngay và không đăng nhập được nữa.`;
-              if (!window.confirm(text)) event.preventDefault();
-            }}
-          >
+          <form action={lockAction}>
             <input type="hidden" name="id" value={user.id} />
             <input type="hidden" name="disable" value={user.disabled ? "false" : "true"} />
-            <button
-              type="submit"
+            <ConfirmSubmitButton
+              title={user.disabled ? `Mở khoá tài khoản ${user.email}?` : `Khoá tài khoản ${user.email}?`}
+              description={
+                user.disabled
+                  ? "Người này đăng nhập lại được với mật khẩu hiện có."
+                  : "Người này bị đăng xuất ngay và không đăng nhập được nữa cho tới khi mở khoá."
+              }
+              confirmLabel={user.disabled ? "Mở khoá" : "Khoá tài khoản"}
+              tone={user.disabled ? "primary" : "danger"}
               disabled={locking}
               className={`${smallButton} ${
                 user.disabled ? "border-emerald-300 text-emerald-800 hover:bg-emerald-50" : "border-red-200 text-red-700 hover:bg-red-50"
               }`}
             >
               {user.disabled ? "Mở khoá" : "Khoá tài khoản"}
-            </button>
+            </ConfirmSubmitButton>
           </form>
           {!user.disabled && (
-            <form
-              action={resetAction}
-              onSubmit={(event) => {
-                if (!window.confirm(`Đặt lại mật khẩu cho ${user.email}? Mật khẩu cũ hết tác dụng và người này bị đăng xuất.`)) {
-                  event.preventDefault();
-                }
-              }}
-            >
+            <form action={resetAction}>
               <input type="hidden" name="id" value={user.id} />
-              <button type="submit" disabled={resetting} className={`${smallButton} border-stone-300 text-stone-800 hover:bg-stone-50`}>
+              <ConfirmSubmitButton
+                title={`Đặt lại mật khẩu cho ${user.email}?`}
+                description="Mật khẩu cũ hết tác dụng và người này bị đăng xuất. Mật khẩu tạm mới sẽ hiện ngay bên dưới để gửi cho họ."
+                confirmLabel="Đặt lại mật khẩu"
+                tone="primary"
+                disabled={resetting}
+                className={`${smallButton} border-stone-300 text-stone-800 hover:bg-stone-50`}
+              >
                 {resetting ? "Đang đặt lại…" : "Đặt lại mật khẩu"}
-              </button>
+              </ConfirmSubmitButton>
             </form>
           )}
           <div className="w-full space-y-2 empty:hidden">

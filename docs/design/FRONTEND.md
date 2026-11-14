@@ -189,6 +189,7 @@ Giao diện **công cụ làm việc** nhưng **cùng màu thương hiệu** v�
 - **Nút / ô nhập:** dùng `primaryButtonClass` / `secondaryButtonClass` / `smallLinkButtonClass` / `inputClass` trong `FormFields` – cao ≥ 44px (`min-h-11`), ô có vòng focus đỏ nhạt. Công tắc món: `FlagToggle` (`offTone="warning"` cho Hết món).
 - **Đơn hàng:** thẻ đơn có vạch màu trạng thái ở mép trái + `StatusChip` (chấm màu + chữ); SĐT là nút gọi; nút chuyển trạng thái rộng hết thẻ trên di động; tab lọc có số đơn, cuộn ngang trên di động.
 - **Tổng quan:** thẻ "Đơn online" đứng đầu (chờ nhận, đang làm, hoàn tất & doanh thu online hôm nay – theo ngày giờ VN, chỉ tính đơn Hoàn tất); tiêu đề thẻ serif.
+- **Hỏi xác nhận:** **không dùng `window.alert` / `confirm` / `prompt`.** Dùng `ConfirmSubmitButton` (`src/components/admin/ConfirmDialog.tsx`) đặt trong `<form>`: `<dialog>` gốc (`showModal` – khoá nền, Esc đóng, bấm vùng tối đóng, focus mặc định ở **Huỷ**), điện thoại trượt lên từ đáy, từ `sm` ở giữa màn hình; `tone="danger"` (xoá, khoá) nút đỏ, `"primary"` nút mực. `message` dạng `Câu hỏi? Giải thích.` tự tách thành tiêu đề + giải thích. Đang dùng ở `DeleteForm`, `SurchargeButton`, `UserRow`.
 - **Đăng nhập:** dải đỏ sơn mài + hoạ tiết hoa hồi (`pattern-anise`) phía trên, chữ ký serif, thẻ trắng nổi.
 
 ---
