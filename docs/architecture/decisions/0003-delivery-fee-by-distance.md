@@ -37,7 +37,7 @@ Chủ quán gửi kèm tài liệu tham khảo (cách làm của GrabFood / Shop
 | Bán kính 4–5 km | ✅ D2 |
 | Lưu địa chỉ khách quen | ✅ D9 (trên máy khách) |
 | Giai đoạn 1 đặt qua Zalo | ❌ Hệ thống đơn trong CMS (ADR 0002) đã tốt hơn |
-| Trạng thái Đang nấu / Đang giao, tự huỷ sau 7 phút, chuông CMS, lý do huỷ | ⏭ Bước sau (kế hoạch riêng) |
+| Trạng thái Đang nấu / Đang giao, tự huỷ sau 7 phút, chuông CMS, lý do huỷ | ✅ Bước 16 (14/11/2026) – tự huỷ mặc định **10 phút** (anh Tài chọn, 7 phút dễ mất đơn giờ cao điểm), gộp "Đã xác nhận" vào "Đang nấu" |
 | VietQR + đối soát webhook, chống boom theo SĐT, báo Zalo, gọi tài xế qua API | ⏭ Sau go-live khi có đơn thật – cần dịch vụ ngoài, chi phí, rà pháp lý |
 
 ## 4. Hệ quả
