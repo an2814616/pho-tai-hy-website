@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${fontVariables} h-full antialiased`}>
-      <body className="min-h-full bg-stone-50">{children}</body>
+      <body className="cms min-h-full bg-stone-50">{children}</body>
     </html>
   );
 }

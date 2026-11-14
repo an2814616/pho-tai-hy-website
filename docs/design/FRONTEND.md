@@ -177,7 +177,11 @@ Các trang con dùng `PageHeader` và nền giấy chung. **Chỉ trang chủ** 
 
 ## 7. CMS (`/admin`)
 
-Giao diện **công cụ làm việc**, cố ý tách khỏi website công khai: nền `stone-50`, header trắng, nhấn `red-700`, font Be Vietnam Pro, **không** có `paper-grain` / hoạ tiết. Form dùng `FormFields` (`TextField`…), ô vi/en đặt cạnh nhau. Trang đăng nhập vẫn kiểu cũ (có thể làm đẹp sau – chưa duyệt).
+Giao diện **công cụ làm việc** nhưng **cùng màu thương hiệu** với website (bước 17, 14/11/2026): nền kem nhạt, thẻ trắng, chữ nâu mực, nhấn đỏ sơn mài; **không** có `paper-grain` / hoạ tiết lớn. Form dùng `FormFields` (`TextField`…), ô vi/en đặt cạnh nhau.
+
+- **Màu:** `body.cms` (`src/app/(admin)/layout.tsx`) định nghĩa lại bảng `stone-*` (kem → nâu mực) và `red-*` (đỏ sơn mài `#8e1f16` = `red-700`) trong `globals.css` → code CMS cứ dùng `stone-*` / `red-*` như Tailwind thường. Màu trạng thái giữ `amber` (mới / chờ), `orange` (đang nấu), `sky` (đang giao), `emerald` (xong / bật). Không dùng màu hex rời trong CMS.
+- **Chữ:** `h1` trong CMS tự dùng font serif `font-display` (600).
+- **Focus:** viền đỏ sơn mài 2px cho mọi phần tử khi dùng bàn phím.
 
 ---
 
