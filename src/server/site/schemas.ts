@@ -121,6 +121,12 @@ export const orderingSettingSchema = z.object({
   surchargeAmount: moneyRequired("Phụ phí", 0, 100_000),
   surchargeLabelVi: optionalText(40),
   surchargeLabelEn: optionalText(40),
+  autoCancelMinutes: z
+    .string()
+    .trim()
+    .regex(/^\d{1,2}$/, "Nhập số phút từ 0 đến 60 (0 = không tự huỷ)")
+    .transform(Number)
+    .refine((v) => v <= 60, "Nhập số phút từ 0 đến 60 (0 = không tự huỷ)"),
 });
 
 export type OrderingSettingInput = z.infer<typeof orderingSettingSchema>;
@@ -138,5 +144,6 @@ export function readOrderingSettingForm(formData: FormData) {
     surchargeAmount: text(formData, "surchargeAmount"),
     surchargeLabelVi: text(formData, "surchargeLabelVi"),
     surchargeLabelEn: text(formData, "surchargeLabelEn"),
+    autoCancelMinutes: text(formData, "autoCancelMinutes"),
   };
 }

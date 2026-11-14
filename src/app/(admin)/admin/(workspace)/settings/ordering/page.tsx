@@ -54,6 +54,7 @@ export default async function OrderingSettingsPage() {
             surchargeAmount: String(setting.surchargeAmount),
             surchargeLabelVi: setting.surchargeLabelVi ?? "",
             surchargeLabelEn: setting.surchargeLabelEn ?? "",
+            autoCancelMinutes: String(setting.autoCancelMinutes),
           }}
           readiness={readiness}
         />

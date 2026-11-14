@@ -18,6 +18,7 @@ export const CANCEL_REASON_LABEL: Record<CancelReason, string> = {
   CUSTOMER_REQUEST: "Khách báo huỷ",
   UNREACHABLE: "Không gọi được khách",
   OTHER: "Khác",
+  NOT_CONFIRMED: "Quán chưa nhận kịp (tự huỷ)",
 };
 
 export const CANCEL_NOTE_MAX = 200;

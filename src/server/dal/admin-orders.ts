@@ -2,6 +2,7 @@ import type { OrderStatus } from "@/generated/prisma/enums";
 import { recordAudit } from "@/server/audit/log";
 import { requireUser, type CurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
+import { autoCancelAt, expireUnconfirmedOrders } from "@/server/orders/expire";
 import { ACTIVE_STATUSES, ORDER_RETENTION_DAYS, ORDER_STATUSES } from "@/server/orders/status";
 
 /** Tab lọc trên trang Đơn hàng. "active" = Mới + Đang nấu + Đang giao (việc cần làm). */
@@ -49,23 +50,41 @@ const orderSelect = {
   items: { orderBy: { id: "asc" }, select: { nameVi: true, unitPrice: true, quantity: true } },
 } as const;
 
-/** Đơn theo tab: đang xử lý → cũ nhất trước (làm theo thứ tự); các tab khác → mới nhất trước. */
+type SelectedOrder = NonNullable<Awaited<ReturnType<typeof findOrder>>>;
+
+function findOrder(id: string) {
+  return db.order.findUnique({ where: { id }, select: orderSelect });
+}
+
+/** Gắn hạn nhận đơn (đơn "Mới") để thẻ đơn hiện "tự huỷ lúc …". */
+function withDeadline(order: SelectedOrder, minutes: number) {
+  return { ...order, autoCancelAt: order.status === "NEW" ? autoCancelAt(order.createdAt, minutes) : null };
+}
+
+/**
+ * Đơn theo tab: đang xử lý → cũ nhất trước (làm theo thứ tự); các tab khác → mới nhất trước.
+ * Tự huỷ đơn quá hạn nhận trước khi đọc (bước 16c).
+ */
 export async function getAdminOrders(tab: OrderTab) {
   await requireUser();
-  return db.order.findMany({
+  const { minutes } = await expireUnconfirmedOrders();
+  const orders = await db.order.findMany({
     where: { status: { in: [...ORDER_TABS[tab].statuses] } },
     orderBy: { createdAt: tab === "active" ? "asc" : "desc" },
     take: LIST_LIMIT,
     select: orderSelect,
   });
+  return orders.map((order) => withDeadline(order, minutes));
 }
 
 export type AdminOrder = Awaited<ReturnType<typeof getAdminOrders>>[number];
 
-export async function getAdminOrder(id: string) {
+export async function getAdminOrder(id: string): Promise<AdminOrder | null> {
   await requireUser();
   if (id.length > 64) return null;
-  return db.order.findUnique({ where: { id }, select: orderSelect });
+  const { minutes } = await expireUnconfirmedOrders();
+  const order = await findOrder(id);
+  return order && withDeadline(order, minutes);
 }
 
 /** Phụ phí mưa / cao điểm cho nút bật/tắt trên trang Đơn hàng (ADR 0003 D4). */
@@ -77,9 +96,10 @@ export async function getSurchargeSetting() {
   });
 }
 
-/** Số đơn Mới – hiện trên menu CMS. */
+/** Số đơn Mới – hiện trên menu CMS (tự huỷ đơn quá hạn trước khi đếm). */
 export async function countNewOrders(): Promise<number> {
   await requireUser();
+  await expireUnconfirmedOrders();
   return db.order.count({ where: { status: "NEW" } });
 }
 

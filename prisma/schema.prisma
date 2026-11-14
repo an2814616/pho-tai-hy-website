@@ -291,6 +291,8 @@ model SiteSetting {
   surchargeAmount  Int         @default(0)
   surchargeLabelVi String?
   surchargeLabelEn String?
+  /// Đơn "Mới" quá số phút này mà quán chưa nhận → tự huỷ (bước 16c). 0 = tắt
+  autoCancelMinutes Int @default(10)
   updatedAt        DateTime    @updatedAt
 
   @@map("site_settings")
@@ -356,6 +358,8 @@ enum CancelReason {
   CUSTOMER_REQUEST
   UNREACHABLE
   OTHER
+  /// Tự huỷ: quán không nhận đơn trong `autoCancelMinutes` phút (bước 16c)
+  NOT_CONFIRMED
 }
 
 enum FulfillmentType {

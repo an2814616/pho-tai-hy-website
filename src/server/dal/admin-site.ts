@@ -24,6 +24,7 @@ export async function getAdminOrderingSetting() {
       surchargeAmount: true,
       surchargeLabelVi: true,
       surchargeLabelEn: true,
+      autoCancelMinutes: true,
     },
   });
 }

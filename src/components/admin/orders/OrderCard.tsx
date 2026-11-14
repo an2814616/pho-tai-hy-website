@@ -80,6 +80,14 @@ export function OrderCard({ order, now, detail = false }: { order: AdminOrder; n
         </span>
       </header>
 
+      {order.autoCancelAt && (
+        <p className="mt-1 text-sm font-medium text-amber-900" data-auto-cancel>
+          {order.autoCancelAt > now
+            ? `Nhận đơn trước ${shortTime(order.autoCancelAt, now)} (còn ${Math.ceil((order.autoCancelAt.getTime() - now.getTime()) / 60_000)} phút) – quá giờ đơn tự huỷ.`
+            : "Đã quá hạn nhận – đơn sẽ tự huỷ."}
+        </p>
+      )}
+
       <p className="mt-2 font-semibold text-stone-900">
         {FULFILLMENT_LABEL[order.fulfillment]} ·{" "}
         {order.requestedTime ? `nhận lúc ${shortTime(order.requestedTime, now)}` : "sớm nhất có thể"}

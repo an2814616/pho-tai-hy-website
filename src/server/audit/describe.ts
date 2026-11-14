@@ -85,6 +85,7 @@ const LABELS: Record<string, string> = {
   surchargeLabelVi: "tên phụ phí",
   surchargeLabelEn: "tên phụ phí tiếng Anh",
   cancelReason: "lý do huỷ",
+  autoCancelMinutes: "tự huỷ đơn chưa nhận (phút)",
 };
 
 const LONG_TEXT = new Set([

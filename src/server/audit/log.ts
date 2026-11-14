@@ -2,7 +2,10 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { AuditAction } from "@/generated/prisma/enums";
 import { db } from "@/server/db";
 
-export type AuditActor = { id: string; email: string; name: string };
+export type AuditActor = { id: string | null; email: string; name: string };
+
+/** Người thực hiện cho việc máy tự làm (vd. tự huỷ đơn quán chưa nhận). */
+export const SYSTEM_ACTOR: AuditActor = { id: null, email: "system", name: "Hệ thống (tự động)" };
 
 export type AuditEntry = {
   action: AuditAction;

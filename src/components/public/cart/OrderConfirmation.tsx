@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { phoneDigits, zaloUrl } from "@/lib/branch-links";
-import { formatShopDateTime } from "@/lib/hours";
+import { formatShopDateTime, formatShopTime } from "@/lib/hours";
 import { formatPrice, pick, ui, type Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
 import { formatKm } from "@/lib/order-pricing";
@@ -32,7 +32,18 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
   return (
     <div className="max-w-2xl space-y-8">
       {active && <OrderAutoRefresh seconds={20} />}
-      {order.status === "NEW" && <p className="text-lg text-ink">{t.orderThanks}</p>}
+      {order.status === "NEW" && (
+        <div className="space-y-1">
+          <p className="text-lg text-ink">{t.orderThanks}</p>
+          {order.confirmBy && (
+            <p className="text-ink-soft" data-confirm-by>
+              {t.confirmBy
+                .replace("{minutes}", String(order.autoCancelMinutes))
+                .replace("{time}", formatShopTime(order.confirmBy))}
+            </p>
+          )}
+        </div>
+      )}
 
       <dl className="grid gap-4 rounded-sm border border-line bg-white/70 p-5 sm:grid-cols-2 md:p-6">
         <div>

@@ -228,6 +228,11 @@ export function toShopDateTimeInput(date: Date): string {
   return vn.toISOString().slice(0, 16);
 }
 
+/** "09:30" theo giờ VN. */
+export function formatShopTime(date: Date): string {
+  return toShopDateTimeInput(date).slice(11);
+}
+
 /** "20/11/2026 09:30" / "20 Nov 2026, 09:30" theo giờ VN. */
 export function formatShopDateTime(date: Date, lang: Lang): string {
   const time = toShopDateTimeInput(date).slice(11);

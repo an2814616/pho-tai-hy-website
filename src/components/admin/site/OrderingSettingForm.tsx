@@ -17,6 +17,7 @@ export type OrderingSettingFormValues = {
   surchargeAmount: string;
   surchargeLabelVi: string;
   surchargeLabelEn: string;
+  autoCancelMinutes: string;
 };
 
 export type DeliveryReadiness = { shopLocation: boolean; apiKey: boolean; mapKey: boolean };
@@ -54,6 +55,15 @@ export function OrderingSettingForm({
           label="Cho chọn giao tận nơi"
           description="Khách ghim điểm giao trên bản đồ, web tự tính phí theo quãng đường và hiện TỔNG TIỀN trước khi đặt. Tắt: chỉ nhận mang về."
           defaultChecked={Boolean(values.deliveryEnabled)}
+        />
+        <TextField
+          name="autoCancelMinutes"
+          label="Tự huỷ đơn chưa nhận sau (phút) *"
+          hint="Đơn “Mới” quá số phút này mà chưa ai bấm “Nhận đơn” sẽ tự huỷ, khách thấy ngay trên trang theo dõi đơn. 0 = không tự huỷ."
+          inputMode="numeric"
+          defaultValue={values.autoCancelMinutes}
+          maxLength={2}
+          error={errors.autoCancelMinutes}
         />
         <div
           data-delivery-readiness

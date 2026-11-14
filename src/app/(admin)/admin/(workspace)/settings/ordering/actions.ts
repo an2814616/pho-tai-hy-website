@@ -24,6 +24,7 @@ const ORDERING_FIELDS = {
   surchargeAmount: true,
   surchargeLabelVi: true,
   surchargeLabelEn: true,
+  autoCancelMinutes: true,
 } as const;
 
 /** Lưu công tắc đặt hàng online, ghi chú + bảng phí giao (ADR 0003). Chỉ ADMIN, có ghi nhật ký. */
