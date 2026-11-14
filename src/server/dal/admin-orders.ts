@@ -115,15 +115,31 @@ export async function countNewOrders(): Promise<number> {
   return (await newOrdersSnapshot()).count;
 }
 
-/** Số đơn Mới + giờ đặt của đơn Mới gần nhất (ISO) – cho chuông báo đơn (bước 16d). */
-export async function newOrdersSnapshot(): Promise<{ count: number; latest: string | null }> {
+/** Ảnh chụp đơn Mới cho chuông báo đơn (bước 16d, 21a). Giờ dạng ISO. */
+export type NewOrdersSnapshot = {
+  count: number;
+  /** Giờ đặt của đơn Mới gần nhất – có đơn mới hơn lần trước thì "ting". */
+  latest: string | null;
+  /** Giờ đặt của đơn Mới chờ lâu nhất – quá vài phút thì nhắc lại. */
+  oldest: string | null;
+  /** Số phút tự huỷ đơn chưa nhận (0 = tắt). */
+  autoCancelMinutes: number;
+};
+
+export async function newOrdersSnapshot(): Promise<NewOrdersSnapshot> {
   await requireUser();
-  await expireUnconfirmedOrders();
-  const [count, latest] = await Promise.all([
+  const { minutes } = await expireUnconfirmedOrders();
+  const [count, latest, oldest] = await Promise.all([
     db.order.count({ where: { status: "NEW" } }),
     db.order.findFirst({ where: { status: "NEW" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
+    db.order.findFirst({ where: { status: "NEW" }, orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
   ]);
-  return { count, latest: latest?.createdAt.toISOString() ?? null };
+  return {
+    count,
+    latest: latest?.createdAt.toISOString() ?? null,
+    oldest: oldest?.createdAt.toISOString() ?? null,
+    autoCancelMinutes: minutes,
+  };
 }
 
 /**

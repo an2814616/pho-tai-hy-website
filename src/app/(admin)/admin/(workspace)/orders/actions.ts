@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { recordAudit } from "@/server/audit/log";
 import { requireUser } from "@/server/auth/session";
-import { newOrdersSnapshot } from "@/server/dal/admin-orders";
+import { newOrdersSnapshot, type NewOrdersSnapshot } from "@/server/dal/admin-orders";
 import { db } from "@/server/db";
 import type { FormState } from "@/lib/form-state";
 import { CANCEL_REASON_LABEL, cancelOrderSchema } from "@/server/orders/cancel";
@@ -49,7 +49,7 @@ export async function setOrderStatus(id: string, from: string, to: string): Prom
 }
 
 /** Chuông báo đơn mới: số đơn Mới + giờ đơn Mới gần nhất (mọi trang CMS hỏi mỗi 15 giây). */
-export async function pollNewOrders(): Promise<{ count: number; latest: string | null }> {
+export async function pollNewOrders(): Promise<NewOrdersSnapshot> {
   return newOrdersSnapshot();
 }
 

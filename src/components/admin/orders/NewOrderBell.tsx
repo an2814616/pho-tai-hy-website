@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { IconArrowRight, IconBell, IconBellOff } from "../icons";
 
 /**
@@ -13,10 +13,13 @@ import { IconArrowRight, IconBell, IconBellOff } from "../icons";
  * - `useLiveNewOrderCount`: số đơn Mới mới nhất cho huy hiệu trên menu.
  */
 
-type Poll = { count: number; latest: string | null };
+type Poll = { count: number; latest: string | null; oldest: string | null; autoCancelMinutes: number };
 
 const STORAGE_KEY = "pth-order-bell";
 const POLL_SECONDS = 15;
+/** Đơn Mới chờ quá bấy nhiêu phút → dải báo chuyển đỏ + chuông nhắc lại (bước 21a). */
+const REMIND_AFTER_MINUTES = 3;
+const REMIND_EVERY_SECONDS = 30;
 const TITLE_PREFIX = /^\(\d+\) /;
 
 /* ---------- Chuông bật/tắt (localStorage) ---------- */
@@ -159,6 +162,14 @@ export function BellToggle({ compact = false }: { compact?: boolean }) {
     }
     ding(getAudio()); // chuông thử – cũng "mở khoá" âm thanh nhờ có thao tác bấm
     writeEnabled(true);
+    // Xin quyền thông báo của trình duyệt (cần thao tác bấm) để báo cả khi tab CMS bị ẩn.
+    try {
+      if ("Notification" in window && Notification.permission === "default") {
+        void Notification.requestPermission().catch(() => {});
+      }
+    } catch {
+      // Trình duyệt không hỗ trợ – vẫn còn chuông + tiêu đề tab.
+    }
   };
 
   const label = enabled ? (suspended ? "Chạm vào trang để mở âm thanh" : "Chuông đang bật") : "Bật chuông đơn mới";
@@ -184,36 +195,108 @@ export function BellToggle({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Hỏi máy chủ + tiêu đề tab + dải báo (đặt ngay dưới header). */
+/* ---------- Đồng hồ phút cho dải báo (không lệch giữa máy chủ và trình duyệt) ---------- */
+
+const CLOCK_MS = 10_000;
+
+function subscribeClock(onChange: () => void) {
+  const timer = window.setInterval(onChange, CLOCK_MS);
+  return () => window.clearInterval(timer);
+}
+
+/** Giờ hiện tại làm tròn 10 giây; `null` khi render trên máy chủ / lần đầu → dải báo dùng chữ trung tính. */
+const useClock = () =>
+  useSyncExternalStore(
+    subscribeClock,
+    () => Math.floor(Date.now() / CLOCK_MS) * CLOCK_MS,
+    () => null,
+  );
+
+/** Thông báo của trình duyệt (khi tab CMS bị ẩn). Android Chrome không cho `new Notification` → bỏ qua. */
+function notify(body: string) {
+  try {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const n = new Notification("Phở Tài Hy – đơn mới", { body, tag: "pth-new-order" });
+    n.onclick = () => {
+      window.focus();
+      n.close();
+    };
+  } catch {
+    // Không hỗ trợ – vẫn còn chuông + tiêu đề tab.
+  }
+}
+
+/**
+ * Hỏi máy chủ + tiêu đề tab + dải báo (đặt ngay dưới header).
+ * Bước 21a/21b: hỏi cả khi tab bị ẩn (trình duyệt có thể giãn nhịp); tab ẩn → thông báo hệ thống;
+ * đơn chờ quá `REMIND_AFTER_MINUTES` phút → dải đỏ + đếm ngược tự huỷ + chuông nhắc mỗi `REMIND_EVERY_SECONDS` giây.
+ */
 export function NewOrderAlerts({ initial, poll }: { initial: Poll; poll: () => Promise<Poll> }) {
   const pathname = usePathname();
   const enabled = useBellEnabled();
   const count = useLiveNewOrderCount(initial.count);
+  const now = useClock();
+  const [wait, setWait] = useState({ oldest: initial.oldest, autoCancelMinutes: initial.autoCancelMinutes });
   const lastLatest = useRef(initial.latest);
+
+  const waitedMinutes =
+    now !== null && wait.oldest !== null && count > 0
+      ? Math.max(0, Math.floor((now - Date.parse(wait.oldest)) / 60_000))
+      : null;
+  const urgent = waitedMinutes !== null && waitedMinutes >= REMIND_AFTER_MINUTES;
+  const minutesLeft =
+    waitedMinutes !== null && wait.autoCancelMinutes > 0 ? Math.max(0, wait.autoCancelMinutes - waitedMinutes) : null;
 
   useEffect(() => {
     let stopped = false;
     const tick = async () => {
-      if (document.visibilityState !== "visible") return;
       try {
         const next = await poll();
         if (stopped) return;
         const isNewer = next.latest !== null && (lastLatest.current === null || next.latest > lastLatest.current);
-        if (isNewer && enabled && audio?.state === "running") ding(audio);
+        if (isNewer) {
+          if (enabled && audio?.state === "running") ding(audio);
+          if (document.visibilityState !== "visible") notify(`Có ${next.count} đơn đang chờ nhận`);
+        }
         if (next.latest !== null) lastLatest.current = next.latest;
         setLiveCount(next.count);
+        setWait({ oldest: next.oldest, autoCancelMinutes: next.autoCancelMinutes });
       } catch {
         // Mất mạng / phiên hết hạn – thử lại lần sau.
       }
     };
     const timer = window.setInterval(tick, POLL_SECONDS * 1000);
-    document.addEventListener("visibilitychange", tick);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       stopped = true;
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [poll, enabled]);
+
+  // Nhắc lại khi có đơn chờ lâu: chuông (nếu bật) + thông báo khi tab ẩn.
+  const reminder = useRef({ urgent, enabled, waitedMinutes, minutesLeft });
+  useEffect(() => {
+    reminder.current = { urgent, enabled, waitedMinutes, minutesLeft };
+  });
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const r = reminder.current;
+      if (!r.urgent) return;
+      if (r.enabled && audio?.state === "running") ding(audio);
+      if (document.visibilityState !== "visible") {
+        notify(
+          r.minutesLeft !== null
+            ? `Đơn chờ ${r.waitedMinutes} phút – tự huỷ sau ${r.minutesLeft} phút nếu chưa nhận`
+            : `Có đơn chờ ${r.waitedMinutes} phút chưa nhận`,
+        );
+      }
+    }, REMIND_EVERY_SECONDS * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Tiêu đề tab: "(2) Đơn hàng | …"
   useEffect(() => {
@@ -223,19 +306,35 @@ export function NewOrderAlerts({ initial, poll }: { initial: Poll; poll: () => P
 
   if (count === 0 || pathname.startsWith("/admin/orders")) return null;
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-4" data-order-bell role="status">
+    <div className="mx-auto max-w-6xl px-4 pt-4" data-order-bell={urgent ? "urgent" : "new"} role="status">
       <Link
         href="/admin/orders"
-        className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 font-medium text-amber-950 hover:bg-amber-100"
+        className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-2 font-medium ${
+          urgent
+            ? "border-red-300 bg-red-50 text-red-950 hover:bg-red-100"
+            : "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100"
+        }`}
       >
         <span className="flex items-center gap-2.5">
-          <span className="relative flex size-2.5" aria-hidden="true">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-500 opacity-60 motion-reduce:animate-none" />
-            <span className="relative inline-flex size-2.5 rounded-full bg-amber-600" />
+          <span className="relative flex size-2.5 shrink-0" aria-hidden="true">
+            <span
+              className={`absolute inline-flex size-full animate-ping rounded-full opacity-60 motion-reduce:animate-none ${
+                urgent ? "bg-red-500" : "bg-amber-500"
+              }`}
+            />
+            <span className={`relative inline-flex size-2.5 rounded-full ${urgent ? "bg-red-600" : "bg-amber-600"}`} />
           </span>
-          Có {count} đơn mới chờ nhận
+          <span>
+            Có {count} đơn mới chờ nhận
+            {urgent && (
+              <span className="block text-sm font-semibold" data-order-wait>
+                Đơn lâu nhất đã chờ {waitedMinutes} phút
+                {minutesLeft !== null && ` · tự huỷ sau ${minutesLeft} phút`}
+              </span>
+            )}
+          </span>
         </span>
-        <span className="flex items-center gap-1 text-sm font-semibold text-red-800">
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-red-800">
           Xem đơn <IconArrowRight width={16} height={16} />
         </span>
       </Link>
