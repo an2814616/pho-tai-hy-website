@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { SignOutButton } from "@/components/admin/SignOutButton";
 import { requireUser, type Role } from "@/server/auth/session";
+import { countNewOrders } from "@/server/dal/admin-orders";
 
 type AdminNavItem = { href: string; label: string; roles: Role[] };
 
 const NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin", label: "Tổng quan", roles: ["ADMIN", "EDITOR"] },
+  { href: "/admin/orders", label: "Đơn hàng", roles: ["ADMIN", "EDITOR"] },
   { href: "/admin/menu", label: "Thực đơn", roles: ["ADMIN", "EDITOR"] },
   { href: "/admin/content", label: "Bài viết", roles: ["ADMIN", "EDITOR"] },
   { href: "/admin/media", label: "Thư viện ảnh", roles: ["ADMIN", "EDITOR"] },
@@ -34,6 +36,7 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/admin">) {
 
 async function AdminFrame({ children }: { children: ReactNode }) {
   const user = await requireUser();
+  const newOrders = await countNewOrders();
   const navItems = NAV_ITEMS.filter((item) => item.roles.includes(user.role));
 
   return (
@@ -57,9 +60,15 @@ async function AdminFrame({ children }: { children: ReactNode }) {
               <li key={item.href} className="shrink-0">
                 <Link
                   href={item.href}
-                  className="block rounded-lg px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                  className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-100"
                 >
                   {item.label}
+                  {item.href === "/admin/orders" && newOrders > 0 && (
+                    <span className="rounded-full bg-red-700 px-1.5 text-xs font-bold text-white">
+                      {newOrders}
+                      <span className="sr-only"> đơn mới</span>
+                    </span>
+                  )}
                 </Link>
               </li>
             ))}

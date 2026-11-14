@@ -1,0 +1,91 @@
+import type { OrderStatus } from "@/generated/prisma/enums";
+import { recordAudit } from "@/server/audit/log";
+import { requireUser, type CurrentUser } from "@/server/auth/session";
+import { db } from "@/server/db";
+import { ORDER_RETENTION_DAYS } from "@/server/orders/status";
+
+/** Tab lọc trên trang Đơn hàng. "active" = Mới + Đã xác nhận (việc cần làm). */
+export const ORDER_TABS = {
+  active: { label: "Đang xử lý", statuses: ["NEW", "CONFIRMED"] },
+  COMPLETED: { label: "Hoàn tất", statuses: ["COMPLETED"] },
+  CANCELLED: { label: "Đã huỷ", statuses: ["CANCELLED"] },
+  all: { label: "Tất cả", statuses: ["NEW", "CONFIRMED", "COMPLETED", "CANCELLED"] },
+} as const satisfies Record<string, { label: string; statuses: OrderStatus[] }>;
+
+export type OrderTab = keyof typeof ORDER_TABS;
+
+export function parseOrderTab(value: string | string[] | undefined): OrderTab {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v && v in ORDER_TABS ? (v as OrderTab) : "active";
+}
+
+const LIST_LIMIT = 100;
+
+const orderSelect = {
+  id: true,
+  code: true,
+  status: true,
+  fulfillment: true,
+  customerName: true,
+  customerPhone: true,
+  deliveryAddress: true,
+  note: true,
+  requestedTime: true,
+  subtotal: true,
+  lang: true,
+  createdAt: true,
+  updatedAt: true,
+  anonymizedAt: true,
+  items: { orderBy: { id: "asc" }, select: { nameVi: true, unitPrice: true, quantity: true } },
+} as const;
+
+/** Đơn theo tab: đang xử lý → cũ nhất trước (làm theo thứ tự); các tab khác → mới nhất trước. */
+export async function getAdminOrders(tab: OrderTab) {
+  await requireUser();
+  return db.order.findMany({
+    where: { status: { in: [...ORDER_TABS[tab].statuses] } },
+    orderBy: { createdAt: tab === "active" ? "asc" : "desc" },
+    take: LIST_LIMIT,
+    select: orderSelect,
+  });
+}
+
+export type AdminOrder = Awaited<ReturnType<typeof getAdminOrders>>[number];
+
+export async function getAdminOrder(id: string) {
+  await requireUser();
+  if (id.length > 64) return null;
+  return db.order.findUnique({ where: { id }, select: orderSelect });
+}
+
+/** Số đơn Mới – hiện trên menu CMS. */
+export async function countNewOrders(): Promise<number> {
+  await requireUser();
+  return db.order.count({ where: { status: "NEW" } });
+}
+
+/**
+ * Xoá dữ liệu cá nhân của đơn quá 90 ngày (giữ món + tổng tiền). Chạy khi mở trang Đơn hàng;
+ * job định kỳ trên VPS để lại G5. Ghi 1 dòng nhật ký nếu có đơn được xử lý.
+ */
+export async function anonymizeExpiredOrders(user: CurrentUser): Promise<number> {
+  const cutoff = new Date(Date.now() - ORDER_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+  return db.$transaction(async (tx) => {
+    const result = await tx.order.updateMany({
+      where: { createdAt: { lt: cutoff }, anonymizedAt: null },
+      data: { customerName: "", customerPhone: "", deliveryAddress: null, note: null, anonymizedAt: new Date() },
+    });
+    if (result.count > 0) {
+      await recordAudit(
+        user,
+        {
+          action: "UPDATE",
+          entityType: "Order",
+          summary: `Tự xoá dữ liệu khách của ${result.count} đơn quá ${ORDER_RETENTION_DAYS} ngày`,
+        },
+        tx,
+      );
+    }
+    return result.count;
+  });
+}

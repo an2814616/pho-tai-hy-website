@@ -12,6 +12,7 @@ export const ENTITY_TYPES = {
   SiteSetting: "Nội dung website",
   Post: "Bài viết & khuyến mãi",
   User: "Đăng nhập / tài khoản",
+  Order: "Đơn hàng",
 } as const;
 
 const filterSchema = z.object({
