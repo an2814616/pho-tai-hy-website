@@ -2,10 +2,11 @@ import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { DAY_NAMES, describeInterval, formatShopDate, todayStatus, WEEK_ORDER } from "@/lib/hours";
 import { pick, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
-import { ChatIcon, PhoneIcon, PinIcon } from "./icons";
+import type { ReactNode } from "react";
+import { ChatIcon, ClockIcon, PhoneIcon, PinIcon } from "./icons";
 
-const buttonBase =
-  "flex min-h-12 items-center justify-center gap-2 rounded-sm px-5 py-3 font-semibold transition-colors";
+const tileBase =
+  "flex min-h-16 flex-col items-center justify-center gap-1 rounded-sm px-2 py-2.5 text-center text-sm font-semibold transition-colors sm:min-h-12 sm:flex-row sm:gap-2 sm:text-base";
 
 /**
  * Nội dung trang Liên hệ: nút Gọi/Zalo/Chỉ đường, trạng thái mở cửa (giờ VN), bảng giờ tuần
@@ -26,25 +27,27 @@ export async function ContactView({ lang }: { lang: Lang }) {
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
-      <section aria-labelledby="contact-info" className="space-y-5">
+      <section aria-labelledby="contact-info" className="space-y-4 md:self-start">
         <h2 id="contact-info" className="sr-only">
           {t.contact}
         </h2>
-        <address className="space-y-3 not-italic text-ink-soft">
-          <p>
-            <span className="block text-sm font-semibold text-ink">{t.address}</span>
+        <address className="divide-y divide-line rounded-sm border border-line bg-paper-deep/40 not-italic">
+          <InfoRow icon={<PinIcon />} label={t.address}>
             {branch.address}
-          </p>
-          <p>
-            <span className="block text-sm font-semibold text-ink">{t.phone}</span>
-            <a href={`tel:${phoneDigits(branch.phone)}`} className="hover:underline">
+          </InfoRow>
+          <InfoRow icon={<PhoneIcon />} label={t.phone}>
+            <a href={`tel:${phoneDigits(branch.phone)}`} className="font-medium text-ink tabular-nums hover:underline">
               {branch.phone}
             </a>
-          </p>
+          </InfoRow>
+          <InfoRow icon={<ClockIcon />} label={t.today}>
+            <span className="tabular-nums">{describeInterval(status.today, lang)}</span>
+            {specialNote && ` · ${specialNote}`}
+          </InfoRow>
         </address>
 
-        <div className="grid gap-3 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
-          <a href={`tel:${phoneDigits(branch.phone)}`} className={`${buttonBase} bg-brand text-paper hover:bg-brand-dark`}>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-1 lg:grid-cols-3">
+          <a href={`tel:${phoneDigits(branch.phone)}`} className={`${tileBase} bg-brand text-paper hover:bg-brand-dark`}>
             <PhoneIcon />
             {t.callNow}
           </a>
@@ -52,7 +55,7 @@ export async function ContactView({ lang }: { lang: Lang }) {
             href={zaloUrl(branch.zaloPhone ?? branch.phone)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${buttonBase} bg-ink text-paper hover:bg-ink/85`}
+            className={`${tileBase} bg-ink text-paper hover:bg-ink/85`}
           >
             <ChatIcon />
             {t.zaloChat}
@@ -61,7 +64,7 @@ export async function ContactView({ lang }: { lang: Lang }) {
             href={directionsUrl(branch)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${buttonBase} border border-ink/25 text-ink hover:border-ink`}
+            className={`${tileBase} border border-ink/25 text-ink hover:border-ink`}
           >
             <PinIcon />
             {t.directions}
@@ -69,7 +72,7 @@ export async function ContactView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section aria-labelledby="opening-hours" className="space-y-4">
+      <section aria-labelledby="opening-hours" className="space-y-4 rounded-sm border border-line p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="opening-hours" className="font-display text-2xl font-medium text-ink">
             {t.weeklyHours}
@@ -84,11 +87,6 @@ export async function ContactView({ lang }: { lang: Lang }) {
           </span>
         </div>
 
-        <p className="text-ink-soft">
-          {t.today}: <strong>{describeInterval(status.today, lang)}</strong>
-          {specialNote && ` · ${specialNote}`}
-        </p>
-
         <table className="w-full text-left text-ink-soft">
           <tbody className="divide-y divide-line">
             {WEEK_ORDER.map((d) => {
@@ -102,11 +100,11 @@ export async function ContactView({ lang }: { lang: Lang }) {
                   aria-current={isToday ? "date" : undefined}
                   className={isToday ? "bg-paper-deep font-semibold text-ink" : undefined}
                 >
-                  <th scope="row" className="px-3 py-2 font-[inherit]">
+                  <th scope="row" className="px-2 py-2 font-[inherit] sm:px-3">
                     {DAY_NAMES[lang][d]}
-                    {isToday && <span className="ml-2 text-xs font-semibold text-brass-ink">({t.today})</span>}
+                    {isToday && <span className="ml-1.5 whitespace-nowrap text-xs font-semibold text-brass-ink">({t.today})</span>}
                   </th>
-                  <td className="px-3 py-2 text-right tabular-nums">{describeInterval(interval, lang)}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums sm:px-3">{describeInterval(interval, lang)}</td>
                 </tr>
               );
             })}
@@ -135,6 +133,21 @@ export async function ContactView({ lang }: { lang: Lang }) {
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+/** Một dòng thông tin có biểu tượng trong thẻ liên hệ. */
+function InfoRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className="flex gap-3 p-4">
+      <span aria-hidden="true" className="mt-0.5 shrink-0 text-brass-ink">
+        {icon}
+      </span>
+      <p className="min-w-0 text-ink-soft">
+        <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-ink">{label}</span>
+        {children}
+      </p>
     </div>
   );
 }
