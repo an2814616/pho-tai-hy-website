@@ -11,6 +11,7 @@ export function MenuImage({
   lang,
   sizes,
   priority = false,
+  aspectClass = "aspect-[4/3]",
   className = "",
 }: {
   image: MediaImage | null;
@@ -18,12 +19,14 @@ export function MenuImage({
   lang: Lang;
   sizes: string;
   priority?: boolean;
+  /** Tỉ lệ khung (mặc định 4:3). Thực đơn trên điện thoại dùng ảnh nhỏ vuông: `aspect-square md:aspect-[4/3]`. */
+  aspectClass?: string;
   className?: string;
 }) {
   if (!image) {
     return (
       <div
-        className={`flex aspect-[4/3] items-center justify-center bg-paper-deep font-display text-lg italic text-ink-soft ${className}`}
+        className={`flex ${aspectClass} items-center justify-center bg-paper-deep font-display text-lg italic text-ink-soft ${className}`}
       >
         {ui[lang].noImage}
       </div>
@@ -42,7 +45,7 @@ export function MenuImage({
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
-      className={`aspect-[4/3] w-full bg-paper-deep object-cover ${className}`}
+      className={`${aspectClass} w-full bg-paper-deep object-cover ${className}`}
     />
   );
 }

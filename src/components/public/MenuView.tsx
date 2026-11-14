@@ -93,17 +93,24 @@ function MenuItemCard({ item, lang, orderable }: ItemProps) {
     <li
       className="relative overflow-hidden rounded-sm border border-line bg-white/70 transition-colors hover:border-ink/40"
     >
-      {item.image && (
-        <MenuImage
-          image={item.image}
-          fallbackAlt={name}
-          lang={lang}
-          sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
-          className={item.isAvailable ? "" : "opacity-50 grayscale"}
-        />
-      )}
+      {/* Điện thoại: [ảnh nhỏ vuông | nội dung | "+"] trên một hàng. Từ md: ảnh 4:3 to phía trên như thẻ. */}
+      <div className={item.image ? "flex items-start gap-3 p-3 md:block md:p-0" : ""}>
+        {item.image && (
+          <div className="w-24 shrink-0 overflow-hidden rounded-sm md:w-auto md:rounded-none">
+            <MenuImage
+              image={item.image}
+              fallbackAlt={name}
+              lang={lang}
+              sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 96px"
+              aspectClass="aspect-square md:aspect-[4/3]"
+              className={item.isAvailable ? "" : "opacity-50 grayscale"}
+            />
+          </div>
+        )}
       {/* Một hàng: [tên / giá / nhãn / mô tả] | nút "+" – món không ảnh chỉ cao ~72px. */}
-      <div className={`flex items-center gap-3 ${item.image ? "p-4" : "px-4 py-3"}`}>
+      <div
+        className={`flex min-w-0 flex-1 items-center gap-3 ${item.image ? "self-stretch md:p-4" : "px-4 py-3"}`}
+      >
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-xl font-medium leading-snug text-ink">
             {/* Link phủ cả thẻ (after:inset-0) để bấm chỗ nào cũng mở chi tiết. */}
@@ -114,12 +121,13 @@ function MenuItemCard({ item, lang, orderable }: ItemProps) {
           <p className={`mt-0.5 font-semibold tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
           <MenuItemBadges item={item} lang={lang} className="mt-1.5" />
           {description && (
-            <p className={`mt-1.5 text-sm leading-relaxed text-ink-soft ${item.image ? "line-clamp-3" : "line-clamp-2"}`}>
+            <p className={`mt-1.5 text-sm leading-relaxed text-ink-soft ${item.image ? "line-clamp-2 md:line-clamp-3" : "line-clamp-2"}`}>
               {description}
             </p>
           )}
         </div>
         <CartControl item={item} lang={lang} orderable={orderable} className="shrink-0" />
+      </div>
       </div>
     </li>
   );
