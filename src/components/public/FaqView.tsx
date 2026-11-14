@@ -6,6 +6,7 @@ import { cartPath, contactPath, faqPath, formatPrice, menuPath, pick, ui, type L
 import { formatKm } from "@/lib/order-pricing";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getOrderingSettings, type OrderingSettings } from "@/server/dal/site";
+import { BowlMotif, ChatIcon, PhoneIcon } from "./icons";
 
 type Faq = { q: string; a: ReactNode };
 
@@ -225,16 +226,30 @@ export async function FaqView({ lang }: { lang: Lang }) {
         </ul>
       </div>
       <aside className="md:col-span-4">
-        <div className="border border-line bg-white/60 p-6">
-          <p className="font-display text-xl text-ink">{t.stillHaveQuestions}</p>
+        <div className="rounded-sm border border-line bg-paper-deep/40 p-5 sm:p-6 md:sticky md:top-24">
+          <BowlMotif className="w-14 text-brass" />
+          <p className="mt-3 font-display text-xl leading-snug text-ink">{t.stillHaveQuestions}</p>
           {branch && (
-            <p className="mt-2 text-ink-soft">
-              <a href={`tel:${phoneDigits(branch.phone)}`} className={`inline-flex min-h-11 items-center ${linkClass}`}>
-                {branch.phone}
+            <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-1 lg:grid-cols-2">
+              <a
+                href={`tel:${phoneDigits(branch.phone)}`}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-4 font-semibold text-paper hover:bg-brand-dark"
+              >
+                <PhoneIcon />
+                {t.callNow}
               </a>
-            </p>
+              <a
+                href={zaloUrl(branch.zaloPhone ?? branch.phone)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-ink px-4 font-semibold text-paper hover:bg-ink/85"
+              >
+                <ChatIcon />
+                Zalo
+              </a>
+            </div>
           )}
-          <Link href={contactPath(lang)} className={`inline-flex min-h-11 items-center ${linkClass}`}>
+          <Link href={contactPath(lang)} className={`mt-2 inline-flex min-h-11 items-center ${linkClass}`}>
             {t.contact}
           </Link>
         </div>
