@@ -2,7 +2,7 @@
 
 import { useActionState, type ReactNode } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
-import { FormMessage, primaryButtonClass, TextAreaField, TextField } from "../FormFields";
+import { FormMessage, primaryButtonClass, TextAreaField, TextField, FormActions } from "../FormFields";
 import { ImagePicker, type ImageOption } from "../menu/ImagePicker";
 
 export type SiteSettingFormValues = Record<string, string>;
@@ -92,9 +92,11 @@ export function SiteSettingForm({
         </div>
       </Section>
 
-      <button type="submit" disabled={pending} className={primaryButtonClass}>
-        {pending ? "Đang lưu…" : "Lưu thay đổi"}
-      </button>
+      <FormActions>
+        <button type="submit" disabled={pending} className={`${primaryButtonClass} flex-1 sm:flex-none`}>
+          {pending ? "Đang lưu…" : "Lưu thay đổi"}
+        </button>
+      </FormActions>
     </form>
   );
 }

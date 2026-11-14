@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
 import { DAY_NAMES, WEEK_ORDER } from "@/lib/hours";
-import { FormMessage, primaryButtonClass, TextAreaField, TextField } from "../FormFields";
+import { FormMessage, primaryButtonClass, TextAreaField, TextField, FormActions } from "../FormFields";
 
 export type BranchFormValues = Record<string, string | boolean>;
 
@@ -115,9 +115,11 @@ export function BranchForm({
         />
       </div>
 
-      <button type="submit" disabled={pending} className={primaryButtonClass}>
-        {pending ? "Đang lưu…" : "Lưu thay đổi"}
-      </button>
+      <FormActions>
+        <button type="submit" disabled={pending} className={`${primaryButtonClass} flex-1 sm:flex-none`}>
+          {pending ? "Đang lưu…" : "Lưu thay đổi"}
+        </button>
+      </FormActions>
     </form>
   );
 }

@@ -115,3 +115,18 @@ export const secondaryButtonClass =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 font-medium text-stone-800 ring-1 ring-stone-300 transition-colors hover:bg-stone-50 hover:ring-stone-400";
 export const smallLinkButtonClass =
   "inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50 sm:min-h-10";
+
+/**
+ * Hàng nút cuối form (Lưu / Huỷ…). Trên điện thoại dính ngay trên thanh menu dưới để không phải cuộn hết
+ * form dài mới bấm được Lưu (bước 22b); từ md trở lên nằm cuối form như bình thường.
+ */
+export function FormActions({ children }: { children: ReactNode }) {
+  return (
+    <div
+      data-form-actions
+      className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex flex-wrap gap-3 border-t border-stone-200 bg-white/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none"
+    >
+      {children}
+    </div>
+  );
+}

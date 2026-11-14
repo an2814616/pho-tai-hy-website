@@ -10,6 +10,7 @@ import {
   secondaryButtonClass,
   TextAreaField,
   TextField,
+  FormActions,
 } from "../FormFields";
 import { SlugField } from "../SlugField";
 import { ImagePicker, type ImageOption } from "./ImagePicker";
@@ -157,14 +158,14 @@ export function MenuItemForm({
         />
       </div>
 
-      <div className="flex gap-3">
-        <button type="submit" disabled={pending} className={primaryButtonClass}>
+      <FormActions>
+        <button type="submit" disabled={pending} className={`${primaryButtonClass} flex-1 sm:flex-none`}>
           {pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Thêm món"}
         </button>
         <Link href="/admin/menu" className={secondaryButtonClass}>
           Huỷ
         </Link>
-      </div>
+      </FormActions>
     </form>
   );
 }

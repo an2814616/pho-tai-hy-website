@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
-import { CheckboxField, FormMessage, primaryButtonClass, TextAreaField, TextField } from "../FormFields";
+import { CheckboxField, FormMessage, primaryButtonClass, TextAreaField, TextField, FormActions } from "../FormFields";
 
 export type OrderingSettingFormValues = {
   orderingEnabled: boolean;
@@ -196,9 +196,11 @@ export function OrderingSettingForm({
         </div>
       </fieldset>
 
-      <button type="submit" disabled={pending} className={primaryButtonClass}>
-        {pending ? "Đang lưu…" : "Lưu"}
-      </button>
+      <FormActions>
+        <button type="submit" disabled={pending} className={`${primaryButtonClass} flex-1 sm:flex-none`}>
+          {pending ? "Đang lưu…" : "Lưu"}
+        </button>
+      </FormActions>
     </form>
   );
 }

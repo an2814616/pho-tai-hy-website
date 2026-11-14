@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
-import { FormMessage, primaryButtonClass, secondaryButtonClass, TextAreaField, TextField } from "../FormFields";
+import { FormMessage, primaryButtonClass, secondaryButtonClass, TextAreaField, TextField, FormActions } from "../FormFields";
 import { ImagePicker, type ImageOption } from "../menu/ImagePicker";
 import { SlugField } from "../SlugField";
 
@@ -127,8 +127,8 @@ export function PostForm({
         error={errors.publishedAt}
       />
 
-      <div className="flex flex-wrap gap-3 border-t border-stone-200 pt-5">
-        <button type="submit" name="action" value="publish" disabled={pending} className={primaryButtonClass}>
+      <FormActions>
+        <button type="submit" name="action" value="publish" disabled={pending} className={`${primaryButtonClass} flex-1 sm:flex-none`}>
           {pending ? "Đang lưu…" : initial.isPublished ? "Lưu & giữ trên website" : "Đăng"}
         </button>
         <button
@@ -136,14 +136,14 @@ export function PostForm({
           name="action"
           value="draft"
           disabled={pending}
-          className="rounded-lg border border-stone-300 bg-white px-5 py-2.5 font-medium text-stone-800 hover:bg-stone-50 disabled:opacity-60"
+          className={`${secondaryButtonClass} disabled:opacity-60`}
         >
           {initial.isPublished ? "Gỡ xuống (chuyển về nháp)" : "Lưu nháp"}
         </button>
         <Link href="/admin/content" className={secondaryButtonClass}>
           Huỷ
         </Link>
-      </div>
+      </FormActions>
     </form>
   );
 }
