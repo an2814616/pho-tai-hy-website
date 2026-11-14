@@ -6,3 +6,12 @@ export async function getAdminSiteSetting() {
   await requireRole("ADMIN");
   return db.siteSetting.findUnique({ where: { id: "site" } });
 }
+
+/** Công tắc đặt hàng online cho trang cấu hình (chỉ ADMIN). Chưa có dòng SiteSetting → null. */
+export async function getAdminOrderingSetting() {
+  await requireRole("ADMIN");
+  return db.siteSetting.findUnique({
+    where: { id: "site" },
+    select: { orderingEnabled: true, deliveryEnabled: true, deliveryNoteVi: true, deliveryNoteEn: true },
+  });
+}

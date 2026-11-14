@@ -36,7 +36,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           {user.role === "ADMIN" && (
             <>
               {" · "}
-              <Link href="/admin/settings" className="underline">
+              <Link href="/admin/settings/ordering" className="underline">
                 Đổi
               </Link>
             </>

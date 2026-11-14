@@ -68,3 +68,23 @@ export const SITE_SETTING_KEYS = Object.keys(siteSettingSchema.shape) as (keyof 
 export function readSiteSettingForm(formData: FormData): Record<string, string> {
   return Object.fromEntries(SITE_SETTING_KEYS.map((key) => [key, text(formData, key)]));
 }
+
+/* ───────────── Đặt hàng online (ADR 0002) ───────────── */
+
+export const orderingSettingSchema = z.object({
+  orderingEnabled: z.boolean(),
+  deliveryEnabled: z.boolean(),
+  deliveryNoteVi: optionalText(500),
+  deliveryNoteEn: optionalText(500),
+});
+
+export type OrderingSettingInput = z.infer<typeof orderingSettingSchema>;
+
+export function readOrderingSettingForm(formData: FormData) {
+  return {
+    orderingEnabled: formData.get("orderingEnabled") === "on",
+    deliveryEnabled: formData.get("deliveryEnabled") === "on",
+    deliveryNoteVi: text(formData, "deliveryNoteVi"),
+    deliveryNoteEn: text(formData, "deliveryNoteEn"),
+  };
+}

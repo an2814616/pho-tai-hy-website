@@ -9,6 +9,11 @@ export const metadata: Metadata = { title: "Cấu hình" };
 
 const SECTIONS = [
   {
+    href: "/admin/settings/ordering",
+    title: "Đặt hàng online",
+    description: "Bật / tắt nhận đơn trên website, giao tận nơi, ghi chú vùng giao và phí giao.",
+  },
+  {
     href: "/admin/settings/site",
     title: "Nội dung website",
     description: "Tiêu đề và ảnh trang chủ, câu chuyện của quán, mạng xã hội, mô tả khi chia sẻ link.",

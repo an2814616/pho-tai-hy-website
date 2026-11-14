@@ -67,6 +67,10 @@ const LABELS: Record<string, string> = {
   publishedAt: "ngày đăng",
   promoStartsOn: "ngày bắt đầu KM",
   promoEndsOn: "ngày kết thúc KM",
+  orderingEnabled: "nhận đơn online",
+  deliveryEnabled: "giao tận nơi",
+  deliveryNoteVi: "ghi chú giao hàng",
+  deliveryNoteEn: "ghi chú giao hàng tiếng Anh",
 };
 
 const LONG_TEXT = new Set([
@@ -86,6 +90,8 @@ const LONG_TEXT = new Set([
   "bodyVi",
   "bodyEn",
   "coverImageId",
+  "deliveryNoteVi",
+  "deliveryNoteEn",
 ]);
 
 function formatValue(key: string, value: unknown, names: Record<string, string>): string {
