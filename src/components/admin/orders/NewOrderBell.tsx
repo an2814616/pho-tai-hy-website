@@ -223,10 +223,9 @@ export function NewOrderAlerts({ initial, poll }: { initial: Poll; poll: () => P
 
   if (count === 0 || pathname.startsWith("/admin/orders")) return null;
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-4" data-order-bell>
+    <div className="mx-auto max-w-6xl px-4 pt-4" data-order-bell role="status">
       <Link
         href="/admin/orders"
-        role="status"
         className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 font-medium text-amber-950 hover:bg-amber-100"
       >
         <span className="flex items-center gap-2.5">
