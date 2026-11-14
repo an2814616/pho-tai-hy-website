@@ -6,10 +6,12 @@ import { orderUi } from "@/lib/order-i18n";
 import { formatKm } from "@/lib/order-pricing";
 import { getMainBranch } from "@/server/dal/branch";
 import { getPublicOrder } from "@/server/dal/orders";
+import { OrderAutoRefresh } from "./OrderAutoRefresh";
 
 const STATUS_TONE = {
   NEW: "bg-brass/15 text-brass-ink",
-  CONFIRMED: "bg-brand/10 text-brand",
+  PREPARING: "bg-brand/10 text-brand",
+  DELIVERING: "bg-brand/10 text-brand",
   COMPLETED: "bg-ink/10 text-ink",
   CANCELLED: "bg-ink/10 text-ink-soft",
 } as const;
@@ -23,11 +25,13 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
   const t = orderUi[lang];
   const u = ui[lang];
   const statusKey = `status${order.status}` as const;
+  const active = order.status === "NEW" || order.status === "PREPARING" || order.status === "DELIVERING";
   const button =
     "inline-flex min-h-11 items-center rounded-sm border border-brand px-4 font-medium text-brand hover:bg-brand hover:text-paper";
 
   return (
     <div className="max-w-2xl space-y-8">
+      {active && <OrderAutoRefresh seconds={20} />}
       {order.status === "NEW" && <p className="text-lg text-ink">{t.orderThanks}</p>}
 
       <dl className="grid gap-4 rounded-sm border border-line bg-white/70 p-5 sm:grid-cols-2 md:p-6">
@@ -38,7 +42,11 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
         <div>
           <dt className="text-sm text-ink-soft">{t.statusLabel}</dt>
           <dd>
-            <span className={`mt-1 inline-block rounded-sm px-2.5 py-1 text-sm font-semibold ${STATUS_TONE[order.status]}`}>
+            <span
+              data-order-status={order.status}
+              aria-live="polite"
+              className={`mt-1 inline-block rounded-sm px-2.5 py-1 text-sm font-semibold ${STATUS_TONE[order.status]}`}
+            >
               {t[statusKey]}
             </span>
           </dd>

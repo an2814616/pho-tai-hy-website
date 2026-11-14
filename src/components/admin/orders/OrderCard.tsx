@@ -4,12 +4,13 @@ import { phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { formatPrice } from "@/lib/i18n";
 import { formatKm } from "@/lib/order-pricing";
 import type { AdminOrder } from "@/server/dal/admin-orders";
-import { FULFILLMENT_LABEL, ORDER_STATUS_LABEL, ORDER_TRANSITIONS, TRANSITION_LABEL } from "@/server/orders/status";
+import { FULFILLMENT_LABEL, nextStatuses, ORDER_STATUS_LABEL, transitionLabel } from "@/server/orders/status";
 import { StatusButton } from "./StatusButton";
 
 export const STATUS_CLASS: Record<AdminOrder["status"], string> = {
   NEW: "bg-amber-100 text-amber-900",
-  CONFIRMED: "bg-sky-100 text-sky-800",
+  PREPARING: "bg-orange-100 text-orange-900",
+  DELIVERING: "bg-sky-100 text-sky-800",
   COMPLETED: "bg-emerald-100 text-emerald-800",
   CANCELLED: "bg-stone-200 text-stone-700",
 };
@@ -48,6 +49,8 @@ function MoneyRow({ label, value }: { label: string; value: string }) {
 export function OrderCard({ order, now, detail = false }: { order: AdminOrder; now: Date; detail?: boolean }) {
   const isNew = order.status === "NEW";
   const anonymized = Boolean(order.anonymizedAt);
+  const next = nextStatuses(order.status, order.fulfillment);
+  const inProgress = order.status === "PREPARING" || order.status === "DELIVERING";
 
   return (
     <article
@@ -69,6 +72,7 @@ export function OrderCard({ order, now, detail = false }: { order: AdminOrder; n
         </span>
         <span className="text-sm text-stone-500">
           Đặt {shortTime(order.createdAt, now)} · {ago(order.createdAt, now)}
+          {inProgress && ` · ${ORDER_STATUS_LABEL[order.status].toLowerCase()} từ ${ago(order.statusChangedAt, now)}`}
           {order.lang === "en" && " · khách dùng tiếng Anh"}
         </span>
       </header>
@@ -144,12 +148,12 @@ export function OrderCard({ order, now, detail = false }: { order: AdminOrder; n
         </div>
       </dl>
 
-      {ORDER_TRANSITIONS[order.status].length > 0 && (
+      {next.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {ORDER_TRANSITIONS[order.status].map((to) => (
+          {next.map((to) => (
             <form key={to} action={setOrderStatus.bind(null, order.id, order.status, to)}>
               <StatusButton
-                label={TRANSITION_LABEL[to]}
+                label={transitionLabel(to, order.fulfillment)}
                 orderCode={order.code}
                 tone={to === "CANCELLED" ? "danger" : to === "COMPLETED" ? "neutral" : "primary"}
                 confirmText={to === "CANCELLED" ? `Huỷ đơn ${order.code}? Nhớ gọi báo khách.` : undefined}

@@ -5,14 +5,14 @@ import { z } from "zod";
 import { recordAudit } from "@/server/audit/log";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { ORDER_STATUS_LABEL, ORDER_TRANSITIONS } from "@/server/orders/status";
+import { nextStatuses, ORDER_STATUS_LABEL, ORDER_STATUSES } from "@/server/orders/status";
 
-const statusSchema = z.enum(["NEW", "CONFIRMED", "COMPLETED", "CANCELLED"]);
+const statusSchema = z.enum(ORDER_STATUSES);
 const idSchema = z.string().min(1).max(64);
 
 /**
  * Đổi trạng thái đơn (ADMIN + EDITOR). `from` = trạng thái người bấm đang thấy: đơn đã bị người khác đổi
- * (hoặc bấm lặp) thì không làm gì. Chỉ cho các bước trong `ORDER_TRANSITIONS`.
+ * (hoặc bấm lặp) thì không làm gì. Chỉ cho các bước trong `nextStatuses` (theo mang về / giao).
  * Nhật ký chỉ ghi mã đơn + trạng thái, không ghi dữ liệu khách.
  */
 export async function setOrderStatus(id: string, from: string, to: string): Promise<void> {
@@ -20,25 +20,22 @@ export async function setOrderStatus(id: string, from: string, to: string): Prom
   const safeId = idSchema.parse(id);
   const fromStatus = statusSchema.parse(from);
   const toStatus = statusSchema.parse(to);
-  if (!ORDER_TRANSITIONS[fromStatus].includes(toStatus)) {
-    refresh();
-    return;
-  }
 
   await db.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id: safeId }, select: { code: true, fulfillment: true } });
+    if (!order || !nextStatuses(fromStatus, order.fulfillment).includes(toStatus)) return;
     const updated = await tx.order.updateMany({
       where: { id: safeId, status: fromStatus },
-      data: { status: toStatus },
+      data: { status: toStatus, statusChangedAt: new Date() },
     });
     if (updated.count === 0) return; // đã đổi trước đó → bỏ qua
-    const order = await tx.order.findUnique({ where: { id: safeId }, select: { code: true } });
     await recordAudit(
       user,
       {
         action: "UPDATE",
         entityType: "Order",
         entityId: safeId,
-        summary: `Đơn ${order?.code ?? safeId}: ${ORDER_STATUS_LABEL[fromStatus]} → ${ORDER_STATUS_LABEL[toStatus]}`,
+        summary: `Đơn ${order.code}: ${ORDER_STATUS_LABEL[fromStatus]} → ${ORDER_STATUS_LABEL[toStatus]}`,
         changes: { status: { from: fromStatus, to: toStatus } },
       },
       tx,

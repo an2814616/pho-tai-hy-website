@@ -339,9 +339,11 @@ model Post {
 // Đặt hàng online (ADR 0002) – trả khi nhận, không có thanh toán online
 // ---------------------------------------------------------------------------
 
+/// Mới → Đang nấu → (Đang giao, chỉ đơn giao) → Hoàn tất; Huỷ được trước khi Hoàn tất
 enum OrderStatus {
   NEW
-  CONFIRMED
+  PREPARING
+  DELIVERING
   COMPLETED
   CANCELLED
 }
@@ -387,6 +389,8 @@ model Order {
   anonymizedAt    DateTime?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
+  /// Lần đổi trạng thái gần nhất (hiện "đang nấu 5 phút" trong CMS)
+  statusChangedAt DateTime        @default(now())
   items           OrderItem[]
 
   @@index([status, createdAt])

@@ -1,10 +1,11 @@
 import { io } from "next/cache";
+import type { OrderStatus } from "@/generated/prisma/enums";
 import { db } from "@/server/db";
 import { ORDER_CODE_PATTERN } from "@/server/orders/schemas";
 
 export type PublicOrder = {
   code: string;
-  status: "NEW" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
+  status: OrderStatus;
   fulfillment: "PICKUP" | "DELIVERY";
   requestedTime: Date | null;
   subtotal: number;

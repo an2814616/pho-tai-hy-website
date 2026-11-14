@@ -2,15 +2,15 @@ import type { OrderStatus } from "@/generated/prisma/enums";
 import { recordAudit } from "@/server/audit/log";
 import { requireUser, type CurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { ORDER_RETENTION_DAYS } from "@/server/orders/status";
+import { ACTIVE_STATUSES, ORDER_RETENTION_DAYS, ORDER_STATUSES } from "@/server/orders/status";
 
-/** Tab lọc trên trang Đơn hàng. "active" = Mới + Đã xác nhận (việc cần làm). */
+/** Tab lọc trên trang Đơn hàng. "active" = Mới + Đang nấu + Đang giao (việc cần làm). */
 export const ORDER_TABS = {
-  active: { label: "Đang xử lý", statuses: ["NEW", "CONFIRMED"] },
+  active: { label: "Đang xử lý", statuses: ACTIVE_STATUSES },
   COMPLETED: { label: "Hoàn tất", statuses: ["COMPLETED"] },
   CANCELLED: { label: "Đã huỷ", statuses: ["CANCELLED"] },
-  all: { label: "Tất cả", statuses: ["NEW", "CONFIRMED", "COMPLETED", "CANCELLED"] },
-} as const satisfies Record<string, { label: string; statuses: OrderStatus[] }>;
+  all: { label: "Tất cả", statuses: ORDER_STATUSES },
+} as const satisfies Record<string, { label: string; statuses: readonly OrderStatus[] }>;
 
 export type OrderTab = keyof typeof ORDER_TABS;
 
@@ -42,6 +42,7 @@ const orderSelect = {
   lang: true,
   createdAt: true,
   updatedAt: true,
+  statusChangedAt: true,
   anonymizedAt: true,
   items: { orderBy: { id: "asc" }, select: { nameVi: true, unitPrice: true, quantity: true } },
 } as const;
