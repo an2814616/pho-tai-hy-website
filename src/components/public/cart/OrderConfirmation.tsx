@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { formatShopDateTime, formatShopTime } from "@/lib/hours";
 import { formatPrice, pick, ui, type Lang } from "@/lib/i18n";
@@ -6,17 +7,12 @@ import { orderUi } from "@/lib/order-i18n";
 import { formatKm } from "@/lib/order-pricing";
 import { getMainBranch } from "@/server/dal/branch";
 import { getPublicOrder } from "@/server/dal/orders";
+import { BagIcon, ChatIcon, ClockIcon, PhoneIcon, ScooterIcon } from "../icons";
+import { CopyCodeButton } from "./CopyCodeButton";
 import { OrderAutoRefresh } from "./OrderAutoRefresh";
+import { OrderProgress } from "./OrderProgress";
 
-const STATUS_TONE = {
-  NEW: "bg-brass/15 text-brass-ink",
-  PREPARING: "bg-brand/10 text-brand",
-  DELIVERING: "bg-brand/10 text-brand",
-  COMPLETED: "bg-ink/10 text-ink",
-  CANCELLED: "bg-ink/10 text-ink-soft",
-} as const;
-
-/** Trang xác nhận đơn (gọi trong `<Suspense>`). Không hiện tên / SĐT / địa chỉ khách. */
+/** Trang theo dõi đơn (gọi trong `<Suspense>`). Không hiện tên / SĐT / địa chỉ khách – ai có mã cũng xem được. */
 export async function OrderConfirmation({ params, lang }: { params: Promise<{ code: string }>; lang: Lang }) {
   const { code } = await params;
   const [order, branch] = await Promise.all([getPublicOrder(decodeURIComponent(code)), getMainBranch()]);
@@ -25,80 +21,125 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
   const t = orderUi[lang];
   const u = ui[lang];
   const statusKey = `status${order.status}` as const;
+  const cancelled = order.status === "CANCELLED";
   const active = order.status === "NEW" || order.status === "PREPARING" || order.status === "DELIVERING";
-  const button =
-    "inline-flex min-h-11 items-center rounded-sm border border-brand px-4 font-medium text-brand hover:bg-brand hover:text-paper";
+  const delivery = order.fulfillment === "DELIVERY";
+  const FulfillmentIcon = delivery ? ScooterIcon : BagIcon;
+
+  const hint =
+    order.status === "PREPARING"
+      ? delivery
+        ? t.hintPreparingDelivery
+        : t.hintPreparingPickup
+      : order.status === "DELIVERING"
+        ? t.hintDelivering
+        : order.status === "COMPLETED"
+          ? t.hintCompleted
+          : null;
 
   return (
-    <div className="max-w-2xl space-y-8">
+    <div className="max-w-2xl space-y-6">
       {active && <OrderAutoRefresh seconds={20} />}
-      {order.status === "NEW" && (
-        <div className="space-y-1">
-          <p className="text-lg text-ink">{t.orderThanks}</p>
-          {order.confirmBy && (
-            <p className="text-ink-soft" data-confirm-by>
-              {t.confirmBy
-                .replace("{minutes}", String(order.autoCancelMinutes))
-                .replace("{time}", formatShopTime(order.confirmBy))}
+
+      {/* Trạng thái + tiến trình */}
+      <section
+        aria-labelledby="order-status"
+        className={`rounded-sm border bg-white/80 p-5 shadow-[0_1px_3px_rgba(29,25,22,0.06)] md:p-7 ${
+          cancelled ? "border-line" : "border-brand/25"
+        }`}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div>
+            <p className="text-sm text-ink-soft">{t.orderCode}</p>
+            <p className="font-display text-[1.75rem] font-medium tracking-wide text-ink md:text-4xl">{order.code}</p>
+          </div>
+          <CopyCodeButton code={order.code} lang={lang} />
+        </div>
+
+        <div className="mt-5 border-t border-line pt-5">
+          <h2
+            id="order-status"
+            data-order-status={order.status}
+            aria-live="polite"
+            className={`font-display text-2xl font-medium leading-snug md:text-[1.75rem] ${
+              cancelled ? "text-ink" : "text-brand"
+            }`}
+          >
+            {t[statusKey]}
+          </h2>
+
+          {order.status === "NEW" && (
+            <div className="mt-2 space-y-2">
+              <p className="text-ink">{t.orderThanks}</p>
+              {order.confirmBy && (
+                <p
+                  className="flex gap-2 rounded-sm bg-brass/10 px-3 py-2.5 text-sm text-brass-ink"
+                  data-confirm-by
+                >
+                  <ClockIcon width={18} height={18} className="mt-px shrink-0" />
+                  <span>
+                    {t.confirmBy
+                      .replace("{minutes}", String(order.autoCancelMinutes))
+                      .replace("{time}", formatShopTime(order.confirmBy))}
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+          {hint && <p className="mt-2 text-ink">{hint}</p>}
+          {cancelled && order.cancelReason && (
+            <p className="mt-3 rounded-sm bg-paper-deep px-3 py-2.5 text-ink" data-cancel-reason>
+              {t[`cancel${order.cancelReason}`]}
             </p>
           )}
-        </div>
-      )}
 
-      <dl className="grid gap-4 rounded-sm border border-line bg-white/70 p-5 sm:grid-cols-2 md:p-6">
-        <div>
-          <dt className="text-sm text-ink-soft">{t.orderCode}</dt>
-          <dd className="font-display text-3xl font-medium tracking-wide text-ink">{order.code}</dd>
+          {order.status !== "CANCELLED" && (
+            <div className="mt-6">
+              <OrderProgress status={order.status} fulfillment={order.fulfillment} lang={lang} />
+            </div>
+          )}
         </div>
-        <div>
-          <dt className="text-sm text-ink-soft">{t.statusLabel}</dt>
-          <dd>
-            <span
-              data-order-status={order.status}
-              aria-live="polite"
-              className={`mt-1 inline-block rounded-sm px-2.5 py-1 text-sm font-semibold ${STATUS_TONE[order.status]}`}
-            >
-              {t[statusKey]}
-            </span>
-            {order.status === "CANCELLED" && order.cancelReason && (
-              <p className="mt-2 text-ink" data-cancel-reason>
-                {t[`cancel${order.cancelReason}`]}
-              </p>
-            )}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-sm text-ink-soft">{t.fulfillment}</dt>
-          <dd className="text-ink">{order.fulfillment === "PICKUP" ? t.pickup : t.delivery}</dd>
-        </div>
-        <div>
-          <dt className="text-sm text-ink-soft">{t.time}</dt>
-          <dd className="text-ink">{order.requestedTime ? formatShopDateTime(order.requestedTime, lang) : t.asap}</dd>
-        </div>
-        <div className="sm:col-span-2">
-          <dt className="text-sm text-ink-soft">{t.orderPlacedAt}</dt>
-          <dd className="text-ink">{formatShopDateTime(order.createdAt, lang)}</dd>
-        </div>
-      </dl>
+      </section>
 
-      <section aria-labelledby="order-items">
-        <h2 id="order-items" className="mb-3 font-display text-2xl font-medium text-ink">
-          {t.items}
+      {/* Hoá đơn */}
+      <section
+        aria-labelledby="order-items"
+        className="rounded-sm border border-line bg-white/70 p-5 md:p-7"
+      >
+        <h2 id="order-items" className="font-display text-2xl font-medium text-ink">
+          {t.receipt}
         </h2>
-        <ul className="divide-y divide-line border-y border-line">
+
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+          <Meta icon={<FulfillmentIcon width={18} height={18} />} label={t.fulfillment}>
+            {delivery ? t.delivery : t.pickup}
+          </Meta>
+          <Meta icon={<ClockIcon width={18} height={18} />} label={t.time}>
+            {order.requestedTime ? formatShopDateTime(order.requestedTime, lang) : t.asap}
+          </Meta>
+          <Meta label={t.orderPlacedAt} className="col-span-2 sm:col-span-1">
+            {formatShopDateTime(order.createdAt, lang)}
+          </Meta>
+        </dl>
+
+        <h3 className="sr-only">{t.items}</h3>
+        <ul className="mt-5 divide-y divide-line border-y border-line">
           {order.items.map((item, index) => (
             <li key={index} className="flex items-baseline justify-between gap-4 py-3">
-              <span className="text-ink">
-                <span className="tabular-nums">{item.quantity} × </span>
+              <span className="flex items-baseline gap-2.5 text-ink">
+                <span className="inline-flex min-w-8 justify-center rounded-sm bg-paper-deep px-1.5 text-sm font-semibold tabular-nums">
+                  {item.quantity}×
+                </span>
                 {pick(item.nameVi, item.nameEn, lang)}
               </span>
-              <span className="tabular-nums text-ink">{formatPrice(item.unitPrice * item.quantity, lang)}</span>
+              <span className="shrink-0 tabular-nums text-ink">{formatPrice(item.unitPrice * item.quantity, lang)}</span>
             </li>
           ))}
         </ul>
+
         <dl className="mt-4 space-y-2" data-order-summary>
           <Row label={t.subtotal} value={formatPrice(order.subtotal, lang)} />
-          {order.fulfillment === "DELIVERY" && (
+          {delivery && (
             <Row
               label={
                 order.distanceMeters !== null
@@ -111,31 +152,70 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
           {order.surcharge > 0 && (
             <Row label={order.surchargeLabel ?? t.deliveryFee} value={formatPrice(order.surcharge, lang)} />
           )}
-          <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
+          <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
             <dt className="text-lg font-medium text-ink">{t.total}</dt>
             <dd data-order-total className="text-2xl font-semibold tabular-nums text-brand">
               {formatPrice(order.total, lang)}
             </dd>
           </div>
         </dl>
-        <p className="mt-1 text-sm text-ink-soft">{t.totalNote}</p>
-        <p className="mt-1 text-sm text-ink-soft">{t.payOnPickup}</p>
+        <div className="mt-3 space-y-1 text-sm text-ink-soft">
+          <p>{t.totalNote}</p>
+          <p>{t.payOnPickup}</p>
+        </div>
       </section>
 
-      <section className="space-y-3">
-        <p className="text-ink-soft">{t.keepCode}</p>
-        <p className="text-ink-soft">{t.questions}</p>
+      {/* Hỗ trợ */}
+      <section aria-labelledby="order-help" className="space-y-3">
+        <h2 id="order-help" className="font-display text-xl font-medium text-ink">
+          {t.help}
+        </h2>
+        <p className="text-ink-soft">
+          {t.questions} {t.keepCode}
+        </p>
         {branch && (
-          <div className="flex flex-wrap gap-3">
-            <a href={`tel:${phoneDigits(branch.phone)}`} className={button}>
+          <div className="grid gap-3 sm:flex sm:flex-wrap">
+            <a
+              href={`tel:${phoneDigits(branch.phone)}`}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-medium text-paper transition-colors hover:bg-brand-dark"
+            >
+              <PhoneIcon />
               {u.callNow} {branch.phone}
             </a>
-            <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={button}>
+            <a
+              href={zaloUrl(branch.zaloPhone ?? branch.phone)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-brand px-5 font-medium text-brand transition-colors hover:bg-brand hover:text-paper"
+            >
+              <ChatIcon />
               {u.zaloChat}
             </a>
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+function Meta({
+  icon,
+  label,
+  className = "",
+  children,
+}: {
+  icon?: ReactNode;
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`rounded-sm bg-paper px-3 py-2.5 ${className}`}>
+      <dt className="flex items-center gap-1.5 text-ink-soft">
+        {icon}
+        {label}
+      </dt>
+      <dd className="mt-0.5 font-medium text-ink">{children}</dd>
     </div>
   );
 }
