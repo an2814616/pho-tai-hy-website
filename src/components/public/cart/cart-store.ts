@@ -22,8 +22,9 @@ export type CartLine = {
 
 export type CartProduct = Omit<CartLine, "qty">;
 
-export const MAX_QTY = 20;
-export const MAX_LINES = 30;
+import { MAX_LINES, MAX_QTY } from "./limits";
+
+export { MAX_LINES, MAX_QTY };
 
 const STORAGE_KEY = "pth-cart-v1";
 const EMPTY: CartLine[] = [];

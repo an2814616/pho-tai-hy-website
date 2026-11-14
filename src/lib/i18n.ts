@@ -177,6 +177,7 @@ const ROUTE_PAIRS: ReadonlyArray<readonly [vi: string, en: string]> = [
   ["/hoi-dap", "/en/faq"],
   ["/chinh-sach-quyen-rieng-tu", "/en/privacy-policy"],
   ["/gio-hang", "/en/cart"],
+  ["/dat-hang", "/en/order"],
 ];
 
 export const homePath: Record<Lang, string> = { vi: "/", en: "/en" };
@@ -209,6 +210,11 @@ export function privacyPath(lang: Lang): string {
 /** Giỏ hàng & gửi đơn (ADR 0002). */
 export function cartPath(lang: Lang): string {
   return lang === "vi" ? "/gio-hang" : "/en/cart";
+}
+
+/** Trang xác nhận đơn theo mã (công khai, không hiện dữ liệu khách). */
+export function orderPath(lang: Lang, code: string): string {
+  return `${lang === "vi" ? "/dat-hang" : "/en/order"}/${encodeURIComponent(code)}`;
 }
 
 export function contactPath(lang: Lang): string {

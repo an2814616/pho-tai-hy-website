@@ -38,6 +38,11 @@ export const specialDaySelect = {
  */
 export const getMainBranch = cache(async (): Promise<PublicBranch | null> => {
   await io();
+  return readMainBranch();
+});
+
+/** Đọc chi nhánh chính không qua `io()`/`cache` – dùng trong Server Action (vd. kiểm tra giờ mở khi nhận đơn). */
+export async function readMainBranch(): Promise<PublicBranch | null> {
   const from = new Date(`${addDays(shopNow().date, -1)}T00:00:00Z`);
   const branch = await db.branch.findFirst({
     where: { isActive: true },
@@ -67,4 +72,4 @@ export const getMainBranch = cache(async (): Promise<PublicBranch | null> => {
     ...branch,
     specialHours: branch.specialHours.map((s) => ({ ...s, date: toIsoDate(s.date) })),
   };
-});
+}

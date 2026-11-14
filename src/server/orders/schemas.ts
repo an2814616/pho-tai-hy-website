@@ -1,0 +1,106 @@
+import { z } from "zod";
+import type { Lang } from "@/lib/i18n";
+import { orderUi } from "@/lib/order-i18n";
+import { MAX_LINES, MAX_QTY } from "@/components/public/cart/limits";
+
+/** Kết quả trả về cho form đặt hàng (`useActionState`). */
+export type OrderFormState = {
+  status: "idle" | "error" | "success";
+  message?: string;
+  fieldErrors?: Partial<Record<string, string>>;
+  /** Thành công: mã đơn để chuyển sang trang xác nhận */
+  code?: string;
+  /** Món đã hết / bị ẩn – client bỏ khỏi giỏ */
+  removedSlugs?: string[];
+  /** Tên + giá hiện tại – client cập nhật giỏ */
+  updatedItems?: { slug: string; nameVi: string; nameEn: string | null; price: number }[];
+};
+
+export const INITIAL_ORDER_STATE: OrderFormState = { status: "idle" };
+
+/** "0901 234 567", "+84 90-123-4567" → "0901234567"; số di động / cố định VN 10–11 số. */
+export function normalizePhone(value: string): string {
+  return value.replace(/[\s.\-()]/g, "").replace(/^\+?84/, "0");
+}
+
+const cartLine = z.object({
+  slug: z.string().min(1).max(200),
+  qty: z.number().int().min(1).max(MAX_QTY),
+  /** Giá khách đang thấy – chỉ để phát hiện đổi giá; máy chủ luôn dùng giá trong DB */
+  price: z.number().int().min(0),
+});
+
+/** Schema form đặt hàng; thông báo lỗi theo ngôn ngữ khách đang dùng. */
+export function checkoutSchema(lang: Lang) {
+  const t = orderUi[lang];
+  return z
+    .object({
+      fulfillment: z.enum(["PICKUP", "DELIVERY"], { error: t.errGeneric }),
+      customerName: z.string().trim().min(2, t.errName).max(60, t.errName),
+      customerPhone: z
+        .string()
+        .transform(normalizePhone)
+        .pipe(z.string().regex(/^0\d{9,10}$/, t.errPhone)),
+      deliveryAddress: z.string().trim().max(200, t.errAddress),
+      note: z
+        .string()
+        .trim()
+        .max(300, t.errNote)
+        .transform((v) => v || null),
+      /** "asap" hoặc "HH:MM" – đối chiếu lại với khung giờ máy chủ tính */
+      time: z.string().regex(/^(asap|\d{2}:\d{2})$/, t.errTime),
+      consent: z.literal(true, { error: t.errConsent }),
+      cart: z.array(cartLine, { error: t.errCart }).min(1, t.errCart).max(MAX_LINES, t.errCart),
+      /** Mã chống gửi trùng do form tạo mỗi lần mở */
+      token: z.uuid(),
+    })
+    .superRefine((data, ctx) => {
+      if (data.fulfillment === "DELIVERY" && data.deliveryAddress.length < 5) {
+        ctx.addIssue({ code: "custom", path: ["deliveryAddress"], message: t.errAddress });
+      }
+      const slugs = new Set(data.cart.map((line) => line.slug));
+      if (slugs.size !== data.cart.length) {
+        ctx.addIssue({ code: "custom", path: ["cart"], message: t.errCart });
+      }
+    });
+}
+
+export type CheckoutInput = z.infer<ReturnType<typeof checkoutSchema>>;
+
+function text(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === "string" ? value : "";
+}
+
+/** Đọc FormData thô; giỏ gửi lên dạng JSON trong ô ẩn `cart`. */
+export function readCheckoutForm(formData: FormData) {
+  let cart: unknown = null;
+  try {
+    cart = JSON.parse(text(formData, "cart"));
+  } catch {
+    cart = null;
+  }
+  return {
+    fulfillment: text(formData, "fulfillment"),
+    customerName: text(formData, "customerName"),
+    customerPhone: text(formData, "customerPhone"),
+    deliveryAddress: text(formData, "deliveryAddress"),
+    note: text(formData, "note"),
+    time: text(formData, "time") || "asap",
+    consent: formData.get("consent") === "on",
+    cart,
+    token: text(formData, "token"),
+  };
+}
+
+export function readLang(formData: FormData): Lang {
+  return formData.get("lang") === "en" ? "en" : "vi";
+}
+
+/** Ô bẫy: người thật không thấy nên để trống; bot hay điền. */
+export function isHoneypotFilled(formData: FormData): boolean {
+  return text(formData, "website").trim() !== "";
+}
+
+/** Mã đơn trong URL: "TH-" + 6 ký tự (bỏ 0/O/1/I/L dễ nhầm). */
+export const ORDER_CODE_PATTERN = /^TH-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
