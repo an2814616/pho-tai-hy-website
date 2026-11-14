@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 
 const inputClass =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base focus:border-red-700 focus:outline-none aria-[invalid=true]:border-red-600";
+  "min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 shadow-xs transition-colors placeholder:text-stone-400 hover:border-stone-400 focus:border-red-700 focus:outline-none focus:ring-3 focus:ring-red-700/15 aria-[invalid=true]:border-red-600 aria-[invalid=true]:bg-red-50/40";
 
 type FieldShellProps = { id: string; label: string; error?: string; hint?: ReactNode; children: ReactNode };
 
@@ -79,7 +79,7 @@ export function CheckboxField({
   defaultChecked?: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-stone-200 bg-white p-3">
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-stone-200 bg-white p-3 transition-colors hover:border-stone-300 has-checked:border-red-200 has-checked:bg-red-50/40">
       <input
         type="checkbox"
         name={name}
@@ -99,8 +99,8 @@ export function FormMessage({ message, tone = "error" }: { message?: string; ton
   return (
     <p
       role={tone === "error" ? "alert" : "status"}
-      className={`rounded-lg px-3 py-2 text-sm ${
-        tone === "error" ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"
+      className={`rounded-lg border px-3 py-2.5 text-sm font-medium ${
+        tone === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"
       }`}
     >
       {message}
@@ -108,7 +108,10 @@ export function FormMessage({ message, tone = "error" }: { message?: string; ton
   );
 }
 
+/** Nút chính (đỏ sơn mài) / phụ (trắng viền) / nhỏ trong danh sách. Cao ≥ 44px cho ngón tay. */
 export const primaryButtonClass =
-  "rounded-lg bg-red-700 px-5 py-2.5 font-medium text-white hover:bg-red-800 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-red-700 px-5 font-semibold text-white shadow-sm transition-colors hover:bg-red-800 active:bg-red-900 disabled:opacity-60";
 export const secondaryButtonClass =
-  "rounded-lg bg-stone-100 px-5 py-2.5 font-medium text-stone-800 hover:bg-stone-200";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 font-medium text-stone-800 ring-1 ring-stone-300 transition-colors hover:bg-stone-50 hover:ring-stone-400";
+export const smallLinkButtonClass =
+  "inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50";
