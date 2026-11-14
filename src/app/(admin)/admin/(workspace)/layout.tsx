@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { NewOrderBell } from "@/components/admin/orders/NewOrderBell";
 import { SignOutButton } from "@/components/admin/SignOutButton";
 import { requireUser, type Role } from "@/server/auth/session";
-import { countNewOrders } from "@/server/dal/admin-orders";
+import { newOrdersSnapshot } from "@/server/dal/admin-orders";
+import { pollNewOrders } from "./orders/actions";
 
 type AdminNavItem = { href: string; label: string; roles: Role[] };
 
@@ -36,7 +38,8 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/admin">) {
 
 async function AdminFrame({ children }: { children: ReactNode }) {
   const user = await requireUser();
-  const newOrders = await countNewOrders();
+  const snapshot = await newOrdersSnapshot();
+  const newOrders = snapshot.count;
   const navItems = NAV_ITEMS.filter((item) => item.roles.includes(user.role));
 
   return (
@@ -75,6 +78,7 @@ async function AdminFrame({ children }: { children: ReactNode }) {
           </ul>
         </nav>
       </header>
+      <NewOrderBell initial={snapshot} poll={pollNewOrders} />
       <div className="mx-auto max-w-6xl px-4 py-6">{children}</div>
     </div>
   );

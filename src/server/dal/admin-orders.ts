@@ -98,9 +98,18 @@ export async function getSurchargeSetting() {
 
 /** Số đơn Mới – hiện trên menu CMS (tự huỷ đơn quá hạn trước khi đếm). */
 export async function countNewOrders(): Promise<number> {
+  return (await newOrdersSnapshot()).count;
+}
+
+/** Số đơn Mới + giờ đặt của đơn Mới gần nhất (ISO) – cho chuông báo đơn (bước 16d). */
+export async function newOrdersSnapshot(): Promise<{ count: number; latest: string | null }> {
   await requireUser();
   await expireUnconfirmedOrders();
-  return db.order.count({ where: { status: "NEW" } });
+  const [count, latest] = await Promise.all([
+    db.order.count({ where: { status: "NEW" } }),
+    db.order.findFirst({ where: { status: "NEW" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
+  ]);
+  return { count, latest: latest?.createdAt.toISOString() ?? null };
 }
 
 /**
