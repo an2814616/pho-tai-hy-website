@@ -158,10 +158,11 @@ src/
 ├── server/audit/              log.ts (recordAudit), describe.ts (diffFields, describeChanges tiếng Việt)
 ├── server/dal/audit.ts        getAuditLogs / getAuditActors (requireRole ADMIN), parseAuditFilter (Zod, giá trị sai → bỏ qua)
 ├── lib/media.ts               mediaUrl, mediaSrcSet, mediaDefaultSrc, kiểu MediaImage (dùng chung server/client)
-├── server/media/              process.ts (sharp: kiểm tra, xoay, nén WebP, MediaError), storage.ts (đọc/ghi/xoá file, mediaRoot)
+├── lib/media-upload.ts        (trình duyệt) gom file từ ô chọn / kéo-thả thư mục, lọc file không phải ảnh, thu nhỏ cạnh dài 2400px (canvas) khi > 2400px hoặc > 9MB; HEIC gửi nguyên
+├── server/media/              process.ts (sharp: prepareImage = kiểm tra + HEIC→JPEG bằng heic-convert, makeVariants = xoay + WebP 3 cỡ, MediaError), storage.ts (đọc/ghi/xoá file, mediaRoot)
 ├── server/dal/admin-media.ts  getAdminMedia, getMediaOptions (requireUser)
 ├── app/media/[key]/[file]/route.ts   Phục vụ ảnh
-├── components/admin/media/    UploadForm, AltForm · components/admin/menu/ImagePicker · components/public/MenuImage
+├── components/admin/media/    BulkUploader (nhiều ảnh / cả thư mục, tiến độ từng ảnh, thử lại; gọi uploadMediaItem từng ảnh), AltForm · components/admin/menu/ImagePicker · components/public/MenuImage
 ├── proxy.ts                   Chặn sớm /admin/* khi không có cookie phiên (Next 16: proxy thay middleware)
 ├── server/db/index.ts         Prisma client singleton (PrismaPg adapter, throw nếu thiếu DATABASE_URL)
 ├── server/dal/                Data Access Layer: branch.ts (getMainBranch),
@@ -239,7 +240,7 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 3 | ✅ Đăng nhập CMS bằng Better Auth (vai trò, tắt đăng ký, script tạo tài khoản, proxy + DAL) | Xong. Chưa có: quên mật khẩu qua email, 2FA |
 | 4 | ✅ CMS Thực đơn (`55394f3` danh mục, + commit món) | Xong. Ảnh món chờ bước 6, nhật ký chờ bước 5 |
 | 5 | ✅ Nhật ký thay đổi + `/admin/audit` | Xong |
-| 6 | ✅ Thư viện ảnh + ảnh món (`sharp` 0.35 đã được duyệt và cài) | Xong. Chưa có: HEIC, tải nhiều ảnh một lần, ảnh bìa bài viết (bước 9 dùng lại) |
+| 6 | ✅ Thư viện ảnh + ảnh món (`sharp` 0.35 đã được duyệt và cài) | Xong. **14/11/2026:** tải nhiều ảnh / cả thư mục (chọn ảnh, chọn thư mục trên máy tính, kéo-thả), thu nhỏ trên trình duyệt (ảnh > 10MB vẫn vào được), HEIC (`heic-convert` ^2 đã được duyệt và cài), giữ thư mục trong tên ảnh, bỏ qua ảnh trùng tên + kích thước, đếm ảnh chưa có chú thích. Chú thích điền từng ảnh sau khi tải. Server Action chạy lần lượt nên tải ~2–5 giây/ảnh (HEIC ~4 giây) |
 | 7 | ✅ CMS Chi nhánh + giờ mở cửa + `SpecialHours` (`54516a6`); trang `/lien-he` + `/en/contact` | Xong. Chỉ nút Chỉ đường, không nhúng bản đồ |
 | 8 | ✅ `SiteSetting` + `/gioi-thieu` + `/en/about` (`0ed507c`) + **giao diện mới & landing page** (làm sớm phần lớn bước 10) | Xong. Chưa có: logo ảnh (đang dùng chữ ký serif), ảnh OpenGraph |
 | 9 | ✅ Bài viết & khuyến mãi (nháp/đăng/hẹn giờ, ảnh bìa); `/tin-tuc`, `/tin-tuc/[slug]` + bản en; khối tin trên trang chủ | Xong – anh Tài chọn (a) ô văn bản thuần. Chưa có: phân trang, tìm kiếm bài |

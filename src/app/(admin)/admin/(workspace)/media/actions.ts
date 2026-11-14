@@ -7,7 +7,8 @@ import { describeChanges, diffFields } from "@/server/audit/describe";
 import { recordAudit } from "@/server/audit/log";
 import { requireRole, requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { MAX_UPLOAD_BYTES, MediaError, processImage } from "@/server/media/process";
+import type { UploadResult } from "@/lib/media-upload";
+import { makeVariants, MAX_UPLOAD_BYTES, MediaError, prepareImage } from "@/server/media/process";
 import { newStorageKey, removeAsset, writeVariants } from "@/server/media/storage";
 import { idSchema, text, type FormState } from "@/server/menu/schemas";
 
@@ -20,37 +21,55 @@ const altSchema = z.object({
     .transform((v) => v || null),
 });
 
-/** Tên file gốc chỉ để hiển thị: bỏ đường dẫn, ký tự điều khiển, cắt ngắn. */
-function cleanFileName(name: string): string {
-  const base = name.split(/[\\/]/).pop() ?? "anh";
-  return base.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 120) || "anh";
+/**
+ * Tên gốc để hiển thị + nhận ra ảnh trùng: giữ đường dẫn thư mục (vd. `hinh mon an/1.jpg`) để phân biệt các
+ * file cùng tên ở thư mục khác nhau; bỏ ký tự điều khiển, `.`/`..`; chuẩn hoá Unicode NFC (macOS gửi NFD);
+ * dài quá 120 ký tự thì giữ phần cuối (tên file).
+ */
+function cleanOriginalName(raw: string): string {
+  const name = raw
+    .normalize("NFC")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .split(/[\\/]+/)
+    .map((part) => part.trim())
+    .filter((part) => part && part !== "." && part !== "..")
+    .join("/");
+  if (!name) return "anh";
+  return name.length > 120 ? `…${name.slice(-119)}` : name;
 }
 
-/** Tải 1 ảnh lên: kiểm tra → nén WebP 3 cỡ → lưu đĩa → ghi DB + nhật ký. ADMIN + EDITOR. */
-export async function uploadMedia(_prev: FormState, formData: FormData): Promise<FormState> {
+/**
+ * Tải 1 ảnh lên (BulkUploader gọi lần lượt từng ảnh): kiểm tra → bỏ qua nếu trùng → nén WebP 3 cỡ → lưu đĩa →
+ * ghi DB + nhật ký. Trả kết quả, KHÔNG tải lại trang – client tự `router.refresh()` một lần khi xong cả lô.
+ * Trùng = cùng tên gốc (kèm thư mục) và cùng kích thước sau xử lý. ADMIN + EDITOR.
+ */
+export async function uploadMediaItem(formData: FormData): Promise<UploadResult> {
   const user = await requireUser();
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
-    return { status: "error", fieldErrors: { file: "Chọn một ảnh để tải lên." } };
+    return { status: "error", message: "Không nhận được file ảnh." };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { status: "error", fieldErrors: { file: "Ảnh lớn hơn 10MB. Hãy chọn ảnh nhỏ hơn." } };
+    return { status: "error", message: "Ảnh vẫn lớn hơn 10MB sau khi nén." };
   }
-  const alt = altSchema.safeParse({ altVi: text(formData, "altVi"), altEn: text(formData, "altEn") });
-  if (!alt.success) {
-    return { status: "error", fieldErrors: { altVi: alt.error.issues[0]?.message } };
-  }
+  const originalName = cleanOriginalName(text(formData, "path") || file.name);
 
-  let processed;
+  let prepared;
   try {
-    processed = await processImage(Buffer.from(await file.arrayBuffer()));
+    prepared = await prepareImage(Buffer.from(await file.arrayBuffer()));
   } catch (error) {
-    if (error instanceof MediaError) return { status: "error", fieldErrors: { file: error.message } };
+    if (error instanceof MediaError) return { status: "error", message: error.message };
     throw error;
   }
 
+  const existing = await db.mediaAsset.findFirst({
+    where: { originalName, width: prepared.width, height: prepared.height },
+    select: { id: true },
+  });
+  if (existing) return { status: "duplicate", message: "Đã có trong thư viện – bỏ qua." };
+
+  const processed = await makeVariants(prepared);
   const storageKey = newStorageKey();
-  const originalName = cleanFileName(file.name);
   await writeVariants(storageKey, processed.variants);
   try {
     await db.$transaction(async (tx) => {
@@ -62,8 +81,6 @@ export async function uploadMedia(_prev: FormState, formData: FormData): Promise
           height: processed.height,
           widths: processed.variants.map((v) => v.width),
           sizeBytes: processed.variants.reduce((sum, v) => sum + v.data.byteLength, 0),
-          altVi: alt.data.altVi,
-          altEn: alt.data.altEn,
           uploadedById: user.id,
         },
         select: { id: true, originalName: true, width: true, height: true, sizeBytes: true },
@@ -85,8 +102,7 @@ export async function uploadMedia(_prev: FormState, formData: FormData): Promise
     throw error;
   }
 
-  refresh();
-  return { status: "success", message: `Đã tải lên "${originalName}".` };
+  return { status: "uploaded", message: `Đã tải lên (${processed.width}×${processed.height}).` };
 }
 
 /** Sửa chú thích ảnh (alt) vi/en. ADMIN + EDITOR. */

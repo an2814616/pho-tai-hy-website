@@ -1,11 +1,11 @@
 ﻿import type { Metadata } from "next";
 import { DeleteForm } from "@/components/admin/DeleteForm";
 import { AltForm } from "@/components/admin/media/AltForm";
-import { UploadForm } from "@/components/admin/media/UploadForm";
+import { BulkUploader } from "@/components/admin/media/BulkUploader";
 import { mediaUrl } from "@/lib/media";
 import { requireUser } from "@/server/auth/session";
 import { getAdminMedia } from "@/server/dal/admin-media";
-import { deleteMedia, updateMediaAlt, uploadMedia } from "./actions";
+import { deleteMedia, updateMediaAlt, uploadMediaItem } from "./actions";
 
 /** Trang CMS đọc DB + phiên lúc request: cho phép chặn chờ khi chuyển trang. */
 export const instant = false;
@@ -18,6 +18,7 @@ function formatKb(bytes: number): string {
 
 export default async function MediaPage() {
   const [user, assets] = await Promise.all([requireUser(), getAdminMedia()]);
+  const missingAlt = assets.filter((asset) => !asset.altVi.trim()).length;
 
   return (
     <div className="space-y-6">
@@ -26,9 +27,15 @@ export default async function MediaPage() {
         <p className="text-sm text-stone-500">
           {assets.length} ảnh. Ảnh được tự nén sang WebP (3 cỡ) và xoá thông tin vị trí/EXIF.
         </p>
+        {missingAlt > 0 && (
+          <p data-missing-alt className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {missingAlt} ảnh chưa có chú thích. Hãy điền “Chú thích VI” ở từng ảnh bên dưới trước khi dùng trên
+            website – giúp Google và người khiếm thị hiểu ảnh.
+          </p>
+        )}
       </div>
 
-      <UploadForm action={uploadMedia} />
+      <BulkUploader action={uploadMediaItem} />
 
       {assets.length === 0 ? (
         <p className="text-stone-500">Chưa có ảnh nào.</p>
