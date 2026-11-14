@@ -25,15 +25,15 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
 
   return (
     <article className="mx-auto max-w-3xl">
-      <Link href={newsPath(lang)} className="mb-8 inline-block text-sm font-medium text-ink-soft hover:text-ink">
+      <Link href={newsPath(lang)} className="mb-6 inline-flex min-h-11 items-center text-sm font-medium text-ink-soft hover:text-ink">
         ← {t.allNews}
       </Link>
       <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-brass-ink md:tracking-[0.18em]">
         {isOffer ? t.promotion : t.news}
         {post.publishedAt ? ` · ${formatShopDay(post.publishedAt, lang)}` : ""}
       </p>
-      <h1 className="font-display text-4xl font-medium leading-[1.1] tracking-tight text-ink md:text-5xl">{title}</h1>
-      <p className="mt-5 text-xl leading-relaxed text-ink-soft">{excerpt}</p>
+      <h1 className="font-display text-3xl font-medium leading-[1.15] tracking-tight text-ink sm:text-4xl md:text-5xl">{title}</h1>
+      <p className="mt-4 text-lg leading-relaxed text-ink-soft sm:mt-5 sm:text-xl">{excerpt}</p>
 
       {isOffer && (
         <p
@@ -52,11 +52,11 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
           lang={lang}
           sizes="(min-width: 768px) 768px, 100vw"
           priority
-          className="mt-10 rounded-sm"
+          className="mt-8 rounded-sm sm:mt-10"
         />
       )}
 
-      <div className="mt-10 space-y-6 text-lg leading-8 text-ink">
+      <div className="mt-8 space-y-6 text-[1.0625rem] leading-8 text-ink sm:mt-10 sm:text-lg">
         {body.map((paragraph, index) => (
           <p key={index} className="whitespace-pre-line">
             {paragraph}
@@ -64,15 +64,15 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
         ))}
       </div>
 
-      <div className="mt-14 flex flex-wrap gap-x-8 gap-y-4 border-t border-line pt-8">
+      <div className="mt-12 grid gap-3 border-t border-line pt-8 sm:flex sm:flex-wrap sm:gap-x-8">
         <Link
           href={menuPath(lang)}
-          className="inline-flex items-center gap-2 rounded-sm bg-brand px-6 py-3.5 font-medium text-paper hover:bg-brand-dark"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper hover:bg-brand-dark"
         >
           {t.viewMenu}
           <ArrowRightIcon width={18} height={18} />
         </Link>
-        <Link href={newsPath(lang)} className="inline-flex items-center py-3.5 font-medium text-ink underline decoration-line underline-offset-[6px] hover:decoration-ink">
+        <Link href={newsPath(lang)} className="inline-flex min-h-12 items-center justify-center rounded-sm border border-ink/25 px-6 font-medium text-ink hover:border-ink sm:border-0 sm:px-0 sm:underline sm:decoration-line sm:underline-offset-[6px] sm:hover:decoration-ink">
           {t.allNews}
         </Link>
       </div>

@@ -34,7 +34,7 @@ export function PostCard({
   const upcoming = isOffer && post.promoStartsOn !== null && post.promoStartsOn > today;
 
   return (
-    <article className={`group relative flex h-full flex-col ${tone === "offer" ? "border border-line bg-white/60 p-5" : ""}`}>
+    <article className={`group relative flex h-full flex-col ${tone === "offer" ? "rounded-sm border border-line border-t-2 border-t-brand bg-paper-deep/40 p-5" : ""}`}>
       {post.coverImage && (
         <MenuImage
           image={post.coverImage}
