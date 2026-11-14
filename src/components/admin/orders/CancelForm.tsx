@@ -25,11 +25,16 @@ export function CancelForm({
   const reasonError = state.fieldErrors?.reason;
 
   return (
-    <details className="group mt-3 rounded-lg border border-red-200 open:bg-red-50/40" data-cancel-form>
+    <details
+      className="group mt-3 rounded-lg border border-red-200 open:bg-red-50/40"
+      data-cancel-form
+      open={state.status === "error" ? true : undefined}
+    >
       <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-lg px-4 text-sm font-semibold text-red-800 hover:bg-red-50 marker:hidden">
         Huỷ đơn…
       </summary>
-      <form action={formAction} className="space-y-3 px-4 pb-4">
+      {/* key: React đặt lại form sau mỗi lần gửi → dựng lại với lựa chọn đã nhập khi có lỗi */}
+      <form key={JSON.stringify(state.values ?? {})} action={formAction} className="space-y-3 px-4 pb-4">
         <input type="hidden" name="id" value={orderId} />
         <input type="hidden" name="from" value={from} />
         <fieldset>
@@ -37,7 +42,14 @@ export function CancelForm({
           <div className="grid gap-1 sm:grid-cols-2">
             {CANCEL_REASONS.map((reason) => (
               <label key={reason} className="flex min-h-11 items-center gap-2 text-sm text-stone-800">
-                <input type="radio" name="reason" value={reason} required className="size-4 accent-red-700" />
+                <input
+                  type="radio"
+                  name="reason"
+                  value={reason}
+                  required
+                  defaultChecked={state.values?.reason === reason}
+                  className="size-4 accent-red-700"
+                />
                 {CANCEL_REASON_LABEL[reason]}
               </label>
             ))}
@@ -53,6 +65,7 @@ export function CancelForm({
             name="note"
             rows={2}
             maxLength={CANCEL_NOTE_MAX}
+            defaultValue={typeof state.values?.note === "string" ? state.values.note : ""}
             aria-invalid={noteError ? true : undefined}
             className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />

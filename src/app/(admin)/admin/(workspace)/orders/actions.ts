@@ -58,11 +58,13 @@ export async function pollNewOrders(): Promise<{ count: number; latest: string |
  */
 export async function cancelOrder(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
+  const reasonRaw = formData.get("reason");
+  const noteRaw = formData.get("note");
   const parsed = cancelOrderSchema.safeParse({
     id: formData.get("id"),
     from: formData.get("from"),
-    reason: formData.get("reason") ?? undefined,
-    note: formData.get("note") ?? "",
+    reason: reasonRaw ?? undefined,
+    note: noteRaw ?? "",
   });
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -70,7 +72,12 @@ export async function cancelOrder(_prev: FormState, formData: FormData): Promise
       const key = String(issue.path[0] ?? "form");
       fieldErrors[key] ??= issue.message;
     }
-    return { status: "error", message: "Chưa huỷ được – xem lỗi bên dưới.", fieldErrors };
+    return {
+      status: "error",
+      message: "Chưa huỷ được – xem lỗi bên dưới.",
+      fieldErrors,
+      values: { reason: typeof reasonRaw === "string" ? reasonRaw : "", note: typeof noteRaw === "string" ? noteRaw : "" },
+    };
   }
   const { id, from, reason, note } = parsed.data;
 
