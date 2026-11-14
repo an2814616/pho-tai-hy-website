@@ -182,6 +182,12 @@ Giao diện **công cụ làm việc** nhưng **cùng màu thương hiệu** v�
 - **Màu:** `body.cms` (`src/app/(admin)/layout.tsx`) định nghĩa lại bảng `stone-*` (kem → nâu mực) và `red-*` (đỏ sơn mài `#8e1f16` = `red-700`) trong `globals.css` → code CMS cứ dùng `stone-*` / `red-*` như Tailwind thường. Màu trạng thái giữ `amber` (mới / chờ), `orange` (đang nấu), `sky` (đang giao), `emerald` (xong / bật). Không dùng màu hex rời trong CMS.
 - **Chữ:** `h1` trong CMS tự dùng font serif `font-display` (600).
 - **Focus:** viền đỏ sơn mài 2px cho mọi phần tử khi dùng bàn phím.
+- **Icon:** `src/components/admin/icons.tsx` – SVG nét mảnh tự vẽ (24×24, `currentColor`, `aria-hidden`), không thư viện, không emoji. Icon mới thêm vào file này.
+- **Khung:** `(workspace)/layout.tsx` – header trắng, chữ ký serif "Phở Tài Hy · QUẢN TRỊ", nút chuông (`BellToggle`), tài khoản. `AdminNav`: desktop = hàng tab gạch chân đỏ + số đơn Mới; di động (< `md`) = thanh cố định dưới đáy *Đơn hàng · Thực đơn · Bài viết · Thêm* (các mục còn lại nằm trong menu "Thêm", theo quyền). Nội dung có `pb-28` trên di động để không bị thanh che.
+- **Nút / ô nhập:** dùng `primaryButtonClass` / `secondaryButtonClass` / `smallLinkButtonClass` / `inputClass` trong `FormFields` – cao ≥ 44px (`min-h-11`), ô có vòng focus đỏ nhạt. Công tắc món: `FlagToggle` (`offTone="warning"` cho Hết món).
+- **Đơn hàng:** thẻ đơn có vạch màu trạng thái ở mép trái + `StatusChip` (chấm màu + chữ); SĐT là nút gọi; nút chuyển trạng thái rộng hết thẻ trên di động; tab lọc có số đơn, cuộn ngang trên di động.
+- **Tổng quan:** thẻ "Đơn online" đứng đầu (chờ nhận, đang làm, hoàn tất & doanh thu online hôm nay – theo ngày giờ VN, chỉ tính đơn Hoàn tất); tiêu đề thẻ serif.
+- **Đăng nhập:** dải đỏ sơn mài + hoạ tiết hoa hồi (`pattern-anise`) phía trên, chữ ký serif, thẻ trắng nổi.
 
 ---
 
@@ -210,5 +216,4 @@ Giao diện **công cụ làm việc** nhưng **cùng màu thương hiệu** v�
 - Logo ảnh (đang dùng chữ ký serif) – chờ chủ quán (Q2).
 - Ảnh món thật → khi ≥ 3 món nổi bật có ảnh, "Món nên thử" tự chuyển sang lưới ảnh.
 - Thử trên điện thoại thật 360–390px – **nhất là header tự ẩn/hiện khi vuốt** (Chrome headless không cuộn thử được; 14/11/2026 mới kiểm tra ảnh chụp tĩnh và mã nguồn).
-- Làm đẹp trang đăng nhập CMS (đề xuất, chưa duyệt).
 - `establishedYear` đang là 2026 → hero hiện "Từ năm 2026"; cần chủ quán xác nhận năm thật.
