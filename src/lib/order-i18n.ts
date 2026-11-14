@@ -5,6 +5,11 @@ export const orderUi = {
   vi: {
     cartTitle: "Giỏ hàng",
     cartIntro: "Kiểm tra món, điền thông tin, xem tổng tiền rồi đặt món. Thanh toán khi nhận món.",
+    stepHow: "Cách nhận món",
+    stepInfo: "Thông tin của anh/chị",
+    stepReview: "Kiểm tra & đặt món",
+    pickupHint: "Không tính phí giao",
+    deliveryHint: "{perKm}/km theo đường đi",
     cartEmpty: "Giỏ hàng đang trống.",
     cartEmptyHint: "Chọn món ở thực đơn rồi quay lại đây để đặt – giỏ hàng được giữ trên máy của anh/chị.",
     itemCount: "{n} phần",
@@ -117,6 +122,11 @@ export const orderUi = {
   en: {
     cartTitle: "Your cart",
     cartIntro: "Check your items, fill in your details, check the total and place your order. Pay when you receive it.",
+    stepHow: "How you'll get it",
+    stepInfo: "Your details",
+    stepReview: "Review & order",
+    pickupHint: "No delivery fee",
+    deliveryHint: "{perKm}/km by road",
     cartEmpty: "Your cart is empty.",
     cartEmptyHint: "Pick dishes from the menu, then come back here to order – your cart is kept on this device.",
     itemCount: "{n} item(s)",

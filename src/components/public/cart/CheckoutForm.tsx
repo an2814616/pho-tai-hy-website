@@ -8,6 +8,7 @@ import { orderUi } from "@/lib/order-i18n";
 import { amountToFreeDelivery, formatKm, orderTotals, type DeliveryPricing } from "@/lib/order-pricing";
 import { placeOrder } from "@/server/orders/actions";
 import type { OrderFormState } from "@/server/orders/schemas";
+import { BagIcon, ScooterIcon } from "../icons";
 import { clearCart, setQuantity, useCart } from "./cart-store";
 import { readSavedDelivery, writeSavedDelivery } from "./delivery-storage";
 import { DeliveryPicker, type DeliveryPickerHandle, type PickedDelivery } from "./DeliveryPicker";
@@ -17,7 +18,7 @@ export type CheckoutLine = { slug: string; qty: number; price: number };
 const INITIAL_ORDER_STATE: OrderFormState = { status: "idle" };
 
 const inputClass =
-  "w-full rounded-sm border border-line bg-white px-3 py-2.5 text-base text-ink placeholder:text-ink-soft/60 focus:border-brand focus:outline-none aria-[invalid=true]:border-brand";
+  "min-h-12 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-base text-ink transition-colors placeholder:text-ink-soft/60 hover:border-ink-soft/40 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 aria-[invalid=true]:border-brand aria-[invalid=true]:bg-brand/[0.03]";
 
 /**
  * Form gửi đơn. Input có kiểm soát (giữ dữ liệu khi máy chủ trả lỗi). Giỏ gửi dạng JSON trong ô ẩn,
@@ -56,6 +57,7 @@ export function CheckoutForm({
   const [picked, setPicked] = useState<PickedDelivery | null>(null);
   const [saveAddress, setSaveAddress] = useState(false);
   const picker = useRef<DeliveryPickerHandle>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   // Máy chủ trả bảng giá mới (quán vừa bật phụ phí / đổi đơn giá) → hiện tổng mới ngay trong lần render này.
   const [seenState, setSeenState] = useState(state);
@@ -81,6 +83,17 @@ export function CheckoutForm({
 
   useEffect(() => {
     if (state.quoteExpired) picker.current?.requote(); // báo giá hết hạn → tính lại điểm đang ghim
+    if (state.status === "error") {
+      // Đưa khách tới ô sai đầu tiên (hoặc thông báo lỗi chung) – form dài, lỗi dễ nằm ngoài màn hình.
+      const form = formRef.current;
+      const target =
+        form?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? form?.querySelector<HTMLElement>('[role="alert"]');
+      if (target) {
+        const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+        if (target.matches("input, textarea, select")) target.focus({ preventScroll: true });
+      }
+    }
     if (state.status === "success" && state.code) {
       if (fulfillment === "DELIVERY" && picked) {
         writeSavedDelivery(saveAddress ? { lat: picked.lat, lng: picked.lng, address: values.deliveryAddress } : null);
@@ -118,7 +131,7 @@ export function CheckoutForm({
     : "";
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form ref={formRef} action={formAction} className="space-y-8" noValidate>
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="cart" value={JSON.stringify(lines)} />
@@ -138,25 +151,34 @@ export function CheckoutForm({
         </p>
       )}
 
+      <FormStep n={1} title={t.stepHow}>
       <fieldset>
-        <legend className="mb-2 font-medium text-ink">{t.fulfillment}</legend>
-        <div className="grid gap-2">
-          <Choice name="fulfillment" value="PICKUP" checked={fulfillment === "PICKUP"} onChange={() => setFulfillment("PICKUP")}>
+        <legend className="sr-only">{t.fulfillment}</legend>
+        <div className={`grid gap-3 ${canDeliver ? "grid-cols-2" : ""}`}>
+          <Choice
+            name="fulfillment"
+            value="PICKUP"
+            checked={fulfillment === "PICKUP"}
+            onChange={() => setFulfillment("PICKUP")}
+            icon={<BagIcon width={24} height={24} />}
+            hint={t.pickupHint}
+          >
             {t.pickup}
           </Choice>
-          {canDeliver ? (
+          {canDeliver && (
             <Choice
               name="fulfillment"
               value="DELIVERY"
               checked={fulfillment === "DELIVERY"}
               onChange={() => setFulfillment("DELIVERY")}
+              icon={<ScooterIcon width={24} height={24} />}
+              hint={t.deliveryHint.replace("{perKm}", formatPrice(pricing.feePerKm, lang))}
             >
               {t.delivery}
             </Choice>
-          ) : (
-            <p className="text-sm text-ink-soft">{t.deliveryOff}</p>
           )}
         </div>
+        {!canDeliver && <p className="mt-2 text-sm text-ink-soft">{t.deliveryOff}</p>}
         {errors.fulfillment && <p className="mt-1.5 text-sm text-brand">{errors.fulfillment}</p>}
         {canDeliver && delivering && (
           <p className="mt-2 text-sm text-ink-soft">
@@ -183,6 +205,49 @@ export function CheckoutForm({
         />
       )}
 
+      {delivering && (
+        <Field label={t.addressDetail} error={errors.deliveryAddress}>
+          {(id, describedBy) => (
+            <textarea
+              id={id}
+              name="deliveryAddress"
+              autoComplete="street-address"
+              rows={2}
+              maxLength={200}
+              placeholder={t.addressPlaceholder}
+              value={values.deliveryAddress}
+              onChange={set("deliveryAddress")}
+              aria-invalid={Boolean(errors.deliveryAddress)}
+              aria-describedby={describedBy}
+              className={inputClass}
+            />
+          )}
+        </Field>
+      )}
+
+      <Field label={t.time} error={errors.time}>
+        {(id, describedBy) => (
+          <select
+            id={id}
+            name="time"
+            value={values.time}
+            onChange={set("time")}
+            aria-invalid={Boolean(errors.time)}
+            aria-describedby={describedBy}
+            className={inputClass}
+          >
+            <option value="asap">{t.asap}</option>
+            {slots.map((slot) => (
+              <option key={slot} value={slot}>
+                {slot}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      </FormStep>
+
+      <FormStep n={2} title={t.stepInfo}>
       <Field label={t.name} error={errors.customerName}>
         {(id, describedBy) => (
           <input
@@ -217,47 +282,6 @@ export function CheckoutForm({
         )}
       </Field>
 
-      {delivering && (
-        <Field label={t.addressDetail} error={errors.deliveryAddress}>
-          {(id, describedBy) => (
-            <textarea
-              id={id}
-              name="deliveryAddress"
-              autoComplete="street-address"
-              rows={2}
-              maxLength={200}
-              placeholder={t.addressPlaceholder}
-              value={values.deliveryAddress}
-              onChange={set("deliveryAddress")}
-              aria-invalid={Boolean(errors.deliveryAddress)}
-              aria-describedby={describedBy}
-              className={inputClass}
-            />
-          )}
-        </Field>
-      )}
-
-      <Field label={t.time} error={errors.time}>
-        {(id, describedBy) => (
-          <select
-            id={id}
-            name="time"
-            value={values.time}
-            onChange={set("time")}
-            aria-invalid={Boolean(errors.time)}
-            aria-describedby={describedBy}
-            className={`${inputClass} min-h-11`}
-          >
-            <option value="asap">{t.asap}</option>
-            {slots.map((slot) => (
-              <option key={slot} value={slot}>
-                {slot}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-
       <Field label={t.note} error={errors.note}>
         {(id, describedBy) => (
           <textarea
@@ -275,7 +299,13 @@ export function CheckoutForm({
         )}
       </Field>
 
-      <div>
+      </FormStep>
+
+      <FormStep n={3} title={t.stepReview}>
+      <div
+        className={`rounded-sm border px-3 pt-3 ${errors.consent ? "border-brand bg-brand/[0.03]" : "border-line bg-white"}`}
+        data-consent
+      >
         <label className="flex cursor-pointer gap-3 text-sm leading-relaxed text-ink">
           <input
             type="checkbox"
@@ -287,10 +317,10 @@ export function CheckoutForm({
           />
           <span>{t.consent}</span>
         </label>
-        <Link href={privacyPath(lang)} className="ml-8 mt-1 inline-flex min-h-11 items-center text-sm text-brand underline underline-offset-4">
+        <Link href={privacyPath(lang)} className="ml-8 inline-flex min-h-11 items-center text-sm text-brand underline underline-offset-4">
           {t.privacyLink}
         </Link>
-        {errors.consent && <p className="ml-8 text-sm text-brand">{errors.consent}</p>}
+        {errors.consent && <p className="-mt-1 mb-3 ml-8 text-sm font-medium text-brand">{errors.consent}</p>}
       </div>
 
       {delivering && (
@@ -341,6 +371,7 @@ export function CheckoutForm({
             ? t.errLocation
             : `${t.submit} · ${formatPrice(totals.total, lang)}`}
       </button>
+      </FormStep>
     </form>
   );
 }
@@ -387,25 +418,60 @@ function Field({
   );
 }
 
+/** Một phần của form, có số thứ tự: ① Cách nhận · ② Thông tin · ③ Kiểm tra & đặt. */
+function FormStep({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="space-y-4" data-form-step={n}>
+      <h3 id={id} className="flex items-center gap-2.5 font-display text-xl font-medium text-ink">
+        <span
+          aria-hidden="true"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand font-sans text-sm font-semibold text-paper"
+        >
+          {n}
+        </span>
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+/** Thẻ chọn cách nhận: radio thật (bàn phím/trình đọc màn hình dùng được), cả thẻ là vùng bấm. */
 function Choice({
   name,
   value,
   checked,
   onChange,
+  icon,
+  hint,
   children,
 }: {
   name: string;
   value: string;
   checked: boolean;
   onChange: () => void;
+  icon: ReactNode;
+  hint: string;
   children: ReactNode;
 }) {
   return (
     <label
-      className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 ${checked ? "border-brand bg-brand/5" : "border-line bg-white"}`}
+      className={`relative flex min-h-24 cursor-pointer flex-col gap-1 rounded-sm border-2 p-3 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand/25 ${
+        checked ? "border-brand bg-brand/5" : "border-line bg-white hover:border-ink-soft/40"
+      }`}
     >
-      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="size-4 accent-brand" />
-      <span className="text-ink">{children}</span>
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
+        className="absolute right-3 top-3 size-4 accent-brand"
+      />
+      <span className={checked ? "text-brand" : "text-ink-soft"}>{icon}</span>
+      <span className="pr-5 font-medium leading-snug text-ink">{children}</span>
+      <span className="text-sm text-ink-soft">{hint}</span>
     </label>
   );
 }
