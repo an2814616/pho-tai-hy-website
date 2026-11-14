@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { getPublicMenu, type PublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
+import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
+import { AddToCartButton } from "./cart/AddToCartButton";
 
 /** Trang thực đơn: tab danh mục (neo #slug) + danh sách món. Gọi trong `<Suspense>`. */
 export async function MenuView({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const categories = await getPublicMenu();
+  const [categories, ordering] = await Promise.all([getPublicMenu(), getOrderingSettings()]);
+  const orderable = ordering.orderingEnabled;
 
   if (categories.length === 0) {
     return <p className="py-12 text-center text-ink-soft">{t.emptyMenu}</p>;
@@ -40,14 +43,14 @@ export async function MenuView({ lang }: { lang: Lang }) {
           {category.items.some((item) => item.image) ? (
             <ul className="grid gap-4 md:grid-cols-2">
               {category.items.map((item) => (
-                <MenuItemCard key={item.id} item={item} lang={lang} />
+                <MenuItemCard key={item.id} item={item} lang={lang} orderable={orderable} />
               ))}
             </ul>
           ) : (
             // Cả danh mục chưa có ảnh → trình bày như thực đơn in (tên · đường chấm · giá).
             <ul className="grid gap-x-16 gap-y-7 md:grid-cols-2">
               {category.items.map((item) => (
-                <MenuItemRow key={item.id} item={item} lang={lang} />
+                <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} />
               ))}
             </ul>
           )}
@@ -65,7 +68,21 @@ function priceColor(item: Pick<PublicMenuItem, "isAvailable">) {
   return item.isAvailable ? "text-brand" : "text-ink-soft";
 }
 
-function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
+/** Nút thêm vào giỏ – chỉ khi đang nhận đơn và món còn. */
+function CartControl({ item, lang, orderable, className }: ItemProps & { className?: string }) {
+  if (!orderable || !item.isAvailable) return null;
+  return (
+    <AddToCartButton
+      product={{ slug: item.slug, nameVi: item.nameVi, nameEn: item.nameEn, price: item.price }}
+      lang={lang}
+      className={className}
+    />
+  );
+}
+
+type ItemProps = { item: PublicMenuItem; lang: Lang; orderable: boolean };
+
+function MenuItemCard({ item, lang, orderable }: ItemProps) {
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
 
@@ -96,12 +113,13 @@ function MenuItemCard({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
         {description && (
           <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{description}</p>
         )}
+        <CartControl item={item} lang={lang} orderable={orderable} className="mt-3" />
       </div>
     </li>
   );
 }
 
-function MenuItemRow({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
+function MenuItemRow({ item, lang, orderable }: ItemProps) {
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   return (
@@ -120,6 +138,7 @@ function MenuItemRow({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
       </div>
       <MenuItemBadges item={item} lang={lang} className="mt-2" />
       {description && <p className="mt-1.5 text-ink-soft">{description}</p>}
+      <CartControl item={item} lang={lang} orderable={orderable} className="mt-2.5" />
     </li>
   );
 }

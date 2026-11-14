@@ -67,6 +67,15 @@ export const ui = {
     privacy: "Chính sách quyền riêng tư",
     lastUpdated: "Cập nhật lần cuối",
     stillHaveQuestions: "Còn thắc mắc? Gọi hoặc nhắn Zalo cho quán.",
+    addToCart: "Thêm",
+    addToCartFor: "Thêm vào giỏ:",
+    decreaseQty: "Bớt một",
+    increaseQty: "Thêm một",
+    inCart: "trong giỏ",
+    cart: "Giỏ hàng",
+    viewCart: "Xem giỏ",
+    cartItems: "món",
+    subtotal: "Tạm tính",
   },
   en: {
     siteName: "Phở Tài Hy",
@@ -132,6 +141,15 @@ export const ui = {
     privacy: "Privacy policy",
     lastUpdated: "Last updated",
     stillHaveQuestions: "Still have a question? Call or message us on Zalo.",
+    addToCart: "Add",
+    addToCartFor: "Add to cart:",
+    decreaseQty: "Remove one",
+    increaseQty: "Add one",
+    inCart: "in cart",
+    cart: "Cart",
+    viewCart: "View cart",
+    cartItems: "items",
+    subtotal: "Subtotal",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 
@@ -158,6 +176,7 @@ const ROUTE_PAIRS: ReadonlyArray<readonly [vi: string, en: string]> = [
   ["/lien-he", "/en/contact"],
   ["/hoi-dap", "/en/faq"],
   ["/chinh-sach-quyen-rieng-tu", "/en/privacy-policy"],
+  ["/gio-hang", "/en/cart"],
 ];
 
 export const homePath: Record<Lang, string> = { vi: "/", en: "/en" };
@@ -185,6 +204,11 @@ export function faqPath(lang: Lang): string {
 
 export function privacyPath(lang: Lang): string {
   return lang === "vi" ? "/chinh-sach-quyen-rieng-tu" : "/en/privacy-policy";
+}
+
+/** Giỏ hàng & gửi đơn (ADR 0002). */
+export function cartPath(lang: Lang): string {
+  return lang === "vi" ? "/gio-hang" : "/en/cart";
 }
 
 export function contactPath(lang: Lang): string {

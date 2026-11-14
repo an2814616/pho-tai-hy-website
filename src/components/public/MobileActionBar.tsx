@@ -1,6 +1,8 @@
 import { ui, type Lang } from "@/lib/i18n";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { getMainBranch } from "@/server/dal/branch";
+import { getOrderingSettings } from "@/server/dal/site";
+import { MobileCartBar } from "./cart/CartLinks";
 import { ChatIcon, PhoneIcon, PinIcon } from "./icons";
 
 const barClass =
@@ -10,31 +12,34 @@ const itemClass =
 
 /** Thanh Gọi · Zalo · Chỉ đường cố định ở đáy màn hình (chỉ di động). */
 export async function MobileActionBar({ lang }: { lang: Lang }) {
-  const branch = await getMainBranch();
+  const [branch, ordering] = await Promise.all([getMainBranch(), getOrderingSettings()]);
   if (!branch) return null;
 
   const t = ui[lang];
 
   return (
-    <nav aria-label={t.siteName} className={barClass}>
-      <a href={`tel:${phoneDigits(branch.phone)}`} className={itemClass}>
-        <PhoneIcon className="text-brand" />
-        {t.call}
-      </a>
-      <a
-        href={zaloUrl(branch.zaloPhone ?? branch.phone)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={itemClass}
-      >
-        <ChatIcon className="text-brand" />
-        {t.zalo}
-      </a>
-      <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={itemClass}>
-        <PinIcon className="text-brand" />
-        {t.directions}
-      </a>
-    </nav>
+    <>
+      {ordering.orderingEnabled && <MobileCartBar lang={lang} />}
+      <nav aria-label={t.siteName} className={barClass}>
+        <a href={`tel:${phoneDigits(branch.phone)}`} className={itemClass}>
+          <PhoneIcon className="text-brand" />
+          {t.call}
+        </a>
+        <a
+          href={zaloUrl(branch.zaloPhone ?? branch.phone)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={itemClass}
+        >
+          <ChatIcon className="text-brand" />
+          {t.zalo}
+        </a>
+        <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={itemClass}>
+          <PinIcon className="text-brand" />
+          {t.directions}
+        </a>
+      </nav>
+    </>
   );
 }
 

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
+import { AddToCartButton } from "./cart/AddToCartButton";
 import { MenuItemBadges } from "./MenuView";
 
 /** Metadata dùng chung cho trang chi tiết món vi/en. */
@@ -29,7 +31,7 @@ export async function MenuItemDetail({
   lang: Lang;
 }) {
   const { slug } = await params;
-  const item = await getPublicMenuItem(slug);
+  const [item, ordering] = await Promise.all([getPublicMenuItem(slug), getOrderingSettings()]);
   if (!item) notFound();
 
   const name = pick(item.nameVi, item.nameEn, lang);
@@ -56,6 +58,14 @@ export async function MenuItemDetail({
         <h1 className="mb-2 font-display text-4xl font-medium tracking-tight text-ink">{name}</h1>
         <p className="mb-3 text-2xl font-semibold text-brand">{formatPrice(item.price, lang)}</p>
         <MenuItemBadges item={item} lang={lang} className="mb-4" />
+        {ordering.orderingEnabled && item.isAvailable && (
+          <AddToCartButton
+            product={{ slug: item.slug, nameVi: item.nameVi, nameEn: item.nameEn, price: item.price }}
+            lang={lang}
+            size="lg"
+            className="mb-5"
+          />
+        )}
         {description && (
           <p className="whitespace-pre-line leading-relaxed text-ink-soft">{description}</p>
         )}

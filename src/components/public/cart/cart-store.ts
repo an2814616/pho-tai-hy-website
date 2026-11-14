@@ -1,0 +1,138 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+/**
+ * Giỏ hàng phía khách (ADR 0002): lưu trong `localStorage` của trình duyệt, không gửi về máy chủ
+ * cho tới khi khách bấm đặt hàng. Tên + giá lưu kèm chỉ để hiện "tạm tính" – **máy chủ luôn tính lại giá**.
+ *
+ * Dùng `useSyncExternalStore`: server (và lần render đầu khi hydrate) thấy giỏ rỗng, sau đó đọc
+ * `localStorage` → không lệch hydration. Đồng bộ giữa các tab qua sự kiện `storage`.
+ * Mọi thao tác với `localStorage` bọc try/catch (chế độ ẩn danh / bị chặn) → khi đó giỏ chỉ sống trong bộ nhớ.
+ */
+
+export type CartLine = {
+  slug: string;
+  nameVi: string;
+  nameEn: string | null;
+  /** Giá lúc thêm vào giỏ (VNĐ) – chỉ để hiển thị */
+  price: number;
+  qty: number;
+};
+
+export type CartProduct = Omit<CartLine, "qty">;
+
+export const MAX_QTY = 20;
+export const MAX_LINES = 30;
+
+const STORAGE_KEY = "pth-cart-v1";
+const EMPTY: CartLine[] = [];
+
+let lines: CartLine[] | null = null;
+const listeners = new Set<() => void>();
+
+function isLine(value: unknown): value is CartLine {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.slug === "string" &&
+    v.slug.length > 0 &&
+    v.slug.length <= 200 &&
+    typeof v.nameVi === "string" &&
+    (v.nameEn === null || typeof v.nameEn === "string") &&
+    Number.isInteger(v.price) &&
+    (v.price as number) >= 0 &&
+    Number.isInteger(v.qty) &&
+    (v.qty as number) >= 1 &&
+    (v.qty as number) <= MAX_QTY
+  );
+}
+
+function load(): CartLine[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return EMPTY;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return EMPTY;
+    const valid = parsed.filter(isLine).slice(0, MAX_LINES);
+    return valid.length > 0 ? valid : EMPTY;
+  } catch {
+    return EMPTY;
+  }
+}
+
+function getSnapshot(): CartLine[] {
+  if (lines === null) lines = load();
+  return lines;
+}
+
+function getServerSnapshot(): CartLine[] {
+  return EMPTY;
+}
+
+function emit() {
+  for (const listener of listeners) listener();
+}
+
+function onStorage(event: StorageEvent) {
+  if (event.key !== null && event.key !== STORAGE_KEY) return;
+  lines = load();
+  emit();
+}
+
+function subscribe(listener: () => void) {
+  if (listeners.size === 0) window.addEventListener("storage", onStorage);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
+  };
+}
+
+function save(next: CartLine[]) {
+  lines = next.length > 0 ? next : EMPTY;
+  try {
+    if (lines.length > 0) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    else window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Không lưu được (ẩn danh / bị chặn) → giữ trong bộ nhớ của tab này.
+  }
+  emit();
+}
+
+export function useCart(): CartLine[] {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+/**
+ * Đặt số lượng một món (0 = bỏ khỏi giỏ). Cập nhật luôn tên/giá theo thực đơn đang xem.
+ * Giỏ đã đủ `MAX_LINES` dòng thì không thêm món mới.
+ */
+export function setQuantity(product: CartProduct, qty: number) {
+  const current = getSnapshot();
+  const clamped = Math.max(0, Math.min(MAX_QTY, Math.trunc(qty)));
+  const index = current.findIndex((line) => line.slug === product.slug);
+
+  if (index === -1) {
+    if (clamped === 0 || current.length >= MAX_LINES) return;
+    save([...current, { ...product, qty: clamped }]);
+    return;
+  }
+  if (clamped === 0) {
+    save(current.filter((_, i) => i !== index));
+    return;
+  }
+  save(current.map((line, i) => (i === index ? { ...product, qty: clamped } : line)));
+}
+
+export function clearCart() {
+  save(EMPTY);
+}
+
+export function cartCount(cart: CartLine[]): number {
+  return cart.reduce((sum, line) => sum + line.qty, 0);
+}
+
+export function cartSubtotal(cart: CartLine[]): number {
+  return cart.reduce((sum, line) => sum + line.price * line.qty, 0);
+}

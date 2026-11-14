@@ -55,6 +55,34 @@ export const getSiteSetting = cache(async (): Promise<PublicSiteSetting | null> 
   });
 });
 
+export type OrderingSettings = {
+  orderingEnabled: boolean;
+  deliveryEnabled: boolean;
+  deliveryNoteVi: string | null;
+  deliveryNoteEn: string | null;
+};
+
+const ORDERING_OFF: OrderingSettings = {
+  orderingEnabled: false,
+  deliveryEnabled: false,
+  deliveryNoteVi: null,
+  deliveryNoteEn: null,
+};
+
+/**
+ * Công tắc đặt hàng online (ADR 0002). Đọc lúc có request, gọi trong `<Suspense>`.
+ * Chưa có dòng SiteSetting → coi như tắt. Giao hàng chỉ bật khi nhận đơn cũng bật.
+ */
+export const getOrderingSettings = cache(async (): Promise<OrderingSettings> => {
+  await io();
+  const row = await db.siteSetting.findUnique({
+    where: { id: "site" },
+    select: { orderingEnabled: true, deliveryEnabled: true, deliveryNoteVi: true, deliveryNoteEn: true },
+  });
+  if (!row?.orderingEnabled) return ORDERING_OFF;
+  return row;
+});
+
 /** Tách văn bản thuần thành các đoạn (cách nhau bằng dòng trống). */
 export function paragraphs(text: string): string[] {
   return text

@@ -4,6 +4,8 @@ import { homePath, mainNavItems, menuPath, ui, type Lang } from "@/lib/i18n";
 import { LanguageSwitcher, LanguageSwitcherFallback } from "./LanguageSwitcher";
 import { MobileNav } from "./MobileNav";
 import { ScrollHeader } from "./ScrollHeader";
+import { HeaderCartLink } from "./cart/CartLinks";
+import { getOrderingSettings } from "@/server/dal/site";
 
 /** Header: chữ ký thương hiệu (serif) · điều hướng · VI|EN · nút Thực đơn (desktop). */
 export function SiteHeader({ lang }: { lang: Lang }) {
@@ -36,6 +38,9 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           <Suspense fallback={<LanguageSwitcherFallback lang={lang} />}>
             <LanguageSwitcher lang={lang} />
           </Suspense>
+          <Suspense fallback={null}>
+            <HeaderCart lang={lang} />
+          </Suspense>
           <Link
             href={menuPath(lang)}
             className="hidden rounded-sm bg-brand px-4 py-2 text-sm font-medium text-paper transition-colors hover:bg-brand-dark md:inline-block"
@@ -47,4 +52,10 @@ export function SiteHeader({ lang }: { lang: Lang }) {
       </div>
     </ScrollHeader>
   );
+}
+
+/** Nút giỏ (desktop) – chỉ khi đang nhận đơn online (ADR 0002). */
+async function HeaderCart({ lang }: { lang: Lang }) {
+  const { orderingEnabled } = await getOrderingSettings();
+  return orderingEnabled ? <HeaderCartLink lang={lang} /> : null;
 }

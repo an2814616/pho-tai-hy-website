@@ -38,6 +38,16 @@ export function ChatIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Túi mang về – nút giỏ hàng. */
+export function BagIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8Z" />
+      <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+    </Icon>
+  );
+}
+
 export function PinIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>
