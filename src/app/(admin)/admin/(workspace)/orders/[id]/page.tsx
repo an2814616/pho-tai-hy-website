@@ -23,8 +23,11 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
 
   return (
     <div className="max-w-2xl space-y-4">
-      <Link href="/admin/orders" className="inline-flex min-h-11 items-center text-sm font-medium text-stone-600 hover:text-stone-900">
-        ← Danh sách đơn
+      <Link
+        href="/admin/orders"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-stone-900"
+      >
+        <span aria-hidden="true">←</span> Danh sách đơn
       </Link>
       <OrderCard order={order} now={new Date()} detail />
       <p className="text-xs text-stone-500">

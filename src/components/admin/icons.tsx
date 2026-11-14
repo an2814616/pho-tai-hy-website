@@ -133,3 +133,41 @@ export const IconArrowRight = (p: P) => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </Icon>
 );
+
+export const IconPhone = (p: P) => (
+  <Icon {...p}>
+    <path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z" />
+  </Icon>
+);
+
+export const IconPin = (p: P) => (
+  <Icon {...p}>
+    <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21Z" />
+    <circle cx="12" cy="10" r="2.25" />
+  </Icon>
+);
+
+/** Túi mang về */
+export const IconBag = (p: P) => (
+  <Icon {...p}>
+    <path d="M5 8h14l-1 12H6Z" />
+    <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+  </Icon>
+);
+
+/** Xe máy giao hàng */
+export const IconScooter = (p: P) => (
+  <Icon {...p}>
+    <circle cx="6" cy="17" r="2.5" />
+    <circle cx="18" cy="17" r="2.5" />
+    <path d="M8.5 17h6.5l2-6h-4" />
+    <path d="M13 11 11 6H8.5M3.5 13h6" />
+  </Icon>
+);
+
+export const IconClock = (p: P) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </Icon>
+);

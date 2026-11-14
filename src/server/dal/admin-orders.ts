@@ -79,6 +79,20 @@ export async function getAdminOrders(tab: OrderTab) {
 
 export type AdminOrder = Awaited<ReturnType<typeof getAdminOrders>>[number];
 
+/** Số đơn mỗi tab (hiện trên nút tab). Gọi sau `getAdminOrders` để đã tự huỷ đơn quá hạn. */
+export async function countOrdersByTab(): Promise<Record<OrderTab, number>> {
+  await requireUser();
+  const rows = await db.order.groupBy({ by: ["status"], _count: { _all: true } });
+  const byStatus = new Map(rows.map((row) => [row.status, row._count._all]));
+  const sum = (statuses: readonly OrderStatus[]) => statuses.reduce((total, s) => total + (byStatus.get(s) ?? 0), 0);
+  return {
+    active: sum(ORDER_TABS.active.statuses),
+    COMPLETED: sum(ORDER_TABS.COMPLETED.statuses),
+    CANCELLED: sum(ORDER_TABS.CANCELLED.statuses),
+    all: sum(ORDER_TABS.all.statuses),
+  };
+}
+
 export async function getAdminOrder(id: string): Promise<AdminOrder | null> {
   await requireUser();
   if (id.length > 64) return null;

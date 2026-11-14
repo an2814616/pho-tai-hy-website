@@ -17,7 +17,7 @@ export function StatusButton({
 }) {
   const { pending } = useFormStatus();
   const toneClass = {
-    primary: "bg-red-700 text-white hover:bg-red-800",
+    primary: "bg-red-700 text-white hover:bg-red-800 active:bg-red-900",
     neutral: "bg-stone-800 text-white hover:bg-stone-900",
   }[tone];
 
@@ -26,7 +26,7 @@ export function StatusButton({
       type="submit"
       disabled={pending}
       aria-label={`${label} đơn ${orderCode}`}
-      className={`min-h-11 rounded-lg px-4 text-sm font-semibold disabled:opacity-60 ${toneClass}`}
+      className={`min-h-12 w-full rounded-lg px-5 text-sm font-semibold shadow-sm transition-colors disabled:opacity-60 sm:w-auto ${toneClass}`}
     >
       {pending ? "Đang lưu…" : label}
     </button>
