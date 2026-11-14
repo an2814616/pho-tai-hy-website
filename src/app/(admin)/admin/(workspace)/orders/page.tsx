@@ -2,9 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AutoRefresh } from "@/components/admin/orders/AutoRefresh";
 import { OrderCard } from "@/components/admin/orders/OrderCard";
+import { SurchargeButton } from "@/components/admin/orders/SurchargeButton";
 import { requireUser } from "@/server/auth/session";
-import { anonymizeExpiredOrders, getAdminOrders, ORDER_TABS, parseOrderTab } from "@/server/dal/admin-orders";
+import {
+  anonymizeExpiredOrders,
+  getAdminOrders,
+  getSurchargeSetting,
+  ORDER_TABS,
+  parseOrderTab,
+} from "@/server/dal/admin-orders";
 import { getOrderingSettings } from "@/server/dal/site";
+import { setSurcharge } from "./actions";
 
 /** Trang CMS đọc DB + phiên lúc request: cho phép chặn chờ khi chuyển trang. */
 export const instant = false;
@@ -15,8 +23,14 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
   const user = await requireUser();
   const tab = parseOrderTab((await searchParams).tab);
   await anonymizeExpiredOrders(user);
-  const [orders, ordering] = await Promise.all([getAdminOrders(tab), getOrderingSettings()]);
+  const [orders, ordering, surcharge] = await Promise.all([
+    getAdminOrders(tab),
+    getOrderingSettings(),
+    getSurchargeSetting(),
+  ]);
   const now = new Date();
+  const surchargeName = surcharge?.surchargeLabelVi || "Phụ phí";
+  const surchargeAmount = (surcharge?.surchargeAmount ?? 0).toLocaleString("vi-VN");
 
   return (
     <div className="space-y-5">
@@ -43,6 +57,34 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           )}
         </p>
       </div>
+
+      {ordering.deliveryEnabled && surcharge && surcharge.surchargeAmount > 0 && (
+        <section
+          data-surcharge
+          aria-label="Phụ phí giao hàng"
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm ${
+            surcharge.surchargeEnabled ? "border-sky-300 bg-sky-50 text-sky-950" : "border-stone-200 bg-white text-stone-700"
+          }`}
+        >
+          <p>
+            <span className="font-semibold">
+              {surchargeName} {surchargeAmount}đ: {surcharge.surchargeEnabled ? "ĐANG BẬT" : "đang tắt"}
+            </span>
+            <span className="block text-xs">
+              Chỉ áp cho đơn giao đặt sau khi bật; khách thấy dòng phụ phí trước khi đặt. Đơn đã đặt không đổi.
+            </span>
+          </p>
+          <form action={setSurcharge.bind(null, !surcharge.surchargeEnabled)}>
+            <SurchargeButton
+              turnOn={!surcharge.surchargeEnabled}
+              label={surcharge.surchargeEnabled ? "Tắt phụ phí" : `Bật ${surchargeName.toLowerCase()}`}
+              confirmText={
+                surcharge.surchargeEnabled ? undefined : `Bật ${surchargeName} ${surchargeAmount}đ cho đơn giao mới?`
+              }
+            />
+          </form>
+        </section>
+      )}
 
       <nav aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2 text-sm">
         {Object.entries(ORDER_TABS).map(([key, value]) => {

@@ -38,17 +38,39 @@ const mapsUrl = z
   }, "Dán link bắt đầu bằng https:// (vd. link chia sẻ từ Google Maps)")
   .transform((value) => value || null);
 
+/**
+ * Toạ độ quán (ADR 0003 – điểm xuất phát tính phí giao): dán "10.0341, 105.7880" chép từ Google Maps
+ * (chuột phải lên quán → bấm dòng toạ độ). Để trống = chưa nhận giao tận nơi.
+ */
+const coordinates = z
+  .string()
+  .trim()
+  .transform((value, ctx) => {
+    if (!value) return { latitude: null, longitude: null };
+    const match = value.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,;]?\s+(-?\d{1,3}(?:\.\d+)?)$|^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/);
+    const lat = match ? Number(match[1] ?? match[3]) : NaN;
+    const lng = match ? Number(match[2] ?? match[4]) : NaN;
+    if (!(lat >= 8 && lat <= 24 && lng >= 102 && lng <= 110)) {
+      ctx.addIssue({ code: "custom", message: "Dán toạ độ dạng “10.0341, 105.7880” (vĩ độ, kinh độ trong Việt Nam)" });
+      return z.NEVER;
+    }
+    return { latitude: Math.round(lat * 1e6) / 1e6, longitude: Math.round(lng * 1e6) / 1e6 };
+  });
+
 export const DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
-export const branchSchema = z.object({
-  name: z.string().trim().min(1, "Nhập tên quán").max(100, "Tối đa 100 ký tự"),
-  address: z.string().trim().min(1, "Nhập địa chỉ").max(300, "Tối đa 300 ký tự"),
-  phone,
-  zaloPhone: optionalPhone,
-  googleMapsUrl: mapsUrl,
-  hoursNoteVi: optionalText(300),
-  hoursNoteEn: optionalText(300),
-});
+export const branchSchema = z
+  .object({
+    name: z.string().trim().min(1, "Nhập tên quán").max(100, "Tối đa 100 ký tự"),
+    address: z.string().trim().min(1, "Nhập địa chỉ").max(300, "Tối đa 300 ký tự"),
+    phone,
+    zaloPhone: optionalPhone,
+    googleMapsUrl: mapsUrl,
+    coordinates,
+    hoursNoteVi: optionalText(300),
+    hoursNoteEn: optionalText(300),
+  })
+  .transform(({ coordinates: coords, ...rest }) => ({ ...rest, ...coords }));
 
 export type BranchInput = z.infer<typeof branchSchema>;
 
@@ -76,6 +98,7 @@ export function readBranchForm(formData: FormData) {
     phone: text(formData, "phone"),
     zaloPhone: text(formData, "zaloPhone"),
     googleMapsUrl: text(formData, "googleMapsUrl"),
+    coordinates: text(formData, "coordinates"),
     hoursNoteVi: text(formData, "hoursNoteVi"),
     hoursNoteEn: text(formData, "hoursNoteEn"),
   };

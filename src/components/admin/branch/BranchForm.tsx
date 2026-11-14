@@ -63,6 +63,16 @@ export function BranchForm({
             hint="Mở Google Maps → Chia sẻ → Sao chép đường liên kết. Để trống thì tìm theo địa chỉ."
             error={errors.googleMapsUrl}
           />
+          <TextField
+            name="coordinates"
+            label="Toạ độ quán (để tính phí giao)"
+            defaultValue={str("coordinates")}
+            maxLength={60}
+            inputMode="decimal"
+            placeholder="10.0341, 105.7880"
+            hint="Google Maps trên máy tính: chuột phải đúng cửa quán → bấm dòng số đầu tiên để chép → dán vào đây. Để trống = chưa nhận giao tận nơi."
+            error={errors.coordinates}
+          />
         </div>
       </fieldset>
 

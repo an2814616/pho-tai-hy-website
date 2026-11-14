@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OrderingSettingForm } from "@/components/admin/site/OrderingSettingForm";
 import { getAdminOrderingSetting } from "@/server/dal/admin-site";
+import { isGoongConfigured } from "@/server/maps/goong";
+import { readShopOrigin } from "@/server/orders/pricing";
 import { saveOrderingSetting } from "./actions";
 
 /** Trang CMS đọc DB + phiên lúc request: cho phép chặn chờ khi chuyển trang. */
@@ -11,7 +13,12 @@ export const metadata: Metadata = { title: "Đặt hàng online" };
 
 /** Chỉ ADMIN (DAL gọi `requireRole`). */
 export default async function OrderingSettingsPage() {
-  const setting = await getAdminOrderingSetting();
+  const [setting, origin] = await Promise.all([getAdminOrderingSetting(), readShopOrigin()]);
+  const readiness = {
+    shopLocation: origin !== null,
+    apiKey: isGoongConfigured(),
+    mapKey: Boolean(process.env.NEXT_PUBLIC_GOONG_MAPTILES_KEY),
+  };
 
   return (
     <div className="space-y-6">
@@ -40,7 +47,15 @@ export default async function OrderingSettingsPage() {
             deliveryEnabled: setting.deliveryEnabled,
             deliveryNoteVi: setting.deliveryNoteVi ?? "",
             deliveryNoteEn: setting.deliveryNoteEn ?? "",
+            deliveryFeePerKm: String(setting.deliveryFeePerKm),
+            deliveryMaxKm: String(setting.deliveryMaxMeters / 1000).replace(".", ","),
+            deliveryMinFee: setting.deliveryMinFee === null ? "" : String(setting.deliveryMinFee),
+            freeDeliveryFrom: setting.freeDeliveryFrom === null ? "" : String(setting.freeDeliveryFrom),
+            surchargeAmount: String(setting.surchargeAmount),
+            surchargeLabelVi: setting.surchargeLabelVi ?? "",
+            surchargeLabelEn: setting.surchargeLabelEn ?? "",
           }}
+          readiness={readiness}
         />
       ) : (
         <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-stone-600">

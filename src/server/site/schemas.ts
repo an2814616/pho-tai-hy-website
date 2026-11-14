@@ -71,11 +71,56 @@ export function readSiteSettingForm(formData: FormData): Record<string, string> 
 
 /* ───────────── Đặt hàng online (ADR 0002) ───────────── */
 
+/** Ô tiền VNĐ: "5.000", "5,000", "5000 đ" → 5000; "" → null; sai → NaN. */
+function parseMoney(value: string): number | null {
+  const digits = value.replace(/[\s.,đ₫dD]/g, "");
+  if (!digits) return null;
+  return /^\d{1,9}$/.test(digits) ? Number(digits) : NaN;
+}
+
+const rangeMessage = (label: string, min: number, max: number) =>
+  `${label} từ ${min.toLocaleString("vi-VN")}đ đến ${max.toLocaleString("vi-VN")}đ`;
+
+const moneyRequired = (label: string, min: number, max: number) =>
+  z
+    .string()
+    .transform(parseMoney)
+    .refine((v) => v !== null, `Nhập ${label}`)
+    .refine((v) => v === null || (v >= min && v <= max), rangeMessage(label, min, max))
+    .transform((v) => v ?? 0);
+
+const moneyOptional = (label: string, min: number, max: number) =>
+  z
+    .string()
+    .transform(parseMoney)
+    .refine((v) => v === null || (v >= min && v <= max), rangeMessage(label, min, max));
+
+/** Bán kính giao (km, cho phép "4,5") → mét. */
+const radiusKm = z
+  .string()
+  .trim()
+  .transform((value, ctx) => {
+    const km = Number(value.replace(",", "."));
+    if (!/^\d{1,2}([.,]\d)?$/.test(value) || km < 0.5 || km > 20) {
+      ctx.addIssue({ code: "custom", message: "Bán kính từ 0,5 đến 20 km (vd. 5 hoặc 4,5)" });
+      return z.NEVER;
+    }
+    return Math.round(km * 1000);
+  });
+
+/** ADR 0002 + 0003. Bật/tắt phụ phí nằm ở trang Đơn hàng (nhân viên trực bấm), ở đây chỉ số tiền + tên. */
 export const orderingSettingSchema = z.object({
   orderingEnabled: z.boolean(),
   deliveryEnabled: z.boolean(),
   deliveryNoteVi: optionalText(500),
   deliveryNoteEn: optionalText(500),
+  deliveryFeePerKm: moneyRequired("Đơn giá mỗi km", 1_000, 100_000),
+  deliveryMaxMeters: radiusKm,
+  deliveryMinFee: moneyOptional("Phí tối thiểu", 1_000, 200_000),
+  freeDeliveryFrom: moneyOptional("Mức miễn phí giao", 10_000, 10_000_000),
+  surchargeAmount: moneyRequired("Phụ phí", 0, 100_000),
+  surchargeLabelVi: optionalText(40),
+  surchargeLabelEn: optionalText(40),
 });
 
 export type OrderingSettingInput = z.infer<typeof orderingSettingSchema>;
@@ -86,5 +131,12 @@ export function readOrderingSettingForm(formData: FormData) {
     deliveryEnabled: formData.get("deliveryEnabled") === "on",
     deliveryNoteVi: text(formData, "deliveryNoteVi"),
     deliveryNoteEn: text(formData, "deliveryNoteEn"),
+    deliveryFeePerKm: text(formData, "deliveryFeePerKm"),
+    deliveryMaxMeters: text(formData, "deliveryMaxKm"),
+    deliveryMinFee: text(formData, "deliveryMinFee"),
+    freeDeliveryFrom: text(formData, "freeDeliveryFrom"),
+    surchargeAmount: text(formData, "surchargeAmount"),
+    surchargeLabelVi: text(formData, "surchargeLabelVi"),
+    surchargeLabelEn: text(formData, "surchargeLabelEn"),
   };
 }

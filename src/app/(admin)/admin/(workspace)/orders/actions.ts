@@ -46,3 +46,32 @@ export async function setOrderStatus(id: string, from: string, to: string): Prom
   });
   refresh();
 }
+
+/**
+ * Bật/tắt phụ phí mưa / cao điểm (ADR 0003 D4) – nhân viên trực (ADMIN + EDITOR) bấm trên trang Đơn hàng.
+ * Chỉ ảnh hưởng đơn đặt SAU khi bấm: khách đang ở trang giỏ sẽ thấy tổng mới khi bấm đặt (máy chủ tính lại).
+ */
+export async function setSurcharge(enabled: boolean): Promise<void> {
+  const user = await requireUser();
+  const on = z.boolean().parse(enabled);
+  await db.$transaction(async (tx) => {
+    const before = await tx.siteSetting.findUnique({
+      where: { id: "site" },
+      select: { surchargeEnabled: true, surchargeAmount: true },
+    });
+    if (!before || before.surchargeEnabled === on || (on && before.surchargeAmount <= 0)) return;
+    await tx.siteSetting.update({ where: { id: "site" }, data: { surchargeEnabled: on } });
+    await recordAudit(
+      user,
+      {
+        action: "UPDATE",
+        entityType: "SiteSetting",
+        entityId: "site",
+        summary: on ? `Bật phụ phí giao ${before.surchargeAmount.toLocaleString("vi-VN")}đ` : "Tắt phụ phí giao",
+        changes: { surchargeEnabled: { from: !on, to: on } },
+      },
+      tx,
+    );
+  });
+  refresh();
+}

@@ -25,6 +25,8 @@ const BRANCH_FIELDS = {
   phone: true,
   zaloPhone: true,
   googleMapsUrl: true,
+  latitude: true,
+  longitude: true,
   hoursNoteVi: true,
   hoursNoteEn: true,
 } as const;

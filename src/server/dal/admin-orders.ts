@@ -32,6 +32,13 @@ const orderSelect = {
   note: true,
   requestedTime: true,
   subtotal: true,
+  deliveryLat: true,
+  deliveryLng: true,
+  distanceMeters: true,
+  deliveryFee: true,
+  surcharge: true,
+  surchargeLabel: true,
+  total: true,
   lang: true,
   createdAt: true,
   updatedAt: true,
@@ -58,6 +65,15 @@ export async function getAdminOrder(id: string) {
   return db.order.findUnique({ where: { id }, select: orderSelect });
 }
 
+/** Phụ phí mưa / cao điểm cho nút bật/tắt trên trang Đơn hàng (ADR 0003 D4). */
+export async function getSurchargeSetting() {
+  await requireUser();
+  return db.siteSetting.findUnique({
+    where: { id: "site" },
+    select: { surchargeEnabled: true, surchargeAmount: true, surchargeLabelVi: true },
+  });
+}
+
 /** Số đơn Mới – hiện trên menu CMS. */
 export async function countNewOrders(): Promise<number> {
   await requireUser();
@@ -73,7 +89,15 @@ export async function anonymizeExpiredOrders(user: CurrentUser): Promise<number>
   return db.$transaction(async (tx) => {
     const result = await tx.order.updateMany({
       where: { createdAt: { lt: cutoff }, anonymizedAt: null },
-      data: { customerName: "", customerPhone: "", deliveryAddress: null, note: null, anonymizedAt: new Date() },
+      data: {
+        customerName: "",
+        customerPhone: "",
+        deliveryAddress: null,
+        deliveryLat: null,
+        deliveryLng: null,
+        note: null,
+        anonymizedAt: new Date(),
+      },
     });
     if (result.count > 0) {
       await recordAudit(

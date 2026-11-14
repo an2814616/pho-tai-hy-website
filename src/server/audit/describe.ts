@@ -71,6 +71,16 @@ const LABELS: Record<string, string> = {
   deliveryEnabled: "giao tận nơi",
   deliveryNoteVi: "ghi chú giao hàng",
   deliveryNoteEn: "ghi chú giao hàng tiếng Anh",
+  latitude: "vĩ độ quán",
+  longitude: "kinh độ quán",
+  deliveryFeePerKm: "phí giao mỗi km",
+  deliveryMaxMeters: "bán kính giao (m)",
+  deliveryMinFee: "phí giao tối thiểu",
+  freeDeliveryFrom: "miễn phí giao từ",
+  surchargeEnabled: "phụ phí",
+  surchargeAmount: "số tiền phụ phí",
+  surchargeLabelVi: "tên phụ phí",
+  surchargeLabelEn: "tên phụ phí tiếng Anh",
 };
 
 const LONG_TEXT = new Set([
@@ -94,9 +104,11 @@ const LONG_TEXT = new Set([
   "deliveryNoteEn",
 ]);
 
+const MONEY_KEYS = new Set(["price", "deliveryFeePerKm", "deliveryMinFee", "freeDeliveryFrom", "surchargeAmount"]);
+
 function formatValue(key: string, value: unknown, names: Record<string, string>): string {
   if (value === null || value === undefined || value === "") return "(trống)";
-  if (key === "price" && typeof value === "number") return formatPrice(value, "vi");
+  if (MONEY_KEYS.has(key) && typeof value === "number") return formatPrice(value, "vi");
   if (key === "categoryId" && typeof value === "string") return names[value] ?? value;
   if (typeof value === "boolean") return value ? "bật" : "tắt";
   if (key === "publishedAt" && typeof value === "string") return formatShopDateTime(new Date(value), "vi");

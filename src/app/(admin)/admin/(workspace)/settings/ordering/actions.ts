@@ -12,7 +12,21 @@ import { orderingSettingSchema, readOrderingSettingForm } from "@/server/site/sc
 
 const SITE_ID = "site";
 
-/** Lưu công tắc đặt hàng online + ghi chú giao hàng. Chỉ ADMIN, có ghi nhật ký. */
+const ORDERING_FIELDS = {
+  orderingEnabled: true,
+  deliveryEnabled: true,
+  deliveryNoteVi: true,
+  deliveryNoteEn: true,
+  deliveryFeePerKm: true,
+  deliveryMaxMeters: true,
+  deliveryMinFee: true,
+  freeDeliveryFrom: true,
+  surchargeAmount: true,
+  surchargeLabelVi: true,
+  surchargeLabelEn: true,
+} as const;
+
+/** Lưu công tắc đặt hàng online, ghi chú + bảng phí giao (ADR 0003). Chỉ ADMIN, có ghi nhật ký. */
 export async function saveOrderingSetting(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireRole("ADMIN");
   const raw = readOrderingSettingForm(formData);
@@ -24,7 +38,7 @@ export async function saveOrderingSetting(_prev: FormState, formData: FormData):
 
   const before = await db.siteSetting.findUnique({
     where: { id: SITE_ID },
-    select: { orderingEnabled: true, deliveryEnabled: true, deliveryNoteVi: true, deliveryNoteEn: true },
+    select: ORDERING_FIELDS,
   });
   if (!before) {
     return {

@@ -24,6 +24,8 @@ export default async function BranchSettingsPage() {
     phone: branch.phone,
     zaloPhone: branch.zaloPhone ?? "",
     googleMapsUrl: branch.googleMapsUrl ?? "",
+    coordinates:
+      branch.latitude != null && branch.longitude != null ? `${branch.latitude}, ${branch.longitude}` : "",
     hoursNoteVi: branch.hoursNoteVi ?? "",
     hoursNoteEn: branch.hoursNoteEn ?? "",
   };

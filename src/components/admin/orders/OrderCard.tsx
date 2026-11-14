@@ -2,6 +2,7 @@ import Link from "next/link";
 import { setOrderStatus } from "@/app/(admin)/admin/(workspace)/orders/actions";
 import { phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { formatPrice } from "@/lib/i18n";
+import { formatKm } from "@/lib/order-pricing";
 import type { AdminOrder } from "@/server/dal/admin-orders";
 import { FULFILLMENT_LABEL, ORDER_STATUS_LABEL, ORDER_TRANSITIONS, TRANSITION_LABEL } from "@/server/orders/status";
 import { StatusButton } from "./StatusButton";
@@ -32,6 +33,15 @@ function ago(date: Date, now: Date): string {
   if (minutes < 60) return `${minutes} phút trước`;
   const hours = Math.floor(minutes / 60);
   return hours < 24 ? `${hours} giờ trước` : `${Math.floor(hours / 24)} ngày trước`;
+}
+
+function MoneyRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between text-stone-600">
+      <dt>{label}</dt>
+      <dd className="tabular-nums">{value}</dd>
+    </div>
+  );
 }
 
 /** Một đơn: thông tin cần để làm món + gọi khách, và nút chuyển trạng thái. `detail` = trang chi tiết. */
@@ -87,6 +97,18 @@ export function OrderCard({ order, now, detail = false }: { order: AdminOrder; n
             )}
           </p>
           {order.deliveryAddress && <p>📍 {order.deliveryAddress}</p>}
+          {order.deliveryLat !== null && order.deliveryLng !== null && (
+            <p>
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${order.deliveryLat},${order.deliveryLng}&travelmode=two-wheeler`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center font-medium text-red-700 underline underline-offset-2"
+              >
+                Bản đồ chỉ đường tới điểm khách ghim
+              </a>
+            </p>
+          )}
           {order.note && <p className="rounded bg-amber-50 px-2 py-1">Ghi chú: {order.note}</p>}
         </div>
       )}
@@ -101,10 +123,26 @@ export function OrderCard({ order, now, detail = false }: { order: AdminOrder; n
           </li>
         ))}
       </ul>
-      <p className="mt-2 flex justify-between border-t border-stone-100 pt-2 text-sm">
-        <span className="text-stone-600">Tạm tính (chưa gồm phí giao)</span>
-        <span className="font-bold tabular-nums text-stone-900">{formatPrice(order.subtotal, "vi")}</span>
-      </p>
+      <dl className="mt-2 space-y-0.5 border-t border-stone-100 pt-2 text-sm" data-order-money>
+        {(order.fulfillment === "DELIVERY" || order.surcharge > 0) && (
+          <>
+            <MoneyRow label="Tiền món" value={formatPrice(order.subtotal, "vi")} />
+            {order.fulfillment === "DELIVERY" && (
+              <MoneyRow
+                label={`Phí giao${order.distanceMeters !== null ? ` (${formatKm(order.distanceMeters, "vi")})` : ""}`}
+                value={order.deliveryFee === 0 ? "Miễn phí" : formatPrice(order.deliveryFee, "vi")}
+              />
+            )}
+            {order.surcharge > 0 && (
+              <MoneyRow label={order.surchargeLabel ?? "Phụ phí"} value={formatPrice(order.surcharge, "vi")} />
+            )}
+          </>
+        )}
+        <div className="flex justify-between">
+          <dt className="text-stone-600">Tổng thu khách (đã chốt khi đặt)</dt>
+          <dd className="font-bold tabular-nums text-stone-900">{formatPrice(order.total, "vi")}</dd>
+        </div>
+      </dl>
 
       {ORDER_TRANSITIONS[order.status].length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">

@@ -16,6 +16,8 @@ export async function getAdminBranch() {
       phone: true,
       zaloPhone: true,
       googleMapsUrl: true,
+      latitude: true,
+      longitude: true,
       hoursNoteVi: true,
       hoursNoteEn: true,
       openingHours: {

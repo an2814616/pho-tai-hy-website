@@ -12,6 +12,18 @@ export async function getAdminOrderingSetting() {
   await requireRole("ADMIN");
   return db.siteSetting.findUnique({
     where: { id: "site" },
-    select: { orderingEnabled: true, deliveryEnabled: true, deliveryNoteVi: true, deliveryNoteEn: true },
+    select: {
+      orderingEnabled: true,
+      deliveryEnabled: true,
+      deliveryNoteVi: true,
+      deliveryNoteEn: true,
+      deliveryFeePerKm: true,
+      deliveryMaxMeters: true,
+      deliveryMinFee: true,
+      freeDeliveryFrom: true,
+      surchargeAmount: true,
+      surchargeLabelVi: true,
+      surchargeLabelEn: true,
+    },
   });
 }
