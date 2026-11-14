@@ -164,8 +164,8 @@ export async function FaqView({ lang }: { lang: Lang }) {
         <ul className="divide-y divide-line border-y border-line">
           {items.map((f, index) => (
             <li key={f.q}>
-              <details className="group py-5" data-faq="true" open={index === 0}>
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 font-display text-xl font-medium text-ink marker:hidden">
+              <details className="group py-3" data-faq="true" open={index === 0}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-6 py-2 font-display text-xl font-medium text-ink marker:hidden">
                   {f.q}
                   <span
                     aria-hidden="true"
@@ -184,13 +184,13 @@ export async function FaqView({ lang }: { lang: Lang }) {
         <div className="border border-line bg-white/60 p-6">
           <p className="font-display text-xl text-ink">{t.stillHaveQuestions}</p>
           {branch && (
-            <p className="mt-3 text-ink-soft">
-              <a href={`tel:${phoneDigits(branch.phone)}`} className={linkClass}>
+            <p className="mt-2 text-ink-soft">
+              <a href={`tel:${phoneDigits(branch.phone)}`} className={`inline-flex min-h-11 items-center ${linkClass}`}>
                 {branch.phone}
               </a>
             </p>
           )}
-          <Link href={contactPath(lang)} className={`mt-3 inline-block ${linkClass}`}>
+          <Link href={contactPath(lang)} className={`inline-flex min-h-11 items-center ${linkClass}`}>
             {t.contact}
           </Link>
         </div>

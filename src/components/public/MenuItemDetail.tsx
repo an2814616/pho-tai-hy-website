@@ -49,7 +49,7 @@ export async function MenuItemDetail({
       <div>
         <Link
           href={`${menuPath(lang)}#${item.category.slug}`}
-          className="mb-2 inline-block text-sm font-medium text-brand hover:underline"
+          className="mb-1 inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline"
         >
           {categoryName}
         </Link>
@@ -69,7 +69,7 @@ export function BackToMenuLink({ lang }: { lang: Lang }) {
   return (
     <Link
       href={menuPath(lang)}
-      className="mb-6 inline-block text-sm font-medium text-ink-soft hover:text-ink"
+      className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink-soft hover:text-ink"
     >
       <span aria-hidden="true">← </span>
       {ui[lang].backToMenu}

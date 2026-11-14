@@ -295,7 +295,7 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
   const action = (
     <Link
       href={menuPath(lang)}
-      className="inline-flex items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
+      className="inline-flex min-h-11 items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
     >
       {t.viewFullMenu}
       <ArrowRightIcon width={18} height={18} />
@@ -394,7 +394,7 @@ function NewsHighlights({ lang, posts }: { lang: Lang; posts: PublicPost[] }) {
   const action = (
     <Link
       href={newsPath(lang)}
-      className="inline-flex items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
+      className="inline-flex min-h-11 items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
     >
       {t.allNews}
       <ArrowRightIcon width={18} height={18} />
@@ -448,7 +448,7 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
           {rest[0] && <p className="mt-5 text-lg leading-relaxed text-ink-soft">{rest[0]}</p>}
           <Link
             href={aboutPath(lang)}
-            className="mt-8 inline-flex items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
+            className="mt-6 inline-flex min-h-11 items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
           >
             {t.readOurStory}
             <ArrowRightIcon width={18} height={18} />
@@ -476,8 +476,8 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
           <h2 id="visit-title" className="font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
             {branch.address}
           </h2>
-          <p className="mt-4">
-            <a href={`tel:${phoneDigits(branch.phone)}`} className="text-lg text-paper/80 hover:text-paper">
+          <p className="mt-2">
+            <a href={`tel:${phoneDigits(branch.phone)}`} className="inline-flex min-h-11 items-center text-lg text-paper/80 hover:text-paper">
               {branch.phone}
             </a>
           </p>

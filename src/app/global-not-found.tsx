@@ -17,10 +17,10 @@ export default function GlobalNotFound() {
           <h1 className="mb-1 text-xl font-semibold text-stone-900">{ui.vi.notFoundTitle}</h1>
           <p lang="en" className="mb-6 text-stone-500">{ui.en.notFoundTitle}</p>
           <div className="flex justify-center gap-3">
-            <a href={homePath.vi} className="rounded-lg bg-red-700 px-4 py-2 font-medium text-white">
+            <a href={homePath.vi} className="inline-flex min-h-11 items-center rounded-lg bg-red-700 px-4 font-medium text-white">
               {ui.vi.notFoundBack}
             </a>
-            <a href={homePath.en} lang="en" className="rounded-lg bg-stone-100 px-4 py-2 font-medium text-stone-800">
+            <a href={homePath.en} lang="en" className="inline-flex min-h-11 items-center rounded-lg bg-stone-100 px-4 font-medium text-stone-800">
               {ui.en.notFoundBack}
             </a>
           </div>

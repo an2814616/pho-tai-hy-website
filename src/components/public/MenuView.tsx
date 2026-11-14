@@ -23,7 +23,7 @@ export async function MenuView({ lang }: { lang: Lang }) {
             <li key={category.id} className="shrink-0">
               <a
                 href={`#${category.slug}`}
-                className="block rounded-sm border border-line px-4 py-2 text-sm font-medium text-ink-soft hover:border-ink hover:text-ink"
+                className="flex min-h-11 items-center rounded-sm border border-line px-4 text-sm font-medium text-ink-soft hover:border-ink hover:text-ink"
               >
                 {pick(category.nameVi, category.nameEn, lang)}
               </a>

@@ -34,7 +34,7 @@ export function MobileNav({ items, labels }: { items: NavItem[]; labels: Labels 
         aria-controls={panelId}
         aria-label={open ? labels.close : labels.open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-10 w-10 items-center justify-center rounded-sm text-ink hover:bg-paper-deep"
+        className="flex h-11 w-11 items-center justify-center rounded-sm text-ink hover:bg-paper-deep"
       >
         {open ? <CloseIcon width={22} height={22} /> : <MenuIcon width={22} height={22} />}
       </button>

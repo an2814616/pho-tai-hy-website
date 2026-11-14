@@ -25,7 +25,7 @@ function LanguageLinks({ lang, pathname }: { lang: Lang; pathname: string }) {
           <span key={target} className="flex items-center">
             {index > 0 && <span className="text-line" aria-hidden="true">/</span>}
             {isCurrent ? (
-              <span aria-current="true" className="px-1.5 py-2 text-ink">
+              <span aria-current="true" className="flex min-h-11 min-w-11 items-center justify-center px-1.5 text-ink">
                 {target.toUpperCase()}
               </span>
             ) : (
@@ -34,7 +34,7 @@ function LanguageLinks({ lang, pathname }: { lang: Lang; pathname: string }) {
                 href={counterpartPath(pathname, target)}
                 hrefLang={target}
                 lang={target}
-                className="px-1.5 py-2 text-ink-soft/70 hover:text-ink"
+                className="flex min-h-11 min-w-11 items-center justify-center px-1.5 text-ink-soft/70 hover:text-ink"
               >
                 {target.toUpperCase()}
               </a>

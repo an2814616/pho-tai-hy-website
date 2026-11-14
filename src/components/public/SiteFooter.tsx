@@ -5,7 +5,7 @@ import { faqPath, mainNavItems, pick, privacyPath, ui, type Lang } from "@/lib/i
 import { getMainBranch } from "@/server/dal/branch";
 import { getSiteSetting } from "@/server/dal/site";
 
-const linkClass = "text-paper/80 underline-offset-4 transition-colors hover:text-paper hover:underline";
+const linkClass = "inline-flex min-h-11 items-center text-paper/80 underline-offset-4 md:min-h-0 transition-colors hover:text-paper hover:underline";
 
 /**
  * Footer nền mực: thương hiệu + mạng xã hội · địa chỉ / SĐT / giờ hôm nay · điều hướng.
@@ -34,8 +34,8 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
           </p>
           {socials.length > 0 && (
             <div className="mt-6">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.followUs}</p>
-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light md:mb-2">{t.followUs}</p>
+              <ul className="flex flex-wrap gap-x-5 md:gap-y-2">
                 {socials.map((s) => (
                   <li key={s.label}>
                     <a href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
@@ -50,7 +50,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
 
         {branch && (
           <address className="not-italic md:col-span-4">
-            <dl className="space-y-3 md:space-y-4">
+            <dl className="space-y-1 md:space-y-4">
               <div>
                 <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.address}</dt>
                 <dd>
@@ -83,10 +83,10 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
         )}
 
         <nav aria-label={t.mainNav} className="md:col-span-3">
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 md:block md:space-y-2.5">
+          <ul className="grid grid-cols-2 gap-x-6 md:block md:space-y-2.5">
             {[...mainNavItems(lang), { href: faqPath(lang), label: t.faq }].map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className={linkClass}>
+                <Link href={item.href} className={`${linkClass} w-full md:w-auto`}>
                   {item.label}
                 </Link>
               </li>
@@ -99,7 +99,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
           <p>
             © {year} {t.siteName}. {t.allRightsReserved}
           </p>
-          <Link href={privacyPath(lang)} className="underline-offset-4 hover:text-paper hover:underline">
+          <Link href={privacyPath(lang)} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-paper hover:underline md:min-h-0">
             {t.privacy}
           </Link>
         </div>
