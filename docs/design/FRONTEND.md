@@ -181,7 +181,7 @@ Thứ tự khối và nhịp nền: **ảnh tối → đỏ → kem → (kem, k�
 | `/tin-tuc` · `/en/news` | `NewsView`, `PostCard` | Khuyến mãi còn hạn ở trên (thẻ `offer`), tin mới bên dưới; ảnh bìa dùng `MenuImage` (4:3 – `WIREFRAMES.md` ghi 16:9 nhưng chưa làm) |
 | `/tin-tuc/[slug]` · `/en/news/[slug]` | `PostDetail` | Nhãn, tiêu đề, ngày, ảnh bìa, nội dung văn bản thuần → các `<p>`; khuyến mãi hết hạn hiện "đã kết thúc" |
 | `/gioi-thieu` · `/en/about` | `AboutView` | Ảnh câu chuyện 4:5 dính `md:top-24` bên trái, nội dung bên phải |
-| `/lien-he` · `/en/contact` | `ContactView` | Nút Gọi / Zalo / Chỉ đường, trạng thái mở cửa, bảng giờ tuần, ngày đặc biệt. **Không nhúng bản đồ** |
+| `/lien-he` · `/en/contact` | `ContactView` | **Làm lại 16/11/2026 (ấm, có chiều sâu)**: **3 nút Gọi / Zalo / Chỉ đường lên đầu** (điện thoại cao 64px, nằm trong màn hình đầu; `rounded-lg shadow-card`, nhún khi bấm). Thẻ trắng `shadow-card`: địa chỉ, SĐT (link `tel:` 44px), hôm nay + nhãn mở/đóng viên thuốc có chấm (`StatusPill`); icon trong vòng tròn `bg-paper-deep`. Khung giấy "Ghé quán" (`paper-grain`, `BowlMotif` mờ góc phải, nút đen "Mở bản đồ" → cùng link chỉ đường). Thẻ giờ tuần trắng: **dòng hôm nay nền `brand`** bo 2 đầu (như trang chủ), ngày nghỉ/đổi giờ sắp tới có nhãn ngày. **Không nhúng bản đồ** |
 | `/hoi-dap` · `/en/faq` | `FaqView` | `<details>` (không cần JS), câu đầu mở sẵn |
 | `/chinh-sach-quyen-rieng-tu` · `/en/privacy-policy` | `PrivacyView` | Mục lục + các phần; khối liên hệ đọc từ CMS |
 | 404 | `NotFoundContent`, `global-not-found.tsx` | Xem mục 4 |
