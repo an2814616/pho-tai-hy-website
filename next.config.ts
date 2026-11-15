@@ -18,6 +18,8 @@ const securityHeaders = [
   ...(process.env.NODE_ENV === "production"
     ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]
     : []),
+  // Bản thử kín (SITE_ENV=staging, xem src/lib/site-url.ts): không cho máy tìm kiếm lập chỉ mục trang nào.
+  ...(process.env.SITE_ENV === "staging" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
 ];
 
 const nextConfig: NextConfig = {

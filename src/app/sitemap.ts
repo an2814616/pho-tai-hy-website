@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { aboutPath, contactPath, faqPath, homePath, menuItemPath, menuPath, newsPath, postPath, privacyPath, type Lang } from "@/lib/i18n";
-import { absoluteUrl } from "@/lib/site-url";
+import { absoluteUrl, IS_STAGING } from "@/lib/site-url";
 import { getSitemapData } from "@/server/dal/seo";
 
 type PathFn = (lang: Lang) => string;
@@ -15,8 +15,9 @@ function pair(path: PathFn, lastModified?: Date): MetadataRoute.Sitemap {
   }));
 }
 
-/** /sitemap.xml – đọc DB lúc request nên món / bài mới hiện ngay, không cần build lại. */
+/** /sitemap.xml – đọc DB lúc request nên món / bài mới hiện ngay, không cần build lại. Staging: rỗng. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (IS_STAGING) return [];
   const { items, posts } = await getSitemapData();
   const pages: PathFn[] = [(l) => homePath[l], menuPath, newsPath, aboutPath, contactPath, faqPath, privacyPath];
   return [
