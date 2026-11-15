@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatShopDay, shopNow } from "@/lib/hours";
 import { menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
+import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getPublicPost } from "@/server/dal/posts";
 import { paragraphs } from "@/server/dal/site";
 import { ArrowRightIcon } from "../icons";
@@ -50,7 +51,7 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
           image={post.coverImage}
           fallbackAlt={title}
           lang={lang}
-          sizes="(min-width: 768px) 768px, 100vw"
+          sizes={`(min-width: 768px) 768px, ${PHONE_FULL_WIDTH}`}
           priority
           className="mt-8 rounded-sm sm:mt-10"
         />

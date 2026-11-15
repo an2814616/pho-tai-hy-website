@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatShopDay } from "@/lib/hours";
 import { pick, postPath, ui, type Lang } from "@/lib/i18n";
+import { PHONE_FULL_WIDTH } from "@/lib/media";
 import type { PublicPost } from "@/server/dal/posts";
 import { MenuImage } from "../MenuImage";
 
@@ -40,7 +41,7 @@ export function PostCard({
           image={post.coverImage}
           fallbackAlt={title}
           lang={lang}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          sizes={`(min-width: 1024px) 33vw, (min-width: 640px) 50vw, ${PHONE_FULL_WIDTH}`}
           className="mb-5 rounded-sm"
         />
       )}

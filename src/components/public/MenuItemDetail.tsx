@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
 import { BowlMotif } from "./icons";
@@ -46,7 +47,7 @@ export async function MenuItemDetail({
           image={item.image}
           fallbackAlt={name}
           lang={lang}
-          sizes="(min-width: 768px) 480px, 100vw"
+          sizes={`(min-width: 768px) 480px, ${PHONE_FULL_WIDTH}`}
           priority
           className="mb-6 rounded-sm md:mb-0"
         />

@@ -12,7 +12,7 @@ import {
   WEEK_ORDER,
 } from "@/lib/hours";
 import { aboutPath, formatPrice, menuItemPath, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
-import { mediaDefaultSrc, mediaSrcSet, type MediaImage } from "@/lib/media";
+import { mediaDefaultSrc, mediaSrcSet, PHONE_FULL_WIDTH, type MediaImage } from "@/lib/media";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
 import { getHomePosts, type PublicPost } from "@/server/dal/posts";
@@ -153,7 +153,7 @@ function HeroImage({ image, alt, lang }: { image: MediaImage; alt: string; lang:
     <img
       src={mediaDefaultSrc(image)}
       srcSet={mediaSrcSet(image)}
-      sizes="100vw"
+      sizes={`(min-width: 768px) 100vw, ${PHONE_FULL_WIDTH}`}
       alt={pick(image.altVi, image.altEn, lang) || alt}
       width={image.width}
       height={image.height}
@@ -426,7 +426,7 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
       <div className={`${container} relative grid items-center gap-10 py-16 md:grid-cols-12 md:gap-16 md:py-24`}>
         {site.storyImage ? (
           <div className="md:col-span-5">
-            <MenuImage image={site.storyImage} fallbackAlt={title} lang={lang} sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[4/5]! rounded-sm" />
+            <MenuImage image={site.storyImage} fallbackAlt={title} lang={lang} sizes={`(min-width: 768px) 40vw, ${PHONE_FULL_WIDTH}`} className="aspect-[4/5]! rounded-sm" />
           </div>
         ) : (
           <div aria-hidden="true" className="hidden md:col-span-4 md:flex md:justify-center">
