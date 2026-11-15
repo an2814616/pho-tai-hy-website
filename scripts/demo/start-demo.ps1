@@ -1,8 +1,9 @@
 ﻿# Chạy bản demo qua ngrok để thử trên điện thoại / gửi chủ quán xem.
 # Bấm đúp start-demo.cmd (hoặc: powershell -ExecutionPolicy Bypass -File scripts\demo\start-demo.ps1).
 #
-# Các bước: Docker DB -> build bản staging (chặn Google, trỏ về link ngrok) -> ngrok (cửa sổ riêng)
-#           -> next start cổng 3000 (cửa sổ này). Ctrl+C hoặc đóng cửa sổ này = tắt demo (tắt cả ngrok).
+# Các bước: Docker DB -> build bản staging (chặn Google, trỏ về link ngrok) -> web cổng 3000 + ngrok
+#           (cùng cửa sổ này) -> chờ tới khi link công khai trả lời được mới báo "đã sống".
+# Tắt demo: Ctrl+C hoặc đóng cửa sổ này (web và ngrok cùng tắt).
 # Token ngrok KHÔNG nằm ở đây: lưu 1 lần bằng `ngrok config add-authtoken <token>`.
 # Không đọc / sửa .env: biến môi trường demo chỉ đặt cho tiến trình này.
 
@@ -19,6 +20,14 @@ Set-Location $root
 
 function Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
 function Fail($text) { Write-Host "`nLOI: $text" -ForegroundColor Red; exit 1 }
+
+# Trả về $true khi URL trả HTTP 200 (header bỏ qua trang cảnh báo của ngrok).
+function Test-Up($url) {
+  try {
+    $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5 -Headers @{ "ngrok-skip-browser-warning" = "1" }
+    return $r.StatusCode -eq 200
+  } catch { return $false }
+}
 
 # Node thật nằm ở Program Files (máy này có shim `node` hỏng trong AppData\Roaming\npm).
 $nodeDir = "C:\Program Files\nodejs"
@@ -62,19 +71,49 @@ if ($SkipBuild) {
   if ($LASTEXITCODE -ne 0) { Fail "Build lỗi - xem thông báo phía trên." }
 }
 
-Step "Mở ngrok (cửa sổ riêng - đừng đóng)"
-$ngrok = Start-Process ngrok -ArgumentList "http", $Port, "--url", $NgrokUrl -PassThru
-
-Write-Host ""
-Write-Host "  Link demo:  $NgrokUrl" -ForegroundColor Green
-Write-Host "  CMS:        $NgrokUrl/admin/login" -ForegroundColor Green
-Write-Host "  Tắt demo:   Ctrl+C trong cửa sổ này (ngrok tự tắt theo)." -ForegroundColor Yellow
-Write-Host "  Nhận đơn đang bật/tắt theo CMS - đơn gửi qua link này là đơn THẬT." -ForegroundColor Yellow
-
-Step "Chạy web cổng $Port"
+$web = $null
+$ngrok = $null
+$ngrokLog = Join-Path $env:TEMP "photaihy-ngrok.log"
 try {
-  npx next start -p $Port
+  Step "Chạy web cổng $Port"
+  $nextBin = Join-Path $root "node_modules\next\dist\bin\next"
+  $web = Start-Process node -ArgumentList "`"$nextBin`"", "start", "-p", $Port -NoNewWindow -PassThru
+  $localOk = $false
+  for ($i = 0; $i -lt 60; $i++) {
+    if ($web.HasExited) { Fail "Web dừng ngay khi khởi động - xem thông báo phía trên." }
+    if (Test-Up "http://localhost:$Port/api/health") { $localOk = $true; break }
+    Start-Sleep -Seconds 1
+  }
+  if (-not $localOk) { Fail "Web chưa chạy được sau 60 giây." }
+  Write-Host "Web OK tại http://localhost:$Port"
+
+  Step "Mở ngrok và chờ link sống"
+  $ngrok = Start-Process ngrok -ArgumentList "http", $Port, "--url", $NgrokUrl, "--log", "`"$ngrokLog`"" `
+    -NoNewWindow -PassThru -RedirectStandardOutput (Join-Path $env:TEMP "photaihy-ngrok.out")
+  $publicOk = $false
+  for ($i = 0; $i -lt 60; $i++) {
+    if ($ngrok.HasExited) {
+      Write-Host "ngrok dừng. Vài dòng cuối nhật ký ($ngrokLog):" -ForegroundColor Red
+      if (Test-Path $ngrokLog) { Get-Content $ngrokLog -Tail 5 }
+      Fail "Không mở được ngrok (sai token? link đang được dùng ở máy khác?)."
+    }
+    if (Test-Up "$NgrokUrl/api/health") { $publicOk = $true; break }
+    Start-Sleep -Seconds 1
+  }
+  if (-not $publicOk) { Fail "Link ngrok chưa trả lời sau 60 giây. Kiểm tra mạng rồi chạy lại." }
+
+  Write-Host ""
+  Write-Host "  ================= DEMO ĐÃ SỐNG =================" -ForegroundColor Green
+  Write-Host "  Link demo:  $NgrokUrl" -ForegroundColor Green
+  Write-Host "  CMS:        $NgrokUrl/admin/login" -ForegroundColor Green
+  Write-Host "  Tắt demo:   Ctrl+C hoặc đóng cửa sổ này." -ForegroundColor Yellow
+  Write-Host "  Nhận đơn bật/tắt theo CMS - đơn gửi qua link này là đơn THẬT." -ForegroundColor Yellow
+  Write-Host ""
+
+  $web.WaitForExit()
 } finally {
-  if ($ngrok -and -not $ngrok.HasExited) { Stop-Process -Id $ngrok.Id -Force -ErrorAction SilentlyContinue }
+  foreach ($p in $ngrok, $web) {
+    if ($p -and -not $p.HasExited) { taskkill /PID $p.Id /T /F *> $null }
+  }
   Write-Host "`nĐã tắt demo. Trước khi dùng 'npm run start' bản thường, chạy lại 'npm run build'." -ForegroundColor Yellow
 }
