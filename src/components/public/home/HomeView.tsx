@@ -274,7 +274,7 @@ function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
 
 function SectionHeading({ id, kicker, title, action }: { id: string; kicker: string; title: string; action?: ReactNode }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-12">
+    <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-12">
       <div>
         <p className={`${eyebrow} text-brass-ink mb-3 flex items-center gap-3`}>
           <span aria-hidden="true" className="h-px w-8 bg-brass/60" />
@@ -303,7 +303,7 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
   const action = (
     <Link
       href={menuPath(lang)}
-      className="inline-flex min-h-11 items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
+      className="hidden min-h-11 items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline md:inline-flex"
     >
       {t.viewFullMenu}
       <ArrowRightIcon width={18} height={18} />
@@ -314,8 +314,8 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
     <ul
       className={
         grid
-          ? "grid gap-y-6 md:grid-cols-2 md:gap-x-8 md:gap-y-12 lg:grid-cols-3"
-          : "grid gap-y-6 md:grid-cols-2 md:gap-x-16 md:gap-y-8"
+          ? "grid gap-3.5 md:grid-cols-2 md:gap-x-8 md:gap-y-10 lg:grid-cols-3"
+          : "grid gap-3.5 md:grid-cols-2 md:gap-x-16 md:gap-y-8"
       }
     >
       {items.map((item) => (
@@ -333,8 +333,9 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
         {grid ? (
           list
         ) : (
-          <div className="md:border md:border-line md:bg-paper/70 md:p-1.5 md:shadow-[0_1px_0_rgba(29,25,22,0.04)]">
-            <div className="md:border md:border-line md:px-12 md:py-12">
+          // Desktop: khung giấy viền đôi nổi (cùng kiểu danh mục không ảnh ở trang Thực đơn).
+          <div className="md:rounded-lg md:bg-white/85 md:p-1.5 md:shadow-card md:ring-1 md:ring-line">
+            <div className="md:rounded-md md:border md:border-line md:px-12 md:py-12">
               <div className="mb-6 flex justify-center text-brass md:mb-8">
                 <Ornament />
               </div>
@@ -342,6 +343,14 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
             </div>
           </div>
         )}
+        {/* Điện thoại: nút to rộng hết màn ở cuối khối, trong tầm ngón cái. */}
+        <Link
+          href={menuPath(lang)}
+          className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper shadow-card transition-colors hover:bg-brand-dark active:bg-brand-dark md:hidden"
+        >
+          {t.viewFullMenu}
+          <ArrowRightIcon width={18} height={18} />
+        </Link>
       </div>
     </section>
   );
@@ -350,21 +359,28 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
 function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid: boolean }) {
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
-  const frame = `aspect-square w-full rounded-sm ${grid ? "md:aspect-[4/3]" : ""}`;
+  const frame = `aspect-square w-full ${grid ? "md:aspect-[4/3]" : ""}`;
+  // Điện thoại: thẻ trắng [ảnh 88px | tên · giá · mô tả]. Desktop lưới: thẻ ảnh trên, rê chuột nhấc lên + ảnh phóng nhẹ.
+  // Desktop thực đơn in: bỏ nền/bóng thẻ (đã nằm trong khung viền đôi).
+  const card = grid
+    ? "md:flex-col md:gap-0 md:overflow-hidden md:p-0 md:hover:-translate-y-1 md:hover:shadow-lift"
+    : "md:bg-transparent md:p-0 md:shadow-none md:ring-0";
   return (
-    <li className={`group relative flex gap-4 ${grid ? "md:flex-col md:gap-5" : ""}`}>
-      <div className={`w-16 shrink-0 sm:w-[4.5rem] ${grid ? "md:w-full" : ""}`}>
+    <li
+      className={`reveal group relative flex gap-4 rounded-lg bg-white p-3 shadow-card ring-1 ring-ink/5 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.985] ${card}`}
+    >
+      <div className={`w-[5.5rem] shrink-0 overflow-hidden rounded-md sm:w-24 ${grid ? "md:w-full md:rounded-none" : "md:w-[4.5rem]"}`}>
         {item.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- ảnh đã nén sẵn nhiều cỡ bằng sharp, phục vụ qua /media
           <img
             src={mediaDefaultSrc(item.image)}
             srcSet={mediaSrcSet(item.image)}
-            sizes={grid ? "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 72px" : "72px"}
+            sizes={grid ? "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 96px" : "96px"}
             alt=""
             width={item.image.width}
             height={item.image.height}
             loading="lazy"
-            className={`${frame} bg-paper-deep object-cover`}
+            className={`${frame} bg-paper-deep object-cover ${grid ? "md:transition-[scale] md:duration-500 md:group-hover:scale-105" : ""}`}
           />
         ) : (
           <div aria-hidden="true" className={`${frame} flex items-center justify-center bg-paper-deep`}>
@@ -372,7 +388,7 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
           </div>
         )}
       </div>
-      <div className="min-w-0 flex-1 self-center md:self-auto">
+      <div className={`min-w-0 flex-1 self-center md:self-auto ${grid ? "md:p-5" : ""}`}>
         <div className="flex items-baseline gap-3">
           <h3 className="line-clamp-2 font-display text-lg font-medium leading-snug text-ink md:text-2xl">
             <Link
@@ -386,7 +402,7 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
             aria-hidden="true"
             className={`mb-1.5 flex-1 border-b border-dotted border-ink/30 ${grid ? "hidden" : "hidden md:block"}`}
           />
-          <p className="ml-auto shrink-0 tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
+          <p className="ml-auto shrink-0 font-semibold tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
         </div>
         {description && (
           <p className="mt-1 line-clamp-1 text-sm text-ink-soft md:mt-1.5 md:line-clamp-2 md:text-base">{description}</p>
@@ -411,7 +427,7 @@ function NewsHighlights({ lang, posts }: { lang: Lang; posts: PublicPost[] }) {
   return (
     <section className={`${container} border-t border-line py-16 md:py-24`} aria-labelledby="home-news">
       <SectionHeading id="home-news" kicker={t.news} title={t.newsAndOffers} action={action} />
-      <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-5 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
         {posts.map((post) => (
           <li key={post.id}>
             <PostCard post={post} lang={lang} today={today} tone={post.type === "PROMOTION" ? "offer" : "light"} />
@@ -433,8 +449,11 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
       <HerbMotif className="pointer-events-none absolute -right-8 -top-8 w-48 rotate-90 text-[#4f6b3a]/20 md:w-64" />
       <div className={`${container} relative grid items-center gap-10 py-16 md:grid-cols-12 md:gap-16 md:py-24`}>
         {site.storyImage ? (
-          <div className="md:col-span-5">
-            <MenuImage image={site.storyImage} fallbackAlt={title} lang={lang} sizes={`(min-width: 768px) 40vw, ${PHONE_FULL_WIDTH}`} className="aspect-[4/5]! rounded-sm" />
+          <div className="reveal md:col-span-5">
+            {/* Tấm ảnh in: viền trắng dày + bóng ấm; từ md nghiêng nhẹ như ảnh dán trên bàn. */}
+            <div className="rounded-sm bg-white p-2 shadow-lift ring-1 ring-ink/5 md:-rotate-2 md:p-3">
+              <MenuImage image={site.storyImage} fallbackAlt={title} lang={lang} sizes={`(min-width: 768px) 40vw, ${PHONE_FULL_WIDTH}`} className="aspect-[4/5]! rounded-[2px]" />
+            </div>
           </div>
         ) : (
           <div aria-hidden="true" className="hidden md:col-span-4 md:flex md:justify-center">
@@ -443,7 +462,7 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
             </div>
           </div>
         )}
-        <div className={site.storyImage ? "md:col-span-7" : "md:col-span-8"}>
+        <div className={`reveal ${site.storyImage ? "md:col-span-7" : "md:col-span-8"}`}>
           {!site.storyImage && <BowlMotif aria-hidden="true" className="steam-rise mb-4 w-14 text-brand md:hidden" />}
           <p className={`${eyebrow} text-brass-ink mb-3`}>
             {t.about}
@@ -452,7 +471,15 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
           <h2 id="story-title" className="font-display text-4xl font-medium tracking-tight text-ink md:text-5xl">
             {title}
           </h2>
-          {lede && <p className="mt-6 font-display text-2xl leading-snug text-ink md:text-[1.75rem]">{lede}</p>}
+          {lede && (
+            // Câu mở đầu = trích dẫn: dấu ngoặc kép lớn màu đồng thau.
+            <blockquote className="mt-6">
+              <span aria-hidden="true" className="-mb-7 block font-display text-7xl leading-none text-brass/55 md:-mb-8 md:text-8xl">
+                &ldquo;
+              </span>
+              <p className="font-display text-2xl leading-snug text-ink md:text-[1.75rem]">{lede}</p>
+            </blockquote>
+          )}
           {rest[0] && <p className="mt-5 text-lg leading-relaxed text-ink-soft">{rest[0]}</p>}
           <Link
             href={aboutPath(lang)}
@@ -477,8 +504,8 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
 
   return (
     <section id="ghe-quan" className="bg-ink text-paper" aria-labelledby="visit-title">
-      <div className={`${container} grid gap-12 py-16 md:grid-cols-12 md:py-24`}>
-        <div className="md:col-span-5">
+      <div className={`${container} grid gap-10 py-16 md:grid-cols-12 md:gap-12 md:py-24`}>
+        <div className="reveal md:col-span-5">
           <Ornament className="mb-6 text-brass" />
           <p className={`${eyebrow} text-brass-light mb-3`}>{t.visitUs}</p>
           <h2 id="visit-title" className="font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
@@ -494,7 +521,7 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
               href={directionsUrl(branch)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-sm bg-paper px-5 py-3 font-medium text-ink transition-colors hover:bg-paper-deep"
+              className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-paper px-5 py-3 font-medium text-ink shadow-card transition-[background-color,scale] hover:bg-paper-deep active:scale-[0.97]"
             >
               <PinIcon width={18} height={18} />
               {t.directions}
@@ -511,30 +538,35 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
           </div>
         </div>
 
-        <div className="md:col-span-6 md:col-start-7">
-          <div className="flex items-baseline justify-between border-b border-paper/15 pb-3">
+        {/* Bảng giờ trong khung sáng mờ; dòng hôm nay nền đỏ biển hiệu. */}
+        <div className="reveal rounded-lg bg-paper/[0.04] p-4 ring-1 ring-paper/10 md:col-span-6 md:col-start-7 md:p-6">
+          <div className="flex items-center justify-between border-b border-paper/15 px-3 pb-3">
             <h3 className="font-display text-2xl">{t.openingHours}</h3>
-            <span className={`text-sm ${status.isOpen ? "text-[#b9d8b0]" : "text-paper/60"}`}>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                status.isOpen ? "bg-[#b9d8b0]/15 text-[#b9d8b0]" : "bg-paper/10 text-paper/70"
+              }`}
+            >
+              <span aria-hidden="true" className={`size-1.5 rounded-full ${status.isOpen ? "bg-[#b9d8b0]" : "bg-paper/50"}`} />
               {status.isOpen ? t.openNow : t.closedNow}
             </span>
           </div>
-          <table className="w-full text-left">
+          <table className="mt-2 w-full border-separate border-spacing-y-1 text-left">
             <tbody>
               {WEEK_ORDER.map((d) => {
                 const day = branch.openingHours.find((h) => h.dayOfWeek === d);
                 const isToday = d === status.dayOfWeek;
                 const interval = !day || day.isClosed ? null : { opens: day.opensMinute, closes: day.closesMinute };
                 return (
-                  <tr
-                    key={d}
-                    aria-current={isToday ? "date" : undefined}
-                    className={`border-b border-paper/10 ${isToday ? "text-paper" : "text-paper/70"}`}
-                  >
-                    <th scope="row" className={`py-2.5 ${isToday ? "font-semibold" : "font-normal"}`}>
+                  <tr key={d} aria-current={isToday ? "date" : undefined} className={isToday ? "text-paper" : "text-paper/70"}>
+                    <th
+                      scope="row"
+                      className={`rounded-l-md px-3 py-2.5 ${isToday ? "bg-brand font-semibold" : "font-normal"}`}
+                    >
                       {DAY_NAMES[lang][d]}
                       {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
                     </th>
-                    <td className={`py-2.5 text-right tabular-nums ${isToday ? "font-semibold" : ""}`}>
+                    <td className={`rounded-r-md px-3 py-2.5 text-right tabular-nums ${isToday ? "bg-brand font-semibold" : ""}`}>
                       {describeInterval(interval, lang)}
                     </td>
                   </tr>
@@ -542,9 +574,9 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
               })}
             </tbody>
           </table>
-          {note && <p className="mt-4 whitespace-pre-line text-sm text-paper/60">{note}</p>}
+          {note && <p className="mt-4 whitespace-pre-line px-3 text-sm text-paper/60">{note}</p>}
           {upcoming.length > 0 && (
-            <div className="mt-6">
+            <div className="mt-6 px-3">
               <p className="mb-2 text-sm font-semibold text-brass-light">{t.upcomingChanges}</p>
               <ul className="space-y-1 text-sm text-paper/80">
                 {upcoming.map((s) => (

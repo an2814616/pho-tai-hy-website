@@ -16,7 +16,11 @@ export function offerDates(post: Pick<PublicPost, "promoStartsOn" | "promoEndsOn
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Thẻ bài: ảnh bìa (nếu có) · nhãn · tiêu đề serif · tóm tắt · ngày. Cả thẻ bấm được. */
+/**
+ * Thẻ bài: ảnh bìa (nếu có, sát mép trên) · nhãn · tiêu đề serif · tóm tắt · ngày. Cả thẻ bấm được.
+ * Thẻ trắng nổi (shadow-card); chạm → lún nhẹ; desktop rê chuột → nhấc lên + ảnh phóng nhẹ.
+ * Khuyến mãi: vạch đỏ trên mép thẻ. Dùng chung trang chủ và /tin-tuc.
+ */
 export function PostCard({
   post,
   lang,
@@ -35,16 +39,23 @@ export function PostCard({
   const upcoming = isOffer && post.promoStartsOn !== null && post.promoStartsOn > today;
 
   return (
-    <article className={`group relative flex h-full flex-col ${tone === "offer" ? "rounded-sm border border-line border-t-2 border-t-brand bg-paper-deep/40 p-5" : ""}`}>
+    <article
+      className={`reveal group relative flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-card ring-1 ring-ink/5 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.985] md:hover:-translate-y-1 md:hover:shadow-lift ${
+        tone === "offer" ? "before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-1 before:bg-brand" : ""
+      }`}
+    >
       {post.coverImage && (
-        <MenuImage
-          image={post.coverImage}
-          fallbackAlt={title}
-          lang={lang}
-          sizes={`(min-width: 1024px) 33vw, (min-width: 640px) 50vw, ${PHONE_FULL_WIDTH}`}
-          className="mb-5 rounded-sm"
-        />
+        <div className="overflow-hidden">
+          <MenuImage
+            image={post.coverImage}
+            fallbackAlt={title}
+            lang={lang}
+            sizes={`(min-width: 1024px) 33vw, (min-width: 640px) 50vw, ${PHONE_FULL_WIDTH}`}
+            className="transition-[scale] duration-500 md:group-hover:scale-105"
+          />
+        </div>
       )}
+      <div className="flex flex-1 flex-col p-5">
       <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-brass-ink md:tracking-[0.16em]">
         {isOffer ? (upcoming ? t.startsSoon : t.promotion) : post.publishedAt ? formatShopDay(post.publishedAt, lang) : t.news}
       </p>
@@ -57,6 +68,7 @@ export function PostCard({
       {isOffer && (post.promoEndsOn || post.promoStartsOn) && (
         <p className="mt-auto pt-4 text-sm font-medium text-brand">{offerDates(post, lang, today)}</p>
       )}
+      </div>
     </article>
   );
 }

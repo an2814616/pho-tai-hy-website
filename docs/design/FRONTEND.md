@@ -149,18 +149,21 @@ Thứ tự khối và nhịp nền: **ảnh tối → đỏ → kem → (kem, k�
 - Ngược lại → **thực đơn in**: khung viền đôi (`border line` + `p-1.5` + `border line`), `Ornament` ở giữa phía trên, mỗi món: tên serif · đường chấm · giá; mô tả bên dưới; 2 cột trên desktop.
 - Hoạ tiết: hoa hồi (đồng thau 15%) tràn góc trên phải; nhánh húng (desktop) góc dưới trái.
 - Cả dòng món bấm được (`after:absolute after:inset-0`) → trang chi tiết món.
+- **16/11/2026 (ấm, có chiều sâu)**: mỗi món là thẻ trắng `rounded-lg shadow-card` + `.reveal` (điện thoại: ảnh 88px bo `rounded-md` bên trái; desktop lưới: ảnh trên, rê chuột nhấc thẻ + ảnh `scale-105`; desktop thực đơn in: bỏ nền/bóng thẻ, khung viền đôi nền trắng `shadow-card`). Điện thoại: link "Xem toàn bộ thực đơn" ở tiêu đề ẩn, thay bằng **nút đỏ rộng hết màn cao 48px ở cuối khối**.
 
 ### 5.4 Tin tức & khuyến mãi (`NewsHighlights`)
-- Chỉ hiện khi có bài: khuyến mãi đang chạy trước, rồi tin mới, tối đa 3 thẻ `PostCard` (khuyến mãi dùng `tone="offer"`: khung viền nền trắng mờ).
+- Chỉ hiện khi có bài: khuyến mãi đang chạy trước, rồi tin mới, tối đa 3 thẻ `PostCard`. Từ 16/11/2026 `PostCard` (dùng chung `/tin-tuc`) là thẻ trắng `rounded-lg shadow-card` + `.reveal`, ảnh bìa sát mép trên (rê chuột phóng nhẹ), nội dung `p-5`; khuyến mãi (`tone="offer"`) có vạch đỏ 4px mép trên (`before:`).
 
 ### 5.5 Câu chuyện (`Story`)
 - Nền `paper-deep` + `paper-grain`, nhánh húng xoay 90° góc trên phải.
 - Có ảnh câu chuyện → ảnh 4:5 cột trái (5/12). Không có → vòng tròn kem viền đỏ nhạt chứa `BowlMotif` (chỉ desktop).
 - Eyebrow "GIỚI THIỆU · TỪ NĂM …", H2, **đoạn đầu** in serif cỡ lớn, đoạn thứ hai chữ thường, link "Đọc câu chuyện của quán".
+- 16/11/2026: ảnh câu chuyện là **tấm ảnh in** (viền trắng `p-2 md:p-3`, `shadow-lift`, từ `md` nghiêng `-rotate-2`); đoạn đầu là `<blockquote>` có dấu “ lớn màu `brass/55`. (Chưa chụp kiểm tra được kiểu ảnh in vì DB local chưa có ảnh câu chuyện.)
 
 ### 5.6 Ghé quán (`Visit`, `id="ghe-quan"`)
 - Nền `ink`. Trái: `Ornament`, eyebrow, **địa chỉ làm tiêu đề H2**, SĐT, nút **Chỉ đường** (nền kem) + **Gọi** + **Zalo** (viền).
 - Phải: bảng giờ Thứ hai → Chủ nhật, hôm nay in đậm + nhãn "HÔM NAY" (`aria-current="date"`), trạng thái mở/đóng, ghi chú giờ, tối đa 3 ngày nghỉ/đổi giờ sắp tới.
+- 16/11/2026: bảng giờ nằm trong khung `bg-paper/[0.04] ring-1 ring-paper/10 rounded-lg`; **dòng hôm nay nền `brand`** bo 2 đầu (`border-separate border-spacing-y-1`); trạng thái là nhãn viên thuốc có chấm màu; nút Chỉ đường cao 48px + `shadow-card`.
 
 ### 5.7 Fallback
 `HomeViewFallback`: khối mực cao bằng hero + dải đỏ cao 6rem.

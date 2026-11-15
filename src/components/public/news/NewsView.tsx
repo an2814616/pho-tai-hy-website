@@ -71,7 +71,7 @@ export async function NewsView({ lang }: { lang: Lang }) {
           <h2 id="news" className="mb-6 border-b border-line pb-3 font-display text-3xl font-medium text-ink">
             {t.latestNews}
           </h2>
-          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-5 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
             {news.map((post) => (
               <li key={post.id}>
                 <PostCard post={post} lang={lang} today={today} />
