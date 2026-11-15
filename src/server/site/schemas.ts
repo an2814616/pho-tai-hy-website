@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_HERO_SLIDES } from "@/lib/media";
 import { idSchema, text } from "@/server/menu/schemas";
 
 const optionalText = (max: number) =>
@@ -68,6 +69,19 @@ export const SITE_SETTING_KEYS = Object.keys(siteSettingSchema.shape) as (keyof 
 export function readSiteSettingForm(formData: FormData): Record<string, string> {
   return Object.fromEntries(SITE_SETTING_KEYS.map((key) => [key, text(formData, key)]));
 }
+
+/* ───────────── Chuỗi ảnh trang chủ ───────────── */
+
+/** Ô ẩn `heroSlideIds` = "id1,id2,…" theo thứ tự hiển thị (ảnh khuôn viên thêm, sau ảnh chính). */
+export const heroSlideIdsSchema = z
+  .string()
+  .transform((value) => value.split(",").map((id) => id.trim()).filter(Boolean))
+  .pipe(
+    z
+      .array(idSchema)
+      .max(MAX_HERO_SLIDES, `Tối đa ${MAX_HERO_SLIDES} ảnh khuôn viên`)
+      .refine((ids) => new Set(ids).size === ids.length, "Mỗi ảnh chỉ chọn một lần"),
+  );
 
 /* ───────────── Đặt hàng online (ADR 0002) ───────────── */
 

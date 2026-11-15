@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteSettingForm, type SiteSettingFormValues } from "@/components/admin/site/SiteSettingForm";
 import { getMediaOptions } from "@/server/dal/admin-media";
-import { getAdminSiteSetting } from "@/server/dal/admin-site";
+import { getAdminHeroSlideIds, getAdminSiteSetting } from "@/server/dal/admin-site";
 import { SITE_SETTING_KEYS } from "@/server/site/schemas";
 import { saveSiteSetting } from "./actions";
 
@@ -12,14 +12,21 @@ export const instant = false;
 export const metadata: Metadata = { title: "Nội dung website" };
 
 export default async function SiteSettingsPage() {
-  const [setting, images] = await Promise.all([getAdminSiteSetting(), getMediaOptions()]);
+  const [setting, images, slideIds] = await Promise.all([
+    getAdminSiteSetting(),
+    getMediaOptions(),
+    getAdminHeroSlideIds(),
+  ]);
 
-  const initial: SiteSettingFormValues = Object.fromEntries(
-    SITE_SETTING_KEYS.map((key) => {
-      const value = setting?.[key];
-      return [key, value === null || value === undefined ? "" : String(value)];
-    }),
-  );
+  const initial: SiteSettingFormValues = {
+    ...Object.fromEntries(
+      SITE_SETTING_KEYS.map((key) => {
+        const value = setting?.[key];
+        return [key, value === null || value === undefined ? "" : String(value)];
+      }),
+    ),
+    heroSlideIds: slideIds.join(","),
+  };
 
   return (
     <div>

@@ -4,6 +4,8 @@ import { useActionState, type ReactNode } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
 import { FormMessage, primaryButtonClass, TextAreaField, TextField, FormActions } from "../FormFields";
 import { ImagePicker, type ImageOption } from "../menu/ImagePicker";
+import { MAX_HERO_SLIDES } from "@/lib/media";
+import { HeroSlidesPicker } from "./HeroSlidesPicker";
 
 export type SiteSettingFormValues = Record<string, string>;
 
@@ -45,10 +47,16 @@ export function SiteSettingForm({
         </div>
         <ImagePicker
           name="heroImageId"
-          legend="Ảnh lớn trang chủ (nên dùng ảnh dọc hoặc vuông, rõ nét)"
+          legend="Ảnh lớn trang chủ – ảnh đầu tiên khách thấy, cũng là ảnh khi chia sẻ link (nên dùng ảnh ngang, rõ nét)"
           images={images}
           defaultValue={values.heroImageId ?? ""}
           error={errors.heroImageId}
+        />
+        <HeroSlidesPicker
+          images={images}
+          defaultValue={values.heroSlideIds ?? ""}
+          max={MAX_HERO_SLIDES}
+          error={errors.heroSlideIds}
         />
       </Section>
 

@@ -10,6 +10,9 @@ export type MediaImage = {
 
 export const MEDIA_ROUTE = "/media";
 
+/** Số ảnh khuôn viên thêm tối đa trong chuỗi ảnh trang chủ (không tính ảnh lớn). */
+export const MAX_HERO_SLIDES = 10;
+
 export function mediaUrl(storageKey: string, width: number): string {
   return `${MEDIA_ROUTE}/${storageKey}/${width}.webp`;
 }

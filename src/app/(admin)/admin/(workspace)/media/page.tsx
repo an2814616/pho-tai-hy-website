@@ -65,7 +65,7 @@ export default async function MediaPage() {
                     {[
                       asset._count.menuItems > 0 ? `${asset._count.menuItems} món đang dùng` : "",
                       asset._count.postCovers > 0 ? `${asset._count.postCovers} bài viết` : "",
-                      asset._count.heroFor + asset._count.storyFor > 0 ? "dùng trên website" : "",
+                      asset._count.heroFor + asset._count.storyFor + asset._count.heroSlides > 0 ? "dùng trên website" : "",
                     ]
                       .filter(Boolean)
                       .join(" · ") || "chưa dùng"}
@@ -88,7 +88,7 @@ export default async function MediaPage() {
                     </p>
                     <AltForm action={updateMediaAlt} id={asset.id} altVi={asset.altVi} altEn={asset.altEn ?? ""} />
                     {user.role === "ADMIN" &&
-                      asset._count.menuItems + asset._count.heroFor + asset._count.storyFor + asset._count.postCovers === 0 && (
+                      asset._count.menuItems + asset._count.heroFor + asset._count.storyFor + asset._count.heroSlides + asset._count.postCovers === 0 && (
                         <DeleteForm
                           action={deleteMedia}
                           id={asset.id}

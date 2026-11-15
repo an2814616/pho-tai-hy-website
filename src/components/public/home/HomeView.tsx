@@ -17,10 +17,11 @@ import { mediaDefaultSrc, mediaSrcSet, PHONE_FULL_WIDTH, type MediaImage } from 
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
 import { getHomePosts, type PublicPost } from "@/server/dal/posts";
-import { getSiteSetting, paragraphs, type PublicSiteSetting } from "@/server/dal/site";
+import { getHeroImages, getSiteSetting, paragraphs, type PublicSiteSetting } from "@/server/dal/site";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, PhoneIcon, PinIcon, StarAniseMotif } from "../icons";
 import { MenuImage } from "../MenuImage";
 import { PostCard } from "../news/PostCard";
+import { HeroCarousel } from "./HeroCarousel";
 
 const container = "mx-auto max-w-6xl px-4 md:px-6";
 const eyebrow = "text-xs font-semibold uppercase tracking-[0.1em] md:tracking-[0.18em]";
@@ -79,11 +80,12 @@ async function HomeSections({ lang }: { lang: Lang }) {
  * - Chưa có ảnh: nền đỏ biển hiệu + hoạ tiết tô phở.
  */
 async function Hero({ lang }: { lang: Lang }) {
-  const site = await getSiteSetting();
+  const [site, images] = await Promise.all([getSiteSetting(), getHeroImages()]);
   const t = ui[lang];
   const title = site ? pick(site.heroTitleVi, site.heroTitleEn, lang) : FALLBACK[lang].title;
   const text = site ? pick(site.heroTextVi, site.heroTextEn, lang) : FALLBACK[lang].text;
-  const image = site?.heroImage ?? null;
+  // Ảnh lớn trước, rồi ảnh khuôn viên thêm. ≥ 2 ảnh → chuỗi ảnh; 1 ảnh → <img> thường (không tải JS).
+  const image = images[0] ?? null;
 
   return (
     <section
@@ -92,7 +94,11 @@ async function Hero({ lang }: { lang: Lang }) {
     >
       {image ? (
         <>
-          <HeroImage image={image} alt={title} lang={lang} />
+          {images.length > 1 ? (
+            <HeroCarousel images={images} alt={title} lang={lang} />
+          ) : (
+            <HeroImage image={image} alt={title} lang={lang} />
+          )}
           <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-ink/55 md:block" />
         </>
       ) : (

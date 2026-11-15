@@ -57,6 +57,23 @@ export async function getSiteSetting(): Promise<PublicSiteSetting | null> {
   });
 }
 
+/**
+ * Ảnh chuỗi trang chủ: ảnh chính (SiteSetting.heroImage) trước, rồi ảnh khuôn viên thêm theo thứ tự CMS.
+ * Bỏ ảnh trùng. Có cache như getSiteSetting (Server Action CMS gọi refreshPublicContent()).
+ */
+export async function getHeroImages(): Promise<MediaImage[]> {
+  "use cache";
+  cachePublicContent();
+  const [site, slides] = await Promise.all([
+    db.siteSetting.findUnique({ where: { id: "site" }, select: { heroImage: imageSelect } }),
+    db.heroSlide.findMany({ orderBy: { displayOrder: "asc" }, select: { image: imageSelect } }),
+  ]);
+  const images = [site?.heroImage, ...slides.map((slide) => slide.image)].filter(
+    (image): image is MediaImage => Boolean(image),
+  );
+  return images.filter((image, i) => images.findIndex((other) => other.storageKey === image.storageKey) === i);
+}
+
 export type OrderingSettings = {
   orderingEnabled: boolean;
   /** Giao hàng dùng được: công tắc bật + quán có toạ độ + có khoá Goong (ADR 0003) */

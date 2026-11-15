@@ -242,6 +242,7 @@ model MediaAsset {
   menuItems    MenuItem[]
   heroFor      SiteSetting[] @relation("SiteHeroImage")
   storyFor     SiteSetting[] @relation("SiteStoryImage")
+  heroSlides   HeroSlide[]
   postCovers   Post[]
 
   @@index([createdAt])
@@ -296,6 +297,20 @@ model SiteSetting {
   updatedAt        DateTime    @updatedAt
 
   @@map("site_settings")
+}
+
+/// Ảnh khuôn viên thêm cho chuỗi ảnh trang chủ, hiện SAU ảnh chính (SiteSetting.heroImage).
+/// Mỗi ảnh chỉ một dòng (kiểm tra ở Server Action). Ảnh đang nằm đây không xoá được khỏi thư viện.
+model HeroSlide {
+  id           String     @id @default(cuid())
+  imageId      String
+  image        MediaAsset @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  /// Cách nhau 10, nhỏ trước
+  displayOrder Int
+  createdAt    DateTime   @default(now())
+
+  @@index([displayOrder])
+  @@map("hero_slides")
 }
 
 enum PostType {

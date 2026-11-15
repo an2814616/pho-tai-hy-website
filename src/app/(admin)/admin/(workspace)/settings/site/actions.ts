@@ -7,28 +7,38 @@ import { describeChanges, diffFields } from "@/server/audit/describe";
 import { recordAudit } from "@/server/audit/log";
 import { requireRole } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { fieldErrorsOf } from "@/server/menu/schemas";
+import { fieldErrorsOf, text } from "@/server/menu/schemas";
 import { refreshPublicContent } from "@/server/public-cache";
-import { readSiteSettingForm, SITE_SETTING_KEYS, siteSettingSchema } from "@/server/site/schemas";
+import {
+  heroSlideIdsSchema,
+  readSiteSettingForm,
+  SITE_SETTING_KEYS,
+  siteSettingSchema,
+} from "@/server/site/schemas";
 
 const SITE_ID = "site";
 
-/** Lưu nội dung website (trang chủ, câu chuyện, mạng xã hội, SEO). Chỉ ADMIN. */
+/** Lưu nội dung website (trang chủ + chuỗi ảnh, câu chuyện, mạng xã hội, SEO). Chỉ ADMIN. */
 export async function saveSiteSetting(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireRole("ADMIN");
-  const raw = readSiteSettingForm(formData);
+  const raw = { ...readSiteSettingForm(formData), heroSlideIds: text(formData, "heroSlideIds") };
   const parsed = siteSettingSchema.safeParse(raw);
-  if (!parsed.success) {
+  const parsedSlides = heroSlideIdsSchema.safeParse(raw.heroSlideIds);
+  if (!parsed.success || !parsedSlides.success) {
     return {
       status: "error",
       message: "Kiểm tra lại các ô báo lỗi.",
-      fieldErrors: fieldErrorsOf(parsed.error),
+      fieldErrors: {
+        ...(parsed.success ? {} : fieldErrorsOf(parsed.error)),
+        ...(parsedSlides.success ? {} : { heroSlideIds: parsedSlides.error.issues[0]?.message }),
+      },
       values: raw,
     };
   }
   const data = parsed.data;
+  const slideIds = parsedSlides.data;
 
-  const imageIds = [data.heroImageId, data.storyImageId].filter((id): id is string => Boolean(id));
+  const imageIds = [data.heroImageId, data.storyImageId, ...slideIds].filter((id): id is string => Boolean(id));
   if (imageIds.length > 0) {
     const found = await db.mediaAsset.count({ where: { id: { in: imageIds } } });
     if (found !== new Set(imageIds).size) {
@@ -41,12 +51,23 @@ export async function saveSiteSetting(_prev: FormState, formData: FormData): Pro
     select: Object.fromEntries(SITE_SETTING_KEYS.map((key) => [key, true])) as Record<keyof typeof data, true>,
   });
   const changes = before ? diffFields(before, data) : diffFields({} as typeof data, data);
+  const beforeSlideIds = (
+    await db.heroSlide.findMany({ orderBy: { displayOrder: "asc" }, select: { imageId: true } })
+  ).map((slide) => slide.imageId);
+  const slidesChanged = beforeSlideIds.join(",") !== slideIds.join(",");
+  if (slidesChanged) changes.heroSlideIds = { from: beforeSlideIds, to: slideIds };
   if (Object.keys(changes).length === 0) {
     return { status: "success", message: "Không có gì thay đổi." };
   }
 
   await db.$transaction(async (tx) => {
     await tx.siteSetting.upsert({ where: { id: SITE_ID }, create: { id: SITE_ID, ...data }, update: data });
+    if (slidesChanged) {
+      await tx.heroSlide.deleteMany();
+      await tx.heroSlide.createMany({
+        data: slideIds.map((imageId, i) => ({ imageId, displayOrder: (i + 1) * 10 })),
+      });
+    }
     await recordAudit(
       user,
       {
