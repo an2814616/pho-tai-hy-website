@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublicMenuItem } from "@/server/dal/menu";
+import { getPublicMenu, getPublicMenuItem, type PublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
-import { BowlMotif } from "./icons";
+import { BowlMotif, StarAniseMotif } from "./icons";
 import { AddToCartButton } from "./cart/AddToCartButton";
 import { MenuItemBadges } from "./MenuView";
+
+const RELATED_LIMIT = 6;
 
 /** Metadata dùng chung cho trang chi tiết món vi/en. */
 export async function menuItemMetadata(slug: string, lang: Lang): Promise<Metadata> {
@@ -24,7 +26,11 @@ export async function menuItemMetadata(slug: string, lang: Lang): Promise<Metada
   };
 }
 
-/** Nội dung trang chi tiết món. Gọi trong `<Suspense>`; món không hiển thị → 404. */
+/**
+ * Nội dung trang chi tiết món. Gọi trong `<Suspense>`; món không hiển thị → 404.
+ * Ảnh bo góc + bóng (desktop dính khi cuộn) · thẻ thông tin trắng: danh mục, tên, nhãn, giá, mô tả,
+ * nút đỏ "Thêm vào giỏ · giá" rộng hết thẻ · "Món cùng loại" (≤ 6 món, lấy từ thực đơn đã cache – không thêm truy vấn).
+ */
 export async function MenuItemDetail({
   params,
   lang,
@@ -32,69 +38,144 @@ export async function MenuItemDetail({
   params: Promise<{ slug: string }>;
   lang: Lang;
 }) {
+  const t = ui[lang];
   const { slug } = await params;
-  const [item, ordering] = await Promise.all([getPublicMenuItem(slug), getOrderingSettings()]);
+  const [item, ordering, menu] = await Promise.all([getPublicMenuItem(slug), getOrderingSettings(), getPublicMenu()]);
   if (!item) notFound();
 
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   const categoryName = pick(item.category.nameVi, item.category.nameEn, lang);
+  // Món khác cùng danh mục, giữ thứ tự thực đơn trong mỗi nhóm: còn bán + có ảnh → còn bán → hết món.
+  const siblings = menu.find((category) => category.slug === item.category.slug)?.items.filter((other) => other.slug !== item.slug) ?? [];
+  const rank = (other: PublicMenuItem) => (other.isAvailable ? (other.image ? 0 : 1) : 2);
+  const related = siblings
+    .map((other, index) => ({ other, index }))
+    .sort((a, b) => rank(a.other) - rank(b.other) || a.index - b.index)
+    .slice(0, RELATED_LIMIT)
+    .map(({ other }) => other);
 
   return (
-    <article className="md:grid md:grid-cols-2 md:items-start md:gap-10">
-      {item.image ? (
-        <MenuImage
-          image={item.image}
-          fallbackAlt={name}
-          lang={lang}
-          sizes={`(min-width: 768px) 480px, ${PHONE_FULL_WIDTH}`}
-          priority
-          className="mb-6 rounded-sm md:mb-0"
-        />
-      ) : (
-        // Chưa có ảnh: khung thấp có hoạ tiết, không chiếm nửa màn hình điện thoại.
-        <div className="mb-6 flex h-28 items-center justify-center gap-3 rounded-sm border border-line bg-paper-deep/60 md:mb-0 md:aspect-[4/3] md:h-auto md:flex-col">
-          <BowlMotif className="w-14 text-brass md:w-28" />
-          <span className="font-display text-base italic text-ink-soft">{ui[lang].noImage}</span>
-        </div>
-      )}
-      <div>
-        <Link
-          href={`${menuPath(lang)}#${item.category.slug}`}
-          className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink hover:text-brand"
-        >
-          {categoryName}
-        </Link>
-        <h1 className="mb-3 font-display text-3xl font-medium leading-tight tracking-tight text-ink sm:text-4xl">
-          {name}
-        </h1>
-        <MenuItemBadges item={item} lang={lang} className="mb-4" />
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-y border-line py-4">
-          <p className="font-display text-3xl font-medium text-brand">{formatPrice(item.price, lang)}</p>
-          {ordering.orderingEnabled && item.isAvailable && (
-            <AddToCartButton
-              product={{ slug: item.slug, nameVi: item.nameVi, nameEn: item.nameEn, price: item.price }}
+    <>
+      <article className="md:grid md:grid-cols-2 md:items-start md:gap-10 lg:gap-14">
+        {item.image ? (
+          <div className="mb-5 overflow-hidden rounded-lg shadow-lift ring-1 ring-ink/5 md:sticky md:top-24 md:mb-0">
+            <MenuImage
+              image={item.image}
+              fallbackAlt={name}
               lang={lang}
-              size="lg"
+              sizes={`(min-width: 768px) 560px, ${PHONE_FULL_WIDTH}`}
+              priority
+              className={item.isAvailable ? "" : "opacity-60 grayscale"}
             />
+          </div>
+        ) : (
+          // Chưa có ảnh: khung giấy thấp có tô phở bốc khói, không chiếm nửa màn hình điện thoại.
+          <div className="paper-grain mb-5 flex h-36 flex-col items-center justify-center gap-2 rounded-lg bg-paper-deep ring-1 ring-line md:sticky md:top-24 md:mb-0 md:aspect-[4/3] md:h-auto">
+            <BowlMotif className="steam-rise w-16 text-brand/70 md:w-32" />
+            <span className="font-display text-base italic text-ink-soft">{t.noImage}</span>
+          </div>
+        )}
+
+        <div className="rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 md:p-8">
+          <Link
+            href={`${menuPath(lang)}#${item.category.slug}`}
+            className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink hover:text-brand"
+          >
+            <span aria-hidden="true" className="h-px w-6 bg-brass/60" />
+            {categoryName}
+          </Link>
+          <h1 className="font-display text-[2rem] font-medium leading-tight tracking-tight text-ink sm:text-4xl md:text-5xl">
+            {name}
+          </h1>
+          <MenuItemBadges item={item} lang={lang} className="mt-3" />
+          <p className={`mt-4 font-display text-4xl font-medium tabular-nums ${item.isAvailable ? "text-brand" : "text-ink-soft"}`}>
+            {formatPrice(item.price, lang)}
+          </p>
+          {description && (
+            <p className="mt-4 whitespace-pre-line border-t border-line pt-4 text-[1.0625rem] leading-relaxed text-ink-soft">
+              {description}
+            </p>
+          )}
+          {ordering.orderingEnabled && item.isAvailable && (
+            <div className="mt-6">
+              <AddToCartButton
+                product={{ slug: item.slug, nameVi: item.nameVi, nameEn: item.nameEn, price: item.price }}
+                lang={lang}
+                size="full"
+              />
+            </div>
+          )}
+          {!item.isAvailable && (
+            <p className="mt-6 rounded-sm bg-paper-deep px-4 py-3 text-sm text-ink-soft">{t.soldOutNote}</p>
           )}
         </div>
-        {description && (
-          <p className="mt-5 whitespace-pre-line text-[1.0625rem] leading-relaxed text-ink-soft">{description}</p>
-        )}
-      </div>
-    </article>
+      </article>
+
+      {related.length > 0 && <RelatedDishes title={t.relatedDishes} items={related} lang={lang} />}
+    </>
   );
 }
 
-/** Link "← Quay lại thực đơn" (nằm ngoài Suspense, hiện ngay). */
+/** Món cùng loại: điện thoại vuốt ngang (hít từng thẻ), từ md lưới 3 cột. Khung ảnh cao cố định (thấp) để món chưa có ảnh không thành ô trống lớn. */
+function RelatedDishes({ title, items, lang }: { title: string; items: PublicMenuItem[]; lang: Lang }) {
+  return (
+    <section className="mt-12 md:mt-16" aria-labelledby="related-dishes">
+      <div className="mb-5 flex items-end gap-3">
+        <h2 id="related-dishes" className="font-display text-2xl font-medium text-ink md:text-3xl">
+          {title}
+        </h2>
+        <span aria-hidden="true" className="mb-2.5 h-px flex-1 bg-brass/40" />
+      </div>
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+        {items.map((other) => {
+          const otherName = pick(other.nameVi, other.nameEn, lang);
+          return (
+            <li
+              key={other.id}
+              className="relative w-[44%] shrink-0 snap-start overflow-hidden rounded-lg bg-white shadow-card ring-1 ring-ink/5 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.97] sm:w-[32%] md:w-auto md:hover:-translate-y-0.5 md:hover:shadow-lift"
+            >
+              {other.image ? (
+                <MenuImage
+                  image={other.image}
+                  fallbackAlt={otherName}
+                  lang={lang}
+                  sizes="(min-width: 768px) 360px, 45vw"
+                  aspectClass="h-28 md:h-40"
+                  className={other.isAvailable ? "" : "opacity-50 grayscale"}
+                />
+              ) : (
+                <div aria-hidden="true" className="flex h-28 items-center justify-center bg-paper-deep md:h-40">
+                  <StarAniseMotif className="w-10 text-brass/45" />
+                </div>
+              )}
+              <div className="p-3 md:p-4">
+                <h3 className="line-clamp-2 font-display text-lg font-medium leading-snug text-ink">
+                  <Link href={menuItemPath(lang, other.slug)} className="after:absolute after:inset-0">
+                    {otherName}
+                  </Link>
+                </h3>
+                <p className={`mt-1 font-semibold tabular-nums ${other.isAvailable ? "text-brand" : "text-ink-soft"}`}>
+                  {formatPrice(other.price, lang)}
+                </p>
+                <MenuItemBadges item={other} lang={lang} className="mt-1.5" />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** Link "← Quay lại thực đơn" dạng viên thuốc (nằm ngoài Suspense, hiện ngay). */
 export function BackToMenuLink({ lang }: { lang: Lang }) {
   return (
     <Link
       href={menuPath(lang)}
-      className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink-soft hover:text-ink"
+      className="mb-5 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white/80 px-4 text-sm font-medium text-ink-soft shadow-card transition-colors hover:border-ink/40 hover:text-ink"
     >
-      <span aria-hidden="true">← </span>
+      <span aria-hidden="true">←</span>
       {ui[lang].backToMenu}
     </Link>
   );
