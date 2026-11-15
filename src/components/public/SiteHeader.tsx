@@ -17,8 +17,13 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   return (
     <ScrollHeader className="site-header sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
-        <Link href={homePath[lang]} className="group flex min-h-11 items-center gap-2" aria-label={t.siteName}>
-          <span className="font-display text-2xl font-medium tracking-tight text-brand">{t.siteName}</span>
+        {/* Biển hiệu đỏ (cùng tinh thần dải TodayBand) để khách nhận ra đây là nút về trang chủ. */}
+        <Link
+          href={homePath[lang]}
+          className="flex min-h-11 shrink-0 items-center rounded-sm bg-brand px-3 text-paper transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:bg-brand-dark md:px-4"
+          aria-label={t.siteName}
+        >
+          <span className="font-display text-xl font-medium tracking-tight md:text-2xl">{t.siteName}</span>
         </Link>
         <div className="flex items-center gap-2 md:gap-6">
           <nav aria-label={t.mainNav} className="hidden md:block">
