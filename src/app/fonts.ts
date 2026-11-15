@@ -1,31 +1,41 @@
-import { Be_Vietnam_Pro, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 
 /*
- * preload: false – next/font mặc định bắt trình duyệt tải trước MỌI file (mọi độ đậm × bộ ký tự, cả 700 chỉ CMS dùng)
- * trước khi vẽ trang. Tắt đi thì trình duyệt chỉ tải đúng file trang cần (theo unicode-range); display: swap vẫn
- * hiện chữ ngay bằng font dự phòng đã chỉnh cỡ. Đo 4G chậm, 390px: trang chủ font 281→186KB, FCP 1,6→0,9 giây.
+ * Font tự host trong src/assets/fonts (giấy phép OFL, file OFL-*.txt đi kèm) – lúc build không cần gọi Google.
+ * Mỗi độ đậm là 1 file đã gộp sẵn bộ ký tự latin + tiếng Việt (lấy từ Google Fonts bằng tham số text=, bản không
+ * hinting như next/font/google vẫn dùng), bỏ bộ latin-ext thừa → mỗi trang chỉ tải 4–5 file thay vì 12–15.
+ * Cách tải lại: scripts/fonts/fetch-fonts.mjs.
+ *
+ * preload: false – không bắt trình duyệt tải trước mọi file (gồm cả 700/600 chỉ CMS dùng); trình duyệt chỉ tải
+ * độ đậm trang thật sự dùng, display: swap hiện chữ ngay bằng font dự phòng đã chỉnh cỡ.
  */
 
-/** Chữ thường: thiết kế cho tiếng Việt, dấu rõ ở cỡ nhỏ. Tự host lúc build (không gọi Google khi khách xem). */
-export const bodyFont = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
+/** Chữ thường: thiết kế cho tiếng Việt, dấu rõ ở cỡ nhỏ. */
+export const bodyFont = localFont({
+  src: [
+    { path: "../assets/fonts/be-vietnam-pro-400.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/be-vietnam-pro-500.woff2", weight: "500", style: "normal" },
+    { path: "../assets/fonts/be-vietnam-pro-600.woff2", weight: "600", style: "normal" },
+    { path: "../assets/fonts/be-vietnam-pro-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-body",
   display: "swap",
   preload: false,
+  adjustFontFallback: "Arial",
 });
 
-/**
- * Tiêu đề: serif kiểu báo in, có đủ dấu tiếng Việt.
- * Bản "variable" (không khai `weight`): 1 file chứa mọi độ đậm 400–600 cho mỗi bộ ký tự, thay vì 1 file / độ đậm
- * → ít file font hơn, nhẹ hơn trên 4G (bước tối ưu font, 15/11/2026).
- */
-export const headingFont = Newsreader({
-  subsets: ["latin", "vietnamese"],
-  style: ["normal", "italic"],
+/** Tiêu đề: serif kiểu báo in, có đủ dấu tiếng Việt. Nghiêng chỉ dùng cho chữ "Chưa có ảnh". */
+export const headingFont = localFont({
+  src: [
+    { path: "../assets/fonts/newsreader-400.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/newsreader-500.woff2", weight: "500", style: "normal" },
+    { path: "../assets/fonts/newsreader-600.woff2", weight: "600", style: "normal" },
+    { path: "../assets/fonts/newsreader-italic-400.woff2", weight: "400", style: "italic" },
+  ],
   variable: "--font-heading",
   display: "swap",
   preload: false,
+  adjustFontFallback: "Times New Roman",
 });
 
 export const fontVariables = `${bodyFont.variable} ${headingFont.variable}`;
