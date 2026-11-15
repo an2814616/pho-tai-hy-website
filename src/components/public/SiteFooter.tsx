@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { directionsUrl, phoneDigits } from "@/lib/branch-links";
 import { describeInterval, todayStatus } from "@/lib/hours";
 import { faqPath, mainNavItems, pick, privacyPath, ui, type Lang } from "@/lib/i18n";
@@ -12,6 +13,7 @@ const linkClass = "inline-flex min-h-11 items-center text-paper/80 underline-off
  * Đọc DB lúc request → PublicShell bọc trong `<Suspense fallback={<SiteFooterFallback />}>`.
  */
 export async function SiteFooter({ lang }: { lang: Lang }) {
+  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const t = ui[lang];
   const [branch, site] = await Promise.all([getMainBranch(), getSiteSetting()]);
   const year = new Date().getFullYear();

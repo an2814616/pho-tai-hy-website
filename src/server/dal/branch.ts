@@ -1,7 +1,6 @@
-import { io } from "next/cache";
-import { cache } from "react";
 import { addDays, shopNow, type DayHours, type SpecialDay } from "@/lib/hours";
 import { db } from "@/server/db";
+import { cachePublicContent } from "@/server/public-cache";
 
 export type PublicBranch = {
   name: string;
@@ -33,15 +32,17 @@ export const specialDaySelect = {
 
 /**
  * Chi nhánh đang hoạt động (MVP: 1 chi nhánh) + giờ mở cửa.
- * Đọc lúc có request (`io()`), nên phải gọi bên trong `<Suspense>`; build không cần DB.
- * `cache` để header, footer, thanh dưới và trang Liên hệ dùng chung 1 lần đọc.
+ * Có cache (src/server/public-cache.ts): header, footer, thanh dưới, trang Liên hệ dùng chung, nằm sẵn trong khung tĩnh.
+ * Dữ liệu chỉ là giờ mở cửa đã lưu; "đang mở / đã đóng" phải tính theo giờ thật ở component (gọi `connection()` trước).
+ * Bản cache cũ vài giờ chỉ thừa vài ngày đặc biệt đã qua – không ảnh hưởng cách tính hôm nay.
  */
-export const getMainBranch = cache(async (): Promise<PublicBranch | null> => {
-  await io();
+export async function getMainBranch(): Promise<PublicBranch | null> {
+  "use cache";
+  cachePublicContent();
   return readMainBranch();
-});
+}
 
-/** Đọc chi nhánh chính không qua `io()`/`cache` – dùng trong Server Action (vd. kiểm tra giờ mở khi nhận đơn). */
+/** Đọc chi nhánh chính không qua cache – dùng trong Server Action (vd. kiểm tra giờ mở khi nhận đơn). */
 export async function readMainBranch(): Promise<PublicBranch | null> {
   const from = new Date(`${addDays(shopNow().date, -1)}T00:00:00Z`);
   const branch = await db.branch.findFirst({

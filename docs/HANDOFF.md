@@ -172,7 +172,7 @@ src/
 
 Quy ước:
 
-- **Đọc DB ở trang công khai**: hàm DAL gọi `await io()` (từ `next/cache`) trước khi truy vấn → đọc lúc request; component gọi DAL phải nằm trong `<Suspense>` (có fallback). Nhờ vậy `npm run build` **không cần DB thật**.
+- **Đọc DB ở trang công khai** (đổi ở bước 28): cấu hình quán, đặt hàng, chi nhánh, thực đơn dùng `"use cache"` + `cachePublicContent()` (`src/server/public-cache.ts`) → nằm sẵn trong khung tĩnh. **`npm run build` cần DB đang chạy.** Server Action CMS ghi các dữ liệu này phải gọi `refreshPublicContent()` **sau** transaction. Bài viết, đơn hàng, sitemap vẫn `await io()` (phụ thuộc giờ / dữ liệu riêng). Component tính theo giờ thật ("đang mở", năm ở chân trang…) gọi `await connection()` (từ `next/server`) ở đầu và nằm trong `<Suspense>`.
 - Chỉ `select` đúng cột cần dùng; trả kiểu `Public...` khai báo rõ trong DAL.
 - Chuỗi giao diện cố định thêm vào `ui.vi` và `ui.en` trong `src/lib/i18n.ts` (cả hai cùng key). Nội dung từ DB dùng `pick(vi, en, lang)`.
 - Thêm cặp URL vi ↔ en mới vào `ROUTE_PAIRS` (i18n.ts) để nút chuyển ngôn ngữ chạy đúng; trang con dùng chung slug (`/thuc-don/pho-tai` ↔ `/en/menu/pho-tai`).
@@ -196,7 +196,7 @@ Quy ước:
 |---|---|
 | Máy Windows có shim `node` hỏng ở `AppData\Roaming\npm\node` (gói `node` cài global) | Trong Git Bash: `export PATH="/c/Program Files/nodejs:$PATH"` trước mọi lệnh npm/npx. Node thực tế là v26.13.0 (chưa phải 24) |
 | Dịch vụ Windows `postgresql-x64-16` chiếm cổng 5432 | Docker PG17 (`photaihy_postgres`) map ra **5433**; `.env` và `.env.example` dùng 5433 |
-| Build cần `DATABASE_URL` (Prisma `env()` throw) | `DATABASE_URL="postgresql://dummy:dummy@localhost:5433/dummy" npm run build` |
+| Build cần DB thật đang chạy (từ bước 28: dữ liệu công khai có cache được đọc lúc build) | `docker compose up -d` rồi `npm run build` (dùng `DATABASE_URL` trong `.env`). DB giả `dummy` **không còn dùng được** |
 | npm 11 chặn install script của dependency (prisma engines, esbuild) | Schema engine vẫn có sẵn và chạy được; không cần xử lý thêm |
 | Đổi tên cả thư mục bị "Permission denied" (editor đang khoá) | Dùng `git mv` từng file |
 | Kiểm tra DB bằng script | `npx tsx --env-file=.env --tsconfig tsconfig.json <script.ts>` import `src/server/db/index.ts` (không in nội dung `.env`) |
@@ -262,6 +262,7 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 25 | **Tăng tốc tải trang – font (15/11/2026)** – `src/app/fonts.ts`: `preload: false` cho cả 2 font (trước đó trình duyệt tải trước 16 file, cả độ đậm 700 chỉ CMS dùng), Newsreader dùng bản variable. Đo bản build, 4G chậm, 390px, trung vị 3 lần: trang chủ FCP 1616→896ms, tải xong 3172→2423ms, font 281→186KB (tổng 530→431KB); `/thuc-don` FCP 1412→920ms. Ảnh chụp trước/sau giống hệt. Ghi chú: web chạy `npm run dev` chậm hơn nhiều (FCP tới 13s) – đo tốc độ phải dùng bản build | Xong |
 | 26 | **Tự host font (15/11/2026)** – `next/font/local` với 8 file trong `src/assets/fonts` (Be Vietnam Pro 400/500/600/700, Newsreader 400/500/600 + nghiêng 400; kèm giấy phép OFL). Mỗi độ đậm 1 file gộp latin + tiếng Việt, bỏ latin-ext; tải lại bằng `node scripts/fonts/fetch-fonts.mjs`. Build không còn gọi Google. Đo (như bước 25): trang chủ font 12 file/186KB → 5 file/118KB, tổng 431→361KB, tải xong 2423→2278ms; `/thuc-don/pho-tai` font 301→119KB, tải xong 2796→1990ms. Chữ hiển thị như cũ (lệch < 1px ở chữ có dấu vì nay kerning áp dụng được giữa chữ latin và chữ có dấu). Ký tự ngoài latin + tiếng Việt (vd. ş, ő) sẽ hiện bằng font dự phòng | Xong |
 | 27 | **Ảnh vừa đủ nét trên điện thoại 3x (15/11/2026)** – hằng `PHONE_FULL_WIDTH = "62vw"` (`src/lib/media.ts`) cho `sizes` của 6 ảnh rộng hết màn trên điện thoại (hero + ảnh câu chuyện trang chủ, chi tiết món, giới thiệu, thẻ + chi tiết bài). Trước: máy 3x chọn bản 1600 (hero 199KB). Nay chọn bản 800 (57KB, nét ~2x). Đo màn 3x, 4G chậm: trang chủ LCP 2908→1928ms, ảnh 221→82KB, tổng 540→401KB; máy 1x/2x không đổi. **Còn lại (chưa làm, cần anh Tài duyệt vì đổi kiến trúc)**: nội dung trang công khai đọc DB mỗi lượt (`io()`), nằm trong khối Suspense nên React lật trễ ~300–500ms sau khung trang; dùng `"use cache"` + `updateTag` trong action CMS sẽ đưa nội dung vào khung tĩnh | Xong |
+| 28 | **Cache dữ liệu trang công khai (15/11/2026, anh Tài duyệt đổi kiến trúc)** – `src/server/public-cache.ts`: `getSiteSetting`, `getOrderingSettings`, `getMainBranch`, `getPublicMenu`, `getPublicMenuItem`, `getSignatureItems` dùng `"use cache"` (1 tag chung, tự làm mới mỗi giờ); 12 Server Action CMS gọi `refreshPublicContent()` sau transaction (site, ordering, branch ×3, menu ×7, alt ảnh, phụ phí). Bài viết/đơn/sitemap vẫn đọc lúc request; 7 component tính theo giờ thật gọi `connection()`. **Build cần DB đang chạy.** Đổi khoá Goong → build lại (hoặc chờ ≤ 1 giờ). Thử CMS → trang khách: 12/12 (hết món/còn món, đoạn giới thiệu, thêm/xoá ngày nghỉ – đều thấy ngay; "Đang mở" đúng giờ thật). A/B trang chủ (màn 3x, 4G chậm, 7 lượt xen kẽ): tiêu đề + thanh Gọi có trong trang 1437→323ms, LCP 2844→2648ms, FCP như cũ (máy đo đang nhiễu nên các trang khác chưa đo xong) | Xong |
 
 #### Trước khi bật nhận đơn (`/admin/settings/ordering`)
 
@@ -295,6 +296,6 @@ git status && git log --oneline -5          # phải ở feat/public-layout-menu
 docker compose up -d                         # Postgres 17 cổng 5433
 npx prisma migrate status                    # 1 migration, đã áp dụng
 npm run lint
-DATABASE_URL="postgresql://dummy:dummy@localhost:5433/dummy" npm run build
+npm run build                                # cần DB đang chạy (bước 28)
 npm run dev                                  # cổng 3000; mở /, /thuc-don, /en/menu → 8 món, 2 danh mục, 2 ★, địa chỉ thật ở dải đỏ
 ```

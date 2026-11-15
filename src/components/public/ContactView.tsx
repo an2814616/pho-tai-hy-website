@@ -1,4 +1,5 @@
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { connection } from "next/server";
 import { DAY_NAMES, describeInterval, formatShopDate, todayStatus, WEEK_ORDER } from "@/lib/hours";
 import { pick, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
@@ -14,6 +15,7 @@ const tileBase =
  * Đọc DB lúc request → trang bọc trong `<Suspense fallback={<ContactViewFallback />}>`.
  */
 export async function ContactView({ lang }: { lang: Lang }) {
+  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const t = ui[lang];
   const branch = await getMainBranch();
   if (!branch) return null;

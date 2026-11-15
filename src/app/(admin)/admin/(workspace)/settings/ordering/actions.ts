@@ -8,6 +8,7 @@ import { recordAudit } from "@/server/audit/log";
 import { requireRole } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { fieldErrorsOf } from "@/server/menu/schemas";
+import { refreshPublicContent } from "@/server/public-cache";
 import { orderingSettingSchema, readOrderingSettingForm } from "@/server/site/schemas";
 
 const SITE_ID = "site";
@@ -66,6 +67,7 @@ export async function saveOrderingSetting(_prev: FormState, formData: FormData):
       tx,
     );
   });
+  refreshPublicContent();
   refresh();
   return {
     status: "success",

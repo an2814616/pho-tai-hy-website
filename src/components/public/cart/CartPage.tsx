@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { describeNextChange, isOpenAt, nextChange } from "@/lib/hours";
 import { menuPath, pick, ui, type Lang } from "@/lib/i18n";
@@ -14,6 +15,7 @@ import { CartView, type CatalogEntry } from "./CartView";
  * rồi giao cho client. Giá hiển thị lấy từ đây (DB), không lấy từ giỏ trong trình duyệt.
  */
 export async function CartPage({ lang }: { lang: Lang }) {
+  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const t = orderUi[lang];
   const [ordering, categories, branch] = await Promise.all([getOrderingSettings(), getPublicMenu(), getMainBranch()]);
 

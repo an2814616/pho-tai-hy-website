@@ -11,6 +11,7 @@ import type { UploadResult } from "@/lib/media-upload";
 import { makeVariants, MAX_UPLOAD_BYTES, MediaError, prepareImage } from "@/server/media/process";
 import { newStorageKey, removeAsset, writeVariants } from "@/server/media/storage";
 import { idSchema, text, type FormState } from "@/server/menu/schemas";
+import { refreshPublicContent } from "@/server/public-cache";
 
 const altSchema = z.object({
   altVi: z.string().trim().max(200, "Tối đa 200 ký tự"),
@@ -137,6 +138,7 @@ export async function updateMediaAlt(_prev: FormState, formData: FormData): Prom
       tx,
     );
   });
+  refreshPublicContent(); // chú thích ảnh hiện trên trang công khai
   refresh();
   return { status: "success", message: "Đã lưu chú thích." };
 }

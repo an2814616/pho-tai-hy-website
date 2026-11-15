@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { DAY_NAMES, describeInterval, formatShopDate, shopNow, WEEK_ORDER } from "@/lib/hours";
@@ -199,6 +200,7 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
 
 /** Trang Hỏi đáp: danh sách câu hỏi dạng mở/đóng (`<details>`, chạy không cần JS). */
 export async function FaqView({ lang }: { lang: Lang }) {
+  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const t = ui[lang];
   const [branch, ordering] = await Promise.all([getMainBranch(), getOrderingSettings()]);
   const items = faqs(lang, branch, ordering);

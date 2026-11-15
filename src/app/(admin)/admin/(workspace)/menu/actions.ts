@@ -10,6 +10,7 @@ import { recordAudit } from "@/server/audit/log";
 import { requireRole, requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { moveInOrder, ORDER_STEP } from "@/server/menu/ordering";
+import { refreshPublicContent } from "@/server/public-cache";
 import {
   categorySchema,
   directionSchema,
@@ -112,6 +113,7 @@ export async function saveCategory(_prev: FormState, formData: FormData): Promis
     }
     throw error;
   }
+  refreshPublicContent();
   redirect(MENU_PATH);
 }
 
@@ -141,6 +143,7 @@ export async function deleteCategory(_prev: FormState, formData: FormData): Prom
       tx,
     );
   });
+  refreshPublicContent();
   redirect(MENU_PATH);
 }
 
@@ -176,6 +179,7 @@ export async function moveCategory(id: string, direction: string): Promise<void>
       tx,
     );
   });
+  refreshPublicContent();
   refresh();
 }
 
@@ -261,6 +265,7 @@ export async function saveMenuItem(_prev: FormState, formData: FormData): Promis
     }
     throw error;
   }
+  refreshPublicContent();
   redirect(MENU_PATH);
 }
 
@@ -285,6 +290,7 @@ export async function deleteMenuItem(_prev: FormState, formData: FormData): Prom
       tx,
     );
   });
+  refreshPublicContent();
   redirect(MENU_PATH);
 }
 
@@ -322,6 +328,7 @@ export async function moveMenuItem(id: string, direction: string): Promise<void>
       tx,
     );
   });
+  refreshPublicContent();
   refresh();
 }
 
@@ -359,5 +366,6 @@ export async function setMenuItemFlag(id: string, flag: string, value: boolean):
       tx,
     );
   });
+  refreshPublicContent();
   refresh();
 }

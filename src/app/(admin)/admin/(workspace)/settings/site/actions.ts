@@ -8,6 +8,7 @@ import { recordAudit } from "@/server/audit/log";
 import { requireRole } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { fieldErrorsOf } from "@/server/menu/schemas";
+import { refreshPublicContent } from "@/server/public-cache";
 import { readSiteSettingForm, SITE_SETTING_KEYS, siteSettingSchema } from "@/server/site/schemas";
 
 const SITE_ID = "site";
@@ -58,6 +59,7 @@ export async function saveSiteSetting(_prev: FormState, formData: FormData): Pro
       tx,
     );
   });
+  refreshPublicContent();
   refresh();
   return { status: "success", message: "Đã lưu. Trang công khai đã cập nhật." };
 }

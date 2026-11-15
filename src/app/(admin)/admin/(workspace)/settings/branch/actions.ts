@@ -17,6 +17,7 @@ import {
 } from "@/server/branch/schemas";
 import { db } from "@/server/db";
 import { fieldErrorsOf, idSchema, text } from "@/server/menu/schemas";
+import { refreshPublicContent } from "@/server/public-cache";
 
 const BRANCH_FIELDS = {
   id: true,
@@ -99,6 +100,7 @@ export async function saveBranch(_prev: FormState, formData: FormData): Promise<
       tx,
     );
   });
+  refreshPublicContent();
   refresh();
   return { status: "success", message: "Đã lưu." };
 }
@@ -142,6 +144,7 @@ export async function addSpecialDay(_prev: FormState, formData: FormData): Promi
       tx,
     );
   });
+  refreshPublicContent();
   refresh();
   return { status: "success", message: "Đã thêm." };
 }
@@ -171,6 +174,7 @@ export async function deleteSpecialDay(_prev: FormState, formData: FormData): Pr
       tx,
     );
   });
+  refreshPublicContent();
   refresh();
   return { status: "success", message: "Đã xoá." };
 }

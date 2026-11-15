@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import {
@@ -33,9 +34,9 @@ const FALLBACK: Record<Lang, { title: string; text: string; storyTitle: string }
 /**
  * Landing page (trang chủ vi/en): mở đầu · món nên thử · câu chuyện · ghé quán.
  * Mọi nội dung lấy từ DB (CMS) – không có số liệu "tiếp thị" viết cứng.
- * Tách 2 vùng Suspense: phần mở đầu chỉ chờ SiteSetting (ảnh hero quyết định LCP),
- * phần còn lại chờ chi nhánh / món / bài. Mọi thứ đọc lúc request (DAL gọi `io()`),
- * nên trạng thái mở cửa tính theo lúc khách xem, không theo lúc build.
+ * Phần mở đầu chỉ dùng SiteSetting (có cache) → nằm sẵn trong khung tĩnh, ảnh hero (LCP) hiện cùng khung trang.
+ * Phần còn lại chờ bài viết (đọc lúc request) nên vẫn là khối Suspense riêng. Trạng thái mở cửa
+ * (HeroStatus, TodayBand, Visit) tính theo lúc khách xem, không theo lúc build.
  */
 export function HomeView({ lang }: { lang: Lang }) {
   return (
@@ -165,6 +166,7 @@ function HeroImage({ image, alt, lang }: { image: MediaImage; alt: string; lang:
 
 /** Dòng trạng thái trong hero (di động): "● Đang mở · đến 22:00" + địa chỉ. Tính lúc request. */
 async function HeroStatus({ lang }: { lang: Lang }) {
+  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const branch = await getMainBranch();
   if (!branch) return null;
   const change = nextChange(branch.openingHours, branch.specialHours);

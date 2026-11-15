@@ -1,9 +1,8 @@
-import { io } from "next/cache";
-import { cache } from "react";
 import type { MediaImage } from "@/lib/media";
 import type { DeliveryPricing } from "@/lib/order-pricing";
 import { db } from "@/server/db";
 import { deliveryReady, pricingSelect, readShopOrigin, toDeliveryPricing } from "@/server/orders/pricing";
+import { cachePublicContent } from "@/server/public-cache";
 
 const imageSelect = {
   select: { storageKey: true, widths: true, width: true, height: true, altVi: true, altEn: true },
@@ -29,11 +28,12 @@ export type PublicSiteSetting = {
 };
 
 /**
- * Nội dung chung của website. Đọc lúc có request (`io()`), gọi bên trong `<Suspense>`
- * hoặc trong `generateMetadata`. Chưa có dòng nào (chưa seed) → null, trang tự dùng nội dung mặc định.
+ * Nội dung chung của website. Có cache (src/server/public-cache.ts) → nằm sẵn trong khung tĩnh của trang.
+ * Chưa có dòng nào (chưa seed) → null, trang tự dùng nội dung mặc định.
  */
-export const getSiteSetting = cache(async (): Promise<PublicSiteSetting | null> => {
-  await io();
+export async function getSiteSetting(): Promise<PublicSiteSetting | null> {
+  "use cache";
+  cachePublicContent();
   return db.siteSetting.findUnique({
     where: { id: "site" },
     select: {
@@ -55,7 +55,7 @@ export const getSiteSetting = cache(async (): Promise<PublicSiteSetting | null> 
       seoDescriptionEn: true,
     },
   });
-});
+}
 
 export type OrderingSettings = {
   orderingEnabled: boolean;
@@ -79,11 +79,12 @@ const ORDERING_OFF: OrderingSettings = {
 };
 
 /**
- * Công tắc đặt hàng online (ADR 0002). Đọc lúc có request, gọi trong `<Suspense>`.
+ * Công tắc đặt hàng online (ADR 0002). Có cache như getSiteSetting – có khoá Goong mới thì build lại.
  * Chưa có dòng SiteSetting → coi như tắt. Giao hàng chỉ bật khi nhận đơn cũng bật.
  */
-export const getOrderingSettings = cache(async (): Promise<OrderingSettings> => {
-  await io();
+export async function getOrderingSettings(): Promise<OrderingSettings> {
+  "use cache";
+  cachePublicContent();
   const row = await db.siteSetting.findUnique({
     where: { id: "site" },
     select: { orderingEnabled: true, deliveryEnabled: true, deliveryNoteVi: true, deliveryNoteEn: true, ...pricingSelect },
@@ -98,7 +99,7 @@ export const getOrderingSettings = cache(async (): Promise<OrderingSettings> => 
     deliveryNoteEn: row.deliveryNoteEn,
     pricing: toDeliveryPricing(row),
   };
-});
+}
 
 /** Tách văn bản thuần thành các đoạn (cách nhau bằng dòng trống). */
 export function paragraphs(text: string): string[] {

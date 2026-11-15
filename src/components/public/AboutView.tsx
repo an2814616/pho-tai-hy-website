@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { aboutPath, contactPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { describeInterval, todayStatus } from "@/lib/hours";
@@ -10,6 +11,7 @@ import { PageHeader } from "./PageHeader";
 
 /** Trang Giới thiệu: câu chuyện của quán từ CMS (Cấu hình → Nội dung website). */
 export async function AboutView({ lang }: { lang: Lang }) {
+  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const t = ui[lang];
   const [site, branch] = await Promise.all([getSiteSetting(), getMainBranch()]);
   const status = branch ? todayStatus(branch.openingHours, branch.specialHours) : null;

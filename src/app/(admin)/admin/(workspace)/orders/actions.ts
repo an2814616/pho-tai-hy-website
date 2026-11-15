@@ -9,6 +9,7 @@ import { db } from "@/server/db";
 import type { FormState } from "@/lib/form-state";
 import { CANCEL_REASON_LABEL, cancelOrderSchema } from "@/server/orders/cancel";
 import { nextStatuses, ORDER_STATUS_LABEL, ORDER_STATUSES } from "@/server/orders/status";
+import { refreshPublicContent } from "@/server/public-cache";
 
 const statusSchema = z.enum(ORDER_STATUSES);
 const idSchema = z.string().min(1).max(64);
@@ -134,5 +135,6 @@ export async function setSurcharge(enabled: boolean): Promise<void> {
       tx,
     );
   });
+  refreshPublicContent(); // phụ phí nằm trong bảng giá trang giỏ hàng (getOrderingSettings có cache)
   refresh();
 }
