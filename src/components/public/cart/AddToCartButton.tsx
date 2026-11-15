@@ -32,7 +32,7 @@ export function AddToCartButton({
         onClick={() => setQuantity(product, 1)}
         aria-label={`${t.addToCartFor} ${name}`}
         title={t.addToCart}
-        className={`relative z-10 inline-flex size-11 items-center justify-center rounded-full border border-brand bg-paper text-brand transition-colors hover:bg-brand hover:text-paper active:scale-95 ${className}`}
+        className={`relative z-10 inline-flex size-11 items-center justify-center rounded-full border border-brand bg-paper text-brand shadow-card transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-90 ${className}`}
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />

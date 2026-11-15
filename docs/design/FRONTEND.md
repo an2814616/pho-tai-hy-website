@@ -13,8 +13,8 @@ Website nhìn như **một quán phở có biển hiệu, tờ thực đơn in v
 | Nguyên tắc | Cụ thể |
 |---|---|
 | Vật liệu | Nền **giấy kem hơi sần**, chữ **mực nâu đen**, nhấn **đỏ sơn mài / đỏ biển hiệu**, điểm **đồng thau** rất ít |
-| Hình khối | Góc vuông nhẹ (`rounded-sm`), đường kẻ mảnh 1px, khung viền đôi kiểu thực đơn in |
-| Không dùng | Gradient, emoji, bóng đổ đậm, bo tròn lớn, số liệu tiếp thị viết cứng ("10.000 khách hài lòng"…) |
+| Hình khối | Góc vuông nhẹ (`rounded-sm`) cho nút, nhãn, khối chữ; **thẻ nội dung (thẻ món…) bo vừa `rounded-lg` + bóng ấm** (`shadow-card`, mục 2.3) – hướng "ấm, có chiều sâu" anh Tài chọn 16/11/2026. Đường kẻ mảnh 1px, khung viền đôi kiểu thực đơn in |
+| Không dùng | Gradient, emoji, bóng đổ **xám / đậm** (chỉ dùng 2 token bóng màu mực bên dưới), bo tròn lớn cho khối (nút tròn / tab dạng viên thuốc thì được), số liệu tiếp thị viết cứng ("10.000 khách hài lòng"…) |
 | Hoạ tiết | Nét mảnh tự vẽ: **tô phở bốc khói, hoa hồi, nhánh húng quế**, đường phân cách hoa hồi; luôn mờ, chỉ để trang trí (`aria-hidden`) |
 | Nội dung | Mọi chữ / ảnh / giờ / địa chỉ lấy từ CMS. Thiếu dữ liệu thì **ẩn khối** hoặc dùng bản thay thế có chủ đích, không để chỗ trống xấu |
 | Ưu tiên | Di động trước (D5): Gọi · Zalo · Chỉ đường luôn trong tầm ngón cái |
@@ -73,6 +73,16 @@ Thang chữ hay dùng:
 |---|---|---|
 | `.paper-grain` | `--grain` | Nhiễu `feTurbulence` SVG nội tuyến, màu nâu độ mờ 9%: giấy hơi sần. Gắn trên `<body>` của **website công khai** (`PublicShell`) và khối Câu chuyện. **CMS không dùng** |
 | `.pattern-anise` | `--anise` | Hoa hồi lặp lại ô 72px, nét kem mờ 11%. Dùng trên nền `brand` (TodayBand, hero khi chưa có ảnh) |
+
+**Chiều sâu & chuyển động** (website công khai):
+
+| Class | Định nghĩa | Dùng cho |
+|---|---|---|
+| `shadow-card` | `--shadow-card` trong `@theme`: bóng mực 2 lớp rất mềm | Thẻ món, khung thực đơn in, tab danh mục đang chọn, nút "+" |
+| `shadow-lift` | `--shadow-lift` | Thẻ khi rê chuột (chỉ từ `md`, kèm `md:hover:-translate-y-0.5`) |
+| `.reveal` | `@keyframes reveal-up` + `animation-timeline: view()` | Hiện dần + trượt 16px khi cuộn tới. CSS thuần; trình duyệt không hỗ trợ → hiện bình thường; tắt khi giảm chuyển động. Animation dùng `transform`, **không** dùng `translate`/`scale` để không đè utility hover/active của Tailwind 4 |
+
+Phản hồi khi chạm: thẻ có link phủ dùng `has-[a:active]:scale-[0.985]` (bấm nút "+" bên trong không làm lún cả thẻ); nút tròn `active:scale-90` kèm `transition-[…,scale]`.
 
 ### 2.4 Bố cục
 
@@ -161,7 +171,7 @@ Thứ tự khối và nhịp nền: **ảnh tối → đỏ → kem → (kem, k�
 
 | Trang | Component | Điểm giao diện chính |
 |---|---|---|
-| `/thuc-don` · `/en/menu` | `MenuView` | Tab danh mục dính `top-16` (neo `#slug`). Danh mục có ảnh → thẻ (điện thoại 1 cột; từ `md` 2 cột **xếp liền kiểu `columns-2`** – thứ tự đọc theo cột, không để lỗ trống cạnh thẻ ảnh); danh mục chưa có ảnh nào → kiểu thực đơn in (tên · chấm · giá). Mỗi món là **một hàng: nội dung bên trái, nút "+" tròn 44px bên phải** (`AddToCartButton size="icon"`; đã có trong giỏ → bộ − n +). Thẻ: giá nằm dưới tên; món có ảnh trên điện thoại = **ảnh nhỏ vuông 96px bên trái** (`MenuImage aspectClass="aspect-square md:aspect-[4/3]"`, `sizes` 96px → tải bản 400px), từ `md` ảnh 4:3 to phía trên. Nhãn **★ Nổi bật** / **Hết món** (`MenuItemBadges`); món hết → ảnh mờ, không có nút |
+| `/thuc-don` · `/en/menu` | `MenuView` | **Làm lại 16/11/2026 (hướng "ấm, có chiều sâu")**: thẻ trắng `rounded-lg shadow-card ring-1 ring-ink/5` + `.reveal`; món ★ có vạch đồng thau trái (`before:w-1 before:bg-brass`); tiêu đề danh mục = tên serif · đường kẻ `bg-brass/40` · "n món" (`CategoryHeading`, chuỗi `dishOne`/`dishMany`); danh mục không ảnh nằm trong khung giấy viền đôi. Tab danh mục (`MenuCategoryNav`, client) dạng viên thuốc: danh mục có đầu đã qua vạch 35% màn hình được tô mực (`aria-current`) và tự trượt vào giữa thanh; đầu trang → không tô, thanh về đầu. Tab danh mục dính `top-16` (neo `#slug`). Danh mục có ảnh → thẻ (điện thoại 1 cột; từ `md` 2 cột **xếp liền kiểu `columns-2`** – thứ tự đọc theo cột, không để lỗ trống cạnh thẻ ảnh); danh mục chưa có ảnh nào → kiểu thực đơn in (tên · chấm · giá). Mỗi món là **một hàng: nội dung bên trái, nút "+" tròn 44px bên phải** (`AddToCartButton size="icon"`; đã có trong giỏ → bộ − n +). Thẻ: giá nằm dưới tên; món có ảnh trên điện thoại = **ảnh vuông 112px bên trái**, bo `rounded-md` (`MenuImage aspectClass="aspect-square md:aspect-[4/3]"`, `sizes` 112px → tải bản 400px), từ `md` ảnh 4:3 to phía trên. Nhãn **★ Nổi bật** / **Hết món** (`MenuItemBadges`); món hết → ảnh mờ, không có nút |
 | `/gio-hang` · `/en/cart` | `CartPage` → `CartView` + `CheckoutForm` | Điện thoại: mỗi món 2 hàng [tên · đơn giá \| thành tiền] / [− n + \| 🗑 Bỏ]; từ `sm` một hàng. Giỏ trống: khung nét đứt + `BowlMotif` + nút "Xem thực đơn". Form chia **3 phần đánh số** (`FormStep`: Cách nhận món · Thông tin · Kiểm tra & đặt), chọn Mang về / Giao bằng thẻ lớn có icon (`Choice`), ô nhập `min-h-12`; máy chủ báo lỗi → cuộn + focus ô sai đầu tiên |
 | `/dat-hang/[code]` · `/en/order/[code]` | `OrderConfirmation` | Khối trạng thái: mã đơn + nút "Chép mã" (`CopyCodeButton`), tiêu đề trạng thái serif, lời nhắn theo trạng thái, `OrderProgress` (Đã gửi → Đang nấu → Đang giao (chỉ đơn giao) → Hoàn tất; `aria-current="step"`, chữ ẩn "đã xong / đang ở bước này"). Đơn huỷ: không có tiến trình, khung lý do. Thẻ "Chi tiết đơn" gộp món + tiền; nút Gọi / Zalo rộng hết trên điện thoại. **Không hiện tên / SĐT / địa chỉ khách** |
 | `/thuc-don/[slug]` · `/en/menu/[slug]` | `MenuItemDetail` | Link "← Quay lại thực đơn", danh mục, tên, giá, nhãn, mô tả, ảnh lớn ưu tiên tải |

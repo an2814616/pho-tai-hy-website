@@ -4,6 +4,7 @@ import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
 import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
 import { AddToCartButton } from "./cart/AddToCartButton";
+import { MenuCategoryNav } from "./MenuCategoryNav";
 
 /** Trang thực đơn: tab danh mục (neo #slug) + danh sách món. Gọi trong `<Suspense>`. */
 export async function MenuView({ lang }: { lang: Lang }) {
@@ -17,48 +18,50 @@ export async function MenuView({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <nav
-        aria-label={t.menuCategories}
-        className="below-header sticky top-16 z-20 -mx-4 mb-6 border-b border-line bg-paper/95 px-4 backdrop-blur"
-      >
-        <ul className="flex gap-2 overflow-x-auto py-2">
-          {categories.map((category) => (
-            <li key={category.id} className="shrink-0">
-              <a
-                href={`#${category.slug}`}
-                className="flex min-h-11 items-center rounded-sm border border-line px-4 text-sm font-medium text-ink-soft hover:border-ink hover:text-ink"
-              >
-                {pick(category.nameVi, category.nameEn, lang)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <MenuCategoryNav
+        label={t.menuCategories}
+        categories={categories.map((category) => ({ slug: category.slug, name: pick(category.nameVi, category.nameEn, lang) }))}
+      />
 
       {categories.map((category) => (
-        <section key={category.id} id={category.slug} className="anchor-below-header mb-10 scroll-mt-36">
-          <h2 className="mb-5 border-b border-line pb-3 font-display text-3xl font-medium text-ink">
-            {pick(category.nameVi, category.nameEn, lang)}
-          </h2>
+        <section key={category.id} id={category.slug} className="anchor-below-header mb-12 scroll-mt-36">
+          <CategoryHeading name={pick(category.nameVi, category.nameEn, lang)} count={category.items.length} lang={lang} />
           {category.items.some((item) => item.image) ? (
             // Điện thoại: 1 cột. Từ md: 2 cột xếp liền (như thực đơn in – hết cột trái sang cột phải) để thẻ có ảnh
             // không để lại khoảng trống bên cạnh thẻ không ảnh.
-            <ul className="grid gap-3 md:block md:columns-2 md:gap-4 [&>li]:break-inside-avoid md:[&>li]:mb-4">
+            <ul className="grid gap-3.5 md:block md:columns-2 md:gap-5 [&>li]:break-inside-avoid md:[&>li]:mb-5">
               {category.items.map((item) => (
                 <MenuItemCard key={item.id} item={item} lang={lang} orderable={orderable} />
               ))}
             </ul>
           ) : (
-            // Cả danh mục chưa có ảnh → trình bày như thực đơn in (tên · đường chấm · giá).
-            <ul className="grid gap-x-16 gap-y-5 md:grid-cols-2 md:gap-y-7">
-              {category.items.map((item) => (
-                <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} />
-              ))}
-            </ul>
+            // Cả danh mục chưa có ảnh → thực đơn in (tên · đường chấm · giá) trong khung giấy viền đôi
+            // (cùng kiểu khung "Món nên thử" ở trang chủ).
+            <div className="reveal rounded-lg bg-white/85 p-1.5 shadow-card ring-1 ring-line">
+              <ul className="grid gap-x-16 gap-y-5 rounded-md border border-line px-4 py-5 md:grid-cols-2 md:gap-y-7 md:px-8 md:py-8">
+                {category.items.map((item) => (
+                  <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} />
+                ))}
+              </ul>
+            </div>
           )}
         </section>
       ))}
     </>
+  );
+}
+
+/** Tiêu đề danh mục: tên serif · đường kẻ đồng thau · số món. */
+function CategoryHeading({ name, count, lang }: { name: string; count: number; lang: Lang }) {
+  const t = ui[lang];
+  return (
+    <div className="mb-5 flex items-end gap-3">
+      <h2 className="font-display text-[1.9rem] font-medium leading-tight text-ink md:text-4xl">{name}</h2>
+      <span aria-hidden="true" className="mb-3 h-px min-w-6 flex-1 bg-brass/40" />
+      <span className="mb-1.5 shrink-0 text-sm font-medium tabular-nums text-brass-ink">
+        {count} {count === 1 ? t.dishOne : t.dishMany}
+      </span>
+    </div>
   );
 }
 
@@ -90,18 +93,22 @@ function MenuItemCard({ item, lang, orderable }: ItemProps) {
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
 
   return (
+    // Thẻ nổi (nền trắng + bóng ấm). Chạm vào thẻ (link) → lún nhẹ; desktop rê chuột → nhấc lên.
+    // Món nổi bật: vạch đồng thau bên trái.
     <li
-      className="relative overflow-hidden rounded-sm border border-line bg-white/70 transition-colors hover:border-ink/40"
+      className={`reveal relative overflow-hidden rounded-lg bg-white shadow-card ring-1 ring-ink/5 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.985] md:hover:-translate-y-0.5 md:hover:shadow-lift ${
+        item.isFeatured ? "before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-1 before:bg-brass" : ""
+      }`}
     >
-      {/* Điện thoại: [ảnh nhỏ vuông | nội dung | "+"] trên một hàng. Từ md: ảnh 4:3 to phía trên như thẻ. */}
-      <div className={item.image ? "flex items-start gap-3 p-3 md:block md:p-0" : ""}>
+      {/* Điện thoại: [ảnh vuông | nội dung | "+"] trên một hàng. Từ md: ảnh 4:3 to phía trên như thẻ. */}
+      <div className={item.image ? "flex items-start gap-3.5 p-3 md:block md:p-0" : ""}>
         {item.image && (
-          <div className="w-24 shrink-0 overflow-hidden rounded-sm md:w-auto md:rounded-none">
+          <div className="w-28 shrink-0 overflow-hidden rounded-md ring-1 ring-ink/5 md:w-auto md:rounded-none md:ring-0">
             <MenuImage
               image={item.image}
               fallbackAlt={name}
               lang={lang}
-              sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 96px"
+              sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 112px"
               aspectClass="aspect-square md:aspect-[4/3]"
               className={item.isAvailable ? "" : "opacity-50 grayscale"}
             />
@@ -109,7 +116,7 @@ function MenuItemCard({ item, lang, orderable }: ItemProps) {
         )}
       {/* Một hàng: [tên / giá / nhãn / mô tả] | nút "+" – món không ảnh chỉ cao ~72px. */}
       <div
-        className={`flex min-w-0 flex-1 items-center gap-3 ${item.image ? "self-stretch md:p-4" : "px-4 py-3"}`}
+        className={`flex min-w-0 flex-1 items-center gap-3 ${item.image ? "self-stretch md:p-5" : "px-4 py-3.5"}`}
       >
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-xl font-medium leading-snug text-ink">
@@ -118,7 +125,7 @@ function MenuItemCard({ item, lang, orderable }: ItemProps) {
               {name}
             </Link>
           </h3>
-          <p className={`mt-0.5 font-semibold tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
+          <p className={`mt-1 text-[1.05rem] font-semibold tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
           <MenuItemBadges item={item} lang={lang} className="mt-1.5" />
           {description && (
             <p className={`mt-1.5 text-sm leading-relaxed text-ink-soft ${item.image ? "line-clamp-2 md:line-clamp-3" : "line-clamp-2"}`}>
