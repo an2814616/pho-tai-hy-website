@@ -26,23 +26,28 @@ export async function AboutView({ lang }: { lang: Lang }) {
       <div className="grid gap-10 md:grid-cols-12 md:gap-16">
         {site?.storyImage && (
           <div className="md:col-span-5">
-            <div className="md:sticky md:top-24">
+            {/* Tấm ảnh in như trang chủ: viền trắng dày + bóng ấm; từ md nghiêng nhẹ. */}
+            <div className="rounded-sm bg-white p-2 shadow-lift ring-1 ring-ink/5 md:sticky md:top-24 md:-rotate-2 md:p-3">
               <MenuImage
                 image={site.storyImage}
                 fallbackAlt={title}
                 lang={lang}
                 sizes={`(min-width: 768px) 40vw, ${PHONE_FULL_WIDTH}`}
                 priority
-                className="aspect-[4/5]! rounded-sm"
+                className="aspect-[4/5]! rounded-[2px]"
               />
             </div>
           </div>
         )}
         <div className={site?.storyImage ? "md:col-span-7" : "md:col-span-8"}>
           {lede && (
-            <p className="border-l-2 border-brass pl-4 font-display text-2xl leading-snug text-ink sm:pl-6 md:text-3xl">
-              {lede}
-            </p>
+            // Câu mở đầu = trích dẫn: dấu ngoặc kép lớn màu đồng thau (như trang chủ).
+            <blockquote>
+              <span aria-hidden="true" className="-mb-7 block font-display text-7xl leading-none text-brass/55 md:-mb-9 md:text-8xl">
+                &ldquo;
+              </span>
+              <p className="font-display text-2xl leading-snug text-ink md:text-3xl">{lede}</p>
+            </blockquote>
           )}
           {rest.map((paragraph, index) => (
             <p key={index} className="mt-6 text-lg leading-8 text-ink-soft">
@@ -54,7 +59,7 @@ export async function AboutView({ lang }: { lang: Lang }) {
 
           {/* Ghé quán: địa chỉ + giờ hôm nay lấy từ CMS (Chi nhánh), không viết thêm nội dung. */}
           {branch && (
-            <section aria-labelledby="about-visit" className="mt-10 rounded-sm border border-line bg-paper-deep/40 p-5 sm:p-6">
+            <section aria-labelledby="about-visit" className="paper-grain relative mt-10 overflow-hidden rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 sm:p-6">
               <h2 id="about-visit" className="font-display text-2xl font-medium text-ink">
                 {t.visitUs}
               </h2>
@@ -69,10 +74,11 @@ export async function AboutView({ lang }: { lang: Lang }) {
                     {t.today}: <span className="tabular-nums text-ink">{describeInterval(status.today, lang)}</span>
                   </span>
                   <span
-                    className={`rounded-sm px-2 py-0.5 text-xs font-semibold uppercase tracking-wider ${
-                      status.isOpen ? "bg-[#e3ecdf] text-[#2f5a2a]" : "bg-ink/10 text-ink-soft"
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${
+                      status.isOpen ? "bg-[#e3ecdf] text-[#2f5a2a]" : "bg-ink/[0.07] text-ink-soft"
                     }`}
                   >
+                    <span aria-hidden="true" className={`size-1.5 rounded-full ${status.isOpen ? "bg-[#3f7a38]" : "bg-ink-soft/60"}`} />
                     {status.isOpen ? t.openNow : t.closedNow}
                   </span>
                 </p>
@@ -80,14 +86,14 @@ export async function AboutView({ lang }: { lang: Lang }) {
               <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
                 <Link
                   href={menuPath(lang)}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper hover:bg-brand-dark"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-dark active:scale-[0.97]"
                 >
                   {t.viewMenu}
                   <ArrowRightIcon width={18} height={18} />
                 </Link>
                 <Link
                   href={contactPath(lang)}
-                  className="inline-flex min-h-12 items-center justify-center rounded-sm border border-brand px-6 font-medium text-brand hover:bg-brand hover:text-paper"
+                  className="inline-flex min-h-12 items-center justify-center rounded-sm bg-white px-6 font-medium text-brand shadow-card ring-1 ring-brand transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-[0.97]"
                 >
                   {t.contact}
                 </Link>
