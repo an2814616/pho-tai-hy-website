@@ -156,11 +156,14 @@ export function PrivacySections({ lang }: { lang: Lang }) {
     <>
       {SECTIONS[lang].map((s, i) => (
         <section key={s.title} aria-labelledby={`p-${i}`} className="mt-10 first:mt-0">
-          <h2 id={`p-${i}`} className="font-display text-2xl font-medium text-ink">
-            {i + 1}. {s.title}
+          <h2 id={`p-${i}`} className="flex items-baseline gap-3 font-display text-2xl font-medium leading-snug text-ink">
+            <span className="flex size-8 shrink-0 translate-y-0.5 items-center justify-center self-start rounded-full bg-paper-deep font-sans text-sm font-semibold text-brass-ink ring-1 ring-line">
+              {i + 1}
+            </span>
+            {s.title}
           </h2>
           {s.body.map((p, j) => (
-            <p key={j} className="mt-3 leading-relaxed text-ink-soft">
+            <p key={j} className="mt-3 leading-relaxed text-ink-soft sm:pl-11">
               {p}
             </p>
           ))}
@@ -175,7 +178,7 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
   const branch = await getMainBranch();
   if (!branch) return null;
   return (
-    <section aria-labelledby="p-contact" className="mt-10 border-t border-line pt-8">
+    <section aria-labelledby="p-contact" className="mt-12 rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 sm:p-6">
       <h2 id="p-contact" className="font-display text-2xl font-medium text-ink">
         {lang === "vi" ? "Liên hệ" : "Contact"}
       </h2>
@@ -184,7 +187,7 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
         <p>{branch.address}</p>
         <p>
           {t.phone}:{" "}
-          <a href={`tel:${phoneDigits(branch.phone)}`} className="font-medium text-brand underline underline-offset-4">
+          <a href={`tel:${phoneDigits(branch.phone)}`} className="inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4">
             {branch.phone}
           </a>{" "}
           ·{" "}
@@ -192,7 +195,7 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
             href={zaloUrl(branch.zaloPhone ?? branch.phone)}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-brand underline underline-offset-4"
+            className="inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4"
           >
             Zalo
           </a>
