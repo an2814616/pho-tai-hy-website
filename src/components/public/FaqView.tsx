@@ -21,19 +21,28 @@ const linkClass = "font-medium text-brand underline underline-offset-4 hover:tex
 function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSettings): Faq[] {
   const t = ui[lang];
   const vi = lang === "vi";
-  const today = shopNow().date;
+  const { date: today, dayOfWeek: todayDow } = shopNow();
   const upcoming = branch?.specialHours.filter((s) => s.date >= today).slice(0, 3) ?? [];
 
   const hours = branch && (
     <>
-      <ul className="mt-1 grid max-w-sm grid-cols-[auto_1fr] gap-x-6 gap-y-1">
+      {/* Giờ tuần (giờ thường, chưa tính ngày đặc biệt); dòng hôm nay nền đỏ như trang chủ / Liên hệ. */}
+      <ul className="mt-1 max-w-sm space-y-1">
         {WEEK_ORDER.map((dow) => {
           const day = branch.openingHours.find((d) => d.dayOfWeek === dow);
           const interval = day && !day.isClosed ? { opens: day.opensMinute, closes: day.closesMinute } : null;
+          const isToday = dow === todayDow;
           return (
-            <li key={dow} className="contents">
-              <span>{DAY_NAMES[lang][dow]}</span>
-              <span className="tabular-nums text-ink">{describeInterval(interval, lang)}</span>
+            <li
+              key={dow}
+              aria-current={isToday ? "date" : undefined}
+              className={`flex justify-between gap-6 rounded-md px-3 py-1.5 ${isToday ? "bg-brand font-semibold text-paper" : ""}`}
+            >
+              <span>
+                {DAY_NAMES[lang][dow]}
+                {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
+              </span>
+              <span className={`tabular-nums ${isToday ? "" : "text-ink"}`}>{describeInterval(interval, lang)}</span>
             </li>
           );
         })}
@@ -208,34 +217,39 @@ export async function FaqView({ lang }: { lang: Lang }) {
   return (
     <div className="grid gap-10 md:grid-cols-12 md:gap-16">
       <div className="md:col-span-8">
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="space-y-3">
           {items.map((f, index) => (
             <li key={f.q}>
-              <details className="group py-3" data-faq="true" open={index === 0}>
-                <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-6 py-2 font-display text-xl font-medium text-ink marker:hidden">
+              {/* Mỗi câu là một thẻ trắng; câu đang mở có viền đỏ nhạt + nút tròn đỏ. */}
+              <details
+                className="group rounded-lg bg-white shadow-card ring-1 ring-ink/5 transition-shadow open:shadow-lift open:ring-brand/25"
+                data-faq="true"
+                open={index === 0}
+              >
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-4 py-3 font-display text-xl font-medium leading-snug text-ink marker:hidden sm:px-5 [&::-webkit-details-marker]:hidden">
                   {f.q}
                   <span
                     aria-hidden="true"
-                    className="mt-1 text-2xl leading-none text-brass transition-transform group-open:rotate-45"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-paper-deep font-sans text-xl leading-none text-brass-ink transition-[rotate,background-color,color] duration-200 group-open:rotate-45 group-open:bg-brand group-open:text-paper"
                   >
                     +
                   </span>
                 </summary>
-                <div className="mt-3 max-w-2xl space-y-2 leading-relaxed text-ink-soft">{f.a}</div>
+                <div className="max-w-2xl space-y-2 px-4 pb-5 leading-relaxed text-ink-soft sm:px-5">{f.a}</div>
               </details>
             </li>
           ))}
         </ul>
       </div>
       <aside className="md:col-span-4">
-        <div className="rounded-sm border border-line bg-paper-deep/40 p-5 sm:p-6 md:sticky md:top-24">
-          <BowlMotif className="w-14 text-brass" />
+        <div className="paper-grain relative overflow-hidden rounded-lg bg-paper-deep p-5 ring-1 ring-line sm:p-6 md:sticky md:top-24">
+          <BowlMotif className="steam-rise w-14 text-brand/70" />
           <p className="mt-3 font-display text-xl leading-snug text-ink">{t.stillHaveQuestions}</p>
           {branch && (
             <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-1 lg:grid-cols-2">
               <a
                 href={`tel:${phoneDigits(branch.phone)}`}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-4 font-semibold text-paper hover:bg-brand-dark"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-4 font-semibold text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-dark active:scale-[0.97]"
               >
                 <PhoneIcon />
                 {t.callNow}
@@ -244,7 +258,7 @@ export async function FaqView({ lang }: { lang: Lang }) {
                 href={zaloUrl(branch.zaloPhone ?? branch.phone)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-ink px-4 font-semibold text-paper hover:bg-ink/85"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-ink px-4 font-semibold text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-ink/85 active:scale-[0.97]"
               >
                 <ChatIcon />
                 Zalo
