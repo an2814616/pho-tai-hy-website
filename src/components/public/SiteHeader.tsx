@@ -25,7 +25,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         >
           <span className="font-display text-xl font-medium tracking-tight md:text-2xl">{t.siteName}</span>
         </Link>
-        <div className="flex items-center gap-2 md:gap-6">
+        <div className="flex items-center gap-1 sm:gap-2 md:gap-6">
           <nav aria-label={t.mainNav} className="hidden md:block">
             <ul className="flex items-center gap-7">
               {desktopItems.map((item) => (
@@ -59,7 +59,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   );
 }
 
-/** Nút giỏ (desktop) – chỉ khi đang nhận đơn online (ADR 0002). */
+/** Nút giỏ (mọi cỡ màn hình) – chỉ khi đang nhận đơn online (ADR 0002). */
 async function HeaderCart({ lang }: { lang: Lang }) {
   const { orderingEnabled } = await getOrderingSettings();
   return orderingEnabled ? <HeaderCartLink lang={lang} /> : null;

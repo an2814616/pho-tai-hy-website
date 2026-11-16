@@ -6,7 +6,10 @@ import { cartPath, formatPrice, ui, type Lang } from "@/lib/i18n";
 import { BagIcon } from "../icons";
 import { cartCount, cartSubtotal, useCart } from "./cart-store";
 
-/** Nút giỏ trên header (từ md). Chỉ render khi đang nhận đơn (SiteHeader kiểm tra). */
+/**
+ * Nút giỏ trên header – mọi cỡ màn hình (điện thoại: giữa VI/EN và nút ☰), để khách luôn vào được giỏ và
+ * "Đơn gần đây" kể cả khi giỏ trống. Chỉ render khi đang nhận đơn (SiteHeader kiểm tra).
+ */
 export function HeaderCartLink({ lang }: { lang: Lang }) {
   const t = ui[lang];
   const count = cartCount(useCart());
@@ -15,7 +18,7 @@ export function HeaderCartLink({ lang }: { lang: Lang }) {
     <Link
       href={cartPath(lang)}
       aria-label={count > 0 ? `${t.cart}: ${count} ${t.cartItems}` : t.cart}
-      className="relative hidden min-h-11 min-w-11 items-center justify-center rounded-sm text-ink-soft transition-colors hover:text-ink md:inline-flex"
+      className="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-sm text-ink transition-colors hover:text-brand md:text-ink-soft md:hover:text-ink"
     >
       <BagIcon width={22} height={22} />
       {count > 0 && (
