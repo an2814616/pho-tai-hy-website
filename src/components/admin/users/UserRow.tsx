@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
 import { ConfirmSubmitButton } from "../ConfirmDialog";
 import { FormMessage, TextField } from "../FormFields";
+import { PasswordChoice } from "./PasswordChoice";
 import { RoleSelect } from "./RoleSelect";
 import { SecretBox } from "./SecretBox";
 
@@ -30,12 +31,14 @@ export function UserRow({
   update,
   setDisabled,
   resetPassword,
+  minPasswordLength,
 }: {
   user: UserRowData;
   isSelf: boolean;
   update: Action;
   setDisabled: Action;
   resetPassword: Action;
+  minPasswordLength: number;
 }) {
   const [saved, saveAction, saving] = useActionState(update, INITIAL_FORM_STATE);
   const [locked, lockAction, locking] = useActionState(setDisabled, INITIAL_FORM_STATE);
@@ -108,26 +111,45 @@ export function UserRow({
             </ConfirmSubmitButton>
           </form>
           {!user.disabled && (
-            <form action={resetAction}>
-              <input type="hidden" name="id" value={user.id} />
-              <ConfirmSubmitButton
-                title={`Đặt lại mật khẩu cho ${user.email}?`}
-                description="Mật khẩu cũ hết tác dụng và người này bị đăng xuất. Mật khẩu tạm mới sẽ hiện ngay bên dưới để gửi cho họ."
-                confirmLabel="Đặt lại mật khẩu"
-                tone="primary"
-                disabled={resetting}
-                className={`${smallButton} border-stone-300 text-stone-800 hover:bg-stone-50`}
-              >
-                {resetting ? "Đang đặt lại…" : "Đặt lại mật khẩu"}
-              </ConfirmSubmitButton>
-            </form>
+            // Thu gọn: bấm "Đặt lại mật khẩu" mới mở phần chọn tự đặt / sinh ngẫu nhiên.
+            <details className="group w-full rounded-lg border border-stone-200 open:bg-stone-50 sm:w-auto sm:min-w-[28rem]">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium text-stone-800 marker:hidden">
+                Đặt lại mật khẩu
+                <span aria-hidden="true" className="text-stone-400 transition-transform group-open:rotate-180">
+                  ▾
+                </span>
+              </summary>
+              <form action={resetAction} className="space-y-3 border-t border-stone-200 p-3" noValidate>
+                <input type="hidden" name="id" value={user.id} />
+                <PasswordChoice
+                  idPrefix={`reset-${user.id}`}
+                  minLength={minPasswordLength}
+                  defaultMode={reset.status === "error" ? String(reset.values?.passwordMode ?? "") : undefined}
+                  errors={reset.fieldErrors}
+                  generateHint="Mật khẩu 16 ký tự sẽ hiện một lần bên dưới để anh/chị chép gửi cho họ."
+                />
+                <ConfirmSubmitButton
+                  title={`Đặt lại mật khẩu cho ${user.email}?`}
+                  description="Mật khẩu cũ hết tác dụng và người này bị đăng xuất trên mọi thiết bị."
+                  confirmLabel="Đặt lại mật khẩu"
+                  tone="primary"
+                  disabled={resetting}
+                  className={`${smallButton} border-stone-300 bg-white text-stone-800 hover:bg-stone-100`}
+                >
+                  {resetting ? "Đang đặt lại…" : "Lưu mật khẩu mới"}
+                </ConfirmSubmitButton>
+              </form>
+            </details>
           )}
           <div className="w-full space-y-2 empty:hidden">
             <FormMessage message={locked.message} tone={locked.status === "success" ? "success" : "error"} />
             {reset.status === "error" && <FormMessage message={reset.message} />}
-            {reset.status === "success" && reset.secret && (
-              <SecretBox label={reset.message ?? "Mật khẩu tạm mới"} secret={reset.secret} />
-            )}
+            {reset.status === "success" &&
+              (reset.secret ? (
+                <SecretBox label={reset.message ?? "Mật khẩu tạm mới"} secret={reset.secret} />
+              ) : (
+                <FormMessage message={reset.message} tone="success" />
+              ))}
           </div>
         </div>
       )}

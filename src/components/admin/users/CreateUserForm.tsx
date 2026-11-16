@@ -3,13 +3,14 @@
 import { useActionState } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
 import { FormMessage, primaryButtonClass, TextField } from "../FormFields";
+import { PasswordChoice } from "./PasswordChoice";
 import { RoleSelect } from "./RoleSelect";
 import { SecretBox } from "./SecretBox";
 
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
 
-/** Thêm tài khoản: hệ thống sinh mật khẩu tạm, hiện một lần sau khi tạo. */
-export function CreateUserForm({ action }: { action: Action }) {
+/** Thêm tài khoản: ADMIN tự đặt mật khẩu (mặc định) hoặc để hệ thống sinh mật khẩu tạm (hiện một lần sau khi tạo). */
+export function CreateUserForm({ action, minPasswordLength }: { action: Action; minPasswordLength: number }) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE);
   const values = state.status === "error" ? (state.values ?? {}) : {};
   const errors = state.fieldErrors ?? {};
@@ -33,6 +34,13 @@ export function CreateUserForm({ action }: { action: Action }) {
         />
         <RoleSelect id="new-role" defaultValue={str("role") || "EDITOR"} error={errors.role} />
       </div>
+      <PasswordChoice
+        idPrefix="new-user"
+        minLength={minPasswordLength}
+        defaultMode={str("passwordMode")}
+        errors={errors}
+        generateHint="Mật khẩu 16 ký tự sẽ hiện một lần sau khi tạo để anh/chị chép gửi cho người dùng."
+      />
       <button type="submit" disabled={pending} className={primaryButtonClass}>
         {pending ? "Đang tạo…" : "Tạo tài khoản"}
       </button>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CreateUserForm } from "@/components/admin/users/CreateUserForm";
 import { UserRow, type UserRowData } from "@/components/admin/users/UserRow";
 import { formatShopDateTime, formatShopDay } from "@/lib/hours";
+import { MIN_PASSWORD_LENGTH } from "@/server/auth";
 import { requireRole } from "@/server/auth/session";
 import { getAdminUsers } from "@/server/dal/admin-users";
 import { createUser, resetUserPassword, setUserDisabled, updateUser } from "./actions";
@@ -45,7 +46,7 @@ export default async function UsersPage() {
           </span>
         </summary>
         <section aria-labelledby="new-user" className="border-t border-stone-200 p-3 sm:p-4">
-          <CreateUserForm action={createUser} />
+          <CreateUserForm action={createUser} minPasswordLength={MIN_PASSWORD_LENGTH} />
         </section>
       </details>
 
@@ -62,6 +63,7 @@ export default async function UsersPage() {
               update={updateUser}
               setDisabled={setUserDisabled}
               resetPassword={resetUserPassword}
+              minPasswordLength={MIN_PASSWORD_LENGTH}
             />
           ))}
         </ul>
