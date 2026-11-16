@@ -33,6 +33,36 @@ export function HeaderCartLink({ lang }: { lang: Lang }) {
   );
 }
 
+/** Ô "Giỏ hàng" ở thanh dưới di động (cạnh Gọi · Zalo · Chỉ đường): luôn thấy, có số món, tô đậm khi đang ở trang giỏ. */
+export function MobileCartTab({ lang, className }: { lang: Lang; className: string }) {
+  const t = ui[lang];
+  const count = cartCount(useCart());
+  const here = usePathname() === cartPath(lang);
+
+  return (
+    <Link
+      href={cartPath(lang)}
+      aria-label={count > 0 ? `${t.cart}: ${count} ${t.cartItems}` : t.cart}
+      aria-current={here ? "page" : undefined}
+      data-mobile-cart-tab
+      className={`${className} ${here ? "bg-paper-deep text-brand" : ""}`}
+    >
+      <span className="relative">
+        <BagIcon className="text-brand" />
+        {count > 0 && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-2.5 -top-1.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-brand px-1 text-[0.65rem] font-semibold leading-none tabular-nums text-paper ring-2 ring-paper"
+          >
+            {count}
+          </span>
+        )}
+      </span>
+      {t.cart}
+    </Link>
+  );
+}
+
 /**
  * Dải "Xem giỏ (n món) · tạm tính" nằm ngay trên thanh Gọi · Zalo · Chỉ đường (chỉ di động),
  * chỉ hiện khi giỏ có món và không phải đang ở trang giỏ. Kèm một khối chừa chỗ trong luồng trang
