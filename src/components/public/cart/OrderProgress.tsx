@@ -57,7 +57,7 @@ export function OrderProgress({
                 done
                   ? "bg-brand text-paper"
                   : isCurrent
-                    ? "bg-paper text-brand ring-2 ring-brand"
+                    ? "bg-white text-brand shadow-card ring-2 ring-brand"
                     : "bg-paper text-ink-soft ring-1 ring-line"
               }`}
             >

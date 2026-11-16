@@ -44,8 +44,8 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
       {/* Trạng thái + tiến trình */}
       <section
         aria-labelledby="order-status"
-        className={`rounded-sm border bg-white/80 p-5 shadow-[0_1px_3px_rgba(29,25,22,0.06)] md:p-7 ${
-          cancelled ? "border-line" : "border-brand/25"
+        className={`relative overflow-hidden rounded-lg bg-white p-5 shadow-lift ring-1 md:p-7 ${
+          cancelled ? "ring-ink/10" : "ring-brand/20 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-brand"
         }`}
       >
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
@@ -73,7 +73,7 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
               <p className="text-ink">{t.orderThanks}</p>
               {order.confirmBy && (
                 <p
-                  className="flex gap-2 rounded-sm bg-brass/10 px-3 py-2.5 text-sm text-brass-ink"
+                  className="flex gap-2 rounded-md bg-brass/10 px-3 py-2.5 text-sm text-brass-ink"
                   data-confirm-by
                 >
                   <ClockIcon width={18} height={18} className="mt-px shrink-0" />
@@ -88,7 +88,7 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
           )}
           {hint && <p className="mt-2 text-ink">{hint}</p>}
           {cancelled && order.cancelReason && (
-            <p className="mt-3 rounded-sm bg-paper-deep px-3 py-2.5 text-ink" data-cancel-reason>
+            <p className="mt-3 rounded-md bg-paper-deep px-3 py-2.5 text-ink" data-cancel-reason>
               {t[`cancel${order.cancelReason}`]}
             </p>
           )}
@@ -104,7 +104,7 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
       {/* Hoá đơn */}
       <section
         aria-labelledby="order-items"
-        className="rounded-sm border border-line bg-white/70 p-5 md:p-7"
+        className="rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 md:p-7"
       >
         <h2 id="order-items" className="font-display text-2xl font-medium text-ink">
           {t.receipt}
@@ -177,7 +177,7 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
           <div className="grid gap-3 sm:flex sm:flex-wrap">
             <a
               href={`tel:${phoneDigits(branch.phone)}`}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-medium text-paper transition-colors hover:bg-brand-dark"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-medium text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-dark active:scale-[0.97]"
             >
               <PhoneIcon />
               {u.callNow} {branch.phone}
@@ -186,7 +186,7 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
               href={zaloUrl(branch.zaloPhone ?? branch.phone)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-brand px-5 font-medium text-brand transition-colors hover:bg-brand hover:text-paper"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-white px-5 font-medium text-brand shadow-card ring-1 ring-brand transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-[0.97]"
             >
               <ChatIcon />
               {u.zaloChat}
@@ -210,7 +210,7 @@ function Meta({
   children: ReactNode;
 }) {
   return (
-    <div className={`rounded-sm bg-paper px-3 py-2.5 ${className}`}>
+    <div className={`rounded-md bg-paper-deep/50 px-3 py-2.5 ${className}`}>
       <dt className="flex items-center gap-1.5 text-ink-soft">
         {icon}
         {label}
