@@ -103,6 +103,7 @@ export async function MenuItemDetail({
                 product={{ slug: item.slug, nameVi: item.nameVi, nameEn: item.nameEn, price: item.price }}
                 lang={lang}
                 size="full"
+                optionGroups={item.category.optionGroups}
               />
             </div>
           )}

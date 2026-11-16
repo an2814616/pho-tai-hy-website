@@ -3,6 +3,7 @@ import { getPublicMenu, type PublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
 import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
+import type { PublicOptionGroup } from "@/lib/menu-options";
 import { AddToCartButton } from "./cart/AddToCartButton";
 import { MenuCategoryNav } from "./MenuCategoryNav";
 
@@ -31,7 +32,7 @@ export async function MenuView({ lang }: { lang: Lang }) {
             // không để lại khoảng trống bên cạnh thẻ không ảnh.
             <ul className="grid gap-3.5 md:block md:columns-2 md:gap-5 [&>li]:break-inside-avoid md:[&>li]:mb-5">
               {category.items.map((item) => (
-                <MenuItemCard key={item.id} item={item} lang={lang} orderable={orderable} />
+                <MenuItemCard key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
               ))}
             </ul>
           ) : (
@@ -40,7 +41,7 @@ export async function MenuView({ lang }: { lang: Lang }) {
             <div className="reveal rounded-lg bg-white/85 p-1.5 shadow-card ring-1 ring-line">
               <ul className="grid gap-x-16 gap-y-5 rounded-md border border-line px-4 py-5 md:grid-cols-2 md:gap-y-7 md:px-8 md:py-8">
                 {category.items.map((item) => (
-                  <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} />
+                  <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
                 ))}
               </ul>
             </div>
@@ -74,7 +75,7 @@ function priceColor(item: Pick<PublicMenuItem, "isAvailable">) {
 }
 
 /** Nút "+" thêm vào giỏ (đã có → bộ − n +) – chỉ khi đang nhận đơn và món còn. Nằm bên phải hàng món. */
-function CartControl({ item, lang, orderable, className }: ItemProps & { className?: string }) {
+function CartControl({ item, lang, orderable, optionGroups, className }: ItemProps & { className?: string }) {
   if (!orderable || !item.isAvailable) return null;
   return (
     <AddToCartButton
@@ -82,13 +83,14 @@ function CartControl({ item, lang, orderable, className }: ItemProps & { classNa
       lang={lang}
       size="icon"
       className={className}
+      optionGroups={optionGroups}
     />
   );
 }
 
-type ItemProps = { item: PublicMenuItem; lang: Lang; orderable: boolean };
+type ItemProps = { item: PublicMenuItem; lang: Lang; orderable: boolean; optionGroups: PublicOptionGroup[] };
 
-function MenuItemCard({ item, lang, orderable }: ItemProps) {
+function MenuItemCard({ item, lang, orderable, optionGroups }: ItemProps) {
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
 
@@ -133,14 +135,14 @@ function MenuItemCard({ item, lang, orderable }: ItemProps) {
             </p>
           )}
         </div>
-        <CartControl item={item} lang={lang} orderable={orderable} className="shrink-0" />
+        <CartControl item={item} lang={lang} orderable={orderable} optionGroups={optionGroups} className="shrink-0" />
       </div>
       </div>
     </li>
   );
 }
 
-function MenuItemRow({ item, lang, orderable }: ItemProps) {
+function MenuItemRow({ item, lang, orderable, optionGroups }: ItemProps) {
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   return (
@@ -162,7 +164,7 @@ function MenuItemRow({ item, lang, orderable }: ItemProps) {
         <MenuItemBadges item={item} lang={lang} className="mt-2" />
         {description && <p className="mt-1.5 text-ink-soft">{description}</p>}
       </div>
-      <CartControl item={item} lang={lang} orderable={orderable} className="shrink-0" />
+      <CartControl item={item} lang={lang} orderable={orderable} optionGroups={optionGroups} className="shrink-0" />
     </li>
   );
 }

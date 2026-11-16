@@ -1,4 +1,5 @@
 import type { MediaImage } from "@/lib/media";
+import type { PublicOptionGroup } from "@/lib/menu-options";
 import { db } from "@/server/db";
 import { cachePublicContent } from "@/server/public-cache";
 
@@ -21,7 +22,30 @@ export type PublicMenuCategory = {
   nameVi: string;
   nameEn: string | null;
   items: PublicMenuItem[];
+  /** Nhóm tuỳ chọn đang bật của danh mục (chỉ nhóm có lựa chọn) – ADR 0004 */
+  optionGroups: PublicOptionGroup[];
 };
+
+/** Nhóm tuỳ chọn đang bật của một danh mục, theo thứ tự hiển thị. */
+export const optionGroupsSelect = {
+  where: { isActive: true },
+  orderBy: [{ displayOrder: "asc" as const }, { nameVi: "asc" as const }],
+  select: {
+    id: true,
+    nameVi: true,
+    nameEn: true,
+    maxSelect: true,
+    options: {
+      orderBy: [{ displayOrder: "asc" as const }, { nameVi: "asc" as const }],
+      select: { id: true, nameVi: true, nameEn: true, price: true, isAvailable: true },
+    },
+  },
+};
+
+/** Bỏ nhóm chưa có lựa chọn nào (không hỏi khách nhóm rỗng). */
+export function withOptions(groups: PublicOptionGroup[]): PublicOptionGroup[] {
+  return groups.filter((group) => group.options.length > 0);
+}
 
 const publicMenuItemSelect = {
   id: true,
@@ -60,13 +84,16 @@ export async function getPublicMenu(): Promise<PublicMenuCategory[]> {
         orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
         select: publicMenuItemSelect,
       },
+      optionGroups: optionGroupsSelect,
     },
   });
-  return categories.filter((category) => category.items.length > 0);
+  return categories
+    .filter((category) => category.items.length > 0)
+    .map((category) => ({ ...category, optionGroups: withOptions(category.optionGroups) }));
 }
 
 export type PublicMenuItemDetail = PublicMenuItem & {
-  category: { slug: string; nameVi: string; nameEn: string | null };
+  category: { slug: string; nameVi: string; nameEn: string | null; optionGroups: PublicOptionGroup[] };
 };
 
 /**
@@ -76,13 +103,15 @@ export type PublicMenuItemDetail = PublicMenuItem & {
 export async function getPublicMenuItem(slug: string): Promise<PublicMenuItemDetail | null> {
   "use cache";
   cachePublicContent();
-  return db.menuItem.findFirst({
+  const item = await db.menuItem.findFirst({
     where: { slug, isActive: true, category: { isActive: true } },
     select: {
       ...publicMenuItemSelect,
-      category: { select: { slug: true, nameVi: true, nameEn: true } },
+      category: { select: { slug: true, nameVi: true, nameEn: true, optionGroups: optionGroupsSelect } },
     },
   });
+  if (!item) return null;
+  return { ...item, category: { ...item.category, optionGroups: withOptions(item.category.optionGroups) } };
 }
 
 /**

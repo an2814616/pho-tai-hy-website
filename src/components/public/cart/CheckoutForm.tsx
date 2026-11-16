@@ -9,11 +9,12 @@ import { amountToFreeDelivery, formatKm, orderTotals, type DeliveryPricing } fro
 import { placeOrder } from "@/server/orders/actions";
 import type { OrderFormState } from "@/server/orders/schemas";
 import { BagIcon, ScooterIcon } from "../icons";
-import { clearCart, setQuantity, useCart } from "./cart-store";
+import { cartLineKey, clearCart, setQuantity, useCart } from "./cart-store";
 import { readSavedDelivery, writeSavedDelivery } from "./delivery-storage";
 import { DeliveryPicker, type DeliveryPickerHandle, type PickedDelivery } from "./DeliveryPicker";
 
-export type CheckoutLine = { slug: string; qty: number; price: number };
+/** Dòng gửi lên máy chủ: `price` = đơn giá khách đang thấy (gồm tuỳ chọn), `options` = id tuỳ chọn – ADR 0004. */
+export type CheckoutLine = { slug: string; qty: number; price: number; options: string[] };
 
 const INITIAL_ORDER_STATE: OrderFormState = { status: "idle" };
 
@@ -102,15 +103,15 @@ export function CheckoutForm({
       router.replace(orderPath(lang, state.code));
       return;
     }
-    if (state.removedSlugs?.length || state.updatedItems?.length) {
-      // Máy chủ báo món hết / đổi giá → cập nhật giỏ rồi tải lại thực đơn mới nhất cho trang.
-      for (const slug of state.removedSlugs ?? []) {
-        const line = cart.find((l) => l.slug === slug);
+    if (state.removedLines?.length || state.updatedLines?.length) {
+      // Máy chủ báo món hết / tuỳ chọn đổi / đổi giá → cập nhật giỏ rồi tải lại thực đơn mới nhất cho trang.
+      for (const key of state.removedLines ?? []) {
+        const line = cart.find((l) => cartLineKey(l) === key);
         if (line) setQuantity(line, 0);
       }
-      for (const item of state.updatedItems ?? []) {
-        const line = cart.find((l) => l.slug === item.slug);
-        if (line) setQuantity(item, line.qty);
+      for (const item of state.updatedLines ?? []) {
+        const line = cart.find((l) => cartLineKey(l) === item.key);
+        if (line) setQuantity({ ...line, nameVi: item.nameVi, nameEn: item.nameEn, price: item.price }, line.qty);
       }
       router.refresh();
     }

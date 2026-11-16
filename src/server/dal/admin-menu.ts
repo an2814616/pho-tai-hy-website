@@ -96,3 +96,41 @@ export async function getCategoryOptions() {
     select: { id: true, nameVi: true, isActive: true },
   });
 }
+
+/** Nhóm tuỳ chọn món (topping / sở thích – ADR 0004) cho CMS, kèm cả nhóm đang tắt. */
+export async function getAdminOptionGroups() {
+  await requireUser();
+  return db.menuOptionGroup.findMany({
+    orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
+    select: {
+      id: true,
+      nameVi: true,
+      maxSelect: true,
+      isActive: true,
+      categories: { orderBy: { displayOrder: "asc" }, select: { id: true, nameVi: true } },
+      options: {
+        orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
+        select: { id: true, nameVi: true, price: true, isAvailable: true },
+      },
+    },
+  });
+}
+
+export async function getAdminOptionGroup(id: string) {
+  await requireUser();
+  return db.menuOptionGroup.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      nameVi: true,
+      nameEn: true,
+      maxSelect: true,
+      isActive: true,
+      categories: { select: { id: true } },
+      options: {
+        orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],
+        select: { id: true, nameVi: true, nameEn: true, price: true, isAvailable: true },
+      },
+    },
+  });
+}

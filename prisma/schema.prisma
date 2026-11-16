@@ -157,8 +157,45 @@ model MenuCategory {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   items        MenuItem[]
+  /// Nhóm tuỳ chọn (topping / sở thích phục vụ) áp cho mọi món trong danh mục – ADR 0004
+  optionGroups MenuOptionGroup[] @relation("CategoryOptionGroups")
 
   @@map("menu_categories")
+}
+
+/// Nhóm tuỳ chọn món, vd. "Thêm topping", "Sở thích phục vụ" (ADR 0004). Gắn theo danh mục.
+model MenuOptionGroup {
+  id           String         @id @default(cuid())
+  nameVi       String
+  nameEn       String?
+  /// Khách chọn tối đa bao nhiêu lựa chọn trong nhóm; null = không giới hạn, 1 = chọn một
+  maxSelect    Int?
+  /// Tắt = không hỏi nhóm này khi khách thêm món (giữ lại để bật lại sau)
+  isActive     Boolean        @default(true)
+  displayOrder Int            @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  options      MenuOption[]
+  categories   MenuCategory[] @relation("CategoryOptionGroups")
+
+  @@map("menu_option_groups")
+}
+
+/// Một lựa chọn trong nhóm, vd. "Thêm tái" +15.000đ, "Ít hành" 0đ.
+model MenuOption {
+  id           String          @id @default(cuid())
+  groupId      String
+  group        MenuOptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  nameVi       String
+  nameEn       String?
+  /// Giá cộng thêm cho 1 phần món (Int VNĐ, ≥ 0; 0 = sở thích phục vụ miễn phí)
+  price        Int             @default(0)
+  /// Tạm hết (vd. hết bò viên) – vẫn hiện nhưng không chọn được
+  isAvailable  Boolean         @default(true)
+  displayOrder Int             @default(0)
+
+  @@index([groupId])
+  @@map("menu_options")
 }
 
 model MenuItem {
@@ -441,9 +478,11 @@ model OrderItem {
   menuItem   MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
   nameVi     String
   nameEn     String?
-  /// Đơn giá lúc đặt (Int VNĐ)
+  /// Đơn giá 1 phần lúc đặt (Int VNĐ) = giá món + giá các tuỳ chọn đã chọn
   unitPrice  Int
   quantity   Int
+  /// Ảnh chụp tuỳ chọn lúc đặt (ADR 0004): [{ nameVi, nameEn, price }] – không phụ thuộc thực đơn sau này
+  options    Json?
 
   @@index([orderId])
   @@index([menuItemId])

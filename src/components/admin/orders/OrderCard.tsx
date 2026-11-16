@@ -190,7 +190,15 @@ export function OrderCard({ order, now, detail = false }: { order: AdminOrder; n
               <span className="inline-flex min-w-7 justify-center rounded-md bg-stone-100 px-1.5 text-xs font-bold tabular-nums text-stone-800">
                 {item.quantity} ×
               </span>
-              <span className="text-stone-900">{item.nameVi}</span>
+              <span className="text-stone-900">
+                {item.nameVi}
+                {item.options.length > 0 && (
+                  // Topping / sở thích: in đậm màu đỏ để bếp không bỏ sót.
+                  <span className="mt-0.5 block text-[0.8125rem] font-semibold leading-snug text-red-800" data-item-options>
+                    + {item.options.map((o) => o.nameVi).join(", ")}
+                  </span>
+                )}
+              </span>
             </span>
             {detail && <span className="tabular-nums text-stone-600">{formatPrice(item.unitPrice * item.quantity, "vi")}</span>}
           </li>

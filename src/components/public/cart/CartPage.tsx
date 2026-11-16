@@ -9,6 +9,7 @@ import { getMainBranch } from "@/server/dal/branch";
 import { getPublicMenu } from "@/server/dal/menu";
 import { getOrderingSettings } from "@/server/dal/site";
 import { CartView, type CatalogEntry } from "./CartView";
+import { RecentOrders } from "./RecentOrders";
 
 /**
  * Trang giỏ hàng (gọi trong `<Suspense>`): đọc thực đơn, công tắc nhận đơn và giờ mở cửa **lúc có request**
@@ -24,6 +25,7 @@ export async function CartPage({ lang }: { lang: Lang }) {
       <div className="max-w-xl space-y-5">
         <p className="text-lg text-ink-soft">{t.orderingOff}</p>
         {branch && <ContactButtons lang={lang} branch={branch} />}
+        <RecentOrders lang={lang} />
       </div>
     );
   }
@@ -31,7 +33,13 @@ export async function CartPage({ lang }: { lang: Lang }) {
   const catalog: Record<string, CatalogEntry> = {};
   for (const category of categories) {
     for (const item of category.items) {
-      catalog[item.slug] = { nameVi: item.nameVi, nameEn: item.nameEn, price: item.price, isAvailable: item.isAvailable };
+      catalog[item.slug] = {
+        nameVi: item.nameVi,
+        nameEn: item.nameEn,
+        price: item.price,
+        isAvailable: item.isAvailable,
+        optionGroups: category.optionGroups,
+      };
     }
   }
 
@@ -39,6 +47,7 @@ export async function CartPage({ lang }: { lang: Lang }) {
   const slots = isOpen ? pickupSlots(branch.openingHours, branch.specialHours).map((slot) => slot.value) : [];
 
   return (
+    <>
     <CartView
       lang={lang}
       catalog={catalog}
@@ -54,6 +63,9 @@ export async function CartPage({ lang }: { lang: Lang }) {
       shopLabel={branch.name}
       menuHref={menuPath(lang)}
     />
+    {/* Đơn gần đây + tra cứu mã đơn – hiện cả khi giỏ trống (khách quay lại xem đơn đã đặt). */}
+    <RecentOrders lang={lang} />
+    </>
   );
 }
 

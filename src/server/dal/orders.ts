@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import type { CancelReason, OrderStatus } from "@/generated/prisma/enums";
 import { db } from "@/server/db";
 import { autoCancelAt, expireUnconfirmedOrders } from "@/server/orders/expire";
+import { parseOrderOptions, type OrderOptionSnapshot } from "@/lib/menu-options";
 import { ORDER_CODE_PATTERN } from "@/server/orders/schemas";
 
 export type PublicOrder = {
@@ -23,7 +24,8 @@ export type PublicOrder = {
   confirmBy: Date | null;
   /** Số phút tự huỷ (để nói "trong N phút") */
   autoCancelMinutes: number;
-  items: { nameVi: string; nameEn: string | null; unitPrice: number; quantity: number }[];
+  /** `unitPrice` đã gồm tuỳ chọn; `options` = topping / sở thích đã chọn (ADR 0004) */
+  items: { nameVi: string; nameEn: string | null; unitPrice: number; quantity: number; options: OrderOptionSnapshot[] }[];
 };
 
 /**
@@ -51,13 +53,14 @@ export async function getPublicOrder(code: string): Promise<PublicOrder | null> 
       createdAt: true,
       items: {
         orderBy: { id: "asc" },
-        select: { nameVi: true, nameEn: true, unitPrice: true, quantity: true },
+        select: { nameVi: true, nameEn: true, unitPrice: true, quantity: true, options: true },
       },
     },
   });
   if (!order) return null;
   return {
     ...order,
+    items: order.items.map((item) => ({ ...item, options: parseOrderOptions(item.options) })),
     confirmBy: order.status === "NEW" ? autoCancelAt(order.createdAt, minutes) : null,
     autoCancelMinutes: minutes,
   };

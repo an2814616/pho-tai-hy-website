@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { lineKey, MAX_OPTIONS_PER_LINE, normalizeOptionIds } from "@/lib/menu-options";
 
 /**
  * Giỏ hàng phía khách (ADR 0002): lưu trong `localStorage` của trình duyệt, không gửi về máy chủ
@@ -15,10 +16,17 @@ export type CartLine = {
   slug: string;
   nameVi: string;
   nameEn: string | null;
-  /** Giá lúc thêm vào giỏ (VNĐ) – chỉ để hiển thị */
+  /** Đơn giá 1 phần lúc thêm vào giỏ (VNĐ, đã gồm tuỳ chọn) – chỉ để hiển thị */
   price: number;
   qty: number;
+  /** Id tuỳ chọn đã chọn (topping / sở thích – ADR 0004), đã sắp xếp. Không có = món không tuỳ chọn. */
+  options?: string[];
 };
+
+/** Khoá của một dòng giỏ (món + bộ tuỳ chọn). */
+export function cartLineKey(line: Pick<CartLine, "slug" | "options">): string {
+  return lineKey(line.slug, line.options);
+}
 
 export type CartProduct = Omit<CartLine, "qty">;
 
@@ -45,7 +53,11 @@ function isLine(value: unknown): value is CartLine {
     (v.price as number) >= 0 &&
     Number.isInteger(v.qty) &&
     (v.qty as number) >= 1 &&
-    (v.qty as number) <= MAX_QTY
+    (v.qty as number) <= MAX_QTY &&
+    (v.options === undefined ||
+      (Array.isArray(v.options) &&
+        v.options.length <= MAX_OPTIONS_PER_LINE &&
+        v.options.every((id) => typeof id === "string" && id.length > 0 && id.length <= 40)))
   );
 }
 
@@ -105,25 +117,49 @@ export function useCart(): CartLine[] {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+/** Chuẩn hoá sản phẩm: sắp xếp tuỳ chọn; bỏ trường `options` khi rỗng (dòng giống giỏ cũ). */
+function normalizeProduct(product: CartProduct): CartProduct {
+  const options = normalizeOptionIds(product.options);
+  const rest: CartProduct = { slug: product.slug, nameVi: product.nameVi, nameEn: product.nameEn, price: product.price };
+  return options.length > 0 ? { ...rest, options } : rest;
+}
+
 /**
- * Đặt số lượng một món (0 = bỏ khỏi giỏ). Cập nhật luôn tên/giá theo thực đơn đang xem.
- * Giỏ đã đủ `MAX_LINES` dòng thì không thêm món mới.
+ * Đặt số lượng một dòng (món + bộ tuỳ chọn; 0 = bỏ khỏi giỏ). Cập nhật luôn tên/giá theo thực đơn đang xem.
+ * Giỏ đã đủ `MAX_LINES` dòng thì không thêm dòng mới.
  */
 export function setQuantity(product: CartProduct, qty: number) {
   const current = getSnapshot();
+  const item = normalizeProduct(product);
+  const key = cartLineKey(item);
   const clamped = Math.max(0, Math.min(MAX_QTY, Math.trunc(qty)));
-  const index = current.findIndex((line) => line.slug === product.slug);
+  const index = current.findIndex((line) => cartLineKey(line) === key);
 
   if (index === -1) {
     if (clamped === 0 || current.length >= MAX_LINES) return;
-    save([...current, { ...product, qty: clamped }]);
+    save([...current, { ...item, qty: clamped }]);
     return;
   }
   if (clamped === 0) {
     save(current.filter((_, i) => i !== index));
     return;
   }
-  save(current.map((line, i) => (i === index ? { ...product, qty: clamped } : line)));
+  save(current.map((line, i) => (i === index ? { ...item, qty: clamped } : line)));
+}
+
+/** Thêm `qty` phần vào dòng (cộng dồn nếu đã có cùng món + cùng tuỳ chọn). false = giỏ đã đầy dòng. */
+export function addToCart(product: CartProduct, qty: number): boolean {
+  const current = getSnapshot();
+  const key = cartLineKey(normalizeProduct(product));
+  const existing = current.find((line) => cartLineKey(line) === key);
+  if (!existing && current.length >= MAX_LINES) return false;
+  setQuantity(product, (existing?.qty ?? 0) + qty);
+  return true;
+}
+
+/** Tổng số phần của một món trong giỏ (mọi bộ tuỳ chọn). */
+export function slugCount(cart: CartLine[], slug: string): number {
+  return cart.reduce((sum, line) => (line.slug === slug ? sum + line.qty : sum), 0);
 }
 
 export function clearCart() {

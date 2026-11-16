@@ -2,10 +2,12 @@ import { randomInt } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { isOpenAt } from "@/lib/hours";
 import type { Lang } from "@/lib/i18n";
+import { lineKey, optionsPrice, resolveOptions, type OrderOptionSnapshot } from "@/lib/menu-options";
 import { orderUi } from "@/lib/order-i18n";
 import { formatKm, isWithinRange, orderTotals } from "@/lib/order-pricing";
 import { pickupSlots } from "@/lib/order-slots";
 import { readMainBranch } from "@/server/dal/branch";
+import { optionGroupsSelect, withOptions } from "@/server/dal/menu";
 import { db } from "@/server/db";
 import { deliveryReady, pricingSelect, readShopOrigin, toDeliveryPricing } from "./pricing";
 import { originKey, verifyQuote, type DeliveryQuote } from "./quote";
@@ -27,6 +29,8 @@ function isUniqueViolation(error: unknown): boolean {
  * Tạo đơn từ dữ liệu đã qua Zod. Kiểm tra lại mọi thứ trên máy chủ:
  * công tắc nhận đơn / giao hàng, quán đang mở, giờ nhận còn hợp lệ, món còn bán và **giá lấy từ DB**.
  * Món hết / đổi giá → trả lỗi kèm danh sách để client cập nhật giỏ, khách xem lại rồi gửi lần nữa.
+ * ADR 0004: tuỳ chọn (topping / sở thích) phải thuộc nhóm đang bật của danh mục món, còn bán, không vượt số tối đa;
+ * đơn giá = giá món + giá tuỳ chọn (từ DB), lưu kèm ảnh chụp tên + giá tuỳ chọn trong `OrderItem.options`.
  * ADR 0003: đơn giao cần báo giá quãng đường đã ký; phí giao + phụ phí + tổng tính lại trên máy chủ và phải
  * khớp tổng khách đã thấy (`expectedTotal`), rồi được lưu cố định vào đơn.
  */
@@ -73,27 +77,54 @@ export async function createOrder(input: CheckoutInput, lang: Lang, now = new Da
 
   const rows = await db.menuItem.findMany({
     where: { slug: { in: input.cart.map((line) => line.slug) }, isActive: true, category: { isActive: true } },
-    select: { id: true, slug: true, nameVi: true, nameEn: true, price: true, isAvailable: true },
+    select: {
+      id: true,
+      slug: true,
+      nameVi: true,
+      nameEn: true,
+      price: true,
+      isAvailable: true,
+      category: { select: { optionGroups: optionGroupsSelect } },
+    },
   });
   const bySlug = new Map(rows.map((row) => [row.slug, row]));
 
-  const removedSlugs: string[] = [];
-  const updatedItems: NonNullable<OrderFormState["updatedItems"]> = [];
+  const removedLines: string[] = [];
+  const updatedLines: NonNullable<OrderFormState["updatedLines"]> = [];
+  const items: {
+    menuItemId: string;
+    nameVi: string;
+    nameEn: string | null;
+    unitPrice: number;
+    quantity: number;
+    options?: OrderOptionSnapshot[];
+  }[] = [];
   for (const line of input.cart) {
+    const key = lineKey(line.slug, line.options);
     const row = bySlug.get(line.slug);
-    if (!row || !row.isAvailable) removedSlugs.push(line.slug);
-    else if (row.price !== line.price) {
-      updatedItems.push({ slug: row.slug, nameVi: row.nameVi, nameEn: row.nameEn, price: row.price });
+    const options = row ? resolveOptions(withOptions(row.category.optionGroups), line.options) : null;
+    if (!row || !row.isAvailable || !options) {
+      removedLines.push(key);
+      continue;
     }
+    const unitPrice = row.price + optionsPrice(options);
+    if (unitPrice !== line.price) {
+      updatedLines.push({ key, nameVi: row.nameVi, nameEn: row.nameEn, price: unitPrice });
+    }
+    items.push({
+      menuItemId: row.id,
+      nameVi: row.nameVi,
+      nameEn: row.nameEn,
+      unitPrice,
+      quantity: line.qty,
+      ...(options.length > 0
+        ? { options: options.map((o) => ({ nameVi: o.nameVi, nameEn: o.nameEn, price: o.price })) }
+        : {}),
+    });
   }
-  if (removedSlugs.length > 0 || updatedItems.length > 0) {
-    return { status: "error", message: t.errItemsChanged, removedSlugs, updatedItems };
+  if (removedLines.length > 0 || updatedLines.length > 0) {
+    return { status: "error", message: t.errItemsChanged, removedLines, updatedLines };
   }
-
-  const items = input.cart.map((line) => {
-    const row = bySlug.get(line.slug)!;
-    return { menuItemId: row.id, nameVi: row.nameVi, nameEn: row.nameEn, unitPrice: row.price, quantity: line.qty };
-  });
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
   // Tổng tiền CHỐT: phải đúng bằng số khách đã thấy trên nút đặt. Khác (quán vừa bật phụ phí, đổi đơn giá/km…)

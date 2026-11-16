@@ -186,6 +186,8 @@ Thứ tự khối và nhịp nền: **ảnh tối → đỏ → kem → (kem, k�
 | `/chinh-sach-quyen-rieng-tu` · `/en/privacy-policy` | `PrivacyView` | Các phần đánh số (số trong vòng tròn `bg-paper-deep`, từ `sm` đoạn văn thụt theo tiêu đề); khối liên hệ đọc từ CMS là thẻ trắng `shadow-card`, link Gọi/Zalo vùng bấm 44px (16/11/2026). Chưa có mục lục |
 | 404 | `NotFoundContent`, `global-not-found.tsx` | Xem mục 4 |
 
+**Bổ sung đặt món 16/11/2026:** icon giỏ hàng hiện cả trên header điện thoại (khoảng cách `gap-1 sm:gap-2 md:gap-6`). Trang Giỏ hàng có khối "Đơn của anh/chị" (`RecentOrders`: đơn gần đây + ô tra mã đơn). **Topping (ADR 0004):** món có tuỳ chọn → nút "+" mở `OptionSheet` (`<dialog>` modal; điện thoại trượt lên từ đáy, cao tối đa 88dvh, cuộn bên trong, chân cố định nút "Thêm vào giỏ · tổng" có chừa `safe-area-inset-bottom`; từ `sm` hộp giữa màn hình); mỗi lựa chọn là hàng cao ≥ 48px, giá "+15.000đ" bên phải, hết thì mờ + "Hết"; số trên nút "+" = tổng phần món đó trong giỏ. Giỏ hàng hiện "+ tên topping" dưới tên món; thẻ đơn CMS in topping đậm đỏ.
+
 Các trang con dùng `PageHeader` và nền giấy chung. **Chỉ trang chủ** dùng hero tràn viền, dải đỏ, hoạ tiết lớn.
 
 ---

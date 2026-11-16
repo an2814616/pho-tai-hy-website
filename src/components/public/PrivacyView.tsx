@@ -3,7 +3,7 @@ import { privacyPath, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 
 /** Ngày sửa nội dung chính sách gần nhất (YYYY-MM-DD). Đổi nội dung → đổi ngày này. */
-export const PRIVACY_UPDATED = "2026-11-14";
+export const PRIVACY_UPDATED = "2026-11-16";
 
 type Section = { title: string; body: string[] };
 
@@ -47,6 +47,7 @@ const SECTIONS: Record<Lang, Section[]> = {
         "Website không dùng cookie quảng cáo, cookie theo dõi hay công cụ thống kê lượt truy cập. Cookie duy nhất là cookie đăng nhập dành cho nhân viên quản trị nội dung; khách xem website không nhận cookie này.",
         "Giỏ hàng (tên món, giá, số lượng) được lưu trong bộ nhớ trình duyệt trên chính thiết bị của anh chị, không gửi về máy chủ cho tới khi anh chị đặt món. Giỏ được xoá khi đặt xong, khi anh chị bỏ hết món, hoặc khi xoá dữ liệu trình duyệt.",
         "Nếu anh chị tick “Lưu điểm giao trên máy này”, điểm giao và địa chỉ chi tiết được lưu trong bộ nhớ trình duyệt của chính thiết bị đó để lần sau chọn nhanh; bỏ tick ở lần đặt sau hoặc xoá dữ liệu trình duyệt là xoá.",
+        "Sau khi đặt món, mã đơn và giờ đặt (không kèm tên, số điện thoại hay địa chỉ) được lưu trong bộ nhớ trình duyệt của thiết bị đó trong 7 ngày, để anh chị mở lại trang theo dõi đơn ở mục “Đơn của anh/chị” trên trang giỏ hàng. Xoá dữ liệu trình duyệt là xoá.",
       ],
     },
     {
@@ -114,6 +115,7 @@ const SECTIONS: Record<Lang, Section[]> = {
         "We do not use advertising cookies, tracking cookies or visitor analytics. The only cookie is a sign-in cookie for staff who manage the website's content; visitors never receive it.",
         "Your cart (dish names, prices, quantities) is kept in your browser's storage on your own device and is not sent to our server until you place the order. It is cleared once the order is placed, when you remove all items, or when you clear your browser data.",
         "If you tick “Save this delivery point on this device”, the point and address details are kept in that device's browser storage for next time; untick it on your next order or clear your browser data to remove it.",
+        "After you order, the order code and time (without your name, phone number or address) are kept in that device's browser storage for 7 days so you can reopen the order tracking page from “Your orders” on the cart page. Clear your browser data to remove them.",
       ],
     },
     {

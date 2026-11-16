@@ -28,7 +28,10 @@ export default async function AdminMenuPage() {
             {categories.length} danh mục · {itemCount} món. Bấm vào nhãn để bật/tắt nhanh (vd. Hết món).
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/menu/options" className={`${secondaryButtonClass} px-4 text-sm`}>
+            Topping &amp; tuỳ chọn
+          </Link>
           <Link href="/admin/menu/categories/new" className={`${secondaryButtonClass} px-4 text-sm`}>
             + Danh mục
           </Link>

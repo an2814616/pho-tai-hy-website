@@ -11,6 +11,7 @@ import { BagIcon, ChatIcon, ClockIcon, PhoneIcon, ScooterIcon } from "../icons";
 import { CopyCodeButton } from "./CopyCodeButton";
 import { OrderAutoRefresh } from "./OrderAutoRefresh";
 import { OrderProgress } from "./OrderProgress";
+import { RememberOrder } from "./RecentOrders";
 
 /** Trang theo dõi đơn (gọi trong `<Suspense>`). Không hiện tên / SĐT / địa chỉ khách – ai có mã cũng xem được. */
 export async function OrderConfirmation({ params, lang }: { params: Promise<{ code: string }>; lang: Lang }) {
@@ -40,6 +41,7 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
   return (
     <div className="max-w-2xl space-y-6">
       {active && <OrderAutoRefresh seconds={20} />}
+      <RememberOrder code={order.code} />
 
       {/* Trạng thái + tiến trình */}
       <section
@@ -130,7 +132,14 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
                 <span className="inline-flex min-w-8 justify-center rounded-sm bg-paper-deep px-1.5 text-sm font-semibold tabular-nums">
                   {item.quantity}×
                 </span>
-                {pick(item.nameVi, item.nameEn, lang)}
+                <span>
+                  {pick(item.nameVi, item.nameEn, lang)}
+                  {item.options.length > 0 && (
+                    <span className="block text-sm leading-snug text-ink-soft" data-item-options>
+                      + {item.options.map((o) => pick(o.nameVi, o.nameEn, lang)).join(", ")}
+                    </span>
+                  )}
+                </span>
               </span>
               <span className="shrink-0 tabular-nums text-ink">{formatPrice(item.unitPrice * item.quantity, lang)}</span>
             </li>

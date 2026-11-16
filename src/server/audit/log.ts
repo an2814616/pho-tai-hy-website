@@ -9,7 +9,7 @@ export const SYSTEM_ACTOR: AuditActor = { id: null, email: "system", name: "Hệ
 
 export type AuditEntry = {
   action: AuditAction;
-  entityType: "MenuCategory" | "MenuItem" | "MediaAsset" | "Branch" | "SiteSetting" | "Post" | "User" | "Order";
+  entityType: "MenuCategory" | "MenuItem" | "MenuOptionGroup" | "MediaAsset" | "Branch" | "SiteSetting" | "Post" | "User" | "Order";
   entityId?: string | null;
   summary: string;
   changes?: Prisma.InputJsonValue;

@@ -1,4 +1,5 @@
 import type { OrderStatus } from "@/generated/prisma/enums";
+import { parseOrderOptions } from "@/lib/menu-options";
 import { recordAudit } from "@/server/audit/log";
 import { requireUser, type CurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
@@ -47,7 +48,7 @@ const orderSelect = {
   cancelReason: true,
   cancelNote: true,
   anonymizedAt: true,
-  items: { orderBy: { id: "asc" }, select: { nameVi: true, unitPrice: true, quantity: true } },
+  items: { orderBy: { id: "asc" }, select: { nameVi: true, unitPrice: true, quantity: true, options: true } },
 } as const;
 
 type SelectedOrder = NonNullable<Awaited<ReturnType<typeof findOrder>>>;
@@ -58,7 +59,12 @@ function findOrder(id: string) {
 
 /** Gắn hạn nhận đơn (đơn "Mới") để thẻ đơn hiện "tự huỷ lúc …". */
 function withDeadline(order: SelectedOrder, minutes: number) {
-  return { ...order, autoCancelAt: order.status === "NEW" ? autoCancelAt(order.createdAt, minutes) : null };
+  return {
+    ...order,
+    // Topping / sở thích (ADR 0004): ảnh chụp lúc đặt, đọc an toàn từ JSON.
+    items: order.items.map((item) => ({ ...item, options: parseOrderOptions(item.options) })),
+    autoCancelAt: order.status === "NEW" ? autoCancelAt(order.createdAt, minutes) : null,
+  };
 }
 
 /**

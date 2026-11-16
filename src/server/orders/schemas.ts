@@ -3,6 +3,7 @@ import type { Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
 import type { DeliveryPricing, OrderTotals } from "@/lib/order-pricing";
 import { MAX_LINES, MAX_QTY } from "@/components/public/cart/limits";
+import { lineKey, MAX_OPTIONS_PER_LINE } from "@/lib/menu-options";
 
 /** Kết quả trả về cho form đặt hàng (`useActionState`). */
 export type OrderFormState = {
@@ -11,10 +12,10 @@ export type OrderFormState = {
   fieldErrors?: Partial<Record<string, string>>;
   /** Thành công: mã đơn để chuyển sang trang xác nhận */
   code?: string;
-  /** Món đã hết / bị ẩn – client bỏ khỏi giỏ */
-  removedSlugs?: string[];
-  /** Tên + giá hiện tại – client cập nhật giỏ */
-  updatedItems?: { slug: string; nameVi: string; nameEn: string | null; price: number }[];
+  /** Dòng giỏ (khoá `lineKey`) có món hết / bị ẩn / tuỳ chọn không còn hợp lệ – client bỏ khỏi giỏ */
+  removedLines?: string[];
+  /** Dòng giỏ đổi tên / đơn giá (gồm tuỳ chọn) – client cập nhật giỏ */
+  updatedLines?: { key: string; nameVi: string; nameEn: string | null; price: number }[];
   /** Tổng tiền tính lại khác tổng khách đã thấy – client hiện tổng mới + bảng giá hiện tại */
   totals?: OrderTotals;
   pricing?: DeliveryPricing;
@@ -32,8 +33,10 @@ export function normalizePhone(value: string): string {
 const cartLine = z.object({
   slug: z.string().min(1).max(200),
   qty: z.number().int().min(1).max(MAX_QTY),
-  /** Giá khách đang thấy – chỉ để phát hiện đổi giá; máy chủ luôn dùng giá trong DB */
+  /** Đơn giá khách đang thấy (gồm tuỳ chọn) – chỉ để phát hiện đổi giá; máy chủ luôn dùng giá trong DB */
   price: z.number().int().min(0),
+  /** Id tuỳ chọn (topping / sở thích – ADR 0004); máy chủ kiểm tra lại thuộc món, còn bán, đúng số tối đa */
+  options: z.array(z.string().min(1).max(40)).max(MAX_OPTIONS_PER_LINE).default([]),
 });
 
 /** Schema form đặt hàng; thông báo lỗi theo ngôn ngữ khách đang dùng. */
@@ -71,8 +74,8 @@ export function checkoutSchema(lang: Lang) {
       if (data.fulfillment === "DELIVERY" && !data.quote) {
         ctx.addIssue({ code: "custom", path: ["location"], message: t.errLocation });
       }
-      const slugs = new Set(data.cart.map((line) => line.slug));
-      if (slugs.size !== data.cart.length) {
+      const keys = new Set(data.cart.map((line) => lineKey(line.slug, line.options)));
+      if (keys.size !== data.cart.length || data.cart.some((line) => new Set(line.options).size !== line.options.length)) {
         ctx.addIssue({ code: "custom", path: ["cart"], message: t.errCart });
       }
     });
@@ -117,5 +120,5 @@ export function isHoneypotFilled(formData: FormData): boolean {
   return text(formData, "website").trim() !== "";
 }
 
-/** Mã đơn trong URL: "TH-" + 6 ký tự (bỏ 0/O/1/I/L dễ nhầm). */
-export const ORDER_CODE_PATTERN = /^TH-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
+/** Mã đơn trong URL – định nghĩa ở `@/lib/order-code` (dùng chung với form tra cứu đơn phía khách). */
+export { ORDER_CODE_PATTERN } from "@/lib/order-code";
