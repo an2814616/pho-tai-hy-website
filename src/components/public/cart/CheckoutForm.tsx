@@ -18,7 +18,7 @@ export type CheckoutLine = { slug: string; qty: number; price: number };
 const INITIAL_ORDER_STATE: OrderFormState = { status: "idle" };
 
 const inputClass =
-  "min-h-12 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-base text-ink transition-colors placeholder:text-ink-soft/60 hover:border-ink-soft/40 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 aria-[invalid=true]:border-brand aria-[invalid=true]:bg-brand/[0.03]";
+  "min-h-12 w-full rounded-md border border-line bg-white px-3 py-2.5 text-base text-ink transition-colors placeholder:text-ink-soft/60 hover:border-ink-soft/40 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 aria-[invalid=true]:border-brand aria-[invalid=true]:bg-brand/[0.03]";
 
 /**
  * Form gửi đơn. Input có kiểm soát (giữ dữ liệu khi máy chủ trả lỗi). Giỏ gửi dạng JSON trong ô ẩn,
@@ -146,7 +146,7 @@ export function CheckoutForm({
       </div>
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="rounded-sm border border-brand/40 bg-brand/5 px-4 py-3 text-sm font-medium text-brand">
+        <p role="alert" className="rounded-md border border-brand/40 bg-brand/5 px-4 py-3 text-sm font-medium text-brand">
           {state.message}
         </p>
       )}
@@ -303,7 +303,7 @@ export function CheckoutForm({
 
       <FormStep n={3} title={t.stepReview}>
       <div
-        className={`rounded-sm border px-3 pt-3 ${errors.consent ? "border-brand bg-brand/[0.03]" : "border-line bg-white"}`}
+        className={`rounded-md border px-3 pt-3 ${errors.consent ? "border-brand bg-brand/[0.03]" : "border-line bg-white"}`}
         data-consent
       >
         <label className="flex cursor-pointer gap-3 text-sm leading-relaxed text-ink">
@@ -335,7 +335,7 @@ export function CheckoutForm({
         </label>
       )}
 
-      <section aria-label={t.total} data-order-summary className="space-y-2 rounded-sm border border-line bg-paper px-4 py-3">
+      <section aria-label={t.total} data-order-summary className="space-y-2 rounded-lg bg-paper-deep/60 px-4 py-4 ring-1 ring-line">
         <SummaryRow label={t.subtotal} value={formatPrice(totals.subtotal, lang)} />
         {delivering && (
           <SummaryRow
@@ -363,7 +363,7 @@ export function CheckoutForm({
       <button
         type="submit"
         disabled={!canSubmit}
-        className="flex min-h-12 w-full items-center justify-center rounded-sm bg-brand px-5 text-lg font-medium text-paper transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex min-h-14 w-full items-center justify-center rounded-sm bg-brand px-5 text-lg font-medium text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
       >
         {pending || done
           ? t.submitting
@@ -457,8 +457,8 @@ function Choice({
 }) {
   return (
     <label
-      className={`relative flex min-h-24 cursor-pointer flex-col gap-1 rounded-sm border-2 p-3 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand/25 ${
-        checked ? "border-brand bg-brand/5" : "border-line bg-white hover:border-ink-soft/40"
+      className={`relative flex min-h-24 cursor-pointer flex-col gap-1 rounded-lg border-2 p-3 transition-[border-color,background-color,box-shadow] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand/25 ${
+        checked ? "border-brand bg-brand/5 shadow-card" : "border-line bg-white hover:border-ink-soft/40"
       }`}
     >
       <input
