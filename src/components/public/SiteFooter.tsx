@@ -27,20 +27,28 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
 
   return (
     <footer className="border-t border-paper/10 bg-ink text-sm text-paper/80">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-12 md:gap-10 md:px-6 md:py-14">
+      <div className="mx-auto grid max-w-6xl gap-7 px-4 py-9 md:grid-cols-12 md:gap-10 md:px-6 md:py-14">
         <div className="md:col-span-5">
-          <p className="font-display text-3xl font-medium text-paper">{t.siteName}</p>
-          <p className="mt-2 max-w-xs leading-relaxed">
+          {/* Biển hiệu đỏ như logo đầu trang. */}
+          <p className="inline-block rounded-sm bg-brand px-3 py-1 font-display text-2xl font-medium text-paper shadow-card md:text-3xl">
+            {t.siteName}
+          </p>
+          <p className="mt-3 max-w-xs leading-relaxed">
             {t.tagline}
             {site?.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ""}
           </p>
           {socials.length > 0 && (
-            <div className="mt-6">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light md:mb-2">{t.followUs}</p>
-              <ul className="flex flex-wrap gap-x-5 md:gap-y-2">
+            <div className="mt-5 md:mt-6">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.followUs}</p>
+              <ul className="flex flex-wrap gap-2">
                 {socials.map((s) => (
                   <li key={s.label}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center rounded-full px-4 text-paper/85 ring-1 ring-paper/20 transition-colors hover:bg-paper/10 hover:text-paper"
+                    >
                       {s.label}
                     </a>
                   </li>
@@ -85,7 +93,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
         )}
 
         <nav aria-label={t.mainNav} className="md:col-span-3">
-          <ul className="grid grid-cols-2 gap-x-6 md:block md:space-y-2.5">
+          <ul className="grid grid-cols-3 gap-x-4 border-t border-paper/10 pt-3 md:block md:space-y-2.5 md:border-0 md:pt-0">
             {[...mainNavItems(lang), { href: faqPath(lang), label: t.faq }].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className={`${linkClass} w-full md:w-auto`}>

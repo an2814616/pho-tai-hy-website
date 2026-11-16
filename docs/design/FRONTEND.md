@@ -119,10 +119,10 @@ Quy tắc: hoạ tiết **không được đè lên chữ / link** (đặt ở m
 | `MobileNav` (client) | Ngăn thả xuống dưới header, nền mờ `ink/40`; đóng bằng Esc, bấm nền, chọn link. Link chữ serif `text-xl` |
 | `LanguageSwitcher` (client) | `VI / EN`, chuyển sang **đúng trang tương ứng** (`counterpartPath`). Cần `<Suspense>` + `LanguageSwitcherFallback` |
 | `MobileActionBar` | Chỉ di động, cố định đáy: **Gọi** (`tel:`) · **Zalo** (`zalo.me`, dùng `zaloPhone` nếu có) · **Chỉ đường** (Google Maps). Icon đỏ trên nền giấy |
-| `SiteFooter` | Nền `ink`. 3 cột: tên quán + tagline + "Theo dõi quán" (MXH từ CMS) · địa chỉ / SĐT / giờ hôm nay + trạng thái · điều hướng. Dòng dưới: © + link Chính sách quyền riêng tư. Di động: khoảng đệm gọn hơn, **ẩn dòng giờ hôm nay** (hero trang chủ đã có trạng thái, trang Liên hệ có bảng giờ), điều hướng chia 2 cột |
+| `SiteFooter` | Nền `ink`. 3 cột: tên quán + tagline + "Theo dõi quán" (MXH từ CMS) · địa chỉ / SĐT / giờ hôm nay + trạng thái · điều hướng. Dòng dưới: © + link Chính sách quyền riêng tư. Di động: khoảng đệm gọn hơn, **ẩn dòng giờ hôm nay** (hero trang chủ đã có trạng thái, trang Liên hệ có bảng giờ), điều hướng chia **3 cột** có kẻ trên (16/11/2026). Tên quán là **biển hiệu đỏ** như logo đầu trang; MXH là nút viên thuốc 44px viền `paper/20` |
 | `PageHeader` | Đầu trang con: eyebrow + H1 serif + đoạn dẫn, kẻ `line` bên dưới |
 | `MenuImage` | Dùng cho ảnh món, ảnh bìa bài, ảnh câu chuyện. `<img srcset sizes>` tỉ lệ 4:3 (ghi đè bằng class, vd. `aspect-[4/5]!`), `priority` → tải ngay (ảnh WebP 400/800/1600 từ `/media`); chưa có ảnh → khung `paper-deep` chữ nghiêng |
-| `NotFoundContent` | "404" serif đỏ + 2 nút (Thực đơn / Trang chủ) |
+| `NotFoundContent` | Thẻ giấy trắng `shadow-card` (lề 16px trên điện thoại): tô phở bốc khói, "404" serif đỏ + 2 nút có bóng (Thực đơn / Trang chủ). Chỉ dùng khi trang gọi `notFound()`; đường dẫn lạ đi qua `global-not-found.tsx` (chưa đổi) |
 | `StructuredData` | JSON-LD (không hiển thị) |
 
 Mọi component đọc DB đều có **bản Fallback** cùng kích thước để trang không nhảy bố cục khi stream.
