@@ -26,7 +26,7 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
 
   return (
     <article className="mx-auto max-w-3xl">
-      <Link href={newsPath(lang)} className="mb-6 inline-flex min-h-11 items-center text-sm font-medium text-ink-soft hover:text-ink">
+      <Link href={newsPath(lang)} className="mb-6 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white/80 px-4 text-sm font-medium text-ink-soft shadow-card transition-colors hover:border-ink/40 hover:text-ink">
         ← {t.allNews}
       </Link>
       <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-brass-ink md:tracking-[0.18em]">
@@ -40,21 +40,22 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
         <p
           role={ended ? "status" : undefined}
           data-offer-state={ended ? "ended" : "active"}
-          className={`mt-6 border-l-2 py-1 pl-4 font-medium ${ended ? "border-ink/30 text-ink-soft" : "border-brand text-brand"}`}
+          className={`mt-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${ended ? "bg-ink/[0.07] text-ink-soft" : "bg-brand text-paper shadow-card"}`}
         >
           {ended ? t.offerEnded : offerDates(post, lang, today)}
         </p>
       )}
 
       {post.coverImage && (
-        <MenuImage
-          image={post.coverImage}
-          fallbackAlt={title}
-          lang={lang}
-          sizes={`(min-width: 768px) 768px, ${PHONE_FULL_WIDTH}`}
-          priority
-          className="mt-8 rounded-sm sm:mt-10"
-        />
+        <div className="mt-8 overflow-hidden rounded-lg shadow-lift ring-1 ring-ink/5 sm:mt-10">
+          <MenuImage
+            image={post.coverImage}
+            fallbackAlt={title}
+            lang={lang}
+            sizes={`(min-width: 768px) 768px, ${PHONE_FULL_WIDTH}`}
+            priority
+          />
+        </div>
       )}
 
       <div className="mt-8 space-y-6 text-[1.0625rem] leading-8 text-ink sm:mt-10 sm:text-lg">
@@ -68,7 +69,7 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
       <div className="mt-12 grid gap-3 border-t border-line pt-8 sm:flex sm:flex-wrap sm:gap-x-8">
         <Link
           href={menuPath(lang)}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper hover:bg-brand-dark"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-dark active:scale-[0.97]"
         >
           {t.viewMenu}
           <ArrowRightIcon width={18} height={18} />
