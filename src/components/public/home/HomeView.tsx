@@ -99,7 +99,7 @@ async function Hero({ lang }: { lang: Lang }) {
           ) : (
             <HeroImage image={image} alt={title} lang={lang} />
           )}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-ink/55 md:block" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-ink/45 md:block" />
         </>
       ) : (
         <BowlMotif className="steam-rise pointer-events-none absolute -right-10 bottom-0 -z-10 w-[18rem] text-paper/15 md:right-8 md:w-[30rem]" />
