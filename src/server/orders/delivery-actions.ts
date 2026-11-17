@@ -11,15 +11,15 @@ import {
 import type { Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
 import { db } from "@/server/db";
-import { MapsError, placeDetail, reverseGeocode, routeDistanceMeters, searchPlaces } from "@/server/maps/google";
+import { GoongError, placeDetail, reverseGeocode, routeDistanceMeters, searchPlaces } from "@/server/maps/goong";
 import { hitMapLimit } from "@/server/maps/limit";
 import { clientIp } from "@/server/request-ip";
 import { deliveryReady, readShopOrigin, type ShopOrigin } from "./pricing";
 import { originKey, roundCoord, signQuote } from "./quote";
 
 /**
- * Action bản đồ cho trang đặt món (công khai). Chỉ chạy khi quán đang nhận đơn giao (tránh tốn phí Google Maps),
- * có giới hạn theo IP. Lỗi Google Maps → thông báo chung, chi tiết chỉ ghi log máy chủ.
+ * Action bản đồ cho trang đặt món (công khai). Chỉ chạy khi quán đang nhận đơn giao (tránh tốn phí Goong),
+ * có giới hạn theo IP. Lỗi Goong → thông báo chung, chi tiết chỉ ghi log máy chủ.
  */
 
 const langSchema = z.enum(["vi", "en"]).catch("vi");
@@ -46,8 +46,8 @@ async function gate(lang: Lang): Promise<Gate> {
 }
 
 function failed(lang: Lang, error: unknown): { status: "error"; message: string } {
-  if (!(error instanceof MapsError)) throw error;
-  console.error("google-maps", error.message);
+  if (!(error instanceof GoongError)) throw error;
+  console.error("goong", error.message);
   return { status: "error", message: orderUi[lang].errMapFailed };
 }
 
@@ -61,7 +61,7 @@ export async function quoteDelivery(raw: { lat: number; lng: number; lang: strin
   if (!g.ok) return { status: "error", message: g.message };
 
   const to = { lat: roundCoord(point.data.lat), lng: roundCoord(point.data.lng) };
-  // Đường đi luôn ≥ đường chim bay → chắc chắn ngoài vùng thì khỏi gọi Google Maps.
+  // Đường đi luôn ≥ đường chim bay → chắc chắn ngoài vùng thì khỏi gọi Goong.
   const crow = straightLineMeters(g.origin, to);
   if (crow > g.maxMeters) return { status: "out", meters: Math.round(crow) };
 

@@ -126,11 +126,11 @@ export async function getDashboard(user: CurrentUser) {
         { label: "Thêm link Facebook / TikTok của quán", href: "/admin/settings/site", done: hasSocial },
         {
           // Chỉ kiểm tra có/không – không đọc hay hiện giá trị khoá.
-          label: "Giao hàng đang bật nhưng chưa có khoá Google Maps – khách chưa đặt giao được",
+          label: "Giao hàng đang bật nhưng chưa có khoá bản đồ Goong – khách chưa đặt giao được",
           href: "/admin/settings/ordering",
           done:
             !site?.deliveryEnabled ||
-            (Boolean(process.env.GOOGLE_MAPS_API_KEY) && Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY)),
+            (Boolean(process.env.GOONG_API_KEY) && Boolean(process.env.NEXT_PUBLIC_GOONG_MAPTILES_KEY)),
         },
       ]
     : null;

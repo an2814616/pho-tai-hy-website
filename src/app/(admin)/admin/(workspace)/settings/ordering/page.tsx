@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OrderingSettingForm } from "@/components/admin/site/OrderingSettingForm";
 import { getAdminOrderingSetting } from "@/server/dal/admin-site";
-import { isMapsConfigured } from "@/server/maps/google";
+import { isGoongConfigured } from "@/server/maps/goong";
 import { readShopOrigin } from "@/server/orders/pricing";
 import { saveOrderingSetting } from "./actions";
 
@@ -16,8 +16,8 @@ export default async function OrderingSettingsPage() {
   const [setting, origin] = await Promise.all([getAdminOrderingSetting(), readShopOrigin()]);
   const readiness = {
     shopLocation: origin !== null,
-    apiKey: isMapsConfigured(),
-    mapKey: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY),
+    apiKey: isGoongConfigured(),
+    mapKey: Boolean(process.env.NEXT_PUBLIC_GOONG_MAPTILES_KEY),
   };
 
   return (

@@ -76,7 +76,7 @@ export async function getHeroImages(): Promise<MediaImage[]> {
 
 export type OrderingSettings = {
   orderingEnabled: boolean;
-  /** Giao hàng dùng được: công tắc bật + quán có toạ độ + có khoá Google Maps (ADR 0003, 0005) */
+  /** Giao hàng dùng được: công tắc bật + quán có toạ độ + có khoá Goong (ADR 0003) */
   deliveryEnabled: boolean;
   deliveryNoteVi: string | null;
   deliveryNoteEn: string | null;
@@ -96,7 +96,7 @@ const ORDERING_OFF: OrderingSettings = {
 };
 
 /**
- * Công tắc đặt hàng online (ADR 0002). Có cache như getSiteSetting – có khoá Google Maps mới thì build lại.
+ * Công tắc đặt hàng online (ADR 0002). Có cache như getSiteSetting – có khoá Goong mới thì build lại.
  * Chưa có dòng SiteSetting → coi như tắt. Giao hàng chỉ bật khi nhận đơn cũng bật.
  */
 export async function getOrderingSettings(): Promise<OrderingSettings> {

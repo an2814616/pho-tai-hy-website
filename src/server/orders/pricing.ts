@@ -1,6 +1,6 @@
 import type { DeliveryPricing } from "@/lib/order-pricing";
 import { db } from "@/server/db";
-import { isMapsConfigured } from "@/server/maps/google";
+import { isGoongConfigured } from "@/server/maps/goong";
 
 /** Các cột SiteSetting cần để tính phí giao. */
 export const pricingSelect = {
@@ -51,7 +51,7 @@ export async function readShopOrigin(): Promise<ShopOrigin | null> {
   return { lat: branch.latitude, lng: branch.longitude };
 }
 
-/** Giao hàng dùng được: công tắc bật + quán có toạ độ + máy chủ có khoá Google Maps. */
+/** Giao hàng dùng được: công tắc bật + quán có toạ độ + máy chủ có khoá Goong. */
 export function deliveryReady(deliveryEnabled: boolean, origin: ShopOrigin | null): boolean {
-  return deliveryEnabled && origin !== null && isMapsConfigured();
+  return deliveryEnabled && origin !== null && isGoongConfigured();
 }
