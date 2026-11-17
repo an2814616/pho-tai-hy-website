@@ -14,6 +14,10 @@ const STYLE_URL = MAPTILES_KEY ? `https://tiles.goong.io/assets/goong_map_web.js
 const BRAND = "#8e1f16";
 const INK = "#1d1916";
 
+// maplibre-gl 6 mặc định tìm worker cạnh file của chính nó – sau khi Next gộp chunk thì đường dẫn đó không tồn tại
+// ("Worker failed to load"). Cho bundler xuất file worker (tự chứa, không import gì) thành tài nguyên riêng.
+maplibregl.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
+
 type Point = { lat: number; lng: number };
 
 export default function DeliveryMap({
