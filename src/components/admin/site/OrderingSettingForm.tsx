@@ -79,9 +79,9 @@ export function OrderingSettingForm({
                 nhập ở Thông tin quán
               </Link>
             </ReadyItem>
-            <ReadyItem ok={readiness.apiKey}>Khoá Goong API (`GOONG_API_KEY` trong .env)</ReadyItem>
+            <ReadyItem ok={readiness.apiKey}>Khoá Google Maps cho máy chủ (`GOOGLE_MAPS_API_KEY` trong .env)</ReadyItem>
             <ReadyItem ok={readiness.mapKey}>
-              Khoá Goong Maptiles (`NEXT_PUBLIC_GOONG_MAPTILES_KEY` trong .env, cần build lại)
+              Khoá Google Maps cho bản đồ (`NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY` trong .env, cần build lại)
             </ReadyItem>
           </ul>
         </div>
