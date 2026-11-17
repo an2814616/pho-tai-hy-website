@@ -5,7 +5,23 @@ import { pick, ui, type Lang } from "@/lib/i18n";
 import { mediaDefaultSrc, mediaSrcSet, PHONE_FULL_WIDTH, type MediaImage } from "@/lib/media";
 import { ArrowRightIcon } from "../icons";
 
-const INTERVAL_MS = 5000;
+// Khách thường lướt xuống thực đơn rất nhanh → mỗi ảnh chỉ đứng 3 giây để kịp thấy vài ảnh.
+const INTERVAL_MS = 3000;
+
+/**
+ * Trang đã tải xong (sự kiện `load`) → lúc này mới tải sẵn các ảnh sau, không tranh băng thông với ảnh đầu (LCP).
+ * Nhờ vậy khi trượt sang, ảnh đã có sẵn – không còn ô trống / ảnh hiện dần.
+ */
+function usePageLoaded(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("load", onChange);
+      return () => window.removeEventListener("load", onChange);
+    },
+    () => document.readyState === "complete",
+    () => false,
+  );
+}
 
 /** Khách bật "giảm chuyển động" → không tự chuyển ảnh, cuộn không trượt mượt. */
 function useReducedMotion(): boolean {
@@ -39,9 +55,10 @@ const roundButton =
  * Chuỗi ảnh trang chủ (≥ 2 ảnh; 1 ảnh thì HomeView dùng <img> thường, không tải JS này).
  * - Điện thoại: khung 16:10 phía trên khối chữ, vuốt ngang (scroll-snap của trình duyệt), nút ‹ › hai bên, chấm dưới.
  * - Desktop: tràn viền phía sau lớp mực + chữ (giống ảnh đơn); nút ‹ ●●● › góc dưới phải.
- * - Tự chuyển mỗi 5 giây, quay vòng. Dừng hẳn khi khách tự bấm / vuốt hoặc bấm nút dừng; tạm dừng khi rê chuột
+ * - Tự chuyển mỗi 3 giây, quay vòng. Dừng hẳn khi khách tự bấm / vuốt hoặc bấm nút dừng; tạm dừng khi rê chuột
  *   lên nút, khi tab bị ẩn; không tự chuyển nếu khách bật giảm chuyển động.
- * - Ảnh 1 tải ngay (LCP, fetchPriority high), các ảnh sau `loading="lazy"` – chỉ tải khi sắp tới lượt.
+ * - Ảnh 1 tải ngay (LCP, fetchPriority high, bản nhẹ trên điện thoại); các ảnh sau bản nét, `lazy` cho tới khi
+ *   trang tải xong rồi mới tải sẵn ngầm.
  */
 export function HeroCarousel({ images, alt, lang }: { images: MediaImage[]; alt: string; lang: Lang }) {
   const t = ui[lang];
@@ -51,6 +68,7 @@ export function HeroCarousel({ images, alt, lang }: { images: MediaImage[]; alt:
   const [hovering, setHovering] = useState(false);
   const reducedMotion = useReducedMotion();
   const visible = usePageVisible();
+  const pageLoaded = usePageLoaded();
   const count = images.length;
 
   const goTo = useCallback(
@@ -63,7 +81,7 @@ export function HeroCarousel({ images, alt, lang }: { images: MediaImage[]; alt:
     [count, reducedMotion],
   );
 
-  // Hẹn giờ đặt lại sau mỗi lần đổi ảnh (kể cả khi khách vuốt) → luôn đủ 5 giây mỗi ảnh.
+  // Hẹn giờ đặt lại sau mỗi lần đổi ảnh (kể cả khi khách vuốt) → luôn đủ 3 giây mỗi ảnh.
   useEffect(() => {
     if (!playing || hovering || reducedMotion || !visible) return;
     const timer = window.setTimeout(() => goTo(index + 1), INTERVAL_MS);
@@ -161,12 +179,13 @@ export function HeroCarousel({ images, alt, lang }: { images: MediaImage[]; alt:
               <img
                 src={mediaDefaultSrc(image)}
                 srcSet={mediaSrcSet(image)}
-                sizes={`(min-width: 768px) 100vw, ${PHONE_FULL_WIDTH}`}
+                // Ảnh đầu: bản nhẹ trên điện thoại để trang mở nhanh. Ảnh sau: tải sẵn ngầm nên lấy bản nét (100vw).
+                sizes={i === 0 ? `(min-width: 768px) 100vw, ${PHONE_FULL_WIDTH}` : "100vw"}
                 alt={pick(image.altVi, image.altEn, lang) || alt}
                 width={image.width}
                 height={image.height}
                 fetchPriority={i === 0 ? "high" : "low"}
-                loading={i === 0 ? undefined : "lazy"}
+                loading={i === 0 || pageLoaded ? undefined : "lazy"}
                 draggable={false}
                 className="block h-full w-full object-cover"
               />
