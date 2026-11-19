@@ -12,7 +12,7 @@ export type UploadResult = { status: "uploaded" | "duplicate" | "error"; message
 export type PickedFile = { file: File; path: string };
 
 export const UPLOAD_MAX_BYTES = 10 * 1024 * 1024; // khớp MAX_UPLOAD_BYTES phía máy chủ
-const RESIZE_MAX_SIDE = 2400; // web dùng tối đa 1600px → 2400 vẫn dư chất lượng
+const RESIZE_MAX_SIDE = 2400; // khớp bản lớn nhất máy chủ tạo (2400px, cho máy tính màn lớn)
 const RESIZE_ABOVE_BYTES = 9 * 1024 * 1024;
 
 const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "avif", "heic", "heif"]);

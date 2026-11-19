@@ -260,7 +260,7 @@ model AuditLog {
 /// Ảnh đã tải lên (lưu trên ổ đĩa, xem src/server/media). Mỗi ảnh có 3 cỡ WebP: 400/800/1600px.
 model MediaAsset {
   id           String        @id @default(cuid())
-  /// Tên thư mục trên đĩa (ngẫu nhiên, không đoán được), chứa 400.webp, 800.webp, 1600.webp
+  /// Tên thư mục trên đĩa (ngẫu nhiên, không đoán được), chứa 400.webp, 800.webp, 1600.webp, 2400.webp
   storageKey   String        @unique
   originalName String
   /// Kích thước ảnh gốc sau khi xoay đúng chiều
@@ -268,7 +268,7 @@ model MediaAsset {
   height       Int
   /// Tổng dung lượng các bản WebP (byte)
   sizeBytes    Int
-  /// Các cỡ đã tạo (px, theo chiều rộng), vd. [400, 800, 1600]
+  /// Các cỡ đã tạo (px, theo chiều rộng), vd. [400, 800, 1600, 2400]
   widths       Int[]
   altVi        String        @default("")
   altEn        String?

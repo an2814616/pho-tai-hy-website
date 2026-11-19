@@ -2,7 +2,7 @@ import heicConvert from "heic-convert";
 import sharp from "sharp";
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
-export const VARIANT_WIDTHS = [400, 800, 1600] as const;
+export const VARIANT_WIDTHS = [400, 800, 1600, 2400] as const;
 const ALLOWED_FORMATS = new Set(["jpeg", "png", "webp", "avif"]);
 const MIN_SIDE = 200;
 const MAX_PIXELS = 50_000_000; // chặn ảnh "bom" độ phân giải

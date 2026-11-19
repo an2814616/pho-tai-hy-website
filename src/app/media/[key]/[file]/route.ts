@@ -1,7 +1,7 @@
 import { readVariant, STORAGE_KEY_PATTERN, VARIANT_FILE_PATTERN } from "@/server/media/storage";
 
 /**
- * Phục vụ ảnh đã tải lên: /media/<storageKey>/<400|800|1600>.webp
+ * Phục vụ ảnh đã tải lên: /media/<storageKey>/<400|800|1600|2400>.webp
  * Tên thư mục ngẫu nhiên + file không bao giờ bị ghi đè → cache vĩnh viễn (immutable).
  * Chỉ nhận đúng mẫu tên, không ghép đường dẫn tuỳ ý (chống path traversal).
  */
