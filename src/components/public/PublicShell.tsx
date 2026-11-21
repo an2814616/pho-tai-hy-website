@@ -18,7 +18,7 @@ export const publicViewport: Viewport = {
 };
 
 /** Phần thân dùng chung cho root layout vi và en. */
-export function PublicShell({ lang, children }: { lang: Lang; children: ReactNode }) {
+export function PublicShell({ lang, children, modal }: { lang: Lang; children: ReactNode; modal?: ReactNode }) {
   return (
     <html lang={lang} className={`${fontVariables} h-full antialiased`}>
       <body className="paper-grain flex min-h-full flex-col bg-paper text-ink pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
@@ -39,6 +39,7 @@ export function PublicShell({ lang, children }: { lang: Lang; children: ReactNod
         <Suspense fallback={<MobileActionBarFallback />}>
           <MobileActionBar lang={lang} />
         </Suspense>
+        {modal}
       </body>
     </html>
   );

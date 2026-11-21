@@ -28,14 +28,19 @@ export async function menuItemMetadata(slug: string, lang: Lang): Promise<Metada
  * Nội dung trang chi tiết món. Gọi trong `<Suspense>`; món không hiển thị → 404.
  * Ảnh bo góc + bóng (desktop dính khi cuộn) · thẻ thông tin trắng: danh mục, tên, nhãn, giá, mô tả,
  * nút đỏ "Thêm vào giỏ · giá" rộng hết thẻ · "Món cùng loại" (≤ 6 món, lấy từ thực đơn đã cache – không thêm truy vấn).
+ * `variant="sheet"`: nằm trong bảng trượt (MenuItemSheet) – ảnh đánh dấu để "bay" từ thẻ, phần chữ hiện dần,
+ * "Món cùng loại" thay món trong bảng (không thêm lịch sử → × luôn về trang đang xem).
  */
 export async function MenuItemDetail({
   params,
   lang,
+  variant = "page",
 }: {
   params: Promise<{ slug: string }>;
   lang: Lang;
+  variant?: "page" | "sheet";
 }) {
+  const inSheet = variant === "sheet";
   const t = ui[lang];
   const { slug } = await params;
   const [item, ordering, menu] = await Promise.all([getPublicMenuItem(slug), getOrderingSettings(), getPublicMenu()]);
@@ -57,7 +62,10 @@ export async function MenuItemDetail({
     <>
       <article className="md:grid md:grid-cols-2 md:items-start md:gap-10 lg:gap-14">
         {item.image ? (
-          <div className="mb-5 overflow-hidden rounded-lg shadow-lift ring-1 ring-ink/5 md:sticky md:top-24 md:mb-0">
+          <div
+            data-dish-photo-target
+            className={`mb-5 overflow-hidden rounded-lg shadow-lift ring-1 ring-ink/5 md:sticky md:mb-0 ${inSheet ? "md:top-0" : "md:top-24"}`}
+          >
             <MenuImage
               image={item.image}
               fallbackAlt={name}
@@ -75,7 +83,7 @@ export async function MenuItemDetail({
           </div>
         )}
 
-        <div className="rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 md:p-8">
+        <div data-sheet-fade className="rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 md:p-8">
           <Link
             href={`${menuPath(lang)}#${item.category.slug}`}
             className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink hover:text-brand"
@@ -111,15 +119,25 @@ export async function MenuItemDetail({
         </div>
       </article>
 
-      {related.length > 0 && <RelatedDishes title={t.relatedDishes} items={related} lang={lang} />}
+      {related.length > 0 && <RelatedDishes title={t.relatedDishes} items={related} lang={lang} inSheet={inSheet} />}
     </>
   );
 }
 
 /** Món cùng loại: điện thoại vuốt ngang (hít từng thẻ), từ md lưới 3 cột. Khung ảnh cao cố định (thấp) để món chưa có ảnh không thành ô trống lớn. */
-function RelatedDishes({ title, items, lang }: { title: string; items: PublicMenuItem[]; lang: Lang }) {
+function RelatedDishes({
+  title,
+  items,
+  lang,
+  inSheet,
+}: {
+  title: string;
+  items: PublicMenuItem[];
+  lang: Lang;
+  inSheet: boolean;
+}) {
   return (
-    <section className="mt-12 md:mt-16" aria-labelledby="related-dishes">
+    <section data-sheet-fade className="mt-12 md:mt-16" aria-labelledby="related-dishes">
       <div className="mb-5 flex items-end gap-3">
         <h2 id="related-dishes" className="font-display text-2xl font-medium text-ink md:text-3xl">
           {title}
@@ -150,7 +168,12 @@ function RelatedDishes({ title, items, lang }: { title: string; items: PublicMen
               )}
               <div className="p-3 md:p-4">
                 <h3 className="line-clamp-2 font-display text-lg font-medium leading-snug text-ink">
-                  <Link href={menuItemPath(lang, other.slug)} className="after:absolute after:inset-0">
+                  <Link
+                    href={menuItemPath(lang, other.slug)}
+                    replace={inSheet}
+                    scroll={!inSheet}
+                    className="after:absolute after:inset-0"
+                  >
                     {otherName}
                   </Link>
                 </h3>

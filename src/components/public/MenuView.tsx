@@ -153,7 +153,11 @@ function MenuItemCard({ item, lang, orderable, optionGroups }: ItemProps) {
       {/* Điện thoại: [ảnh vuông | nội dung | "+"] trên một hàng. Từ md: ảnh 4:3 to phía trên như thẻ. */}
       <div className={item.image ? "flex items-start gap-3.5 p-3 md:block md:p-0" : ""}>
         {item.image && (
-          <div className="w-28 shrink-0 overflow-hidden rounded-md ring-1 ring-ink/5 md:w-auto md:rounded-none md:ring-0">
+          // data-dish-photo: điểm xuất phát của ảnh "bay" khi mở bảng chi tiết (MenuItemSheet).
+          <div
+            data-dish-photo={item.slug}
+            className="w-28 shrink-0 overflow-hidden rounded-md ring-1 ring-ink/5 md:w-auto md:rounded-none md:ring-0"
+          >
             <MenuImage
               image={item.image}
               fallbackAlt={name}

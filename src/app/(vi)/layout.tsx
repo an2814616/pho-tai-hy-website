@@ -16,6 +16,11 @@ export const metadata: Metadata = {
     "Trang chủ chính thức của nhà hàng Phở Tài Hy. Hương vị phở gia truyền, nguyên liệu tươi ngon chọn lọc.",
 };
 
-export default function VietnameseLayout({ children }: LayoutProps<"/">) {
-  return <PublicShell lang="vi">{children}</PublicShell>;
+/** `modal`: chi tiết món dạng bảng trượt khi bấm món từ trong site (xem `@modal`, MenuItemSheet). */
+export default function VietnameseLayout({ children, modal }: LayoutProps<"/">) {
+  return (
+    <PublicShell lang="vi" modal={modal}>
+      {children}
+    </PublicShell>
+  );
 }

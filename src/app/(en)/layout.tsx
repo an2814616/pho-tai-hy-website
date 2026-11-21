@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   ...(!ENGLISH_ENABLED && { robots: { index: false, follow: true } }),
 };
 
-export default function EnglishLayout({ children }: LayoutProps<"/">) {
-  return <PublicShell lang="en">{children}</PublicShell>;
+/** `modal`: chi tiết món dạng bảng trượt khi bấm món từ trong site (xem `@modal`, MenuItemSheet). */
+export default function EnglishLayout({ children, modal }: LayoutProps<"/">) {
+  return (
+    <PublicShell lang="en" modal={modal}>
+      {children}
+    </PublicShell>
+  );
 }

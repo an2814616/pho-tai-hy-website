@@ -215,3 +215,8 @@ body {
   font-weight: 600;
   letter-spacing: -0.01em;
 }
+
+/* Bảng chi tiết món đang mở (MenuItemSheet) → khoá cuộn trang phía sau, giữ nguyên vị trí. */
+html:has(dialog.dish-sheet[open]) {
+  overflow: hidden;
+}
