@@ -148,8 +148,12 @@ export function todayStatus(weekly: DayHours[], special: SpecialDay[], now: Date
  * - đang đóng → lần mở kế tiếp trong 7 ngày tới (`dayOffset` 0 = hôm nay, 1 = mai…), có xét ngày đặc biệt;
  * - không có ngày mở nào trong 7 ngày tới → `opens: null`.
  */
+/** Còn từng này phút trở xuống là báo "Sắp đóng · còn N phút" – khách biết có kịp ghé / đặt không. */
+export const CLOSING_SOON_MINUTES = 30;
+
 export type NextChange =
-  | { isOpen: true; closesMinute: number; nextDay: boolean }
+  /** `minutesLeft`: số phút còn tới giờ đóng (tính cả khung qua nửa đêm). */
+  | { isOpen: true; closesMinute: number; nextDay: boolean; minutesLeft: number }
   | { isOpen: false; opens: { minute: number; dayOffset: number; dayOfWeek: number } | null };
 
 export function nextChange(weekly: DayHours[], special: SpecialDay[], now: Date = new Date()): NextChange {
@@ -159,14 +163,14 @@ export function nextChange(weekly: DayHours[], special: SpecialDay[], now: Date 
 
   // Còn trong khung giờ qua đêm của hôm qua (vd. 01:00, khung 18:00 – 02:00).
   if (yesterday && spansMidnight(yesterday) && minute < yesterday.closes) {
-    return { isOpen: true, closesMinute: yesterday.closes, nextDay: false };
+    return { isOpen: true, closesMinute: yesterday.closes, nextDay: false, minutesLeft: yesterday.closes - minute };
   }
   if (today) {
     if (spansMidnight(today) && minute >= today.opens) {
-      return { isOpen: true, closesMinute: today.closes, nextDay: true };
+      return { isOpen: true, closesMinute: today.closes, nextDay: true, minutesLeft: today.closes + 24 * 60 - minute };
     }
     if (!spansMidnight(today) && minute >= today.opens && minute < today.closes) {
-      return { isOpen: true, closesMinute: today.closes, nextDay: false };
+      return { isOpen: true, closesMinute: today.closes, nextDay: false, minutesLeft: today.closes - minute };
     }
     if (minute < today.opens) {
       return { isOpen: false, opens: { minute: today.opens, dayOffset: 0, dayOfWeek } };
@@ -189,12 +193,15 @@ function partOfDay(minute: number): string {
 }
 
 /**
- * Câu trạng thái ngắn: "Đang mở · đến 22:00", "Đã đóng · mở lại 06:00 sáng mai",
+ * Câu trạng thái ngắn: "Đang mở · đến 22:00", "Sắp đóng · còn 25 phút", "Đã đóng · mở lại 06:00 sáng mai",
  * "Đã đóng · mở lại Thứ hai 06:00", "Tạm nghỉ" (en tương ứng).
  */
 export function describeNextChange(change: NextChange, lang: Lang): string {
   const vi = lang === "vi";
   if (change.isOpen) {
+    if (change.minutesLeft <= CLOSING_SOON_MINUTES) {
+      return vi ? `Sắp đóng · còn ${change.minutesLeft} phút` : `Closing soon · ${change.minutesLeft} min left`;
+    }
     const time = formatMinute(change.closesMinute);
     if (vi) return `Đang mở · đến ${time}${change.nextDay ? ` ${partOfDay(change.closesMinute)} mai` : ""}`;
     return `Open now · until ${time}${change.nextDay ? " tomorrow" : ""}`;
