@@ -12,27 +12,23 @@ const EASE_OUT = "cubic-bezier(0.2, 0, 0, 1)";
 /** Chờ ảnh trong bảng (nội dung tải trong Suspense) tối đa chừng này rồi mới bay; quá → trượt lên như thường. */
 const FLY_WAIT_MS = 700;
 
-/**
- * Lúc bảng trước vừa bị thay (bấm "Món cùng loại": Next ẩn bảng cũ, gắn bảng mới) → bảng mới hiện luôn,
- * không chạy lại hiệu ứng mở.
- */
-let lastSheetHiddenAt = 0;
-
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isDesktop = () => window.matchMedia("(min-width: 768px)").matches;
 
 /**
  * Chi tiết món dạng bảng trượt, mở đè lên trang đang xem (intercepting route `@modal/(.)thuc-don/[slug]`).
  * Link món vẫn là `/thuc-don/<slug>`: mở thẳng / tải lại → trang chi tiết đầy đủ như cũ.
+ * Bảng nằm ở *layout* của `(.)thuc-don` → hiện ngay khi bấm (nội dung đến sau, có `loading.tsx`),
+ * và đổi món ("Món cùng loại") dùng lại chính bảng đang mở.
  *
  * - `<dialog>` + `showModal()`: trình duyệt tự giữ focus trong bảng, Esc để đóng, phần sau không bấm được.
  * - Đóng (×, bấm nền tối, Esc, vuốt xuống) → `router.back()`: về đúng chỗ đang xem, ô tìm món giữ nguyên chữ.
  *   Nút Back của điện thoại cũng đóng bảng (Next bỏ bảng khi lùi lịch sử).
- * - Ảnh "bay": thẻ món có `data-dish-photo=<slug>`, ảnh trong bảng có `data-dish-photo-target` →
+ * - Ảnh "bay": thẻ món có `data-dish-photo=<slug>`, ảnh trong bảng có `data-dish-photo-target=<slug>` →
  *   ảnh lớn bắt đầu đúng chỗ ảnh thẻ rồi phóng ra (Web Animations, không thư viện). Thẻ không thấy trên màn hình
  *   (mở từ trang khác, đang bị lọc) → bảng trượt từ dưới lên (máy tính: hiện dần). Giảm chuyển động → không hiệu ứng.
  */
-export function MenuItemSheet({ slug, closeLabel, children }: { slug: string; closeLabel: string; children: ReactNode }) {
+export function MenuItemSheet({ closeLabel, children }: { closeLabel: string; children: ReactNode }) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closingRef = useRef(false);
@@ -69,33 +65,24 @@ export function MenuItemSheet({ slug, closeLabel, children }: { slug: string; cl
     closingRef.current = false;
 
     let stopWaiting = () => {};
-    const replacing = Date.now() - lastSheetHiddenAt < 300;
-    if (!reducedMotion() && !replacing) {
-      fadeBackdrop(dialog, 0, 1, 260);
-      if (cardPhoto(slug)) {
-        // Thẻ món đang trên màn hình → chờ ảnh trong bảng rồi cho bay; trong lúc chờ bảng chưa hiện.
-        dialog.style.opacity = "0";
-        stopWaiting = whenTargetReady(dialog, FLY_WAIT_MS, (ready) => {
-          dialog.style.opacity = "";
-          if (!(ready && flyPhoto(dialog, slug))) slideIn(dialog);
-        });
-      } else {
-        slideIn(dialog);
-      }
-    } else {
-      fadeBackdrop(dialog, 1, 1, 0);
+    if (!reducedMotion()) {
+      // Nền tối hiện ngay (khách biết đã bấm). Bảng chờ ảnh món tối đa FLY_WAIT_MS: thẻ món còn trên màn hình
+      // → ảnh bay từ thẻ; không thì (hoặc mạng chậm) → bảng trượt lên với khung chờ.
+      fadeBackdrop(dialog, 0, 1, 220);
+      dialog.style.opacity = "0";
+      stopWaiting = whenTargetReady(dialog, FLY_WAIT_MS, (ready) => {
+        dialog.style.opacity = "";
+        if (!(ready && flyPhoto(dialog))) slideIn(dialog);
+      });
     }
 
     return () => {
       stopWaiting();
-      lastSheetHiddenAt = Date.now();
       if (dialog.open) dialog.close();
       // Bảng đã đóng → trả focus về thẻ món vừa bấm (không cuộn trang).
-      if (opener?.isConnected && !document.querySelector("dialog.dish-sheet[open]")) {
-        opener.focus({ preventScroll: true });
-      }
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [slug]);
+  }, []);
 
   // Vuốt xuống để đóng (chỉ khi bảng đang ở đầu). Touch events không passive để chặn trình duyệt kéo cả trang.
   useEffect(() => {
@@ -163,6 +150,8 @@ export function MenuItemSheet({ slug, closeLabel, children }: { slug: string; cl
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) close(); // bấm vào nền tối quanh bảng
+        // Bấm "Món cùng loại" → món mới thay trong bảng này → lên đầu bảng.
+        else if ((e.target as Element).closest("a[href]")) e.currentTarget.scrollTo({ top: 0 });
       }}
       className="dish-sheet fixed inset-x-0 bottom-0 top-auto m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl bg-paper p-0 text-ink shadow-lift backdrop:bg-ink/55 md:inset-0 md:m-auto md:max-h-[88dvh] md:max-w-5xl md:rounded-lg"
     >
@@ -194,8 +183,14 @@ function slideIn(dialog: HTMLDialogElement) {
   }
 }
 
+/** Ảnh món đang hiện trong bảng (món trước có thể còn trong DOM ở dạng ẩn). */
+function visibleTarget(dialog: HTMLDialogElement): HTMLElement | undefined {
+  return [...dialog.querySelectorAll<HTMLElement>("[data-dish-photo-target]")].find((el) => el.getClientRects().length > 0);
+}
+
 /** Ảnh món trên thẻ (ngoài bảng) nếu đang thấy trên màn hình. */
-function cardPhoto(slug: string): HTMLElement | null {
+function cardPhoto(slug: string | undefined): HTMLElement | null {
+  if (!slug) return null;
   const source = document.querySelector<HTMLElement>(`[data-dish-photo="${CSS.escape(slug)}"]`);
   if (!source || source.closest("dialog")) return null;
   const r = source.getBoundingClientRect();
@@ -213,7 +208,7 @@ function whenTargetReady(dialog: HTMLDialogElement, timeout: number, done: (read
     done(ready);
   };
   const check = () => {
-    const img = dialog.querySelector<HTMLImageElement>("[data-dish-photo-target] img");
+    const img = visibleTarget(dialog)?.querySelector("img");
     if (!img) return;
     if (img.complete) finish(true);
     else img.addEventListener("load", () => finish(true), { once: true });
@@ -241,9 +236,9 @@ function fadeBackdrop(dialog: HTMLDialogElement, from: number, to: number, durat
  * Ảnh bay từ thẻ món (ngoài bảng) tới ảnh lớn trong bảng. Thẻ vuông còn ảnh lớn 4:3 → phóng theo kiểu "cover"
  * rồi cắt (clip-path) đúng khung thẻ, để ảnh không bị méo trong lúc bay. Trả `false` nếu không bay được.
  */
-function flyPhoto(dialog: HTMLDialogElement, slug: string): boolean {
-  const source = cardPhoto(slug);
-  const target = dialog.querySelector<HTMLElement>("[data-dish-photo-target]");
+function flyPhoto(dialog: HTMLDialogElement): boolean {
+  const target = visibleTarget(dialog);
+  const source = cardPhoto(target?.dataset.dishPhotoTarget);
   if (!source || !target) return false;
   const a = source.getBoundingClientRect();
   const b = target.getBoundingClientRect();

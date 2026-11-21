@@ -5,6 +5,7 @@ import { getPublicMenu, getPublicMenuItem, type PublicMenuItem } from "@/server/
 import { formatPrice, menuItemPath, menuPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getOrderingSettings } from "@/server/dal/site";
+import { LinkPendingHint } from "./LinkPendingHint";
 import { MenuImage } from "./MenuImage";
 import { BowlMotif, StarAniseMotif } from "./icons";
 import { AddToCartButton } from "./cart/AddToCartButton";
@@ -63,7 +64,7 @@ export async function MenuItemDetail({
       <article className="md:grid md:grid-cols-2 md:items-start md:gap-10 lg:gap-14">
         {item.image ? (
           <div
-            data-dish-photo-target
+            data-dish-photo-target={item.slug}
             className={`mb-5 overflow-hidden rounded-lg shadow-lift ring-1 ring-ink/5 md:sticky md:mb-0 ${inSheet ? "md:top-0" : "md:top-24"}`}
           >
             <MenuImage
@@ -175,6 +176,7 @@ function RelatedDishes({
                     className="after:absolute after:inset-0"
                   >
                     {otherName}
+                    <LinkPendingHint />
                   </Link>
                 </h3>
                 <p className={`mt-1 font-semibold tabular-nums ${other.isAvailable ? "text-brand" : "text-ink-soft"}`}>
@@ -200,6 +202,21 @@ export function BackToMenuLink({ lang }: { lang: Lang }) {
       <span aria-hidden="true">←</span>
       {ui[lang].backToMenu}
     </Link>
+  );
+}
+
+/** Khung chờ trong bảng trượt (mạng chậm): khối ảnh + khối chữ, cùng bố cục với chi tiết món. */
+export function MenuItemSheetSkeleton({ lang }: { lang: Lang }) {
+  return (
+    <div role="status" aria-label={ui[lang].loading} className="animate-pulse md:grid md:grid-cols-2 md:gap-10 lg:gap-14">
+      <div className="mb-5 aspect-[4/3] rounded-lg bg-paper-deep md:mb-0" />
+      <div className="space-y-4 rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 md:p-8">
+        <div className="h-3 w-24 rounded bg-paper-deep" />
+        <div className="h-9 w-3/4 rounded bg-paper-deep" />
+        <div className="h-9 w-1/3 rounded bg-paper-deep" />
+        <div className="h-12 w-full rounded bg-paper-deep" />
+      </div>
+    </div>
   );
 }
 

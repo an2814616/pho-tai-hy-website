@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkPendingHint } from "./LinkPendingHint";
 import { getPublicMenu, type PublicMenuCategory, type PublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
 import { getOrderingSettings } from "@/server/dal/site";
@@ -177,6 +178,7 @@ function MenuItemCard({ item, lang, orderable, optionGroups }: ItemProps) {
             {/* Link phủ cả thẻ (after:inset-0) để bấm chỗ nào cũng mở chi tiết. */}
             <Link href={menuItemPath(lang, item.slug)} className="after:absolute after:inset-0">
               {name}
+              <LinkPendingHint />
             </Link>
           </h3>
           <p className={`mt-1 text-[1.05rem] font-semibold tabular-nums ${priceColor(item)}`}>{formatPrice(item.price, lang)}</p>
@@ -213,6 +215,7 @@ function MenuItemRow({ item, lang, orderable, optionGroups }: ItemProps) {
               className="after:absolute after:inset-0 hover:underline hover:underline-offset-4"
             >
               {name}
+              <LinkPendingHint />
             </Link>
           </h3>
           <span aria-hidden="true" className="mb-1.5 min-w-6 flex-1 border-b border-dotted border-ink/30" />
