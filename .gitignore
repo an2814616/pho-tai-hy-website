@@ -40,3 +40,7 @@ next-env.d.ts
 
 # Ảnh gốc của quán (lớn, chứa ảnh khách) – không đưa vào git
 /Hình ảnh/
+
+# playwright
+/test-results/
+/playwright-report/
