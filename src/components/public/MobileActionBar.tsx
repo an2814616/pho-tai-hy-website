@@ -3,7 +3,8 @@ import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { getMainBranch } from "@/server/dal/branch";
 import { getOrderingSettings } from "@/server/dal/site";
 import { MobileCartBar, MobileCartTab } from "./cart/CartLinks";
-import { ChatIcon, PhoneIcon, PinIcon } from "./icons";
+import { PinIcon } from "./icons";
+import { MobileContactTabs } from "./MobileContactTabs";
 import { MobileMenuTab } from "./MobileMenuTab";
 
 const barClass =
@@ -15,6 +16,7 @@ const itemClass =
  * Thanh cố định ở đáy màn hình (chỉ di động): Thực đơn · Chỉ đường · Gọi · Zalo (· Giỏ hàng khi đang nhận đơn).
  * Thực đơn đầu tiên – khách vào từ Google Maps / link chia sẻ muốn xem giá trước; Giỏ ngoài cùng bên phải
  * (gần ngón cái, giống ứng dụng giao đồ ăn). 5 ô ở 360px = 72px mỗi ô.
+ * Ngoài giờ mở cửa, ô Zalo lên trước thành "Đặt trước" (xem MobileContactTabs).
  */
 export async function MobileActionBar({ lang }: { lang: Lang }) {
   const [branch, ordering] = await Promise.all([getMainBranch(), getOrderingSettings()]);
@@ -31,19 +33,13 @@ export async function MobileActionBar({ lang }: { lang: Lang }) {
           <PinIcon className="text-brand" />
           {t.directions}
         </a>
-        <a href={`tel:${phoneDigits(branch.phone)}`} className={itemClass}>
-          <PhoneIcon className="text-brand" />
-          {t.call}
-        </a>
-        <a
-          href={zaloUrl(branch.zaloPhone ?? branch.phone)}
-          target="_blank"
-          rel="noopener noreferrer"
+        <MobileContactTabs
+          hours={{ weekly: branch.openingHours, special: branch.specialHours }}
+          telHref={`tel:${phoneDigits(branch.phone)}`}
+          zaloHref={zaloUrl(branch.zaloPhone ?? branch.phone)}
+          labels={{ call: t.call, zalo: t.zalo, preOrder: t.preOrder }}
           className={itemClass}
-        >
-          <ChatIcon className="text-brand" />
-          {t.zalo}
-        </a>
+        />
         {ordering.orderingEnabled && <MobileCartTab lang={lang} className={itemClass} />}
       </nav>
     </>

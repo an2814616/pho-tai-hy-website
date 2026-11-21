@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { phoneDigits } from "@/lib/branch-links";
+import { phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { ENGLISH_ENABLED, homePath, mainNavItems, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 import { HeaderCta, HeaderCtaFallback } from "./HeaderCta";
@@ -65,10 +65,18 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   );
 }
 
-/** Nút đỏ header (máy tính): "Xem thực đơn", hoặc "Gọi đặt món" khi đang ở Thực đơn – cần số điện thoại quán. */
+/** Nút đỏ header (máy tính): "Xem thực đơn", hoặc ở Thực đơn "Gọi đặt món" / "Nhắn Zalo đặt trước" (ngoài giờ). */
 async function HeaderCallToAction({ lang }: { lang: Lang }) {
   const branch = await getMainBranch();
-  return <HeaderCta lang={lang} phone={branch ? phoneDigits(branch.phone) : null} />;
+  if (!branch) return <HeaderCtaFallback lang={lang} />;
+  return (
+    <HeaderCta
+      lang={lang}
+      phone={phoneDigits(branch.phone)}
+      zaloHref={zaloUrl(branch.zaloPhone ?? branch.phone)}
+      hours={{ weekly: branch.openingHours, special: branch.specialHours }}
+    />
+  );
 }
 
 /** Nút giỏ (mọi cỡ màn hình) – chỉ khi đang nhận đơn online (ADR 0002). */
