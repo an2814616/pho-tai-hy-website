@@ -5,16 +5,20 @@ import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
 import type { PublicOptionGroup } from "@/lib/menu-options";
 import { AddToCartButton } from "./cart/AddToCartButton";
+import { phoneDigits } from "@/lib/branch-links";
+import { fold } from "@/lib/fold";
+import { getMainBranch } from "@/server/dal/branch";
 import { MenuCategoryNav } from "./MenuCategoryNav";
+import { MenuSearch } from "./MenuSearch";
 
 /**
  * Trang Thực đơn: một trang cuộn dài, mỗi danh mục một tờ thực đơn giấy xếp chồng trên mặt bàn
  * (`#slug` của từng tờ – link `/thuc-don#do-uong` cuộn thẳng tới). Thanh chip danh mục dính trên cùng, tự sáng
- * theo vị trí cuộn. Ctrl+F tìm được mọi món. Gọi trong `<Suspense>`.
+ * theo vị trí cuộn. Ô tìm món (`MenuSearch`) lọc ngay trên máy; Ctrl+F vẫn tìm được mọi món. Gọi trong `<Suspense>`.
  */
 export async function MenuView({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const [categories, ordering] = await Promise.all([getPublicMenu(), getOrderingSettings()]);
+  const [categories, ordering, branch] = await Promise.all([getPublicMenu(), getOrderingSettings(), getMainBranch()]);
   const orderable = ordering.orderingEnabled;
 
   if (categories.length === 0) {
@@ -23,16 +27,29 @@ export async function MenuView({ lang }: { lang: Lang }) {
 
   return (
     <>
+      <MenuSearch
+        listId="menu-sheets"
+        phone={branch ? phoneDigits(branch.phone) : null}
+        labels={{
+          label: t.menuSearchLabel,
+          placeholder: t.menuSearchPlaceholder,
+          clear: t.menuSearchClear,
+          results: t.menuSearchResults,
+          empty: t.menuSearchEmpty,
+          askShop: t.menuSearchAsk,
+        }}
+      />
       <MenuCategoryNav
         label={t.menuCategories}
         categories={categories.map((category) => ({ slug: category.slug, name: pick(category.nameVi, category.nameEn, lang) }))}
       />
-      <div className="space-y-6 md:space-y-10">
+      <div id="menu-sheets" className="space-y-6 md:space-y-10">
         {categories.map((category, index) => (
           <section
             key={category.slug}
             id={category.slug}
             aria-labelledby={`${category.slug}-title`}
+            data-category
             className="menu-sheet paper-sheet paper-grain relative rounded-lg bg-paper px-4 pb-5 pt-6 text-ink md:px-8 md:pb-8 md:pt-9"
           >
             <CategoryPage category={category} lang={lang} orderable={orderable} />
@@ -128,6 +145,7 @@ function MenuItemCard({ item, lang, orderable, optionGroups }: ItemProps) {
     // Thẻ nổi (nền trắng + bóng ấm). Chạm vào thẻ (link) → lún nhẹ; desktop rê chuột → nhấc lên.
     // Món nổi bật: vạch đồng thau bên trái.
     <li
+      data-search={searchText(item)}
       className={`relative overflow-hidden rounded-lg bg-white shadow-card ring-1 ring-ink/5 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.985] md:hover:-translate-y-0.5 md:hover:shadow-lift ${
         item.isFeatured ? "before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-1 before:bg-brass" : ""
       }`}
@@ -172,12 +190,17 @@ function MenuItemCard({ item, lang, orderable, optionGroups }: ItemProps) {
   );
 }
 
+/** Chuỗi để ô tìm món so khớp: tên VI + EN + mô tả, bỏ dấu (xem `MenuSearch`). */
+function searchText(item: PublicMenuItem): string {
+  return fold([item.nameVi, item.nameEn, item.descriptionVi, item.descriptionEn].filter(Boolean).join(" "));
+}
+
 function MenuItemRow({ item, lang, orderable, optionGroups }: ItemProps) {
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   return (
     // Kiểu thực đơn in: [tên ···· giá / nhãn / mô tả] | nút "+" bên phải.
-    <li className="relative flex items-center gap-4">
+    <li data-search={searchText(item)} className="relative flex items-center gap-4">
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-3">
           <h3 className="font-display text-xl font-medium text-ink md:text-2xl">
