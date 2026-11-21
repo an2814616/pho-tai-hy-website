@@ -85,6 +85,19 @@ export function SiteSettingForm({
         />
       </Section>
 
+      <Section
+        title="Trang Thực đơn"
+        description="Ảnh nền phía sau chữ “Thực đơn” ở đầu trang. Để trống thì dùng ảnh lớn trang chủ."
+      >
+        <ImagePicker
+          name="menuImageId"
+          legend="Ảnh đầu trang Thực đơn – nên chọn ảnh ngang, ít chữ (tô phở chụp từ trên xuống, bàn ăn, bếp…) để tiêu đề dễ đọc"
+          images={images}
+          defaultValue={values.menuImageId ?? ""}
+          error={errors.menuImageId}
+        />
+      </Section>
+
       <Section title="Mạng xã hội" description="Để trống mục nào thì mục đó không hiện ở chân trang.">
         <div className="grid gap-4 md:grid-cols-3">
           <TextField name="facebookUrl" label="Facebook" type="url" defaultValue={values.facebookUrl} placeholder="https://facebook.com/…" error={errors.facebookUrl} />

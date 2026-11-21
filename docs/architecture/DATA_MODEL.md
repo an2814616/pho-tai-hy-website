@@ -99,6 +99,7 @@ erDiagram
 | `MenuOptionGroup` | `nameVi`, `nameEn?`, `maxSelect?` (null = tuỳ ý, 1 = chọn một), `isActive`, `displayOrder`; nhiều–nhiều với `MenuCategory` | 16/11/2026 (ADR 0004) | Nhóm topping / sở thích, gắn theo danh mục. Migration `20261116064215_add_menu_options` |
 | `MenuOption` | `groupId` (Cascade), `nameVi`, `nameEn?`, `price` (Int ≥ 0, 0 = miễn phí), `isAvailable`, `displayOrder` | 16/11/2026 (ADR 0004) | Một lựa chọn = một suất cho một phần món |
 | `SiteSetting` (bổ sung) | `orderingEnabled` (mặc định `false`), `deliveryEnabled` (mặc định `false`), `deliveryNoteVi?`, `deliveryNoteEn?`; **ADR 0003:** `deliveryFeePerKm` (5000), `deliveryMaxMeters` (5000), `deliveryMinFee?`, `freeDeliveryFrom?`, `surchargeEnabled`, `surchargeAmount`, `surchargeLabelVi?/En?`; **bước 16:** `autoCancelMinutes` (10, 0 = tắt) | MVP (ADR 0002, 0003) | Công tắc nhận đơn / giao hàng; bảng phí giao theo quãng đường |
+| `SiteSetting` (bổ sung 21/11/2026) | `menuImageId?` → `MediaAsset` (`onDelete: SetNull`, quan hệ `SiteMenuImage`) | 21/11/2026 | Ảnh đầu trang Thực đơn; trống = dùng ảnh đầu tiên của chuỗi ảnh trang chủ. Migration `20261121081244_add_menu_page_image` |
 | `Branch` (bổ sung) | `latitude?`, `longitude?` | MVP (ADR 0003) | Điểm xuất phát tính quãng đường giao; trống = không nhận giao |
 | `Reservation` | `customerName`, `phone`, `partySize`, `reservedAt`, `note?`, `consentAt`, `status` | Sau MVP | Dữ liệu cá nhân → cần chính sách & ô đồng ý (D4) |
 

@@ -1,15 +1,15 @@
-import { getHeroImages } from "@/server/dal/site";
+import { getMenuPageImage } from "@/server/dal/site";
 import { mediaDefaultSrc, mediaSrcSet } from "@/lib/media";
 import { ui, type Lang } from "@/lib/i18n";
 
 /**
- * Đầu trang Thực đơn: ảnh quán (ảnh đầu tiên của chuỗi ảnh trang chủ – đổi trong CMS) phủ tối, tiêu đề chữ kem.
+ * Đầu trang Thực đơn: ảnh chọn ở CMS (Nội dung website → Trang Thực đơn; trống → ảnh lớn trang chủ) phủ tối, tiêu đề chữ kem.
  * Mép dưới chuyển dần sang màu "mặt bàn" (`.menu-table`) để ảnh liền với phần cuốn thực đơn bên dưới.
  * Ảnh chỉ để trang trí (tiêu đề đã nói nội dung) → alt rỗng. Chưa có ảnh → nền tối + hoạ tiết hoa hồi.
  */
 export async function MenuPageHeader({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const [image] = await getHeroImages();
+  const image = await getMenuPageImage();
 
   return (
     <header className={`relative isolate overflow-hidden text-paper ${image ? "bg-ink" : "pattern-anise bg-table"}`}>

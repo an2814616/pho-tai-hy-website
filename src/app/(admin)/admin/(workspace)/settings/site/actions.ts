@@ -18,7 +18,7 @@ import {
 
 const SITE_ID = "site";
 
-/** Lưu nội dung website (trang chủ + chuỗi ảnh, câu chuyện, mạng xã hội, SEO). Chỉ ADMIN. */
+/** Lưu nội dung website (trang chủ + chuỗi ảnh, câu chuyện, ảnh trang Thực đơn, mạng xã hội, SEO). Chỉ ADMIN. */
 export async function saveSiteSetting(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireRole("ADMIN");
   const raw = { ...readSiteSettingForm(formData), heroSlideIds: text(formData, "heroSlideIds") };
@@ -38,7 +38,7 @@ export async function saveSiteSetting(_prev: FormState, formData: FormData): Pro
   const data = parsed.data;
   const slideIds = parsedSlides.data;
 
-  const imageIds = [data.heroImageId, data.storyImageId, ...slideIds].filter((id): id is string => Boolean(id));
+  const imageIds = [data.heroImageId, data.storyImageId, data.menuImageId, ...slideIds].filter((id): id is string => Boolean(id));
   if (imageIds.length > 0) {
     const found = await db.mediaAsset.count({ where: { id: { in: imageIds } } });
     if (found !== new Set(imageIds).size) {

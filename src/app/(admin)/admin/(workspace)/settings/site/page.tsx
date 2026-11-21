@@ -32,12 +32,15 @@ export default async function SiteSettingsPage() {
     <div>
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-bold text-stone-900">Nội dung website</h1>
-        <div className="flex gap-4 text-sm font-medium">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
           <Link href="/" target="_blank" className="text-red-700 hover:underline">
             Xem trang chủ ↗
           </Link>
           <Link href="/gioi-thieu" target="_blank" className="text-red-700 hover:underline">
             Xem trang Giới thiệu ↗
+          </Link>
+          <Link href="/thuc-don" target="_blank" className="text-red-700 hover:underline">
+            Xem trang Thực đơn ↗
           </Link>
         </div>
       </div>

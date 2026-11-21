@@ -49,6 +49,7 @@ export const siteSettingSchema = z.object({
   storyVi: required("câu chuyện", 5000),
   storyEn: optionalText(5000),
   storyImageId: imageId,
+  menuImageId: imageId,
   establishedYear: z
     .string()
     .trim()

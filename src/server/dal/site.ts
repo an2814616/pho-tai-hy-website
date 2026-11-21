@@ -74,6 +74,19 @@ export async function getHeroImages(): Promise<MediaImage[]> {
   return images.filter((image, i) => images.findIndex((other) => other.storageKey === image.storageKey) === i);
 }
 
+/**
+ * Ảnh đầu trang Thực đơn: ảnh chủ quán chọn riêng (SiteSetting.menuImage), chưa chọn → ảnh đầu tiên của
+ * chuỗi ảnh trang chủ; không có ảnh nào → null. Có cache như getSiteSetting.
+ */
+export async function getMenuPageImage(): Promise<MediaImage | null> {
+  "use cache";
+  cachePublicContent();
+  const site = await db.siteSetting.findUnique({ where: { id: "site" }, select: { menuImage: imageSelect } });
+  if (site?.menuImage) return site.menuImage;
+  const [first] = await getHeroImages();
+  return first ?? null;
+}
+
 export type OrderingSettings = {
   orderingEnabled: boolean;
   /** Giao hàng dùng được: công tắc bật + quán có toạ độ + có khoá Goong (ADR 0003) */
