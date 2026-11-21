@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { getPublicMenu, type PublicMenuItem } from "@/server/dal/menu";
+import { getPublicMenu, type PublicMenuCategory, type PublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
 import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
 import type { PublicOptionGroup } from "@/lib/menu-options";
 import { AddToCartButton } from "./cart/AddToCartButton";
-import { MenuCategoryNav } from "./MenuCategoryNav";
+import { MenuBook } from "./MenuBook";
 
-/** Trang thực đơn: tab danh mục (neo #slug) + danh sách món. Gọi trong `<Suspense>`. */
+/** Trang thực đơn dạng cuốn sách lật (`MenuBook`): mỗi danh mục một trang. Gọi trong `<Suspense>`. */
 export async function MenuView({ lang }: { lang: Lang }) {
   const t = ui[lang];
   const [categories, ordering] = await Promise.all([getPublicMenu(), getOrderingSettings()]);
@@ -18,36 +18,47 @@ export async function MenuView({ lang }: { lang: Lang }) {
   }
 
   return (
-    <>
-      <MenuCategoryNav
-        label={t.menuCategories}
-        categories={categories.map((category) => ({ slug: category.slug, name: pick(category.nameVi, category.nameEn, lang) }))}
-      />
+    <MenuBook
+      labels={{
+        categories: t.menuCategories,
+        prev: t.bookPrev,
+        next: t.bookNext,
+        page: t.bookPage,
+        swipeHint: t.bookSwipeHint,
+      }}
+      pages={categories.map((category) => ({
+        slug: category.slug,
+        name: pick(category.nameVi, category.nameEn, lang),
+        content: <CategoryPage category={category} lang={lang} orderable={orderable} />,
+      }))}
+    />
+  );
+}
 
-      {categories.map((category) => (
-        <section key={category.id} id={category.slug} className="anchor-below-header mb-12 scroll-mt-36">
-          <CategoryHeading name={pick(category.nameVi, category.nameEn, lang)} count={category.items.length} lang={lang} />
-          {category.items.some((item) => item.image) ? (
-            // Điện thoại: 1 cột. Từ md: 2 cột xếp liền (như thực đơn in – hết cột trái sang cột phải) để thẻ có ảnh
-            // không để lại khoảng trống bên cạnh thẻ không ảnh.
-            <ul className="grid gap-3.5 md:block md:columns-2 md:gap-5 [&>li]:break-inside-avoid md:[&>li]:mb-5">
-              {category.items.map((item) => (
-                <MenuItemCard key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
-              ))}
-            </ul>
-          ) : (
-            // Cả danh mục chưa có ảnh → thực đơn in (tên · đường chấm · giá) trong khung giấy viền đôi
-            // (cùng kiểu khung "Món nên thử" ở trang chủ).
-            <div className="reveal rounded-lg bg-white/85 p-1.5 shadow-card ring-1 ring-line">
-              <ul className="grid gap-x-16 gap-y-5 rounded-md border border-line px-4 py-5 md:grid-cols-2 md:gap-y-7 md:px-8 md:py-8">
-                {category.items.map((item) => (
-                  <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-      ))}
+/** Nội dung một trang sách = một danh mục: tiêu đề + danh sách món. */
+function CategoryPage({ category, lang, orderable }: { category: PublicMenuCategory; lang: Lang; orderable: boolean }) {
+  return (
+    <>
+      <CategoryHeading name={pick(category.nameVi, category.nameEn, lang)} count={category.items.length} lang={lang} />
+      {category.items.some((item) => item.image) ? (
+        // Điện thoại: 1 cột. Từ md: 2 cột xếp liền (như thực đơn in – hết cột trái sang cột phải) để thẻ có ảnh
+        // không để lại khoảng trống bên cạnh thẻ không ảnh.
+        <ul className="grid gap-3.5 md:block md:columns-2 md:gap-5 [&>li]:break-inside-avoid md:[&>li]:mb-5">
+          {category.items.map((item) => (
+            <MenuItemCard key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
+          ))}
+        </ul>
+      ) : (
+        // Cả danh mục chưa có ảnh → thực đơn in (tên · đường chấm · giá) trong khung giấy viền đôi
+        // (cùng kiểu khung "Món nên thử" ở trang chủ).
+        <div className="reveal rounded-lg bg-white/85 p-1.5 shadow-card ring-1 ring-line">
+          <ul className="grid gap-x-16 gap-y-5 rounded-md border border-line px-4 py-5 md:grid-cols-2 md:gap-y-7 md:px-8 md:py-8">
+            {category.items.map((item) => (
+              <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
+            ))}
+          </ul>
+        </div>
+      )}
     </>
   );
 }
