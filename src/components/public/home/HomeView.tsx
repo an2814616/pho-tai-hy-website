@@ -22,7 +22,6 @@ import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, Ph
 import { MenuImage } from "../MenuImage";
 import { PostCard } from "../news/PostCard";
 import { PaperSheet, TableSurface } from "../TablePage";
-import { HeroCarousel } from "./HeroCarousel";
 
 const container = "mx-auto max-w-6xl px-4 md:px-6";
 const eyebrow = "text-xs font-semibold uppercase tracking-[0.1em] md:tracking-[0.18em]";
@@ -43,12 +42,12 @@ const FALLBACK: Record<Lang, { title: string; text: string; storyTitle: string }
 export function HomeView({ lang }: { lang: Lang }) {
   return (
     <>
-      <Suspense fallback={<HeroFallback />}>
-        <Hero lang={lang} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <HomeSections lang={lang} />
-      </Suspense>
+        <Suspense fallback={<HeroFallback />}>
+          <Hero lang={lang} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <HomeSections lang={lang} />
+        </Suspense>
     </>
   );
 }
@@ -93,27 +92,26 @@ async function HomeSections({ lang }: { lang: Lang }) {
  *   kèm dòng trạng thái mở cửa + địa chỉ (thay cho dải đỏ – dải đỏ chỉ hiện từ `md`).
  * - Desktop: cùng một `<img>` chuyển sang tràn viền + lớp mực phẳng (không tải ảnh 2 lần).
  * - Chưa có ảnh: nền đỏ biển hiệu + hoạ tiết tô phở.
+ * - Chỉ một ảnh đứng yên (không tự chuyển – khách chưa đọc xong tiêu đề đã đổi ảnh); các ảnh khuôn viên thêm
+ *   nằm trong dải vuốt ngang ngay dưới khối mở đầu (`CampusStrip`, CSS scroll-snap, không JS).
  */
 async function Hero({ lang }: { lang: Lang }) {
   const [site, images] = await Promise.all([getSiteSetting(), getHeroImages()]);
   const t = ui[lang];
   const title = site ? pick(site.heroTitleVi, site.heroTitleEn, lang) : FALLBACK[lang].title;
   const text = site ? pick(site.heroTextVi, site.heroTextEn, lang) : FALLBACK[lang].text;
-  // Ảnh lớn trước, rồi ảnh khuôn viên thêm. ≥ 2 ảnh → chuỗi ảnh; 1 ảnh → <img> thường (không tải JS).
-  const image = images[0] ?? null;
+  // Ảnh lớn trước, rồi ảnh khuôn viên thêm (dải vuốt ngang bên dưới).
+  const [image = null, ...campus] = images;
 
   return (
+    <>
     <section
       data-hero={image ? "image" : "brand"}
       className={`relative isolate overflow-hidden text-paper ${image ? "bg-ink" : "pattern-anise bg-brand"}`}
     >
       {image ? (
         <>
-          {images.length > 1 ? (
-            <HeroCarousel images={images} alt={title} lang={lang} />
-          ) : (
-            <HeroImage image={image} alt={title} lang={lang} />
-          )}
+          <HeroImage image={image} alt={title} lang={lang} />
           <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-ink/45 md:block" />
         </>
       ) : (
@@ -166,6 +164,45 @@ async function Hero({ lang }: { lang: Lang }) {
         </div>
       </div>
     </section>
+    {campus.length > 0 && <CampusStrip images={campus} lang={lang} />}
+    </>
+  );
+}
+
+/**
+ * Ảnh khuôn viên quán: dải vuốt ngang (scroll-snap thuần CSS), ảnh 4:3, tải khi cuộn tới.
+ * Mép phải lộ một phần ảnh kế tiếp để khách biết là vuốt được. Bàn phím: dải nhận focus, ← → cuộn.
+ */
+function CampusStrip({ images, lang }: { images: MediaImage[]; lang: Lang }) {
+  const t = ui[lang];
+  return (
+    <div className="border-t border-paper/10 bg-ink py-5 md:py-8">
+      <div className={container}>
+        <p className={`${eyebrow} mb-3 text-brass-light`}>{t.campusPhotos}</p>
+      </div>
+      <ul
+        tabIndex={0}
+        aria-label={t.campusPhotos}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper md:mx-auto md:max-w-6xl md:scroll-px-6 md:px-6 [&::-webkit-scrollbar]:hidden"
+      >
+        {images.map((image) => (
+          <li key={image.storageKey} className="w-[72%] shrink-0 snap-start sm:w-[45%] md:w-[30%]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- ảnh đã nén sẵn nhiều cỡ bằng sharp, phục vụ qua /media */}
+            <img
+              src={mediaDefaultSrc(image)}
+              srcSet={mediaSrcSet(image)}
+              sizes="(min-width: 768px) 360px, 72vw"
+              alt={pick(image.altVi, image.altEn, lang) || t.campusPhotos}
+              width={image.width}
+              height={image.height}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/3] w-full rounded-md object-cover ring-1 ring-paper/10"
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
