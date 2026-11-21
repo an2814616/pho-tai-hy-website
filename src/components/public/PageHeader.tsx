@@ -1,20 +1,20 @@
 import type { ReactNode } from "react";
 
 /**
- * Đầu trang "làm việc" không ảnh (Giỏ hàng, Theo dõi đơn, Hỏi đáp, Chính sách): tấm nâu sẫm bo góc có hoạ tiết hoa hồi
- * (`.brand-band` trong globals.css) – cùng không khí với các trang có ảnh (PhotoPageHeader) nhưng thấp, không tải ảnh,
- * không đẩy nút / nội dung chính xuống trên điện thoại. Nằm trong khung nội dung của trang.
+ * Đầu trang không ảnh (Giỏ hàng, Theo dõi đơn, Hỏi đáp, Chính sách): tiêu đề chữ kem đặt thẳng trên "mặt bàn"
+ * (`TableSurface`), nội dung trang nằm trong tờ giấy bên dưới. Thấp, không tải ảnh – không đẩy nội dung xuống
+ * trên điện thoại. Chỉ dùng trên nền tối.
  */
 export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: ReactNode }) {
   return (
-    <header className="brand-band mb-8 overflow-hidden rounded-lg px-5 py-6 shadow-card md:mb-12 md:px-10 md:py-10">
+    <header className="px-2 pb-7 pt-9 sm:px-0 md:pb-10 md:pt-14">
       {eyebrow && (
         <p className="mb-2.5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-brass-light md:mb-3 md:tracking-[0.2em]">
           <span aria-hidden="true" className="h-px w-6 bg-brass-light/70 md:w-8" />
           {eyebrow}
         </p>
       )}
-      <h1 className="font-display text-[2rem] font-medium leading-[1.1] tracking-tight text-balance text-paper md:text-5xl">{title}</h1>
+      <h1 className="font-display text-[2.2rem] font-medium leading-[1.08] tracking-tight text-balance text-paper md:text-6xl">{title}</h1>
       {intro && <p className="mt-3 max-w-2xl leading-relaxed text-paper/80 md:mt-4 md:text-lg">{intro}</p>}
     </header>
   );

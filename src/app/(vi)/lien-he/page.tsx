@@ -4,6 +4,7 @@ import { ContactView, ContactViewFallback } from "@/components/public/ContactVie
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
 import { RestaurantStructuredData } from "@/components/public/StructuredData";
 import { ui } from "@/lib/i18n";
+import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
   title: "Liên hệ",
@@ -15,14 +16,16 @@ export default function ContactPage() {
   return (
     <>
       <PhotoPageHeader page="contact" eyebrow={ui.vi.siteName} title={ui.vi.contact} intro={ui.vi.contactIntro} />
-      <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
-        <Suspense fallback={<ContactViewFallback />}>
-          <ContactView lang="vi" />
-        </Suspense>
-        <Suspense fallback={null}>
-          <RestaurantStructuredData lang="vi" />
-        </Suspense>
-      </div>
+      <TableSurface>
+        <PaperSheet>
+          <Suspense fallback={<ContactViewFallback />}>
+            <ContactView lang="vi" />
+          </Suspense>
+          <Suspense fallback={null}>
+            <RestaurantStructuredData lang="vi" />
+          </Suspense>
+        </PaperSheet>
+      </TableSurface>
     </>
   );
 }

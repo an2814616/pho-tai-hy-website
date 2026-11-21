@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AboutHeader, AboutView, AboutViewFallback, aboutAlternates } from "@/components/public/AboutView";
 import { getSiteSetting, paragraphs } from "@/server/dal/site";
+import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteSetting();
@@ -17,11 +18,13 @@ export default function AboutPage() {
   return (
     <>
       <AboutHeader lang="vi" />
-      <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
-        <Suspense fallback={<AboutViewFallback />}>
-          <AboutView lang="vi" />
-        </Suspense>
-      </div>
+      <TableSurface>
+        <PaperSheet>
+          <Suspense fallback={<AboutViewFallback />}>
+            <AboutView lang="vi" />
+          </Suspense>
+        </PaperSheet>
+      </TableSurface>
     </>
   );
 }

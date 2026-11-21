@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { FaqView, FaqViewFallback, faqAlternates } from "@/components/public/FaqView";
 import { PageHeader } from "@/components/public/PageHeader";
 import { ui } from "@/lib/i18n";
+import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 const t = ui.en;
 
@@ -14,11 +15,13 @@ export const metadata: Metadata = {
 
 export default function EnglishFaqPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
+    <TableSurface>
       <PageHeader eyebrow={t.faq} title={t.faqTitle} intro={t.faqIntro} />
-      <Suspense fallback={<FaqViewFallback />}>
-        <FaqView lang="en" />
-      </Suspense>
-    </div>
+      <PaperSheet>
+        <Suspense fallback={<FaqViewFallback />}>
+          <FaqView lang="en" />
+        </Suspense>
+      </PaperSheet>
+    </TableSurface>
   );
 }

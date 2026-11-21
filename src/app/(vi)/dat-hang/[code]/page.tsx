@@ -4,6 +4,7 @@ import { OrderConfirmation, OrderConfirmationFallback } from "@/components/publi
 import { PageHeader } from "@/components/public/PageHeader";
 import { ui } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
+import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
   title: "Đơn hàng",
@@ -12,11 +13,13 @@ export const metadata: Metadata = {
 
 export default function OrderRoute({ params }: PageProps<"/dat-hang/[code]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
+    <TableSurface>
       <PageHeader eyebrow={ui.vi.siteName} title={orderUi.vi.orderTitle} />
-      <Suspense fallback={<OrderConfirmationFallback lang="vi" />}>
-        <OrderConfirmation params={params} lang="vi" />
-      </Suspense>
-    </div>
+      <PaperSheet>
+        <Suspense fallback={<OrderConfirmationFallback lang="vi" />}>
+          <OrderConfirmation params={params} lang="vi" />
+        </Suspense>
+      </PaperSheet>
+    </TableSurface>
   );
 }

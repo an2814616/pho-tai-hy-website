@@ -8,7 +8,7 @@ import { getPageBannerImage } from "@/server/dal/site";
  * Ảnh chọn ở CMS (Nội dung website → Ảnh đầu trang; trống → ảnh lớn trang chủ), làm mờ nhẹ + phủ tối bên trái
  * để tiêu đề chữ kem luôn đọc được kể cả khi ảnh có chữ biển hiệu. Ảnh chỉ để trang trí → alt rỗng.
  * Không có ảnh nào → nền nâu sẫm + hoạ tiết hoa hồi.
- * `fadeTo="table"`: mép dưới chuyển dần sang màu mặt bàn (trang Thực đơn); `"paper"`: mép dưới thẳng, nền kem bên dưới.
+ * Mép dưới chuyển dần sang màu "mặt bàn" (`TableSurface` / `.menu-table`) nằm ngay bên dưới.
  * Toàn bộ dữ liệu có cache → nằm sẵn trong khung tĩnh, không cần `<Suspense>`.
  */
 export async function PhotoPageHeader({
@@ -16,13 +16,11 @@ export async function PhotoPageHeader({
   eyebrow,
   title,
   intro,
-  fadeTo = "paper",
 }: {
   page: PageBannerPage;
   eyebrow: string;
   title: string;
   intro?: ReactNode;
-  fadeTo?: "paper" | "table";
 }) {
   const image = await getPageBannerImage(page);
 
@@ -42,18 +40,14 @@ export async function PhotoPageHeader({
           className="absolute inset-0 -z-20 h-full w-full scale-105 object-cover blur-[2px]"
         />
       )}
-      {/* Hai lớp phủ: tối dần từ trái (giữ tiêu đề dễ đọc) + mép dưới (chuyển sang mặt bàn hoặc tối nhẹ). */}
+      {/* Hai lớp phủ: tối dần từ trái (giữ tiêu đề dễ đọc) + mép dưới chuyển sang màu mặt bàn. */}
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(29_25_22/0.92),rgb(29_25_22/0.85)_38%,rgb(29_25_22/0.45)_68%,rgb(29_25_22/0.3))]"
       />
       <div
         aria-hidden="true"
-        className={`absolute inset-0 -z-10 ${
-          fadeTo === "table"
-            ? "bg-[linear-gradient(to_bottom,transparent_35%,var(--color-table))]"
-            : "bg-[linear-gradient(to_bottom,transparent_45%,rgb(29_25_22/0.45))]"
-        }`}
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_35%,var(--color-table))]"
       />
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-20 md:px-6 md:pb-14 md:pt-36">
         <p className="mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light md:tracking-[0.22em]">

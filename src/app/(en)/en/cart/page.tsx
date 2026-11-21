@@ -4,6 +4,7 @@ import { CartPage, CartPageFallback } from "@/components/public/cart/CartPage";
 import { PageHeader } from "@/components/public/PageHeader";
 import { ui } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
+import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
   title: "Cart",
@@ -13,11 +14,13 @@ export const metadata: Metadata = {
 
 export default function EnglishCartRoute() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
+    <TableSurface>
       <PageHeader eyebrow={ui.en.siteName} title={orderUi.en.cartTitle} intro={orderUi.en.cartIntro} />
-      <Suspense fallback={<CartPageFallback lang="en" />}>
-        <CartPage lang="en" />
-      </Suspense>
-    </div>
+      <PaperSheet>
+        <Suspense fallback={<CartPageFallback lang="en" />}>
+          <CartPage lang="en" />
+        </Suspense>
+      </PaperSheet>
+    </TableSurface>
   );
 }

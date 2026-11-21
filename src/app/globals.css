@@ -151,11 +151,9 @@ body {
 
 /*
  * "Mặt bàn" gỗ sẫm: vệt sáng ấm phía trên như đèn treo, mép hai bên tối dần, hoạ tiết hoa hồi rất mờ.
- * CSS thuần – không tải thêm ảnh. `.menu-table`: nền dưới cuốn thực đơn; `.brand-band`: dải đầu trang không ảnh
- * (Giỏ hàng, Theo dõi đơn, Hỏi đáp, Chính sách – xem PageHeader).
+ * CSS thuần – không tải thêm ảnh. Nền dưới cuốn thực đơn và dưới tờ giấy của các trang khác (TablePage.tsx).
  */
-.menu-table,
-.brand-band {
+.menu-table {
   background-color: var(--color-table);
   background-image:
     radial-gradient(ellipse 75% 36rem at 50% 0, rgb(233 201 155 / 0.16), transparent 72%),
@@ -167,13 +165,14 @@ body {
 }
 
 /*
- * Cuốn thực đơn (MenuBook): khung sách có mép giấy xếp chồng ở góc phải dưới, gáy sách tối nhẹ ở mép trái.
+ * Cuốn thực đơn (MenuBook) + tờ giấy các trang khác (`.paper-sheet`): mép giấy xếp chồng ở góc phải dưới, bóng đổ sâu.
+ * Cuốn thực đơn thêm gáy sách tối nhẹ ở mép trái.
  * Lật trang: xoay quanh gáy (mép trái), mép phải nhấc về phía người xem, tối dần và mờ ở cuối.
  * `perspective()` nằm trong transform của chính trang (tâm phối cảnh = giữa trang, không phải giữa cả cuốn dài);
  * máy tính trang rộng hơn → phối cảnh xa hơn cho đỡ méo. Giảm chuyển động → chỉ mờ dần.
  */
-.menu-book {
-  --book-perspective: 1300px;
+.menu-book,
+.paper-sheet {
   box-shadow:
     3px 3px 0 -1px var(--color-paper),
     3px 3px 0 0 var(--color-line),
@@ -181,6 +180,9 @@ body {
     6px 6px 0 0 var(--color-line),
     0 28px 56px -18px rgb(0 0 0 / 0.7),
     0 0 0 1px rgb(0 0 0 / 0.15);
+}
+.menu-book {
+  --book-perspective: 1300px;
 }
 @media (min-width: 768px) {
   /* Trang rộng: xoay quanh góc trên-trái để mép trên đứng yên – trang lật không nhô lên che thanh tab danh mục. */

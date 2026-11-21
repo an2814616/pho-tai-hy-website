@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function EnglishMenuPage() {
   return (
     <>
-      <PhotoPageHeader page="menu" eyebrow={ui.en.siteName} title={ui.en.menu} fadeTo="table" />
+      <PhotoPageHeader page="menu" eyebrow={ui.en.siteName} title={ui.en.menu} />
       {/* Cuốn thực đơn đặt trên "mặt bàn" tối có đèn treo – xem .menu-table trong globals.css. */}
       <div className="menu-table">
         <div className="mx-auto max-w-6xl px-4 pb-14 md:px-6 md:pb-20">
