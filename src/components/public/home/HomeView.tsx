@@ -21,6 +21,7 @@ import { getHeroImages, getSiteSetting, paragraphs, type PublicSiteSetting } fro
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, PhoneIcon, PinIcon, StarAniseMotif } from "../icons";
 import { MenuImage } from "../MenuImage";
 import { PostCard } from "../news/PostCard";
+import { PaperSheet, TableSurface } from "../TablePage";
 import { HeroCarousel } from "./HeroCarousel";
 
 const container = "mx-auto max-w-6xl px-4 md:px-6";
@@ -61,13 +62,27 @@ async function HomeSections({ lang }: { lang: Lang }) {
   ]);
   // Khuyến mãi đang chạy ưu tiên trước, rồi tin mới – tối đa 3 thẻ.
   const highlights = [...posts.offers, ...posts.news].slice(0, 3);
+  // Phần dưới ảnh mở đầu = "mặt bàn" (như các trang khác): Món nên thử + Tin tức chung một tờ giấy kem,
+  // Câu chuyện một tờ giấy kem đậm, Ghé quán đặt thẳng trên bàn (chữ sáng) liền xuống chân trang tối.
   return (
     <>
       {branch && <TodayBand lang={lang} branch={branch} />}
-      {items.length > 0 && <SignatureDishes lang={lang} items={items} />}
-      {highlights.length > 0 && <NewsHighlights lang={lang} posts={highlights} />}
-      {site && <Story lang={lang} site={site} />}
-      {branch && <Visit lang={lang} branch={branch} />}
+      <TableSurface>
+        <div className="space-y-6 pt-6 md:space-y-10 md:pt-12">
+          {(items.length > 0 || highlights.length > 0) && (
+            <PaperSheet>
+              {items.length > 0 && <SignatureDishes lang={lang} items={items} />}
+              {highlights.length > 0 && <NewsHighlights lang={lang} posts={highlights} />}
+            </PaperSheet>
+          )}
+          {site && (
+            <PaperSheet tone="deep">
+              <Story lang={lang} site={site} />
+            </PaperSheet>
+          )}
+        </div>
+        {branch && <Visit lang={lang} branch={branch} />}
+      </TableSurface>
     </>
   );
 }
@@ -325,10 +340,11 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
   );
 
   return (
-    <section className="relative overflow-hidden" aria-labelledby="signature">
+    // Nằm trong tờ giấy (PaperSheet lo lề + cắt hoạ tiết tràn) → không tự đặt khung / overflow.
+    <section aria-labelledby="signature">
       <StarAniseMotif className="pointer-events-none absolute -right-24 -top-20 w-60 text-brass/15 md:-right-20 md:-top-24 md:w-96" />
       <HerbMotif className="pointer-events-none absolute -bottom-6 -left-10 hidden w-56 text-[#4f6b3a]/20 md:block" />
-      <div className={`${container} relative py-14 md:py-24`}>
+      <div className="relative">
         <SectionHeading id="signature" kicker={t.printedMenu} title={t.signatureDishes} action={action} />
         {grid ? (
           list
@@ -425,7 +441,7 @@ function NewsHighlights({ lang, posts }: { lang: Lang; posts: PublicPost[] }) {
     </Link>
   );
   return (
-    <section className={`${container} border-t border-line py-16 md:py-24`} aria-labelledby="home-news">
+    <section className="relative mt-12 border-t border-line pt-12 first:mt-0 first:border-t-0 first:pt-0 md:mt-16 md:pt-16" aria-labelledby="home-news">
       <SectionHeading id="home-news" kicker={t.news} title={t.newsAndOffers} action={action} />
       <ul className="grid gap-5 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
         {posts.map((post) => (
@@ -445,9 +461,10 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
   const [lede, ...rest] = story;
 
   return (
-    <section className="paper-grain relative overflow-hidden bg-paper-deep" aria-labelledby="story-title">
+    // Nằm trong tờ giấy kem đậm (PaperSheet tone="deep") – nền + lề do tờ giấy lo.
+    <section aria-labelledby="story-title">
       <HerbMotif className="pointer-events-none absolute -right-8 -top-8 w-48 rotate-90 text-[#4f6b3a]/20 md:w-64" />
-      <div className={`${container} relative grid items-center gap-10 py-16 md:grid-cols-12 md:gap-16 md:py-24`}>
+      <div className="relative grid items-center gap-10 md:grid-cols-12 md:gap-16 md:py-4">
         {site.storyImage ? (
           <div className="reveal md:col-span-5">
             {/* Tấm ảnh in: viền trắng dày + bóng ấm; từ md nghiêng nhẹ như ảnh dán trên bàn. */}
@@ -503,8 +520,9 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
     "items-center gap-2 rounded-sm border border-paper/30 px-5 py-3 font-medium text-paper transition-colors hover:border-paper";
 
   return (
-    <section id="ghe-quan" className="bg-ink text-paper" aria-labelledby="visit-title">
-      <div className={`${container} grid gap-10 py-16 md:grid-cols-12 md:gap-12 md:py-24`}>
+    // Đặt thẳng trên "mặt bàn" (TableSurface) – không nền riêng, chữ sáng sẵn hợp nền tối.
+    <section id="ghe-quan" className="text-paper" aria-labelledby="visit-title">
+      <div className="grid gap-10 px-2 pt-14 sm:px-0 md:grid-cols-12 md:gap-12 md:pt-24">
         <div className="reveal md:col-span-5">
           <Ornament className="mb-6 text-brass" />
           <p className={`${eyebrow} text-brass-light mb-3`}>{t.visitUs}</p>

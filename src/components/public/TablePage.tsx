@@ -14,7 +14,20 @@ export function TableSurface({ children }: { children: ReactNode }) {
   );
 }
 
-/** Tờ giấy kem có mép giấy xếp chồng + bóng đổ (cùng kiểu cuốn thực đơn – `.paper-sheet` trong globals.css). */
-export function PaperSheet({ children }: { children: ReactNode }) {
-  return <div className="paper-sheet paper-grain rounded-lg bg-paper px-4 py-7 text-ink md:px-10 md:py-12">{children}</div>;
+/**
+ * Tờ giấy kem có mép giấy xếp chồng + bóng đổ (cùng kiểu cuốn thực đơn – `.paper-sheet` trong globals.css).
+ * `tone="deep"`: giấy kem đậm (như giấy cũ) – để hai tờ đặt cạnh nhau ở trang chủ khác nhau.
+ * Hoạ tiết trang trí tràn ra ngoài bị cắt ở mép tờ giấy bằng `overflow-clip` (không phải `overflow-hidden` –
+ * cái đó biến tờ giấy thành vùng cuộn và làm hỏng các phần tử `sticky` bên trong).
+ */
+export function PaperSheet({ children, tone = "paper" }: { children: ReactNode; tone?: "paper" | "deep" }) {
+  return (
+    <div
+      className={`paper-sheet paper-grain relative overflow-clip rounded-lg px-4 py-7 text-ink md:px-10 md:py-12 ${
+        tone === "deep" ? "bg-paper-deep" : "bg-paper"
+      }`}
+    >
+      {children}
+    </div>
+  );
 }
