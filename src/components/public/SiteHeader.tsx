@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ENGLISH_ENABLED, homePath, mainNavItems, menuPath, ui, type Lang } from "@/lib/i18n";
+import { phoneDigits } from "@/lib/branch-links";
+import { ENGLISH_ENABLED, homePath, mainNavItems, ui, type Lang } from "@/lib/i18n";
+import { getMainBranch } from "@/server/dal/branch";
+import { HeaderCta, HeaderCtaFallback } from "./HeaderCta";
 import { LanguageSwitcher, LanguageSwitcherFallback } from "./LanguageSwitcher";
 import { MobileNav } from "./MobileNav";
 import { HeaderCartLink } from "./cart/CartLinks";
@@ -52,17 +55,20 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           <Suspense fallback={null}>
             <HeaderCart lang={lang} />
           </Suspense>
-          <Link
-            href={menuPath(lang)}
-            className="hidden rounded-sm bg-brand px-4 py-2 text-sm font-medium text-paper transition-colors hover:bg-brand-dark md:inline-block"
-          >
-            {t.viewMenu}
-          </Link>
+          <Suspense fallback={<HeaderCtaFallback lang={lang} />}>
+            <HeaderCallToAction lang={lang} />
+          </Suspense>
           <MobileNav items={navItems} labels={{ open: t.openNav, close: t.closeNav, nav: t.mainNav }} />
         </div>
       </div>
     </header>
   );
+}
+
+/** Nút đỏ header (máy tính): "Xem thực đơn", hoặc "Gọi đặt món" khi đang ở Thực đơn – cần số điện thoại quán. */
+async function HeaderCallToAction({ lang }: { lang: Lang }) {
+  const branch = await getMainBranch();
+  return <HeaderCta lang={lang} phone={branch ? phoneDigits(branch.phone) : null} />;
 }
 
 /** Nút giỏ (mọi cỡ màn hình) – chỉ khi đang nhận đơn online (ADR 0002). */
