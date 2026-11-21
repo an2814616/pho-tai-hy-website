@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { homePath, mainNavItems, menuPath, ui, type Lang } from "@/lib/i18n";
+import { ENGLISH_ENABLED, homePath, mainNavItems, menuPath, ui, type Lang } from "@/lib/i18n";
 import { LanguageSwitcher, LanguageSwitcherFallback } from "./LanguageSwitcher";
 import { MobileNav } from "./MobileNav";
 import { HeaderCartLink } from "./cart/CartLinks";
@@ -43,9 +43,12 @@ export function SiteHeader({ lang }: { lang: Lang }) {
               ))}
             </ul>
           </nav>
-          <Suspense fallback={<LanguageSwitcherFallback lang={lang} />}>
-            <LanguageSwitcher lang={lang} />
-          </Suspense>
+          {/* Bản EN đang tạm ẩn: chỉ hiện nút VI/EN khi khách đang ở trang /en (để về được tiếng Việt). */}
+          {(ENGLISH_ENABLED || lang === "en") && (
+            <Suspense fallback={<LanguageSwitcherFallback lang={lang} />}>
+              <LanguageSwitcher lang={lang} />
+            </Suspense>
+          )}
           <Suspense fallback={null}>
             <HeaderCart lang={lang} />
           </Suspense>

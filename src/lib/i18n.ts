@@ -232,6 +232,18 @@ const ROUTE_PAIRS: ReadonlyArray<readonly [vi: string, en: string]> = [
   ["/dat-hang", "/en/order"],
 ];
 
+/**
+ * Bản tiếng Anh đang tạm ẩn (đánh giá UI/UX 21/11/2026: trang lẫn hai thứ tiếng tệ hơn không có bản EN) cho tới khi
+ * dịch xong Thực đơn, Liên hệ, Hỏi đáp. `false`: ẩn nút VI/EN ở các trang tiếng Việt, `/en` gắn `noindex`,
+ * sitemap và hreflang chỉ còn tiếng Việt. Các trang `/en` vẫn mở được bằng link trực tiếp. Dịch xong → đổi thành `true`.
+ */
+export const ENGLISH_ENABLED = false;
+
+/** `alternates` hreflang vi ↔ en cho metadata trang; bản EN đang ẩn → không khai báo. */
+export function langAlternates(vi: string, en: string) {
+  return ENGLISH_ENABLED ? { languages: { vi, en } } : undefined;
+}
+
 export const homePath: Record<Lang, string> = { vi: "/", en: "/en" };
 
 export function menuPath(lang: Lang): string {

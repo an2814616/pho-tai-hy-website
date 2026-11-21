@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CartPage, CartPageFallback } from "@/components/public/cart/CartPage";
 import { PageHeader } from "@/components/public/PageHeader";
-import { ui } from "@/lib/i18n";
+import { langAlternates, ui } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
 import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
   title: "Giỏ hàng",
   robots: { index: false, follow: false },
-  alternates: { languages: { vi: "/gio-hang", en: "/en/cart" } },
+  alternates: langAlternates("/gio-hang", "/en/cart"),
 };
 
 export default function CartRoute() {

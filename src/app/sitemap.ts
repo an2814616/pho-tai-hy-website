@@ -1,12 +1,28 @@
 import type { MetadataRoute } from "next";
-import { aboutPath, contactPath, faqPath, homePath, menuItemPath, menuPath, newsPath, postPath, privacyPath, type Lang } from "@/lib/i18n";
+import {
+  aboutPath,
+  contactPath,
+  ENGLISH_ENABLED,
+  faqPath,
+  homePath,
+  menuItemPath,
+  menuPath,
+  newsPath,
+  postPath,
+  privacyPath,
+  type Lang,
+} from "@/lib/i18n";
 import { absoluteUrl, IS_STAGING } from "@/lib/site-url";
 import { getSitemapData } from "@/server/dal/seo";
 
 type PathFn = (lang: Lang) => string;
 
-/** Mỗi trang có bản vi + en, khai báo `alternates` hreflang (docs/requirements/SITEMAP.md). */
+/**
+ * Mỗi trang có bản vi + en, khai báo `alternates` hreflang (docs/requirements/SITEMAP.md).
+ * Bản EN đang tạm ẩn (`ENGLISH_ENABLED`) → chỉ liệt kê bản tiếng Việt, không hreflang.
+ */
 function pair(path: PathFn, lastModified?: Date): MetadataRoute.Sitemap {
+  if (!ENGLISH_ENABLED) return [{ url: absoluteUrl(path("vi")), ...(lastModified && { lastModified }) }];
   const languages = { vi: absoluteUrl(path("vi")), en: absoluteUrl(path("en")) };
   return (["vi", "en"] as const).map((lang) => ({
     url: absoluteUrl(path(lang)),

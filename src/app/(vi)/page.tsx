@@ -1,3 +1,4 @@
+import { langAlternates } from "@/lib/i18n";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HomeView, HomeViewFallback } from "@/components/public/home/HomeView";
@@ -9,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: "Phở Tài Hy – Phở bò gia truyền" },
     description: site?.seoDescriptionVi ?? site?.heroTextVi ?? undefined,
-    alternates: { languages: { vi: "/", en: "/en" } },
+    alternates: langAlternates("/", "/en"),
   };
 }
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicMenu, getPublicMenuItem, type PublicMenuItem } from "@/server/dal/menu";
-import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { formatPrice, menuItemPath, menuPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getOrderingSettings } from "@/server/dal/site";
 import { MenuImage } from "./MenuImage";
@@ -20,9 +20,7 @@ export async function menuItemMetadata(slug: string, lang: Lang): Promise<Metada
   return {
     title: pick(item.nameVi, item.nameEn, lang),
     description: pick(item.descriptionVi, item.descriptionEn, lang) || undefined,
-    alternates: {
-      languages: { vi: menuItemPath("vi", item.slug), en: menuItemPath("en", item.slug) },
-    },
+    alternates: langAlternates(menuItemPath("vi", item.slug), menuItemPath("en", item.slug)),
   };
 }
 

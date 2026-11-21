@@ -3,13 +3,13 @@ import { Suspense } from "react";
 import { ContactView, ContactViewFallback } from "@/components/public/ContactView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
 import { RestaurantStructuredData } from "@/components/public/StructuredData";
-import { ui } from "@/lib/i18n";
+import { langAlternates, ui } from "@/lib/i18n";
 import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
   title: "Liên hệ",
   description: "Địa chỉ, số điện thoại, Zalo và giờ mở cửa của Phở Tài Hy.",
-  alternates: { languages: { vi: "/lien-he", en: "/en/contact" } },
+  alternates: langAlternates("/lien-he", "/en/contact"),
 };
 
 export default function ContactPage() {

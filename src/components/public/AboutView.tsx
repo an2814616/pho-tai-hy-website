@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { aboutPath, contactPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { aboutPath, contactPath, menuPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { describeInterval, todayStatus } from "@/lib/hours";
 import { getMainBranch } from "@/server/dal/branch";
@@ -121,5 +121,5 @@ export function AboutViewFallback() {
 }
 
 export function aboutAlternates() {
-  return { languages: { vi: aboutPath("vi"), en: aboutPath("en") } };
+  return langAlternates(aboutPath("vi"), aboutPath("en"));
 }

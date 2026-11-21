@@ -1,5 +1,5 @@
 import { phoneDigits, zaloUrl } from "@/lib/branch-links";
-import { privacyPath, ui, type Lang } from "@/lib/i18n";
+import { privacyPath, ui, langAlternates, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 
 /** Ngày sửa nội dung chính sách gần nhất (YYYY-MM-DD). Đổi nội dung → đổi ngày này. */
@@ -208,5 +208,5 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
 }
 
 export function privacyAlternates() {
-  return { languages: { vi: privacyPath("vi"), en: privacyPath("en") } };
+  return langAlternates(privacyPath("vi"), privacyPath("en"));
 }

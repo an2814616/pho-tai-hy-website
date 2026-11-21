@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MenuView, MenuViewFallback } from "@/components/public/MenuView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
-import { ui } from "@/lib/i18n";
+import { langAlternates, ui } from "@/lib/i18n";
 import { MenuStructuredData } from "@/components/public/StructuredData";
 
 export const metadata: Metadata = {
   title: "Menu",
   description: "Menu and prices of pho and bone-marrow soup at Phở Tài Hy.",
-  alternates: { languages: { vi: "/thuc-don", en: "/en/menu" } },
+  alternates: langAlternates("/thuc-don", "/en/menu"),
 };
 
 export default function EnglishMenuPage() {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PublicShell, publicViewport } from "@/components/public/PublicShell";
+import { ENGLISH_ENABLED } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site-url";
 import "../globals.css";
 
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
   },
   description:
     "Official website of Phở Tài Hy restaurant. Traditional family-recipe pho made with fresh ingredients.",
+  // Bản EN đang tạm ẩn cho tới khi dịch xong – không cho Google lập chỉ mục (xem ENGLISH_ENABLED).
+  ...(!ENGLISH_ENABLED && { robots: { index: false, follow: true } }),
 };
 
 export default function EnglishLayout({ children }: LayoutProps<"/">) {

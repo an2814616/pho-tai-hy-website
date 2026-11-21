@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { DAY_NAMES, describeInterval, formatShopDate, shopNow, WEEK_ORDER } from "@/lib/hours";
-import { cartPath, contactPath, faqPath, formatPrice, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { cartPath, contactPath, faqPath, formatPrice, menuPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
 import { formatKm } from "@/lib/order-pricing";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getOrderingSettings, type OrderingSettings } from "@/server/dal/site";
@@ -279,5 +279,5 @@ export function FaqViewFallback() {
 }
 
 export function faqAlternates() {
-  return { languages: { vi: faqPath("vi"), en: faqPath("en") } };
+  return langAlternates(faqPath("vi"), faqPath("en"));
 }

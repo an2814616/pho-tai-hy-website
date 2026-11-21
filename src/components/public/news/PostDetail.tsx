@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatShopDay, shopNow } from "@/lib/hours";
-import { menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
+import { menuPath, newsPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getPublicPost } from "@/server/dal/posts";
 import { paragraphs } from "@/server/dal/site";
@@ -96,6 +96,6 @@ export async function postMetadata(slug: string, lang: Lang): Promise<Metadata> 
   return {
     title: pick(post.titleVi, post.titleEn, lang),
     description: pick(post.excerptVi, post.excerptEn, lang),
-    alternates: { languages: { vi: `/tin-tuc/${post.slug}`, en: `/en/news/${post.slug}` } },
+    alternates: langAlternates(`/tin-tuc/${post.slug}`, `/en/news/${post.slug}`),
   };
 }

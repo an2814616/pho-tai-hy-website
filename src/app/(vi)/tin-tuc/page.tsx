@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NewsView, NewsViewFallback } from "@/components/public/news/NewsView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
-import { ui } from "@/lib/i18n";
+import { langAlternates, ui } from "@/lib/i18n";
 import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
   title: "Tin tức & khuyến mãi",
   description: "Món mới, khuyến mãi và thông báo từ Phở Tài Hy.",
-  alternates: { languages: { vi: "/tin-tuc", en: "/en/news" } },
+  alternates: langAlternates("/tin-tuc", "/en/news"),
 };
 
 export default function NewsPage() {
