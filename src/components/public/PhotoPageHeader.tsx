@@ -5,8 +5,8 @@ import { getPageBannerImage } from "@/server/dal/site";
 
 /**
  * Đầu trang có ảnh cho các trang "giới thiệu quán" (Thực đơn, Giới thiệu, Liên hệ, Tin tức).
- * Ảnh chọn ở CMS (Nội dung website → Ảnh đầu trang; trống → ảnh lớn trang chủ), làm mờ nhẹ + phủ tối bên trái
- * để tiêu đề chữ kem luôn đọc được kể cả khi ảnh có chữ biển hiệu. Ảnh chỉ để trang trí → alt rỗng.
+ * Ảnh chọn ở CMS (Nội dung website → Ảnh đầu trang; trống → ảnh lớn trang chủ), giữ nét (ảnh mờ trông như ảnh xấu),
+ * phủ tối dần từ trái để tiêu đề chữ kem luôn đọc được kể cả khi ảnh có chữ biển hiệu. Ảnh chỉ để trang trí → alt rỗng.
  * Không có ảnh nào → nền nâu sẫm + hoạ tiết hoa hồi.
  * Mép dưới chuyển dần sang màu "mặt bàn" (`TableSurface` / `.menu-table`) nằm ngay bên dưới.
  * Toàn bộ dữ liệu có cache → nằm sẵn trong khung tĩnh, không cần `<Suspense>`.
@@ -36,8 +36,7 @@ export async function PhotoPageHeader({
           width={image.width}
           height={image.height}
           fetchPriority="high"
-          // Làm mờ nhẹ: chữ biển hiệu trong ảnh không tranh với tiêu đề; scale để mép mờ không lộ viền.
-          className="absolute inset-0 -z-20 h-full w-full scale-105 object-cover blur-[2px]"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
         />
       )}
       {/* Hai lớp phủ: tối dần từ trái (giữ tiêu đề dễ đọc) + mép dưới chuyển sang màu mặt bàn. */}

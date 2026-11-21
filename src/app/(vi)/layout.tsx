@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { PublicShell } from "@/components/public/PublicShell";
+import { PublicShell, publicViewport } from "@/components/public/PublicShell";
 import { SITE_URL } from "@/lib/site-url";
 import "../globals.css";
+
+export const viewport = publicViewport;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
