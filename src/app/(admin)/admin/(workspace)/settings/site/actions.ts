@@ -9,8 +9,11 @@ import { requireRole } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { fieldErrorsOf, text } from "@/server/menu/schemas";
 import { refreshPublicContent } from "@/server/public-cache";
+import { PAGE_BANNER_PAGES, pageBannerField, type PageBannerPage } from "@/lib/page-banners";
 import {
   heroSlideIdsSchema,
+  pageBannersSchema,
+  readPageBannersForm,
   readSiteSettingForm,
   SITE_SETTING_KEYS,
   siteSettingSchema,
@@ -18,27 +21,33 @@ import {
 
 const SITE_ID = "site";
 
-/** Lưu nội dung website (trang chủ + chuỗi ảnh, câu chuyện, ảnh trang Thực đơn, mạng xã hội, SEO). Chỉ ADMIN. */
+/** Lưu nội dung website (trang chủ + chuỗi ảnh, câu chuyện, ảnh đầu các trang, mạng xã hội, SEO). Chỉ ADMIN. */
 export async function saveSiteSetting(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireRole("ADMIN");
-  const raw = { ...readSiteSettingForm(formData), heroSlideIds: text(formData, "heroSlideIds") };
+  const rawBanners = readPageBannersForm(formData);
+  const raw = { ...readSiteSettingForm(formData), heroSlideIds: text(formData, "heroSlideIds"), ...rawBanners };
   const parsed = siteSettingSchema.safeParse(raw);
   const parsedSlides = heroSlideIdsSchema.safeParse(raw.heroSlideIds);
-  if (!parsed.success || !parsedSlides.success) {
+  const parsedBanners = pageBannersSchema.safeParse(rawBanners);
+  if (!parsed.success || !parsedSlides.success || !parsedBanners.success) {
     return {
       status: "error",
       message: "Kiểm tra lại các ô báo lỗi.",
       fieldErrors: {
         ...(parsed.success ? {} : fieldErrorsOf(parsed.error)),
         ...(parsedSlides.success ? {} : { heroSlideIds: parsedSlides.error.issues[0]?.message }),
+        ...(parsedBanners.success ? {} : fieldErrorsOf(parsedBanners.error)),
       },
       values: raw,
     };
   }
   const data = parsed.data;
   const slideIds = parsedSlides.data;
+  const banners = parsedBanners.data;
 
-  const imageIds = [data.heroImageId, data.storyImageId, data.menuImageId, ...slideIds].filter((id): id is string => Boolean(id));
+  const imageIds = [data.heroImageId, data.storyImageId, ...slideIds, ...Object.values(banners)].filter(
+    (id): id is string => Boolean(id),
+  );
   if (imageIds.length > 0) {
     const found = await db.mediaAsset.count({ where: { id: { in: imageIds } } });
     if (found !== new Set(imageIds).size) {
@@ -56,6 +65,18 @@ export async function saveSiteSetting(_prev: FormState, formData: FormData): Pro
   ).map((slide) => slide.imageId);
   const slidesChanged = beforeSlideIds.join(",") !== slideIds.join(",");
   if (slidesChanged) changes.heroSlideIds = { from: beforeSlideIds, to: slideIds };
+  // Ảnh đầu trang: so từng trang với bảng page_banners (trống = không có dòng = dùng ảnh trang chủ).
+  const beforeBanners = await db.pageBanner.findMany({ select: { page: true, imageId: true } });
+  const changedBanners: { page: PageBannerPage; imageId: string | null }[] = [];
+  for (const page of PAGE_BANNER_PAGES) {
+    const field = pageBannerField(page);
+    const from = beforeBanners.find((banner) => banner.page === page)?.imageId ?? null;
+    const to = banners[field];
+    if (from !== to) {
+      changes[field] = { from, to };
+      changedBanners.push({ page, imageId: to });
+    }
+  }
   if (Object.keys(changes).length === 0) {
     return { status: "success", message: "Không có gì thay đổi." };
   }
@@ -67,6 +88,10 @@ export async function saveSiteSetting(_prev: FormState, formData: FormData): Pro
       await tx.heroSlide.createMany({
         data: slideIds.map((imageId, i) => ({ imageId, displayOrder: (i + 1) * 10 })),
       });
+    }
+    for (const { page, imageId } of changedBanners) {
+      if (imageId) await tx.pageBanner.upsert({ where: { page }, create: { page, imageId }, update: { imageId } });
+      else await tx.pageBanner.deleteMany({ where: { page } });
     }
     await recordAudit(
       user,

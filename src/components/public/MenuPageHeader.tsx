@@ -1,4 +1,4 @@
-import { getMenuPageImage } from "@/server/dal/site";
+import { getPageBannerImage } from "@/server/dal/site";
 import { mediaDefaultSrc, mediaSrcSet } from "@/lib/media";
 import { ui, type Lang } from "@/lib/i18n";
 
@@ -9,7 +9,7 @@ import { ui, type Lang } from "@/lib/i18n";
  */
 export async function MenuPageHeader({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const image = await getMenuPageImage();
+  const image = await getPageBannerImage("menu");
 
   return (
     <header className={`relative isolate overflow-hidden text-paper ${image ? "bg-ink" : "pattern-anise bg-table"}`}>

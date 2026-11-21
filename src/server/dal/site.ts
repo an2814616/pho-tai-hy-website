@@ -1,4 +1,5 @@
 import type { MediaImage } from "@/lib/media";
+import type { PageBannerPage } from "@/lib/page-banners";
 import type { DeliveryPricing } from "@/lib/order-pricing";
 import { db } from "@/server/db";
 import { deliveryReady, pricingSelect, readShopOrigin, toDeliveryPricing } from "@/server/orders/pricing";
@@ -75,14 +76,14 @@ export async function getHeroImages(): Promise<MediaImage[]> {
 }
 
 /**
- * Ảnh đầu trang Thực đơn: ảnh chủ quán chọn riêng (SiteSetting.menuImage), chưa chọn → ảnh đầu tiên của
- * chuỗi ảnh trang chủ; không có ảnh nào → null. Có cache như getSiteSetting.
+ * Ảnh đầu trang (Thực đơn, Giới thiệu, Liên hệ, Tin tức): ảnh chọn riêng trong CMS (bảng page_banners),
+ * chưa chọn → ảnh đầu tiên của chuỗi ảnh trang chủ; không có ảnh nào → null. Có cache như getSiteSetting.
  */
-export async function getMenuPageImage(): Promise<MediaImage | null> {
+export async function getPageBannerImage(page: PageBannerPage): Promise<MediaImage | null> {
   "use cache";
   cachePublicContent();
-  const site = await db.siteSetting.findUnique({ where: { id: "site" }, select: { menuImage: imageSelect } });
-  if (site?.menuImage) return site.menuImage;
+  const banner = await db.pageBanner.findUnique({ where: { page }, select: { image: imageSelect } });
+  if (banner) return banner.image;
   const [first] = await getHeroImages();
   return first ?? null;
 }

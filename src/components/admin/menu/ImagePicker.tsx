@@ -10,12 +10,15 @@ export function ImagePicker({
   error,
   name = "imageId",
   legend = "Ảnh món",
+  emptyLabel = "Không có ảnh",
 }: {
   images: ImageOption[];
   defaultValue: string;
   error?: string;
   name?: string;
   legend?: string;
+  /** Chữ trên ô "không chọn ảnh" (vd. ảnh đầu trang: "Dùng ảnh trang chủ"). */
+  emptyLabel?: string;
 }) {
   const optionClass =
     "relative block cursor-pointer overflow-hidden rounded-lg border-2 border-transparent bg-stone-100 has-[:checked]:border-red-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-red-300";
@@ -35,7 +38,7 @@ export function ImagePicker({
       <div className="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4 md:grid-cols-6">
         <label className={`${optionClass} flex aspect-[4/3] items-center justify-center text-xs text-stone-500`}>
           <input type="radio" name={name} value="" defaultChecked={!defaultValue} className="sr-only" />
-          Không có ảnh
+          {emptyLabel}
         </label>
         {images.map((image) => (
           <label key={image.id} className={optionClass} title={image.originalName}>

@@ -17,7 +17,7 @@ export async function getAdminMedia() {
       altVi: true,
       altEn: true,
       createdAt: true,
-      _count: { select: { menuItems: true, heroFor: true, storyFor: true, menuFor: true, heroSlides: true, postCovers: true } },
+      _count: { select: { menuItems: true, heroFor: true, storyFor: true, pageBanners: true, heroSlides: true, postCovers: true } },
     },
   });
 }

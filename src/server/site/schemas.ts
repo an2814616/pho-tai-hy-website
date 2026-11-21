@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_HERO_SLIDES } from "@/lib/media";
+import { PAGE_BANNER_PAGES, pageBannerField } from "@/lib/page-banners";
 import { idSchema, text } from "@/server/menu/schemas";
 
 const optionalText = (max: number) =>
@@ -49,7 +50,6 @@ export const siteSettingSchema = z.object({
   storyVi: required("câu chuyện", 5000),
   storyEn: optionalText(5000),
   storyImageId: imageId,
-  menuImageId: imageId,
   establishedYear: z
     .string()
     .trim()
@@ -69,6 +69,21 @@ export const SITE_SETTING_KEYS = Object.keys(siteSettingSchema.shape) as (keyof 
 
 export function readSiteSettingForm(formData: FormData): Record<string, string> {
   return Object.fromEntries(SITE_SETTING_KEYS.map((key) => [key, text(formData, key)]));
+}
+
+/* ───────────── Ảnh đầu trang (bảng page_banners) ───────────── */
+
+/** Mỗi trang một ô `bannerMenu`, `bannerAbout`…: id ảnh hoặc "" (= dùng ảnh trang chủ). */
+export const pageBannersSchema = z.object(
+  Object.fromEntries(PAGE_BANNER_PAGES.map((page) => [pageBannerField(page), imageId])) as Record<
+    ReturnType<typeof pageBannerField>,
+    typeof imageId
+  >,
+);
+export type PageBannersInput = z.infer<typeof pageBannersSchema>;
+
+export function readPageBannersForm(formData: FormData): Record<string, string> {
+  return Object.fromEntries(PAGE_BANNER_PAGES.map((page) => [pageBannerField(page), text(formData, pageBannerField(page))]));
 }
 
 /* ───────────── Chuỗi ảnh trang chủ ───────────── */

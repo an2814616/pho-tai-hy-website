@@ -279,7 +279,7 @@ model MediaAsset {
   menuItems    MenuItem[]
   heroFor      SiteSetting[] @relation("SiteHeroImage")
   storyFor     SiteSetting[] @relation("SiteStoryImage")
-  menuFor      SiteSetting[] @relation("SiteMenuImage")
+  pageBanners  PageBanner[]
   heroSlides   HeroSlide[]
   postCovers   Post[]
 
@@ -303,9 +303,6 @@ model SiteSetting {
   storyEn          String?
   storyImageId     String?
   storyImage       MediaAsset? @relation("SiteStoryImage", fields: [storyImageId], references: [id], onDelete: SetNull)
-  /// Ảnh đầu trang Thực đơn (tuỳ chọn) – để trống thì dùng ảnh đầu tiên của chuỗi ảnh trang chủ
-  menuImageId      String?
-  menuImage        MediaAsset? @relation("SiteMenuImage", fields: [menuImageId], references: [id], onDelete: SetNull)
   /// Năm thành lập (tuỳ chọn) – chỉ hiện khi chủ quán nhập
   establishedYear  Int?
   facebookUrl      String?
@@ -338,6 +335,20 @@ model SiteSetting {
   updatedAt        DateTime    @updatedAt
 
   @@map("site_settings")
+}
+
+/// Ảnh đầu trang của các trang công khai có ảnh (Thực đơn, Giới thiệu, Liên hệ, Tin tức).
+/// `page` là khoá trong PAGE_BANNER_PAGES (src/lib/page-banners.ts) – kiểm tra bằng Zod, không dùng enum để thêm trang
+/// mới không cần migration. Không có dòng = trang dùng ảnh đầu tiên của chuỗi ảnh trang chủ.
+model PageBanner {
+  page      String     @id
+  imageId   String
+  /// Ảnh đang dùng không xoá được trong thư viện; Cascade chỉ là lưới an toàn (xoá dòng → trang về ảnh trang chủ)
+  image     MediaAsset @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  updatedAt DateTime   @updatedAt
+
+  @@index([imageId])
+  @@map("page_banners")
 }
 
 /// Ảnh khuôn viên thêm cho chuỗi ảnh trang chủ, hiện SAU ảnh chính (SiteSetting.heroImage).

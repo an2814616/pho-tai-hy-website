@@ -5,6 +5,7 @@ import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
 import { FormMessage, primaryButtonClass, TextAreaField, TextField, FormActions } from "../FormFields";
 import { ImagePicker, type ImageOption } from "../menu/ImagePicker";
 import { MAX_HERO_SLIDES } from "@/lib/media";
+import { PAGE_BANNER_LABELS, PAGE_BANNER_PAGES, pageBannerField } from "@/lib/page-banners";
 import { HeroSlidesPicker } from "./HeroSlidesPicker";
 
 export type SiteSettingFormValues = Record<string, string>;
@@ -86,16 +87,23 @@ export function SiteSettingForm({
       </Section>
 
       <Section
-        title="Trang Thực đơn"
-        description="Ảnh nền phía sau chữ “Thực đơn” ở đầu trang. Để trống thì dùng ảnh lớn trang chủ."
+        title="Ảnh đầu trang"
+        description="Ảnh nền phía sau tiêu đề ở đầu từng trang. Nên chọn ảnh ngang, ít chữ (tô phở chụp từ trên xuống, bàn ăn, bếp…) để tiêu đề dễ đọc. Để “Dùng ảnh trang chủ” thì trang đó dùng ảnh lớn trang chủ."
       >
-        <ImagePicker
-          name="menuImageId"
-          legend="Ảnh đầu trang Thực đơn – nên chọn ảnh ngang, ít chữ (tô phở chụp từ trên xuống, bàn ăn, bếp…) để tiêu đề dễ đọc"
-          images={images}
-          defaultValue={values.menuImageId ?? ""}
-          error={errors.menuImageId}
-        />
+        {PAGE_BANNER_PAGES.map((page) => {
+          const field = pageBannerField(page);
+          return (
+            <ImagePicker
+              key={page}
+              name={field}
+              legend={`Trang ${PAGE_BANNER_LABELS[page]}`}
+              emptyLabel="Dùng ảnh trang chủ"
+              images={images}
+              defaultValue={values[field] ?? ""}
+              error={errors[field]}
+            />
+          );
+        })}
       </Section>
 
       <Section title="Mạng xã hội" description="Để trống mục nào thì mục đó không hiện ở chân trang.">

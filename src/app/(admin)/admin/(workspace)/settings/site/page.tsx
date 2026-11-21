@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteSettingForm, type SiteSettingFormValues } from "@/components/admin/site/SiteSettingForm";
 import { getMediaOptions } from "@/server/dal/admin-media";
-import { getAdminHeroSlideIds, getAdminSiteSetting } from "@/server/dal/admin-site";
+import { getAdminHeroSlideIds, getAdminPageBanners, getAdminSiteSetting } from "@/server/dal/admin-site";
+import { PAGE_BANNER_PAGES, pageBannerField } from "@/lib/page-banners";
 import { SITE_SETTING_KEYS } from "@/server/site/schemas";
 import { saveSiteSetting } from "./actions";
 
@@ -12,10 +13,11 @@ export const instant = false;
 export const metadata: Metadata = { title: "Nội dung website" };
 
 export default async function SiteSettingsPage() {
-  const [setting, images, slideIds] = await Promise.all([
+  const [setting, images, slideIds, banners] = await Promise.all([
     getAdminSiteSetting(),
     getMediaOptions(),
     getAdminHeroSlideIds(),
+    getAdminPageBanners(),
   ]);
 
   const initial: SiteSettingFormValues = {
@@ -26,6 +28,9 @@ export default async function SiteSettingsPage() {
       }),
     ),
     heroSlideIds: slideIds.join(","),
+    ...Object.fromEntries(
+      PAGE_BANNER_PAGES.map((page) => [pageBannerField(page), banners.find((b) => b.page === page)?.imageId ?? ""]),
+    ),
   };
 
   return (

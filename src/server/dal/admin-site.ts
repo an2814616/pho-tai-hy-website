@@ -7,6 +7,12 @@ export async function getAdminSiteSetting() {
   return db.siteSetting.findUnique({ where: { id: "site" } });
 }
 
+/** Ảnh đầu trang đã chọn (bảng page_banners) – chỉ ADMIN. */
+export async function getAdminPageBanners() {
+  await requireRole("ADMIN");
+  return db.pageBanner.findMany({ select: { page: true, imageId: true } });
+}
+
 /** Ảnh khuôn viên thêm của chuỗi ảnh trang chủ, theo thứ tự hiển thị (chỉ ADMIN). */
 export async function getAdminHeroSlideIds(): Promise<string[]> {
   await requireRole("ADMIN");
