@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
+import { normalizePhone, VN_PHONE_PATTERN } from "@/lib/phone";
 import type { DeliveryPricing, OrderTotals } from "@/lib/order-pricing";
 import { MAX_LINES, MAX_QTY } from "@/components/public/cart/limits";
 import { lineKey, MAX_OPTIONS_PER_LINE } from "@/lib/menu-options";
@@ -25,11 +26,6 @@ export type OrderFormState = {
 
 export const INITIAL_ORDER_STATE: OrderFormState = { status: "idle" };
 
-/** "0901 234 567", "+84 90-123-4567" → "0901234567"; số di động / cố định VN 10–11 số. */
-export function normalizePhone(value: string): string {
-  return value.replace(/[\s.\-()]/g, "").replace(/^\+?84/, "0");
-}
-
 const cartLine = z.object({
   slug: z.string().min(1).max(200),
   qty: z.number().int().min(1).max(MAX_QTY),
@@ -49,7 +45,7 @@ export function checkoutSchema(lang: Lang) {
       customerPhone: z
         .string()
         .transform(normalizePhone)
-        .pipe(z.string().regex(/^0\d{9,10}$/, t.errPhone)),
+        .pipe(z.string().regex(VN_PHONE_PATTERN, t.errPhone)),
       deliveryAddress: z.string().trim().max(200, t.errAddress),
       note: z
         .string()

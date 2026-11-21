@@ -6,6 +6,7 @@ import { useActionState, useCallback, useEffect, useId, useRef, useState, type R
 import { formatPrice, orderPath, privacyPath, type Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
 import { amountToFreeDelivery, formatKm, orderTotals, type DeliveryPricing } from "@/lib/order-pricing";
+import { isValidVnPhone } from "@/lib/phone";
 import { placeOrder } from "@/server/orders/actions";
 import type { OrderFormState } from "@/server/orders/schemas";
 import { BagIcon, ScooterIcon } from "../icons";
@@ -54,6 +55,8 @@ export function CheckoutForm({
   const [fulfillment, setFulfillment] = useState<"PICKUP" | "DELIVERY">("PICKUP");
   const [values, setValues] = useState({ customerName: "", customerPhone: "", deliveryAddress: "", note: "", time: "asap" });
   const [consent, setConsent] = useState(false);
+  /** Lỗi số điện thoại báo ngay khi rời ô (không đợi bấm Đặt món); gõ lại thì ẩn cho tới lần rời ô sau. */
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [pricing, setPricing] = useState(initialPricing);
   const [picked, setPicked] = useState<PickedDelivery | null>(null);
   const [saveAddress, setSaveAddress] = useState(false);
@@ -265,7 +268,7 @@ export function CheckoutForm({
         )}
       </Field>
 
-      <Field label={t.phone} hint={t.phoneHint} error={errors.customerPhone}>
+      <Field label={t.phone} hint={t.phoneHint} error={phoneError ?? errors.customerPhone}>
         {(id, describedBy) => (
           <input
             id={id}
@@ -275,8 +278,15 @@ export function CheckoutForm({
             autoComplete="tel"
             maxLength={20}
             value={values.customerPhone}
-            onChange={set("customerPhone")}
-            aria-invalid={Boolean(errors.customerPhone)}
+            onChange={(event) => {
+              set("customerPhone")(event);
+              setPhoneError(null);
+            }}
+            onBlur={(event) => {
+              const value = event.target.value.trim();
+              setPhoneError(value && !isValidVnPhone(value) ? t.errPhone : null);
+            }}
+            aria-invalid={Boolean(phoneError ?? errors.customerPhone)}
             aria-describedby={describedBy}
             className={inputClass}
           />
@@ -360,7 +370,13 @@ export function CheckoutForm({
       </section>
 
       <p className="text-sm text-ink-soft">{t.payOnPickup}</p>
+      </FormStep>
 
+      {/*
+        Nút Đặt món · tổng tiền: điện thoại dính đáy màn hình (ngay trên thanh Thực đơn · Chỉ đường…) suốt lúc
+        khách điền form – luôn thấy tổng tiền và nút gửi. Là phần tử cuối của form nên chỉ dính khi form còn trên màn hình.
+      */}
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-5 border-t border-line bg-white/95 px-5 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
       <button
         type="submit"
         disabled={!canSubmit}
@@ -372,7 +388,7 @@ export function CheckoutForm({
             ? t.errLocation
             : `${t.submit} · ${formatPrice(totals.total, lang)}`}
       </button>
-      </FormStep>
+      </div>
     </form>
   );
 }
