@@ -140,13 +140,9 @@ body {
 }
 
 /*
- * Cuốn thực đơn (MenuBook) + tờ giấy các trang khác (`.paper-sheet`): mép giấy xếp chồng ở góc phải dưới, bóng đổ sâu.
- * Cuốn thực đơn thêm gáy sách tối nhẹ ở mép trái.
- * Lật trang: xoay quanh gáy (mép trái), mép phải nhấc về phía người xem, tối dần và mờ ở cuối.
- * `perspective()` nằm trong transform của chính trang (tâm phối cảnh = giữa trang, không phải giữa cả cuốn dài);
- * máy tính trang rộng hơn → phối cảnh xa hơn cho đỡ méo. Giảm chuyển động → chỉ mờ dần.
+ * Tờ giấy trên mặt bàn (`.paper-sheet` – các tờ thực đơn và tờ giấy các trang khác): mép giấy xếp chồng ở góc
+ * phải dưới, bóng đổ sâu.
  */
-.menu-book,
 .paper-sheet {
   box-shadow:
     3px 3px 0 -1px var(--color-paper),
@@ -156,88 +152,22 @@ body {
     0 28px 56px -18px rgb(0 0 0 / 0.7),
     0 0 0 1px rgb(0 0 0 / 0.15);
 }
-.menu-book {
-  --book-perspective: 1300px;
+
+/*
+ * Tờ thực đơn: bấm chip / mở link `#slug` → tiêu đề tờ nằm ngay dưới thanh chip dính
+ * (điện thoại: thanh chip 64px; máy tính: header 64px + thanh chip 64px).
+ */
+.menu-sheet {
+  scroll-margin-top: 4.75rem;
 }
 @media (min-width: 768px) {
-  /* Trang rộng: xoay quanh góc trên-trái để mép trên đứng yên – trang lật không nhô lên che thanh tab danh mục. */
-  .menu-book {
-    --book-perspective: 3200px;
-    --book-origin: left top;
+  .menu-sheet {
+    scroll-margin-top: 8.75rem;
   }
 }
-.menu-book-page::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 1.25rem;
-  border-radius: inherit;
-  background: linear-gradient(to right, rgb(29 25 22 / 0.09), transparent);
-  pointer-events: none;
-}
-.menu-book-turn-out,
-.menu-book-turn-in {
-  transform-origin: var(--book-origin, left center);
-  backface-visibility: hidden;
-  will-change: transform, opacity;
-}
-.menu-book-turn-out {
-  animation: book-turn-out 0.5s cubic-bezier(0.55, 0.05, 0.6, 0.95) both;
-}
-.menu-book-turn-in {
-  animation: book-turn-in 0.5s cubic-bezier(0.25, 0.6, 0.35, 1) both;
-}
-@keyframes book-turn-out {
-  0% {
-    transform: perspective(var(--book-perspective)) rotateY(0deg);
-    box-shadow: 0 0 0 rgb(29 25 22 / 0);
-    filter: brightness(1);
-    opacity: 1;
-  }
-  70% {
-    opacity: 1;
-  }
-  100% {
-    transform: perspective(var(--book-perspective)) rotateY(-82deg);
-    box-shadow: 24px 0 40px -8px rgb(29 25 22 / 0.35);
-    filter: brightness(0.78);
-    opacity: 0;
-  }
-}
-@keyframes book-turn-in {
-  0% {
-    transform: perspective(var(--book-perspective)) rotateY(-82deg);
-    box-shadow: 24px 0 40px -8px rgb(29 25 22 / 0.35);
-    filter: brightness(0.78);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: perspective(var(--book-perspective)) rotateY(0deg);
-    box-shadow: 0 0 0 rgb(29 25 22 / 0);
-    filter: brightness(1);
-    opacity: 1;
-  }
-}
-@keyframes book-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes book-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .menu-book-turn-out {
-    animation: book-fade-out 0.2s ease both;
-  }
-  .menu-book-turn-in {
-    animation: book-fade-in 0.2s ease both;
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.menu-sheet) {
+    scroll-behavior: smooth;
   }
 }
 

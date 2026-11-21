@@ -15,9 +15,9 @@ export default function MenuPage() {
   return (
     <>
       <PhotoPageHeader page="menu" eyebrow={ui.vi.siteName} title={ui.vi.menu} />
-      {/* Cuốn thực đơn đặt trên "mặt bàn" tối có đèn treo – xem .menu-table trong globals.css. */}
+      {/* Các tờ thực đơn đặt trên "mặt bàn" tối có đèn treo – xem .menu-table trong globals.css. */}
       <div className="menu-table">
-        <div className="mx-auto max-w-6xl px-4 pb-14 md:px-6 md:pb-20">
+        <div className="mx-auto max-w-6xl px-2 pb-14 sm:px-4 md:px-6 md:pb-20">
           <Suspense fallback={<MenuViewFallback lang="vi" />}>
             <MenuView lang="vi" />
           </Suspense>
