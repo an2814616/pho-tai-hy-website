@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { track } from "@/lib/analytics";
 import { lineKey, MAX_OPTIONS_PER_LINE, normalizeOptionIds } from "@/lib/menu-options";
 
 /**
@@ -138,6 +139,7 @@ export function setQuantity(product: CartProduct, qty: number) {
   if (index === -1) {
     if (clamped === 0 || current.length >= MAX_LINES) return;
     save([...current, { ...item, qty: clamped }]);
+    track("them-vao-gio", { mon: item.slug });
     return;
   }
   if (clamped === 0) {

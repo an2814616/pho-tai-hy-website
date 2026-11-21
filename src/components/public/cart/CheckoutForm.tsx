@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { track } from "@/lib/analytics";
 import { formatPrice, orderPath, privacyPath, type Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
 import { amountToFreeDelivery, formatKm, orderTotals, type DeliveryPricing } from "@/lib/order-pricing";
@@ -10,7 +11,7 @@ import { isValidVnPhone } from "@/lib/phone";
 import { placeOrder } from "@/server/orders/actions";
 import type { OrderFormState } from "@/server/orders/schemas";
 import { BagIcon, ScooterIcon } from "../icons";
-import { cartLineKey, clearCart, setQuantity, useCart } from "./cart-store";
+import { cartCount, cartLineKey, cartSubtotal, clearCart, setQuantity, useCart } from "./cart-store";
 import { readSavedDelivery, writeSavedDelivery } from "./delivery-storage";
 import { DeliveryPicker, type DeliveryPickerHandle, type PickedDelivery } from "./DeliveryPicker";
 
@@ -102,6 +103,7 @@ export function CheckoutForm({
       if (fulfillment === "DELIVERY" && picked) {
         writeSavedDelivery(saveAddress ? { lat: picked.lat, lng: picked.lng, address: values.deliveryAddress } : null);
       }
+      track("dat-hang", { hinh_thuc: fulfillment, so_phan: cartCount(cart), tien_mon: cartSubtotal(cart) });
       clearCart();
       router.replace(orderPath(lang, state.code));
       return;

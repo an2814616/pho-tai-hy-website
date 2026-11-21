@@ -1,7 +1,10 @@
 import type { Viewport } from "next";
+import Script from "next/script";
 import { Suspense, type ReactNode } from "react";
 import { fontVariables } from "@/app/fonts";
+import { UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from "@/lib/analytics";
 import { ui, type Lang } from "@/lib/i18n";
+import { AnalyticsClicks } from "./AnalyticsClicks";
 import { MobileActionBar, MobileActionBarFallback } from "./MobileActionBar";
 import { SiteFooter, SiteFooterFallback } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
@@ -40,6 +43,13 @@ export function PublicShell({ lang, children, modal }: { lang: Lang; children: R
           <MobileActionBar lang={lang} />
         </Suspense>
         {modal}
+        {UMAMI_WEBSITE_ID && (
+          <>
+            {/* Đo lượt truy cập (Umami Cloud, không cookie) – chỉ khi đặt NEXT_PUBLIC_UMAMI_WEBSITE_ID, xem lib/analytics. */}
+            <Script src={UMAMI_SCRIPT_URL} data-website-id={UMAMI_WEBSITE_ID} strategy="afterInteractive" />
+            <AnalyticsClicks />
+          </>
+        )}
       </body>
     </html>
   );

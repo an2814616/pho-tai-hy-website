@@ -1,15 +1,20 @@
+import { ANALYTICS_ENABLED } from "@/lib/analytics";
 import { phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { privacyPath, ui, langAlternates, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 
-/** Ngày sửa nội dung chính sách gần nhất (YYYY-MM-DD). Đổi nội dung → đổi ngày này. */
-export const PRIVACY_UPDATED = "2026-11-16";
+/**
+ * Ngày sửa nội dung chính sách gần nhất (YYYY-MM-DD). Đổi nội dung → đổi ngày này.
+ * Bật đo lường (Umami) làm đổi nội dung → ngày đổi theo.
+ */
+export const PRIVACY_UPDATED = ANALYTICS_ENABLED ? "2026-11-21" : "2026-11-16";
 
 type Section = { title: string; body: string[] };
 
 /**
  * Nội dung mô tả **đúng cách website đang hoạt động**: không tài khoản khách, form duy nhất là đặt món (ADR 0002 –
  * viết sao cho đúng cả khi chủ quán bật hay tắt nhận đơn), không cookie theo dõi, không nhúng dịch vụ bên thứ ba.
+ * Khi bật đo lường (NEXT_PUBLIC_UMAMI_WEBSITE_ID) → `withAnalytics` sửa câu "không thống kê" và thêm mục Umami.
  * Thêm tính năng thu thập dữ liệu (đặt bàn, thống kê…) hoặc đổi thời hạn lưu đơn (`ORDER_RETENTION_DAYS`) thì PHẢI
  * sửa trang này. Bản nháp – cần người có chuyên môn pháp lý rà lại trước khi ra mắt / trước khi bật nhận đơn.
  */
@@ -152,11 +157,52 @@ const SECTIONS: Record<Lang, Section[]> = {
   ],
 };
 
+/** Mục "Thống kê lượt truy cập" + câu cookie thay thế, dùng khi đã bật Umami. */
+const ANALYTICS_TEXT: Record<Lang, { cookies: string; section: Section }> = {
+  vi: {
+    cookies:
+      "Website không dùng cookie quảng cáo hay cookie theo dõi. Cookie duy nhất là cookie đăng nhập dành cho nhân viên quản trị nội dung; khách xem website không nhận cookie này.",
+    section: {
+      title: "Thống kê lượt truy cập",
+      body: [
+        "Để biết khách hay xem món nào và nút nào hữu ích, website dùng Umami – công cụ thống kê không dùng cookie, không lưu địa chỉ IP và không nhận diện từng người.",
+        "Umami chỉ đếm ẩn danh: trang được xem, trang dẫn anh chị tới (ví dụ Google, Facebook), loại thiết bị và trình duyệt, quốc gia hoặc thành phố ước lượng, và các lượt bấm Gọi, Zalo, Chỉ đường, Thêm vào giỏ, Đặt món (kèm số phần và tiền món của đơn – không kèm họ tên, số điện thoại hay địa chỉ).",
+        "Số liệu được lưu trên máy chủ của Umami (Umami Software, Inc.) ở nước ngoài, chỉ dùng để cải thiện website và thực đơn, không dùng để quảng cáo và không chia sẻ cho bên khác. Trình chặn quảng cáo có thể chặn Umami; website vẫn dùng bình thường.",
+      ],
+    },
+  },
+  en: {
+    cookies:
+      "We do not use advertising or tracking cookies. The only cookie is a sign-in cookie for staff who manage the website's content; visitors never receive it.",
+    section: {
+      title: "Visitor statistics",
+      body: [
+        "To learn which dishes people look at and which buttons help, we use Umami – an analytics tool that uses no cookies, does not store IP addresses and does not identify individual visitors.",
+        "Umami only counts anonymously: pages viewed, the site that sent you (e.g. Google, Facebook), device and browser type, an estimated country or city, and taps on Call, Zalo, Directions, Add to cart and Place order (with the number of portions and food total of the order – never your name, phone number or address).",
+        "The statistics are stored on servers run by Umami (Umami Software, Inc.) outside Vietnam, used only to improve the website and menu, never for advertising and never shared with anyone else. Ad blockers may block Umami; the website still works normally.",
+      ],
+    },
+  },
+};
+
+/** Bật đo lường → câu cookie đầu tiên bỏ ý "không thống kê", thêm mục Umami ngay sau mục cookie. */
+function withAnalytics(sections: Section[], lang: Lang): Section[] {
+  const text = ANALYTICS_TEXT[lang];
+  // Mục "Cookie và bộ nhớ trình duyệt" / "Cookies and browser storage"
+  const cookieIndex = sections.findIndex((section) => section.title.startsWith("Cookie"));
+  return sections.flatMap((section, i) =>
+    i === cookieIndex
+      ? [{ ...section, body: [text.cookies, ...section.body.slice(1)] }, text.section]
+      : [section],
+  );
+}
+
 /** Mục lục + các phần chính sách; phần "Liên hệ" đọc SĐT/địa chỉ thật từ CMS (trong Suspense). */
 export function PrivacySections({ lang }: { lang: Lang }) {
+  const sections = ANALYTICS_ENABLED ? withAnalytics(SECTIONS[lang], lang) : SECTIONS[lang];
   return (
     <>
-      {SECTIONS[lang].map((s, i) => (
+      {sections.map((s, i) => (
         <section key={s.title} aria-labelledby={`p-${i}`} className="mt-10 first:mt-0">
           <h2 id={`p-${i}`} className="flex items-baseline gap-3 font-display text-2xl font-medium leading-snug text-ink">
             <span className="flex size-8 shrink-0 translate-y-0.5 items-center justify-center self-start rounded-full bg-paper-deep font-sans text-sm font-semibold text-brass-ink ring-1 ring-line">
