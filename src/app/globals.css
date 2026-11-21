@@ -17,6 +17,8 @@
   --color-ink: #1d1916;
   --color-ink-soft: #5a524b;
   --color-line: #ddd2c2;
+  /* Mặt bàn gỗ sẫm dưới cuốn thực đơn (trang Thực đơn) – ấm hơn ink để tách khỏi footer. */
+  --color-table: #2a211b;
   --color-brand: #8e1f16;
   --color-brand-dark: #6c160f;
   /* brass: chỉ cho hoạ tiết / đường kẻ (3.7:1 trên giấy – không đủ cho chữ). */
@@ -148,6 +150,21 @@ body {
 }
 
 /*
+ * Trang Thực đơn: "mặt bàn" gỗ sẫm dưới cuốn thực đơn. Vệt sáng ấm phía trên như đèn treo trên bàn,
+ * mép hai bên tối dần, hoạ tiết hoa hồi rất mờ. CSS thuần – không tải thêm ảnh.
+ */
+.menu-table {
+  background-color: var(--color-table);
+  background-image:
+    radial-gradient(ellipse 75% 36rem at 50% 0, rgb(233 201 155 / 0.16), transparent 72%),
+    linear-gradient(to right, rgb(0 0 0 / 0.28), transparent 18%, transparent 82%, rgb(0 0 0 / 0.28)),
+    /* phủ màu bàn lên hoạ tiết → hoa hồi chỉ còn thoáng thấy */
+    linear-gradient(rgb(42 33 27 / 0.55), rgb(42 33 27 / 0.55)),
+    var(--anise);
+  color: var(--color-paper);
+}
+
+/*
  * Cuốn thực đơn (MenuBook): khung sách có mép giấy xếp chồng ở góc phải dưới, gáy sách tối nhẹ ở mép trái.
  * Lật trang: xoay quanh gáy (mép trái), mép phải nhấc về phía người xem, tối dần và mờ ở cuối.
  * `perspective()` nằm trong transform của chính trang (tâm phối cảnh = giữa trang, không phải giữa cả cuốn dài);
@@ -160,7 +177,8 @@ body {
     3px 3px 0 0 var(--color-line),
     6px 6px 0 -1px var(--color-paper-deep),
     6px 6px 0 0 var(--color-line),
-    0 14px 28px -16px rgb(29 25 22 / 0.4);
+    0 28px 56px -18px rgb(0 0 0 / 0.7),
+    0 0 0 1px rgb(0 0 0 / 0.15);
 }
 @media (min-width: 768px) {
   /* Trang rộng: xoay quanh góc trên-trái để mép trên đứng yên – trang lật không nhô lên che thanh tab danh mục. */

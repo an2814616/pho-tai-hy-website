@@ -210,14 +210,14 @@ function BookPager({
               type="button"
               onClick={() => onGo(current - 1)}
               aria-label={`${labels.prev}: ${prev.name}`}
-              className={`${button} border-line bg-white/80 text-ink hover:border-ink/40`}
+              className={`${button} border-paper/25 bg-paper/5 text-paper hover:border-paper/50`}
             >
               <span aria-hidden="true" className="text-lg leading-none">‹</span>
               <span className="truncate">{prev.name}</span>
             </button>
           )}
         </div>
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] whitespace-nowrap text-brass-ink tabular-nums">
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] whitespace-nowrap text-brass-light tabular-nums">
           {pageText}
         </p>
         <div className="flex min-w-0 justify-end">
@@ -234,7 +234,7 @@ function BookPager({
           )}
         </div>
       </div>
-      {pages.length > 1 && <p className="mt-3 text-center text-xs text-ink-soft md:hidden">{labels.swipeHint}</p>}
+      {pages.length > 1 && <p className="mt-3 text-center text-xs text-paper/65 md:hidden">{labels.swipeHint}</p>}
     </div>
   );
 }

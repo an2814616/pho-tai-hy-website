@@ -35,7 +35,7 @@ export function MenuCategoryNav({
   return (
     <nav
       aria-label={label}
-      className="below-header sticky top-16 z-20 -mx-4 mb-8 border-b border-line/80 bg-paper/90 px-4 shadow-[0_6px_14px_-12px_rgb(29_25_22/0.35)] backdrop-blur"
+      className="below-header sticky top-16 z-20 -mx-4 mb-8 border-b border-paper/10 bg-table/90 px-4 shadow-[0_8px_16px_-12px_rgb(0_0_0/0.6)] backdrop-blur"
     >
       <ul ref={strip} className="flex gap-2 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {categories.map((category) => {
@@ -52,8 +52,8 @@ export function MenuCategoryNav({
                 }}
                 className={`flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors ${
                   current
-                    ? "border-ink bg-ink text-paper shadow-card"
-                    : "border-line bg-white/80 text-ink-soft hover:border-ink/40 hover:text-ink"
+                    ? "border-paper bg-paper text-ink shadow-card"
+                    : "border-paper/20 bg-paper/5 text-paper/85 hover:border-paper/50 hover:text-paper"
                 }`}
               >
                 {category.name}

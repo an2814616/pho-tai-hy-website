@@ -14,7 +14,7 @@ export async function MenuView({ lang }: { lang: Lang }) {
   const orderable = ordering.orderingEnabled;
 
   if (categories.length === 0) {
-    return <p className="py-12 text-center text-ink-soft">{t.emptyMenu}</p>;
+    return <p className="py-12 text-center text-paper/75">{t.emptyMenu}</p>;
   }
 
   return (
@@ -213,7 +213,7 @@ export function MenuItemBadges({
 /** Khung chờ khi đang đọc thực đơn. */
 export function MenuViewFallback({ lang }: { lang: Lang }) {
   return (
-    <p role="status" className="py-12 text-center text-ink-soft">
+    <p role="status" className="py-12 text-center text-paper/75">
       {ui[lang].loading}
     </p>
   );
