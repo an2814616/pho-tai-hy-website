@@ -66,38 +66,6 @@ body {
 }
 
 /*
- * Header tự ẩn khi cuộn xuống (chỉ điện thoại) – cờ `html[data-header="hidden"]` do ScrollHeader đặt.
- * .site-header          : trượt lên bằng transform (không đổi chiều cao → không nhảy bố cục)
- * .below-header         : phần dính ngay dưới header (tab danh mục thực đơn) trượt từ top 4rem lên 0
- * .anchor-below-header  : neo #slug – khoảng chừa khi cuộn tới = tab (+ header nếu header đang hiện)
- * CSS ngoài @layer nên thắng các utility `top-16` / `scroll-mt-36` của Tailwind.
- */
-@media (max-width: 767.98px) {
-  .site-header {
-    transition: transform 0.25s ease;
-  }
-  .below-header {
-    transition: top 0.25s ease;
-  }
-  html[data-header="hidden"] .site-header {
-    transform: translateY(-100%);
-  }
-  html[data-header="hidden"] .below-header {
-    top: 0;
-  }
-  html[data-header="hidden"] .anchor-below-header {
-    scroll-margin-top: 5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site-header,
-  .below-header {
-    transition: none;
-  }
-}
-
-/*
  * Khói bốc trên BowlMotif: chỉ đổi opacity + transform (chạy trên GPU, không vẽ lại path – nhẹ pin máy yếu).
  * Tắt hẳn khi người dùng chọn giảm chuyển động.
  */

@@ -10,9 +10,17 @@ export function zaloUrl(phone: string): string {
   return `https://zalo.me/${phoneDigits(phone).replace(/^\+84/, "0")}`;
 }
 
-/** Link chỉ đường: ưu tiên link Google Maps đã lưu, không có thì tìm theo tên + địa chỉ. */
-export function directionsUrl(branch: Pick<PublicBranch, "name" | "address" | "googleMapsUrl">): string {
+/**
+ * Link chỉ đường: mở thẳng chế độ dẫn đường của Google Maps (khách không phải bấm thêm "Đường đi").
+ * Ưu tiên toạ độ quán; chưa có toạ độ → link Google Maps đã lưu; không có nữa → dẫn đường theo tên + địa chỉ.
+ */
+export function directionsUrl(
+  branch: Pick<PublicBranch, "name" | "address" | "googleMapsUrl" | "latitude" | "longitude">,
+): string {
+  if (branch.latitude != null && branch.longitude != null) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${branch.latitude},${branch.longitude}`;
+  }
   if (branch.googleMapsUrl) return branch.googleMapsUrl;
   const query = encodeURIComponent(`${branch.name}, ${branch.address}`);
-  return `https://www.google.com/maps/search/?api=1&query=${query}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${query}`;
 }

@@ -148,7 +148,7 @@ export function MenuBook({ pages, labels }: { pages: BookPage[]; labels: Labels 
         onSelect={(slug) => goTo(slugs.indexOf(slug))}
       />
 
-      <div ref={bookRef} className="menu-book anchor-below-header relative scroll-mt-36 rounded-lg ring-1 ring-line">
+      <div ref={bookRef} className="menu-book relative scroll-mt-20 md:scroll-mt-36 rounded-lg ring-1 ring-line">
         {pages.map((page, index) => {
           const turning = index === turningIndex;
           return (

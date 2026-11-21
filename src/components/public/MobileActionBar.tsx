@@ -4,13 +4,18 @@ import { getMainBranch } from "@/server/dal/branch";
 import { getOrderingSettings } from "@/server/dal/site";
 import { MobileCartBar, MobileCartTab } from "./cart/CartLinks";
 import { ChatIcon, PhoneIcon, PinIcon } from "./icons";
+import { MobileMenuTab } from "./MobileMenuTab";
 
 const barClass =
   "fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(0,0,0,0.06)] md:hidden";
 const itemClass =
-  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium text-ink active:bg-paper-deep";
+  "flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-ink active:bg-paper-deep";
 
-/** Thanh Gọi · Zalo · Chỉ đường (· Giỏ hàng khi đang nhận đơn) cố định ở đáy màn hình (chỉ di động). */
+/**
+ * Thanh cố định ở đáy màn hình (chỉ di động): Thực đơn · Chỉ đường · Gọi · Zalo (· Giỏ hàng khi đang nhận đơn).
+ * Thực đơn đầu tiên – khách vào từ Google Maps / link chia sẻ muốn xem giá trước; Giỏ ngoài cùng bên phải
+ * (gần ngón cái, giống ứng dụng giao đồ ăn). 5 ô ở 360px = 72px mỗi ô.
+ */
 export async function MobileActionBar({ lang }: { lang: Lang }) {
   const [branch, ordering] = await Promise.all([getMainBranch(), getOrderingSettings()]);
   if (!branch) return null;
@@ -20,7 +25,12 @@ export async function MobileActionBar({ lang }: { lang: Lang }) {
   return (
     <>
       {ordering.orderingEnabled && <MobileCartBar lang={lang} />}
-      <nav aria-label={t.siteName} className={`${barClass} ${ordering.orderingEnabled ? "grid-cols-4" : "grid-cols-3"}`}>
+      <nav aria-label={t.siteName} className={`${barClass} ${ordering.orderingEnabled ? "grid-cols-5" : "grid-cols-4"}`}>
+        <MobileMenuTab lang={lang} className={itemClass} />
+        <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={itemClass}>
+          <PinIcon className="text-brand" />
+          {t.directions}
+        </a>
         <a href={`tel:${phoneDigits(branch.phone)}`} className={itemClass}>
           <PhoneIcon className="text-brand" />
           {t.call}
@@ -33,10 +43,6 @@ export async function MobileActionBar({ lang }: { lang: Lang }) {
         >
           <ChatIcon className="text-brand" />
           {t.zalo}
-        </a>
-        <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={itemClass}>
-          <PinIcon className="text-brand" />
-          {t.directions}
         </a>
         {ordering.orderingEnabled && <MobileCartTab lang={lang} className={itemClass} />}
       </nav>

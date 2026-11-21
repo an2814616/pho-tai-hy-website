@@ -7,7 +7,11 @@ import { CloseIcon, MenuIcon } from "./icons";
 
 type Labels = { open: string; close: string; nav: string };
 
-/** Nút ☰ + ngăn menu thả xuống (chỉ di động). Đóng bằng Esc, bấm nền mờ hoặc chọn link. */
+/**
+ * Nút ☰ + ngăn menu thả xuống (chỉ di động). Đóng bằng Esc, bấm nền mờ hoặc chọn link.
+ * Header điện thoại không dính → ngăn menu và nền mờ bám mép dưới header (`absolute top-full`, header là `relative`)
+ * thay vì cố định ở 64px, nên vẫn khớp khi trang đã cuộn đi một đoạn.
+ */
 export function MobileNav({ items, labels }: { items: NavItem[]; labels: Labels }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -44,12 +48,12 @@ export function MobileNav({ items, labels }: { items: NavItem[]; labels: Labels 
           <div
             aria-hidden="true"
             onClick={() => setOpen(false)}
-            className="fixed inset-x-0 bottom-0 top-16 z-30 bg-ink/40"
+            className="absolute inset-x-0 top-full z-30 h-dvh bg-ink/40"
           />
           <nav
             id={panelId}
             aria-label={labels.nav}
-            className="fixed inset-x-0 top-16 z-40 border-b border-line bg-paper shadow-lg"
+            className="absolute inset-x-0 top-full z-40 border-b border-line bg-paper shadow-lg"
           >
             <ul className="mx-auto max-w-6xl divide-y divide-line px-4 py-2">
               {items.map((item) => (

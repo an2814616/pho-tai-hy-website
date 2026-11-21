@@ -8,6 +8,9 @@ export type PublicBranch = {
   phone: string;
   zaloPhone: string | null;
   googleMapsUrl: string | null;
+  /** Toạ độ quán (đặt ở CMS) – nút Chỉ đường mở thẳng đường đi tới đây. */
+  latitude: number | null;
+  longitude: number | null;
   hoursNoteVi: string | null;
   hoursNoteEn: string | null;
   /** 7 dòng, sắp theo dayOfWeek (0 = Chủ nhật). */
@@ -54,6 +57,8 @@ export async function readMainBranch(): Promise<PublicBranch | null> {
       phone: true,
       zaloPhone: true,
       googleMapsUrl: true,
+      latitude: true,
+      longitude: true,
       hoursNoteVi: true,
       hoursNoteEn: true,
       openingHours: {

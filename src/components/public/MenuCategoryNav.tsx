@@ -35,7 +35,7 @@ export function MenuCategoryNav({
   return (
     <nav
       aria-label={label}
-      className="below-header sticky top-16 z-20 -mx-4 mb-8 border-b border-paper/10 bg-table/90 px-4 shadow-[0_8px_16px_-12px_rgb(0_0_0/0.6)] backdrop-blur"
+      className="sticky top-0 z-20 md:top-16 -mx-4 mb-8 border-b border-paper/10 bg-table/90 px-4 shadow-[0_8px_16px_-12px_rgb(0_0_0/0.6)] backdrop-blur"
     >
       <ul ref={strip} className="flex gap-2 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {categories.map((category) => {
