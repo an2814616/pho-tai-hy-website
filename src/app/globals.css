@@ -150,10 +150,12 @@ body {
 }
 
 /*
- * Trang Thực đơn: "mặt bàn" gỗ sẫm dưới cuốn thực đơn. Vệt sáng ấm phía trên như đèn treo trên bàn,
- * mép hai bên tối dần, hoạ tiết hoa hồi rất mờ. CSS thuần – không tải thêm ảnh.
+ * "Mặt bàn" gỗ sẫm: vệt sáng ấm phía trên như đèn treo, mép hai bên tối dần, hoạ tiết hoa hồi rất mờ.
+ * CSS thuần – không tải thêm ảnh. `.menu-table`: nền dưới cuốn thực đơn; `.brand-band`: dải đầu trang không ảnh
+ * (Giỏ hàng, Theo dõi đơn, Hỏi đáp, Chính sách – xem PageHeader).
  */
-.menu-table {
+.menu-table,
+.brand-band {
   background-color: var(--color-table);
   background-image:
     radial-gradient(ellipse 75% 36rem at 50% 0, rgb(233 201 155 / 0.16), transparent 72%),
