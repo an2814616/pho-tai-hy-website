@@ -1,10 +1,11 @@
 import { DAY_NAMES, formatMinute } from "@/lib/hours";
-import { homePath, menuItemPath, menuPath, pick, type Lang } from "@/lib/i18n";
+import { formatPrice, homePath, menuItemPath, menuPath, pick, postPath, type Lang } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { SEED_ADDRESS, SEED_PHONE } from "@/lib/placeholders";
 import { absoluteUrl } from "@/lib/site-url";
 import type { PublicBranch } from "@/server/dal/branch";
 import type { PublicMenuCategory } from "@/server/dal/menu";
+import type { PublicPostDetail } from "@/server/dal/posts";
 import type { PublicSiteSetting } from "@/server/dal/site";
 
 
@@ -39,13 +40,27 @@ function openingHours(branch: PublicBranch, today: string): Json[] {
   return [...weekly, ...special];
 }
 
-/** schema.org `Restaurant` cho trang chủ và Liên hệ. Bỏ địa chỉ / SĐT nếu còn là giá trị mẫu. */
+/** Khoảng giá thực đơn cho `priceRange`, vd. "35.000đ – 80.000đ" (chuỗi tự do theo schema.org). */
+function priceRange(categories: PublicMenuCategory[], lang: Lang): string | null {
+  const prices = categories.flatMap((c) => c.items.map((item) => item.price)).filter((price) => price > 0);
+  if (prices.length === 0) return null;
+  const low = Math.min(...prices);
+  const high = Math.max(...prices);
+  return low === high ? formatPrice(low, lang) : `${formatPrice(low, lang)} – ${formatPrice(high, lang)}`;
+}
+
+/**
+ * schema.org `Restaurant` cho trang chủ và Liên hệ. Bỏ địa chỉ / SĐT nếu còn là giá trị mẫu.
+ * `geo` (toạ độ quán) + `priceRange` (từ thực đơn) giúp Google Maps / kết quả tìm "phở Cần Thơ" hiện đủ thông tin.
+ */
 export function restaurantJsonLd(
   branch: PublicBranch,
   site: PublicSiteSetting | null,
   lang: Lang,
   today: string,
+  categories: PublicMenuCategory[] = [],
 ): Json {
+  const range = priceRange(categories, lang);
   const sameAs = [site?.facebookUrl, site?.instagramUrl, site?.tiktokUrl].filter(Boolean);
   const hero = site?.heroImage;
   return {
@@ -62,6 +77,11 @@ export function restaurantJsonLd(
     }),
     ...(branch.phone !== SEED_PHONE && { telephone: branch.phone }),
     ...(branch.googleMapsUrl && { hasMap: branch.googleMapsUrl }),
+    ...(branch.latitude != null &&
+      branch.longitude != null && {
+        geo: { "@type": "GeoCoordinates", latitude: branch.latitude, longitude: branch.longitude },
+      }),
+    ...(range && { priceRange: range }),
     ...(hero && { image: absoluteUrl(mediaUrl(hero.storageKey, Math.max(...hero.widths))) }),
     ...(site?.establishedYear && { foundingDate: String(site.establishedYear) }),
     ...(sameAs.length > 0 && { sameAs }),
@@ -89,6 +109,25 @@ export function menuJsonLd(categories: PublicMenuCategory[], lang: Lang): Json {
         offers: { "@type": "Offer", price: item.price, priceCurrency: "VND" },
       })),
     })),
+  };
+}
+
+/** schema.org `NewsArticle` cho trang chi tiết bài (tin tức / ưu đãi); tác giả + nhà xuất bản = quán. */
+export function newsArticleJsonLd(post: PublicPostDetail, lang: Lang, siteName: string): Json {
+  const cover = post.coverImage;
+  const publisher = { "@type": "Organization", "@id": absoluteUrl("/#restaurant"), name: siteName };
+  return {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: pick(post.titleVi, post.titleEn, lang).slice(0, 110),
+    description: pick(post.excerptVi, post.excerptEn, lang),
+    url: absoluteUrl(postPath(lang, post.slug)),
+    mainEntityOfPage: absoluteUrl(postPath(lang, post.slug)),
+    inLanguage: lang,
+    ...(post.publishedAt && { datePublished: post.publishedAt.toISOString() }),
+    ...(cover && { image: absoluteUrl(mediaUrl(cover.storageKey, Math.max(...cover.widths))) }),
+    author: publisher,
+    publisher,
   };
 }
 

@@ -6,16 +6,16 @@ import { getPublicMenu } from "@/server/dal/menu";
 import { getSiteSetting } from "@/server/dal/site";
 import { menuJsonLd, restaurantJsonLd, serializeJsonLd } from "@/server/seo/jsonld";
 
-function JsonLd({ data }: { data: Record<string, unknown> }) {
+export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />;
 }
 
 /** JSON-LD `Restaurant` (trang chủ, Liên hệ). Đọc DB lúc request → đặt trong `<Suspense fallback={null}>`. */
 export async function RestaurantStructuredData({ lang }: { lang: Lang }) {
   await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
-  const [branch, site] = await Promise.all([getMainBranch(), getSiteSetting()]);
+  const [branch, site, categories] = await Promise.all([getMainBranch(), getSiteSetting(), getPublicMenu()]);
   if (!branch) return null;
-  return <JsonLd data={restaurantJsonLd(branch, site, lang, shopNow().date)} />;
+  return <JsonLd data={restaurantJsonLd(branch, site, lang, shopNow().date, categories)} />;
 }
 
 /** JSON-LD `Menu` (trang Thực đơn). */

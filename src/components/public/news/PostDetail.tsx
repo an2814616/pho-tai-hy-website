@@ -6,6 +6,8 @@ import { menuPath, newsPath, langAlternates, pick, ui, type Lang } from "@/lib/i
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getPublicPost } from "@/server/dal/posts";
 import { paragraphs } from "@/server/dal/site";
+import { newsArticleJsonLd } from "@/server/seo/jsonld";
+import { JsonLd } from "../StructuredData";
 import { ArrowRightIcon } from "../icons";
 import { MenuImage } from "../MenuImage";
 import { offerDates } from "./PostCard";
@@ -26,6 +28,7 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
 
   return (
     <article className="mx-auto max-w-3xl">
+      <JsonLd data={newsArticleJsonLd(post, lang, t.siteName)} />
       <Link href={newsPath(lang)} className="mb-6 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white/80 px-4 text-sm font-medium text-ink-soft shadow-card transition-colors hover:border-ink/40 hover:text-ink">
         ← {t.allNews}
       </Link>
