@@ -7,9 +7,21 @@ import { getMainBranch } from "@/server/dal/branch";
 import { getSiteSetting, paragraphs } from "@/server/dal/site";
 import { ArrowRightIcon, ClockIcon, Ornament, PinIcon } from "./icons";
 import { MenuImage } from "./MenuImage";
-import { PageHeader } from "./PageHeader";
+import { PhotoPageHeader } from "./PhotoPageHeader";
 
-/** Trang Giới thiệu: câu chuyện của quán từ CMS (Cấu hình → Nội dung website). */
+/**
+ * Đầu trang Giới thiệu có ảnh: tiêu đề câu chuyện + năm thành lập từ CMS. Chỉ dùng dữ liệu có cache (không đọc giờ thật)
+ * nên render ngoài `<Suspense>` – ảnh hiện ngay, không chờ phần thân.
+ */
+export async function AboutHeader({ lang }: { lang: Lang }) {
+  const t = ui[lang];
+  const site = await getSiteSetting();
+  const title = site ? pick(site.storyTitleVi, site.storyTitleEn, lang) : t.about;
+  const eyebrow = site?.establishedYear ? `${t.siteName} · ${t.since} ${site.establishedYear}` : t.siteName;
+  return <PhotoPageHeader page="about" eyebrow={eyebrow} title={title} />;
+}
+
+/** Trang Giới thiệu: câu chuyện của quán từ CMS (Cấu hình → Nội dung website). Tiêu đề nằm ở `AboutHeader`. */
 export async function AboutView({ lang }: { lang: Lang }) {
   await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const t = ui[lang];
@@ -18,11 +30,9 @@ export async function AboutView({ lang }: { lang: Lang }) {
   const title = site ? pick(site.storyTitleVi, site.storyTitleEn, lang) : t.about;
   const story = site ? paragraphs(pick(site.storyVi, site.storyEn, lang)) : [];
   const [lede, ...rest] = story;
-  const eyebrow = site?.establishedYear ? `${t.siteName} · ${t.since} ${site.establishedYear}` : t.siteName;
 
   return (
     <article>
-      <PageHeader eyebrow={eyebrow} title={title} />
       <div className="grid gap-10 md:grid-cols-12 md:gap-16">
         {site?.storyImage && (
           <div className="md:col-span-5">

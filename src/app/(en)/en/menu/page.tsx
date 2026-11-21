@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MenuView, MenuViewFallback } from "@/components/public/MenuView";
-import { MenuPageHeader } from "@/components/public/MenuPageHeader";
+import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
+import { ui } from "@/lib/i18n";
 import { MenuStructuredData } from "@/components/public/StructuredData";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function EnglishMenuPage() {
   return (
     <>
-      <MenuPageHeader lang="en" />
+      <PhotoPageHeader page="menu" eyebrow={ui.en.siteName} title={ui.en.menu} fadeTo="table" />
       {/* Cuốn thực đơn đặt trên "mặt bàn" tối có đèn treo – xem .menu-table trong globals.css. */}
       <div className="menu-table">
         <div className="mx-auto max-w-6xl px-4 pb-14 md:px-6 md:pb-20">
