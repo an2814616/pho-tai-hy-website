@@ -31,7 +31,7 @@ function isUniqueViolation(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
 
-const CATEGORY_FIELDS = { id: true, nameVi: true, nameEn: true, slug: true, isActive: true } as const;
+const CATEGORY_FIELDS = { id: true, nameVi: true, nameEn: true, slug: true, isActive: true, layout: true } as const;
 const ITEM_FIELDS = {
   id: true,
   nameVi: true,

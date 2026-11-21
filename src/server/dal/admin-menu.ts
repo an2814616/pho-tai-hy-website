@@ -30,6 +30,7 @@ export async function getAdminCategory(id: string) {
       nameEn: true,
       slug: true,
       isActive: true,
+      layout: true,
       _count: { select: { items: true } },
     },
   });

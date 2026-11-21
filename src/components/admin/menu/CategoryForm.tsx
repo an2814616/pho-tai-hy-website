@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
+import { CATEGORY_LAYOUT_LABEL, CATEGORY_LAYOUTS, type CategoryLayout } from "@/lib/menu-layout";
 import {
   CheckboxField,
   FormMessage,
@@ -18,6 +19,7 @@ export type CategoryFormValues = {
   nameEn: string;
   slug: string;
   isActive: boolean;
+  layout: CategoryLayout;
 };
 
 export function CategoryForm({
@@ -67,6 +69,31 @@ export function CategoryForm({
         publicPrefix="/thuc-don#"
         error={errors.slug}
       />
+
+      <fieldset key={state.values ? JSON.stringify(state.values) : "initial-layout"}>
+        <legend className="text-sm font-medium text-stone-900">Kiểu hiển thị trên thực đơn</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          {CATEGORY_LAYOUTS.map((layout) => (
+            <label
+              key={layout}
+              className="flex min-h-11 cursor-pointer gap-2.5 rounded-lg border border-stone-300 bg-white p-3 text-sm has-[:checked]:border-red-700 has-[:checked]:bg-red-50"
+            >
+              <input
+                type="radio"
+                name="layout"
+                value={layout}
+                defaultChecked={values.layout === layout}
+                className="mt-0.5 size-4 shrink-0 accent-red-700"
+              />
+              <span>
+                <span className="block font-medium text-stone-900">{CATEGORY_LAYOUT_LABEL[layout].label}</span>
+                <span className="mt-0.5 block text-stone-600">{CATEGORY_LAYOUT_LABEL[layout].hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {errors.layout && <p className="mt-1 text-sm text-red-700">{errors.layout}</p>}
+      </fieldset>
 
       <CheckboxField
         name="isActive"

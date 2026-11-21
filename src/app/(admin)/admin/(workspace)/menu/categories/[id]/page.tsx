@@ -32,6 +32,7 @@ export default async function EditCategoryPage({
             nameEn: category.nameEn ?? "",
             slug: category.slug,
             isActive: category.isActive,
+            layout: category.layout,
           }}
         />
       </div>

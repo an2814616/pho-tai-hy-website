@@ -10,7 +10,7 @@ export default function NewCategoryPage() {
       <h1 className="mb-6 text-2xl font-bold text-stone-900">Thêm danh mục</h1>
       <CategoryForm
         action={saveCategory}
-        initial={{ nameVi: "", nameEn: "", slug: "", isActive: true }}
+        initial={{ nameVi: "", nameEn: "", slug: "", isActive: true, layout: "AUTO" }}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { resolveCategoryLayout } from "@/lib/menu-layout";
 import { LinkPendingHint } from "./LinkPendingHint";
 import { getPublicMenu, type PublicMenuCategory, type PublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
@@ -77,7 +78,7 @@ function CategoryPage({ category, lang, orderable }: { category: PublicMenuCateg
         count={category.items.length}
         lang={lang}
       />
-      {category.items.some((item) => item.image) ? (
+      {resolveCategoryLayout(category.layout, category.items) === "cards" ? (
         // Điện thoại: 1 cột. Từ md: 2 cột xếp liền (như thực đơn in – hết cột trái sang cột phải) để thẻ có ảnh
         // không để lại khoảng trống bên cạnh thẻ không ảnh.
         <ul className="grid gap-3.5 md:block md:columns-2 md:gap-5 [&>li]:break-inside-avoid md:[&>li]:mb-5">

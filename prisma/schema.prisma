@@ -154,6 +154,8 @@ model MenuCategory {
   slug         String     @unique
   displayOrder Int        @default(0)
   isActive     Boolean    @default(true)
+  /// Kiểu hiện trên trang Thực đơn: AUTO = thẻ nếu có món có ảnh, không thì dòng (src/lib/menu-layout.ts)
+  layout       MenuCategoryLayout @default(AUTO)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   items        MenuItem[]
@@ -161,6 +163,13 @@ model MenuCategory {
   optionGroups MenuOptionGroup[] @relation("CategoryOptionGroups")
 
   @@map("menu_categories")
+}
+
+/// Kiểu hiển thị danh mục trên thực đơn: tự động theo ảnh / luôn thẻ có ảnh / luôn dòng như thực đơn in.
+enum MenuCategoryLayout {
+  AUTO
+  CARDS
+  LIST
 }
 
 /// Nhóm tuỳ chọn món, vd. "Thêm topping", "Sở thích phục vụ" (ADR 0004). Gắn theo danh mục.

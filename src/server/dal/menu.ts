@@ -1,3 +1,4 @@
+import type { CategoryLayout } from "@/lib/menu-layout";
 import type { MediaImage } from "@/lib/media";
 import type { PublicOptionGroup } from "@/lib/menu-options";
 import { db } from "@/server/db";
@@ -21,6 +22,8 @@ export type PublicMenuCategory = {
   slug: string;
   nameVi: string;
   nameEn: string | null;
+  /** Kiểu hiển thị chọn trong CMS – xem resolveCategoryLayout */
+  layout: CategoryLayout;
   items: PublicMenuItem[];
   /** Nhóm tuỳ chọn đang bật của danh mục (chỉ nhóm có lựa chọn) – ADR 0004 */
   optionGroups: PublicOptionGroup[];
@@ -79,6 +82,7 @@ export async function getPublicMenu(): Promise<PublicMenuCategory[]> {
       slug: true,
       nameVi: true,
       nameEn: true,
+      layout: true,
       items: {
         where: { isActive: true },
         orderBy: [{ displayOrder: "asc" }, { nameVi: "asc" }],

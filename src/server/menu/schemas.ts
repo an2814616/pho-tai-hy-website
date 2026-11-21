@@ -1,3 +1,4 @@
+import { CATEGORY_LAYOUTS } from "@/lib/menu-layout";
 import { z } from "zod";
 export type { FormState } from "@/lib/form-state";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN, slugify } from "@/lib/slug";
@@ -37,6 +38,7 @@ export const categorySchema = z.object({
   nameEn: optionalText(100),
   slug: slugField,
   isActive: z.boolean(),
+  layout: z.enum(CATEGORY_LAYOUTS, { message: "Chọn kiểu hiển thị" }),
 });
 
 export type CategoryInput = z.infer<typeof categorySchema>;
@@ -47,6 +49,7 @@ export function readCategoryForm(formData: FormData) {
     nameEn: text(formData, "nameEn"),
     slug: text(formData, "slug"),
     isActive: checked(formData, "isActive"),
+    layout: text(formData, "layout") || "AUTO",
   });
 }
 

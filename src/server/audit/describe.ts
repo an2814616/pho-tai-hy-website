@@ -1,3 +1,4 @@
+import { CATEGORY_LAYOUT_LABEL, type CategoryLayout } from "@/lib/menu-layout";
 import { formatShopDateTime } from "@/lib/hours";
 import { formatPrice } from "@/lib/i18n";
 import type { CancelReason, OrderStatus } from "@/generated/prisma/enums";
@@ -30,6 +31,7 @@ const LABELS: Record<string, string> = {
   price: "giá",
   categoryId: "danh mục",
   isActive: "hiện trên web",
+  layout: "kiểu hiển thị",
   isAvailable: "còn món",
   isFeatured: "nổi bật",
   imageId: "ảnh",
@@ -135,6 +137,9 @@ function formatValue(key: string, value: unknown, names: Record<string, string>)
   }
   if (key === "cancelReason" && typeof value === "string" && value in CANCEL_REASON_LABEL) {
     return CANCEL_REASON_LABEL[value as CancelReason];
+  }
+  if (key === "layout" && typeof value === "string" && value in CATEGORY_LAYOUT_LABEL) {
+    return CATEGORY_LAYOUT_LABEL[value as CategoryLayout].label;
   }
   if (key === "type") return value === "PROMOTION" ? "khuyến mãi" : value === "NEWS" ? "tin tức" : String(value);
   return String(value);
