@@ -6,6 +6,7 @@ import {
   MenuItemDetailFallback,
   menuItemMetadata,
 } from "@/components/public/MenuItemDetail";
+import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 export async function generateMetadata({
   params,
@@ -16,11 +17,16 @@ export async function generateMetadata({
 
 export default function MenuItemPage({ params }: PageProps<"/thuc-don/[slug]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
-      <BackToMenuLink lang="vi" />
-      <Suspense fallback={<MenuItemDetailFallback lang="vi" />}>
-        <MenuItemDetail params={params} lang="vi" />
-      </Suspense>
-    </div>
+    // Cùng bố cục "tờ giấy trên mặt bàn" như trang Thực đơn: nút quay lại trên mặt bàn, món nằm trên tờ giấy.
+    <TableSurface>
+      <div className="pt-5 md:pt-10">
+        <BackToMenuLink lang="vi" />
+        <PaperSheet>
+          <Suspense fallback={<MenuItemDetailFallback lang="vi" />}>
+            <MenuItemDetail params={params} lang="vi" />
+          </Suspense>
+        </PaperSheet>
+      </div>
+    </TableSurface>
   );
 }

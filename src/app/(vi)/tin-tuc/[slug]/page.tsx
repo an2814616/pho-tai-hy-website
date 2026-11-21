@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PostDetail, PostDetailFallback, postMetadata } from "@/components/public/news/PostDetail";
+import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
 export async function generateMetadata({ params }: PageProps<"/tin-tuc/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -9,10 +10,15 @@ export async function generateMetadata({ params }: PageProps<"/tin-tuc/[slug]">)
 
 export default function PostPage({ params }: PageProps<"/tin-tuc/[slug]">) {
   return (
-    <div className="px-4 py-10 md:px-6 md:py-14">
-      <Suspense fallback={<PostDetailFallback />}>
-        <PostDetail params={params} lang="vi" />
-      </Suspense>
-    </div>
+    // Bài viết nằm trên tờ giấy đặt trên mặt bàn – cùng bố cục các trang khác.
+    <TableSurface>
+      <div className="pt-5 md:pt-10">
+        <PaperSheet>
+          <Suspense fallback={<PostDetailFallback />}>
+            <PostDetail params={params} lang="vi" />
+          </Suspense>
+        </PaperSheet>
+      </div>
+    </TableSurface>
   );
 }

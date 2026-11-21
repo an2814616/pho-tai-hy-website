@@ -167,12 +167,12 @@ function RelatedDishes({ title, items, lang }: { title: string; items: PublicMen
   );
 }
 
-/** Link "← Quay lại thực đơn" dạng viên thuốc (nằm ngoài Suspense, hiện ngay). */
+/** Link "← Quay lại thực đơn" dạng viên thuốc trên mặt bàn tối, phía trên tờ giấy (nằm ngoài Suspense, hiện ngay). */
 export function BackToMenuLink({ lang }: { lang: Lang }) {
   return (
     <Link
       href={menuPath(lang)}
-      className="mb-5 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white/80 px-4 text-sm font-medium text-ink-soft shadow-card transition-colors hover:border-ink/40 hover:text-ink"
+      className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-paper/25 bg-paper/5 px-4 text-sm font-medium text-paper/90 transition-colors hover:border-paper/50 hover:text-paper md:mb-6"
     >
       <span aria-hidden="true">←</span>
       {ui[lang].backToMenu}
