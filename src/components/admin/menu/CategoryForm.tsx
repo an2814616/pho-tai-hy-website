@@ -72,7 +72,7 @@ export function CategoryForm({
 
       <fieldset key={state.values ? JSON.stringify(state.values) : "initial-layout"}>
         <legend className="text-sm font-medium text-stone-900">Kiểu hiển thị trên thực đơn</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {CATEGORY_LAYOUTS.map((layout) => (
             <label
               key={layout}

@@ -170,6 +170,8 @@ enum MenuCategoryLayout {
   AUTO
   CARDS
   LIST
+  /// Món ★ nổi bật lên trên + danh sách gọn kèm bảng thông số (máy tính) / bảng trượt (điện thoại)
+  SHOWCASE
 }
 
 /// Nhóm tuỳ chọn món, vd. "Thêm topping", "Sở thích phục vụ" (ADR 0004). Gắn theo danh mục.
