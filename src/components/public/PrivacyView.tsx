@@ -2,14 +2,16 @@ import { ANALYTICS_ENABLED } from "@/lib/analytics";
 import { phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { privacyPath, ui, langAlternates, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
+import { getOrderingSettings } from "@/server/dal/site";
 
 /**
  * Ngày sửa nội dung chính sách gần nhất (YYYY-MM-DD). Đổi nội dung → đổi ngày này.
- * Bật đo lường (Umami) làm đổi nội dung → ngày đổi theo.
+ * Bật/tắt nhận đơn hay đo lường chỉ bỏ bớt mục, không đổi ngày.
  */
-export const PRIVACY_UPDATED = ANALYTICS_ENABLED ? "2026-11-21" : "2026-11-16";
+export const PRIVACY_UPDATED = "2026-11-24";
 
-type Section = { title: string; body: string[] };
+/** `id` đánh dấu mục bị sửa theo cấu hình (đo lường, công tắc nhận đơn) – không dò theo tiêu đề. */
+type Section = { id?: "collect" | "order" | "cookies" | "analytics"; title: string; body: string[] };
 
 /**
  * Nội dung mô tả **đúng cách website đang hoạt động**: không tài khoản khách, form duy nhất là đặt món (ADR 0002 –
@@ -27,6 +29,7 @@ const SECTIONS: Record<Lang, Section[]> = {
       ],
     },
     {
+      id: "collect",
       title: "Thông tin chúng tôi thu thập qua website",
       body: [
         "Website không có tài khoản cho khách và không nhận đặt bàn trực tuyến. Khi anh chị chỉ xem thực đơn, giờ mở cửa, tin tức hay cách liên hệ, chúng tôi không thu thập họ tên, số điện thoại, email hay địa chỉ của anh chị.",
@@ -34,6 +37,7 @@ const SECTIONS: Record<Lang, Section[]> = {
       ],
     },
     {
+      id: "order",
       title: "Khi anh chị đặt món trên website",
       body: [
         "Thông tin thu thập: họ tên, số điện thoại, điểm giao anh chị ghim trên bản đồ và địa chỉ chi tiết (chỉ khi chọn giao tận nơi), ghi chú cho quán, giờ muốn nhận và các món đã chọn. Chúng tôi chỉ lưu các thông tin này khi anh chị đánh dấu ô đồng ý và bấm “Đặt món”.",
@@ -47,6 +51,7 @@ const SECTIONS: Record<Lang, Section[]> = {
       ],
     },
     {
+      id: "cookies",
       title: "Cookie và bộ nhớ trình duyệt",
       body: [
         "Website không dùng cookie quảng cáo, cookie theo dõi hay công cụ thống kê lượt truy cập. Cookie duy nhất là cookie đăng nhập dành cho nhân viên quản trị nội dung; khách xem website không nhận cookie này.",
@@ -95,6 +100,7 @@ const SECTIONS: Record<Lang, Section[]> = {
       ],
     },
     {
+      id: "collect",
       title: "Information we collect through the website",
       body: [
         "There are no customer accounts and no online table booking. When you simply browse our menu, opening hours, news or contact details, we do not collect your name, phone number, email or address.",
@@ -102,6 +108,7 @@ const SECTIONS: Record<Lang, Section[]> = {
       ],
     },
     {
+      id: "order",
       title: "When you order through the website",
       body: [
         "What we collect: your name, phone number, the delivery point you pin on the map and your address details (only if you choose delivery), your note to the kitchen, the time you want your order and the dishes you chose. We store this only after you tick the consent box and press “Place order”.",
@@ -115,6 +122,7 @@ const SECTIONS: Record<Lang, Section[]> = {
       ],
     },
     {
+      id: "cookies",
       title: "Cookies and browser storage",
       body: [
         "We do not use advertising cookies, tracking cookies or visitor analytics. The only cookie is a sign-in cookie for staff who manage the website's content; visitors never receive it.",
@@ -163,6 +171,7 @@ const ANALYTICS_TEXT: Record<Lang, { cookies: string; section: Section }> = {
     cookies:
       "Website không dùng cookie quảng cáo hay cookie theo dõi. Cookie duy nhất là cookie đăng nhập dành cho nhân viên quản trị nội dung; khách xem website không nhận cookie này.",
     section: {
+      id: "analytics",
       title: "Thống kê lượt truy cập",
       body: [
         "Để biết khách hay xem món nào và nút nào hữu ích, website dùng Umami – công cụ thống kê không dùng cookie, không lưu địa chỉ IP và không nhận diện từng người.",
@@ -175,6 +184,7 @@ const ANALYTICS_TEXT: Record<Lang, { cookies: string; section: Section }> = {
     cookies:
       "We do not use advertising or tracking cookies. The only cookie is a sign-in cookie for staff who manage the website's content; visitors never receive it.",
     section: {
+      id: "analytics",
       title: "Visitor statistics",
       body: [
         "To learn which dishes people look at and which buttons help, we use Umami – an analytics tool that uses no cookies, does not store IP addresses and does not identify individual visitors.",
@@ -188,18 +198,52 @@ const ANALYTICS_TEXT: Record<Lang, { cookies: string; section: Section }> = {
 /** Bật đo lường → câu cookie đầu tiên bỏ ý "không thống kê", thêm mục Umami ngay sau mục cookie. */
 function withAnalytics(sections: Section[], lang: Lang): Section[] {
   const text = ANALYTICS_TEXT[lang];
-  // Mục "Cookie và bộ nhớ trình duyệt" / "Cookies and browser storage"
-  const cookieIndex = sections.findIndex((section) => section.title.startsWith("Cookie"));
-  return sections.flatMap((section, i) =>
-    i === cookieIndex
-      ? [{ ...section, body: [text.cookies, ...section.body.slice(1)] }, text.section]
-      : [section],
+  return sections.flatMap((section) =>
+    section.id === "cookies" ? [{ ...section, body: [text.cookies, ...section.body.slice(1)] }, text.section] : [section],
   );
 }
 
+/** Câu thay thế khi chủ quán TẮT nhận đơn (web chỉ giới thiệu): không còn biểu mẫu, giỏ hàng hay mã đơn. */
+const NO_ORDERING_TEXT: Record<Lang, { collect: string; analyticsTaps: string }> = {
+  vi: {
+    collect: "Website không có biểu mẫu nào thu thập thông tin của anh chị.",
+    analyticsTaps:
+      "Umami chỉ đếm ẩn danh: trang được xem, trang dẫn anh chị tới (ví dụ Google, Facebook), loại thiết bị và trình duyệt, quốc gia hoặc thành phố ước lượng, và các lượt bấm Gọi, Zalo, Chỉ đường.",
+  },
+  en: {
+    collect: "The website has no forms that collect your information.",
+    analyticsTaps:
+      "Umami only counts anonymously: pages viewed, the site that sent you (e.g. Google, Facebook), device and browser type, an estimated country or city, and taps on Call, Zalo and Directions.",
+  },
+};
+
+/**
+ * Tắt nhận đơn → bỏ mục đặt món, câu biểu mẫu đặt món, các câu giỏ hàng / điểm giao / mã đơn trong mục cookie,
+ * và lượt bấm "Thêm vào giỏ, Đặt món" trong mục Umami. Bật lại → nội dung đầy đủ như cũ.
+ */
+function withoutOrdering(sections: Section[], lang: Lang): Section[] {
+  const text = NO_ORDERING_TEXT[lang];
+  return sections.flatMap((section): Section[] => {
+    switch (section.id) {
+      case "order":
+        return [];
+      case "collect":
+        return [{ ...section, body: [section.body[0], text.collect] }];
+      case "cookies":
+        return [{ ...section, body: [section.body[0]] }];
+      case "analytics":
+        return [{ ...section, body: [section.body[0], text.analyticsTaps, ...section.body.slice(2)] }];
+      default:
+        return [section];
+    }
+  });
+}
+
 /** Mục lục + các phần chính sách; phần "Liên hệ" đọc SĐT/địa chỉ thật từ CMS (trong Suspense). */
-export function PrivacySections({ lang }: { lang: Lang }) {
-  const sections = ANALYTICS_ENABLED ? withAnalytics(SECTIONS[lang], lang) : SECTIONS[lang];
+export async function PrivacySections({ lang }: { lang: Lang }) {
+  const { orderingEnabled } = await getOrderingSettings();
+  const all = ANALYTICS_ENABLED ? withAnalytics(SECTIONS[lang], lang) : SECTIONS[lang];
+  const sections = orderingEnabled ? all : withoutOrdering(all, lang);
   return (
     <>
       {sections.map((s, i) => (

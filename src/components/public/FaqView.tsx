@@ -124,10 +124,10 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
         </p>
       ),
     },
-    {
-      // Trả lời theo công tắc thật trong CMS (ADR 0002) – đúng cả khi bật lẫn tắt nhận đơn.
+    // Chỉ hỏi khi quán bật nhận đơn trong CMS (ADR 0002); tắt = web chỉ giới thiệu, không nhắc đặt hàng online.
+    ordering.orderingEnabled && {
       q: vi ? "Có đặt món mang về hoặc giao tận nơi qua website không?" : "Can I order takeaway or delivery online?",
-      a: ordering.orderingEnabled ? (
+      a: (
         <>
           <p>
             {vi ? "Có. Bấm “Thêm” cạnh món trên trang " : "Yes. Tap “Add” next to a dish on our "}
@@ -156,13 +156,6 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
           )}
           <p>{vi ? "Website chỉ nhận đơn trong giờ mở cửa." : "Online orders are accepted during opening hours only."}</p>
         </>
-      ) : (
-        <p>
-          {vi
-            ? "Hiện quán chưa nhận đặt món qua website. Muốn đặt mang về, anh chị gọi "
-            : "We are not taking online orders right now. For takeaway, please call "}
-          {contactLine ?? (vi ? "cho quán" : "us")}.
-        </p>
       ),
     },
     {
