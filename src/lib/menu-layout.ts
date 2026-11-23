@@ -1,5 +1,5 @@
 /** Kiểu hiển thị danh mục chọn trong CMS (khớp enum `MenuCategoryLayout` trong Prisma). */
-export const CATEGORY_LAYOUTS = ["AUTO", "SHOWCASE", "CARDS", "LIST"] as const;
+export const CATEGORY_LAYOUTS = ["AUTO", "SHOWCASE", "CARDS", "LIST", "PRICE_TAGS"] as const;
 export type CategoryLayout = (typeof CATEGORY_LAYOUTS)[number];
 
 /** "Tự động" chuyển sang Trưng bày khi danh mục có từ chừng này món – dưới mức này danh sách dài cũng không ngộp. */
@@ -20,9 +20,13 @@ export const CATEGORY_LAYOUT_LABEL: Record<CategoryLayout, { label: string; hint
   },
   CARDS: { label: "Thẻ có ảnh", hint: "Luôn hiện thẻ; món chưa có ảnh là thẻ không ảnh." },
   LIST: { label: "Dòng như thực đơn in", hint: "Tên · · · giá, không hiện ảnh. Hợp với nước uống, món thêm." },
+  PRICE_TAGS: {
+    label: "Thẻ giá",
+    hint: "Lưới thẻ nhỏ tên + giá, không ảnh, không mô tả. Gọn nhất – hợp với topping, món gọi thêm.",
+  },
 };
 
-export type ResolvedLayout = "showcase" | "cards" | "rows";
+export type ResolvedLayout = "showcase" | "cards" | "rows" | "tags";
 
 /**
  * Cách hiện danh mục trên trang Thực đơn. AUTO: từ `SHOWCASE_MIN_ITEMS` món → trưng bày; ít hơn giữ cách cũ
@@ -32,6 +36,7 @@ export function resolveCategoryLayout(layout: CategoryLayout, items: { image: un
   if (layout === "SHOWCASE") return "showcase";
   if (layout === "CARDS") return "cards";
   if (layout === "LIST") return "rows";
+  if (layout === "PRICE_TAGS") return "tags";
   if (items.length >= SHOWCASE_MIN_ITEMS) return "showcase";
   return items.some((item) => item.image) ? "cards" : "rows";
 }

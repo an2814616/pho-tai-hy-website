@@ -87,6 +87,7 @@ function CategoryPage({ category, lang, orderable }: { category: PublicMenuCateg
 function CategoryItems({ category, lang, orderable }: { category: PublicMenuCategory; lang: Lang; orderable: boolean }) {
   const layout = resolveCategoryLayout(category.layout, category.items);
   if (layout === "showcase") return <MenuShowcase category={category} lang={lang} orderable={orderable} />;
+  if (layout === "tags") return <MenuPriceTags items={category.items} lang={lang} />;
   return layout === "cards" ? (
     // Điện thoại: 1 cột. Từ md: 2 cột xếp liền (như thực đơn in – hết cột trái sang cột phải) để thẻ có ảnh
     // không để lại khoảng trống bên cạnh thẻ không ảnh.
@@ -229,6 +230,44 @@ function MenuItemRow({ item, lang, orderable, optionGroups }: ItemProps) {
       </div>
       <CartControl item={item} lang={lang} orderable={orderable} optionGroups={optionGroups} className="shrink-0" />
     </li>
+  );
+}
+
+/**
+ * Kiểu "Thẻ giá" (topping, món gọi thêm): lưới thẻ nhỏ tên + giá, không ảnh/mô tả. Tên bỏ chữ "Thêm" ở đầu/cuối
+ * ("Thêm Tái" → "Tái", "Bánh Phở Thêm" → "Bánh Phở") vì đã có dấu "+" trước giá. Chạm thẻ → bảng chi tiết món
+ * (có nút thêm vào giỏ khi đang nhận đơn).
+ */
+function MenuPriceTags({ items, lang }: { items: PublicMenuItem[]; lang: Lang }) {
+  const t = ui[lang];
+  return (
+    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      {items.map((item) => {
+        const name = pick(item.nameVi, item.nameEn, lang);
+        const short = lang === "vi" ? name.replace(/^Thêm\s+/u, "").replace(/\s+Thêm$/u, "") || name : name;
+        return (
+          <li
+            key={item.id}
+            data-search={searchText(item)}
+            className="relative rounded-md bg-white shadow-card ring-1 ring-ink/5 transition-[translate,box-shadow,scale] duration-200 has-[a:active]:scale-[0.97] md:hover:-translate-y-0.5 md:hover:shadow-lift"
+          >
+            <Link
+              href={menuItemPath(lang, item.slug)}
+              aria-label={`${name} – ${formatPrice(item.price, lang)}`}
+              className="flex min-h-12 items-baseline justify-between gap-2 px-3 py-2.5"
+            >
+              <span className={`min-w-0 font-medium [overflow-wrap:anywhere] ${item.isAvailable ? "text-ink" : "text-ink-soft line-through"}`}>
+                {short}
+              </span>
+              <span className={`shrink-0 text-sm font-semibold tabular-nums ${item.isAvailable ? "text-brand" : "text-ink-soft"}`}>
+                {item.isAvailable ? `+${formatPrice(item.price, lang)}` : t.soldOut}
+              </span>
+              <LinkPendingHint />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

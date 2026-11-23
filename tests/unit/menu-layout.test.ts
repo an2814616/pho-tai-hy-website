@@ -11,6 +11,10 @@ describe("kiểu hiển thị danh mục", () => {
     assert.equal(resolveCategoryLayout("AUTO", Array(5).fill(withPhoto)), "cards");
   });
 
+  it("Thẻ giá: luôn thẻ giá, kể cả danh mục nhiều món có ảnh", () => {
+    assert.equal(resolveCategoryLayout("PRICE_TAGS", Array(15).fill(withPhoto)), "tags");
+  });
+
   it("Trưng bày: luôn trưng bày, kể cả danh mục ít món", () => {
     assert.equal(resolveCategoryLayout("SHOWCASE", [noPhoto]), "showcase");
   });
