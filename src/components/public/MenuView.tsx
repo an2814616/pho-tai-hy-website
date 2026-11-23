@@ -8,10 +8,10 @@ import { MenuImage } from "./MenuImage";
 import type { PublicOptionGroup } from "@/lib/menu-options";
 import { AddToCartButton } from "./cart/AddToCartButton";
 import { phoneDigits } from "@/lib/branch-links";
-import { fold } from "@/lib/fold";
 import { getMainBranch } from "@/server/dal/branch";
 import { MenuCategoryNav } from "./MenuCategoryNav";
 import { MenuSearch } from "./MenuSearch";
+import { MenuShowcase, searchText } from "./MenuShowcase";
 
 /**
  * Trang Thực đơn: một trang cuộn dài, mỗi danh mục một tờ thực đơn giấy xếp chồng trên mặt bàn
@@ -78,26 +78,33 @@ function CategoryPage({ category, lang, orderable }: { category: PublicMenuCateg
         count={category.items.length}
         lang={lang}
       />
-      {resolveCategoryLayout(category.layout, category.items) === "cards" ? (
-        // Điện thoại: 1 cột. Từ md: 2 cột xếp liền (như thực đơn in – hết cột trái sang cột phải) để thẻ có ảnh
-        // không để lại khoảng trống bên cạnh thẻ không ảnh.
-        <ul className="grid gap-3.5 md:block md:columns-2 md:gap-5 [&>li]:break-inside-avoid md:[&>li]:mb-5">
-          {category.items.map((item) => (
-            <MenuItemCard key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
-          ))}
-        </ul>
-      ) : (
-        // Cả danh mục chưa có ảnh → thực đơn in (tên · đường chấm · giá) trong khung giấy viền đôi
-        // (cùng kiểu khung "Món nên thử" ở trang chủ).
-        <div className="rounded-lg bg-white/85 p-1.5 shadow-card ring-1 ring-line">
-          <ul className="grid gap-x-16 gap-y-5 rounded-md border border-line px-4 py-5 md:grid-cols-2 md:gap-y-7 md:px-8 md:py-8">
-            {category.items.map((item) => (
-              <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
-            ))}
-          </ul>
-        </div>
-      )}
+      <CategoryItems category={category} lang={lang} orderable={orderable} />
     </>
+  );
+}
+
+/** Món của một danh mục theo kiểu hiển thị (Trưng bày / thẻ / dòng – `resolveCategoryLayout`). */
+function CategoryItems({ category, lang, orderable }: { category: PublicMenuCategory; lang: Lang; orderable: boolean }) {
+  const layout = resolveCategoryLayout(category.layout, category.items);
+  if (layout === "showcase") return <MenuShowcase category={category} lang={lang} orderable={orderable} />;
+  return layout === "cards" ? (
+    // Điện thoại: 1 cột. Từ md: 2 cột xếp liền (như thực đơn in – hết cột trái sang cột phải) để thẻ có ảnh
+    // không để lại khoảng trống bên cạnh thẻ không ảnh.
+    <ul className="grid gap-3.5 md:block md:columns-2 md:gap-5 [&>li]:break-inside-avoid md:[&>li]:mb-5">
+      {category.items.map((item) => (
+        <MenuItemCard key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
+      ))}
+    </ul>
+  ) : (
+    // Cả danh mục chưa có ảnh → thực đơn in (tên · đường chấm · giá) trong khung giấy viền đôi
+    // (cùng kiểu khung "Món nên thử" ở trang chủ).
+    <div className="rounded-lg bg-white/85 p-1.5 shadow-card ring-1 ring-line">
+      <ul className="grid gap-x-16 gap-y-5 rounded-md border border-line px-4 py-5 md:grid-cols-2 md:gap-y-7 md:px-8 md:py-8">
+        {category.items.map((item) => (
+          <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -195,11 +202,6 @@ function MenuItemCard({ item, lang, orderable, optionGroups }: ItemProps) {
       </div>
     </li>
   );
-}
-
-/** Chuỗi để ô tìm món so khớp: tên VI + EN + mô tả, bỏ dấu (xem `MenuSearch`). */
-function searchText(item: PublicMenuItem): string {
-  return fold([item.nameVi, item.nameEn, item.descriptionVi, item.descriptionEn].filter(Boolean).join(" "));
 }
 
 function MenuItemRow({ item, lang, orderable, optionGroups }: ItemProps) {
