@@ -3,7 +3,7 @@
 Anh Tài giao toàn bộ. Chỉ điền ô **đang trống**; không sửa chữ, giá, ảnh có sẵn. Ghi thẳng database local nên
 **không có trong Nhật ký CMS**. Bản sao lưu trước khi ghi: `storage/backups/before-menu-copy-20261130.dump` (không vào git).
 
-- Mô tả cho 25 món: viết từ tên món, mô tả sẵn có và hai bài Lõi Rùa / Gù Hoa của quán.
+- Mô tả cho 26 món (Kê chim theo anh Tài: là súp, mix được với tủy, hàu, óc…): viết từ tên món, mô tả sẵn có và hai bài Lõi Rùa / Gù Hoa của quán.
 - Danh mục Topping thêm: kiểu hiển thị Tự động → Thẻ giá.
 - Mô tả SEO chung của trang chủ.
 
@@ -11,7 +11,6 @@ Anh Tài giao toàn bộ. Chỉ điền ô **đang trống**; không sửa chữ
 
 | Món | Cần hỏi |
 |---|---|
-| Kê chim | Là phần gì, chế biến thế nào? Đang để trống |
 | Phở Tủy, Phở Tủy Trứng | Tủy heo hay tủy bò? (Món súp ghi "tủy bò", món lẻ ghi "Tủy heo") – mô tả mới chỉ ghi "tủy" |
 | Phở Sườn | Sườn bò hay sườn heo? |
 | Phở Tái Lăn | Cách làm ở quán (xào lăn hay trụng)? |
