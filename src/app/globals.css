@@ -106,31 +106,11 @@ body {
  */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /*
-     * Ảnh món chủ lực trên trang Thực đơn (MenuChapter): trôi nhẹ trong khung khi cuộn. Timeline đặt tên ở khung ngoài
-     * vì khung cắt (`overflow-hidden`) bọc ảnh sẽ bị `view()` hiểu là vùng cuộn. Các khung bên ngoài nữa (thẻ `li`) phải
-     * dùng `overflow-clip` – cùng lý do.
-     */
-    [data-dish-photo]:has(> .chapter-photo) {
-      view-timeline: --chapter-photo block;
-    }
-    .chapter-photo {
-      animation: chapter-photo linear both;
-      animation-timeline: --chapter-photo;
-    }
     .reveal {
       animation: reveal-up linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
     }
-  }
-}
-@keyframes chapter-photo {
-  from {
-    transform: scale(1.14) translateY(-4%);
-  }
-  to {
-    transform: scale(1.14) translateY(4%);
   }
 }
 @keyframes reveal-up {
@@ -173,21 +153,13 @@ body {
     0 0 0 1px rgb(0 0 0 / 0.15);
 }
 
-/*
- * Tờ thực đơn: bấm chip / mở link `#slug` → tiêu đề tờ nằm ngay dưới thanh chip dính
- * (điện thoại: thanh chip 64px; máy tính: header 64px + thanh chip 64px).
- */
-.menu-sheet {
-  scroll-margin-top: 4.75rem;
+/* Tờ thực đơn: mở link `#slug` danh mục → tiêu đề không bị header dính (máy tính) che. */
+.menu-anchor {
+  scroll-margin-top: 1.5rem;
 }
 @media (min-width: 768px) {
-  .menu-sheet {
-    scroll-margin-top: 8.75rem;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:has(.menu-sheet) {
-    scroll-behavior: smooth;
+  .menu-anchor {
+    scroll-margin-top: 6rem;
   }
 }
 

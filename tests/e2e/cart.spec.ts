@@ -1,11 +1,15 @@
 import { expect, test } from "@playwright/test";
+import { sampleDish } from "./helpers";
 
 /**
  * Giỏ hàng chỉ nằm trong localStorage của trình duyệt test → không ghi gì vào database.
  * KHÔNG bấm "Đặt hàng": DB local chứa dữ liệu thật của quán.
  */
 test("giỏ hàng: thêm món → giỏ có món; số điện thoại sai báo lỗi ngay khi rời ô", async ({ page }) => {
+  // Tờ menu không có nút đặt món – khách thêm món từ trang chi tiết.
   await page.goto("/thuc-don");
+  const { slug } = await sampleDish(page);
+  await page.goto(`/thuc-don/${slug}`);
   const addButtons = page.getByRole("button", { name: /^Thêm vào giỏ:/ });
   // Nút "+" là thành phần phía khách → chờ hiện xong rồi mới đếm.
   const ordering = await addButtons

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicMenu, getPublicMenuItem, type PublicMenuItem } from "@/server/dal/menu";
-import { formatPrice, menuItemPath, menuPath, pick,ui, type Lang } from "@/lib/i18n";
+import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getOrderingSettings } from "@/server/dal/site";
 import { dishBreadcrumbJsonLd } from "@/server/seo/jsonld";
@@ -9,7 +9,6 @@ import { LinkPendingHint } from "./LinkPendingHint";
 import { MenuImage } from "./MenuImage";
 import { BowlMotif, StarAniseMotif } from "./icons";
 import { AddToCartButton } from "./cart/AddToCartButton";
-import { MenuItemBadges } from "./MenuView";
 import { JsonLd } from "./StructuredData";
 
 const RELATED_LIMIT = 6;
@@ -221,3 +220,34 @@ export function MenuItemDetailFallback({ lang }: { lang: Lang }) {
     </p>
   );
 }
+
+/** Nhãn "★ Nổi bật" / "Hết món"; không có nhãn nào thì không render. */
+function MenuItemBadges({
+  item,
+  lang,
+  className = "",
+}: {
+  item: Pick<PublicMenuItem, "isFeatured" | "isAvailable">;
+  lang: Lang;
+  className?: string;
+}) {
+  const t = ui[lang];
+  if (!item.isFeatured && item.isAvailable) return null;
+
+  return (
+    <div className={`flex gap-2 ${className}`}>
+      {item.isFeatured && (
+        <span className="rounded-sm bg-brass/15 px-2 py-0.5 text-xs font-semibold text-brass-ink">
+          <span aria-hidden="true">★ </span>
+          {t.featured}
+        </span>
+      )}
+      {!item.isAvailable && (
+        <span className="rounded-sm bg-ink/10 px-2 py-0.5 text-xs font-semibold text-ink-soft">
+          {t.soldOut}
+        </span>
+      )}
+    </div>
+  );
+}
+

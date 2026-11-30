@@ -15,18 +15,17 @@ export async function expectNoHorizontalScroll(page: Page) {
   expect(overflow, "trang bị tràn ngang").toBeLessThanOrEqual(0);
 }
 
-/** Món đầu tiên có ảnh trên trang Thực đơn (không ghi cứng tên món – thực đơn đổi trong CMS). */
-export async function firstDishWithPhoto(page: Page) {
-  const card = page.locator("li:has([data-dish-photo])").first();
-  await expect(card).toBeVisible();
-  const slug = await card.locator("[data-dish-photo]").getAttribute("data-dish-photo");
-  const name = (await card.locator("h3 a").innerText()).trim();
-  return { card, slug: slug!, name, link: card.locator("h3 a") };
-}
-
-/** Bỏ dấu tiếng Việt ("Phở" → "Pho") – giống cách ô tìm món so khớp. */
-export function stripAccents(value: string) {
-  return value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+/**
+ * Một món trong danh mục nhiều món (không ghi cứng tên – thực đơn đổi trong CMS). Tên lấy từ trang món vì trên tờ menu
+ * chữ được in hoa bằng CSS.
+ */
+export async function sampleDish(page: Page) {
+  const row = page.locator("ul:has(> li[data-dish] + li[data-dish]) > li[data-dish]").first();
+  await expect(row).toBeVisible();
+  const slug = (await row.getAttribute("data-dish"))!;
+  const link = row.locator("a");
+  const name = ((await link.locator("span").first().evaluate((el) => el.firstChild?.textContent)) ?? "").trim();
+  return { slug, name, link };
 }
 
 /** Giờ Việt Nam cho đồng hồ giả lập, vd. `vnTime("03:00")`. */

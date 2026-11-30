@@ -2,54 +2,54 @@
 export const CATEGORY_LAYOUTS = ["AUTO", "SHOWCASE", "CARDS", "LIST", "PRICE_TAGS"] as const;
 export type CategoryLayout = (typeof CATEGORY_LAYOUTS)[number];
 
-/** "Tự động" chuyển sang Trưng bày khi danh mục có từ chừng này món – dưới mức này danh sách dài cũng không ngộp. */
-export const SHOWCASE_MIN_ITEMS = 6;
+const ROWS_HINT = "Dòng tên · giá trên tờ thực đơn.";
 
-/** Nhãn + giải thích trong form danh mục ở CMS. */
+/**
+ * Nhãn + giải thích trong form danh mục ở CMS. Trang Thực đơn là một tờ menu in (`MenuBoard`) nên chỉ "Thẻ giá" hiện
+ * khác; 4 kiểu kia giữ lại trong DB (không đổi enum) và hiện giống nhau.
+ */
 export const CATEGORY_LAYOUT_LABEL: Record<CategoryLayout, { label: string; hint: string }> = {
-  AUTO: {
-    label: "Tự động",
-    hint: `Từ ${SHOWCASE_MIN_ITEMS} món trở lên → Trưng bày. Ít hơn: có món có ảnh thì hiện thẻ, không thì hiện dòng.`,
-  },
-  SHOWCASE: {
-    label: "Trưng bày",
-    hint: "Món ★ đầu tiên có ảnh là ảnh lớn mở đầu, các món có ảnh khác thành lưới ảnh, món chưa có ảnh là bảng giá tên · giá · mô tả.",
-  },
-  CARDS: { label: "Thẻ có ảnh", hint: "Luôn hiện thẻ; món chưa có ảnh là thẻ không ảnh." },
-  LIST: { label: "Dòng như thực đơn in", hint: "Tên · · · giá, không hiện ảnh. Hợp với nước uống, món thêm." },
+  AUTO: { label: "Tự động", hint: ROWS_HINT },
+  SHOWCASE: { label: "Trưng bày", hint: `${ROWS_HINT} Hiện giống Tự động.` },
+  CARDS: { label: "Thẻ có ảnh", hint: `${ROWS_HINT} Hiện giống Tự động.` },
+  LIST: { label: "Dòng như thực đơn in", hint: `${ROWS_HINT} Hiện giống Tự động.` },
   PRICE_TAGS: {
     label: "Thẻ giá",
-    hint: "Lưới thẻ nhỏ tên + giá, không ảnh, không mô tả. Gọn nhất – hợp với topping, món gọi thêm.",
+    hint: "Ô Món thêm: tên + nhãn giá “+30K”, nằm cuối khung Phở bò. Trang riêng của từng món không đưa lên Google.",
   },
 };
 
-export type ResolvedLayout = "showcase" | "cards" | "rows" | "tags";
+type BoardCategory = { layout: CategoryLayout; nameVi: string };
 
-/**
- * Cách hiện danh mục trên trang Thực đơn. AUTO: từ `SHOWCASE_MIN_ITEMS` món → trưng bày; ít hơn giữ cách cũ
- * (có ít nhất một món có ảnh → thẻ, không → dòng).
- */
-export function resolveCategoryLayout(layout: CategoryLayout, items: { image: unknown }[]): ResolvedLayout {
-  if (layout === "SHOWCASE") return "showcase";
-  if (layout === "CARDS") return "cards";
-  if (layout === "LIST") return "rows";
-  if (layout === "PRICE_TAGS") return "tags";
-  if (items.length >= SHOWCASE_MIN_ITEMS) return "showcase";
-  return items.some((item) => item.image) ? "cards" : "rows";
+export type BoardBox<T> = { kind: "pho" | "other"; categories: T[]; extras: T[] };
+
+/** Món thêm: danh mục kiểu Thẻ giá, hoặc tên bắt đầu bằng "Topping" / "Món thêm". */
+export function isExtras(category: BoardCategory): boolean {
+  return category.layout === "PRICE_TAGS" || /^(topping|món thêm)/iu.test(category.nameVi.normalize("NFC").trim());
 }
 
-type EditorialItem = { isFeatured: boolean; isAvailable: boolean; image: unknown };
-
 /**
- * Danh mục trưng bày: món chủ lực = món ★ còn bán có ảnh đầu tiên → món còn bán có ảnh → không có.
- * Các món có ảnh khác vào lưới ảnh, món chưa có ảnh vào bảng giá; cả hai giữ thứ tự CMS.
+ * Chia danh mục thành các khung của tờ menu, giữ thứ tự CMS: mọi danh mục tên "Phở …" chung một khung Phở bò (món thêm
+ * nằm cuối khung này); danh mục khác mỗi cái một khung. Chưa có danh mục phở → món thêm nằm trong khung cuối.
  */
-export function splitEditorial<T extends EditorialItem>(items: T[]): { lead: T | null; photos: T[]; list: T[] } {
-  const candidates = items.filter((item) => item.isAvailable && item.image);
-  const lead = candidates.find((item) => item.isFeatured) ?? candidates[0] ?? null;
-  return {
-    lead,
-    photos: items.filter((item) => item.image && item !== lead),
-    list: items.filter((item) => !item.image),
-  };
+export function menuBoxes<T extends BoardCategory>(categories: T[]): BoardBox<T>[] {
+  const boxes: BoardBox<T>[] = [];
+  for (const category of categories.filter((c) => !isExtras(c))) {
+    const isPho = /^phở(\s|$)/iu.test(category.nameVi.normalize("NFC").trim());
+    const phoBox = boxes.find((box) => box.kind === "pho");
+    if (isPho && phoBox) phoBox.categories.push(category);
+    else boxes.push({ kind: isPho ? "pho" : "other", categories: [category], extras: [] });
+  }
+  const extras = categories.filter(isExtras);
+  if (extras.length > 0) {
+    const home = boxes.find((box) => box.kind === "pho") ?? boxes.at(-1);
+    if (home) home.extras = extras;
+    else boxes.push({ kind: "other", categories: [], extras });
+  }
+  return boxes;
+}
+
+/** Giá kiểu tờ menu in: 55000 → "55K"; giá lẻ nghìn giữ nguyên chữ số ("12.500"). */
+export function boardPrice(vnd: number): string {
+  return vnd % 1000 === 0 ? `${vnd / 1000}K` : vnd.toLocaleString("vi-VN");
 }
