@@ -9,7 +9,7 @@ Anh Tài giao toàn bộ. Chỉ điền ô **đang trống**; không sửa chữ
 
 ## Anh Tài đã xác nhận (30/11/2026, đã ghi vào CMS local)
 
-- Phở Tủy, Phở Tủy Trứng, Súp Tủy Trứng, Súp Tủy Tái Trứng Hàu: **tủy heo** (hai súp trước ghi "tủy bò", anh Tài cho sửa).
+- Phở Tủy, Phở Tủy Trứng, Súp Tủy Trứng, Súp Tủy Tái Trứng Hàu: **tủy heo** (hai súp trước ghi "tủy bò", anh Tài cho sửa). Là tủy sống; tên tiếng Anh: "Pork Spinal Marrow".
 - Phở Sườn: sườn bò. Phở Tái Lăn: xào lăn.
 - Phở Thập Cẩm: tái, nạm, gầu, gân, viên, bắp hoa.
 - Tủy heo, Óc heo, Hàu: vừa là chén súp, vừa là phần thêm. Kê chim: súp, mix được với topping.
