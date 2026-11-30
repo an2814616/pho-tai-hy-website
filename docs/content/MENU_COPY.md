@@ -7,16 +7,13 @@ Anh Tài giao toàn bộ. Chỉ điền ô **đang trống**; không sửa chữ
 - Danh mục Topping thêm: kiểu hiển thị Tự động → Thẻ giá.
 - Mô tả SEO chung của trang chủ.
 
-## Cần anh Tài xác nhận
+## Anh Tài đã xác nhận (30/11/2026, đã ghi vào CMS local)
 
-| Món | Cần hỏi |
-|---|---|
-| Phở Tủy, Phở Tủy Trứng | Tủy heo hay tủy bò? (Món súp ghi "tủy bò", món lẻ ghi "Tủy heo") – mô tả mới chỉ ghi "tủy" |
-| Phở Sườn | Sườn bò hay sườn heo? |
-| Phở Tái Lăn | Cách làm ở quán (xào lăn hay trụng)? |
-| Phở Thập Cẩm | Gồm chính xác những phần thịt nào? |
-| Tủy heo, Óc heo, Hàu | Bán như chén súp hay phần gọi thêm? |
-| Phở Viên | Đồng ý câu "dễ ăn cho cả người lớn và trẻ nhỏ"? |
+- Phở Tủy, Phở Tủy Trứng: **tủy heo**, giòn béo. Hai súp "tủy bò" (Súp Tủy Trứng, Súp Tủy Tái Trứng Hàu) giữ nguyên.
+- Phở Sườn: sườn bò. Phở Tái Lăn: xào lăn.
+- Phở Thập Cẩm: tái, nạm, gầu, gân, viên, bắp hoa.
+- Tủy heo, Óc heo, Hàu: vừa là chén súp, vừa là phần thêm. Kê chim: súp, mix được với topping.
+- Phở Viên: giữ câu "dễ ăn cho cả người lớn và trẻ nhỏ".
 
 ## Nháp chưa ghi (ô đã có chữ của anh)
 
