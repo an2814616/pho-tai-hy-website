@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getPublicMenu, getPublicMenuItem, type PublicMenuItem } from "@/server/dal/menu";
 import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
@@ -112,7 +113,12 @@ export async function MenuItemDetail({
         </div>
       </article>
 
-      {related.length > 0 && <RelatedDishes title={t.relatedDishes} items={related} lang={lang} inSheet={inSheet} />}
+      {related.length > 0 && (
+        // Ranh giới riêng: React ẩn khối Suspense quá nặng chờ JS – tách ra để phần chính của món hiện ngay.
+        <Suspense fallback={null}>
+          <RelatedDishes title={t.relatedDishes} items={related} lang={lang} inSheet={inSheet} />
+        </Suspense>
+      )}
     </>
   );
 }

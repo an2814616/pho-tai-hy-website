@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { FaqView, FaqViewFallback, faqAlternates } from "@/components/public/FaqView";
+import { FaqView, faqAlternates } from "@/components/public/FaqView";
 import { PageHeader } from "@/components/public/PageHeader";
 import { ui } from "@/lib/i18n";
 import { PaperSheet, TableSurface } from "@/components/public/TablePage";
@@ -10,7 +9,7 @@ const t = ui.en;
 export const metadata: Metadata = {
   title: t.faqTitle,
   description: "Common questions about Phở Tài Hy's opening hours, location, bookings and menu.",
-  alternates: faqAlternates(),
+  alternates: faqAlternates("en"),
 };
 
 export default function EnglishFaqPage() {
@@ -18,9 +17,7 @@ export default function EnglishFaqPage() {
     <TableSurface>
       <PageHeader eyebrow={t.faq} title={t.faqTitle} intro={t.faqIntro} />
       <PaperSheet>
-        <Suspense fallback={<FaqViewFallback />}>
-          <FaqView lang="en" />
-        </Suspense>
+        <FaqView lang="en" />
       </PaperSheet>
     </TableSurface>
   );

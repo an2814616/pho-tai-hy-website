@@ -297,6 +297,6 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
   );
 }
 
-export function privacyAlternates() {
-  return langAlternates(privacyPath("vi"), privacyPath("en"));
+export function privacyAlternates(lang: Lang) {
+  return langAlternates(lang, privacyPath("vi"), privacyPath("en"));
 }

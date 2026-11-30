@@ -6,7 +6,7 @@ import { getMainBranch } from "@/server/dal/branch";
 import { getPublicMenu, getPublicMenuItem } from "@/server/dal/menu";
 
 /** Địa chỉ quán để ghép vào mô tả; còn là giá trị mẫu → bỏ. */
-async function shopAddress(): Promise<string | null> {
+export async function shopAddress(): Promise<string | null> {
   const branch = await getMainBranch();
   return branch && branch.address !== SEED_ADDRESS ? branch.address : null;
 }
@@ -34,7 +34,7 @@ export async function menuMetadata(lang: Lang): Promise<Metadata> {
   return {
     title: vi ? "Thực đơn & bảng giá phở bò tại Cần Thơ" : "Beef pho menu & prices in Can Tho",
     description: description.filter(Boolean).join(" "),
-    alternates: { canonical: menuPath(lang), ...langAlternates(menuPath("vi"), menuPath("en")) },
+    alternates: langAlternates(lang, menuPath("vi"), menuPath("en")),
   };
 }
 
@@ -54,10 +54,7 @@ export async function menuItemMetadata(slug: string, lang: Lang): Promise<Metada
   return {
     title: `${name} – ${price}`,
     description: pick(item.descriptionVi, item.descriptionEn, lang) || fallback,
-    alternates: {
-      canonical: menuItemPath(lang, item.slug),
-      ...langAlternates(menuItemPath("vi", item.slug), menuItemPath("en", item.slug)),
-    },
+    alternates: langAlternates(lang, menuItemPath("vi", item.slug), menuItemPath("en", item.slug)),
     // Topping (kiểu Thẻ giá): trang chỉ có tên + giá → không lập chỉ mục; tên và giá đã có trên trang Thực đơn.
     ...(item.category.layout === "PRICE_TAGS" && { robots: { index: false, follow: true } }),
   };

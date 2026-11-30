@@ -4,7 +4,7 @@ import type { Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 import { getPublicMenu } from "@/server/dal/menu";
 import { getSiteSetting } from "@/server/dal/site";
-import { menuJsonLd, restaurantJsonLd, serializeJsonLd } from "@/server/seo/jsonld";
+import { breadcrumbJsonLd, menuJsonLd, restaurantJsonLd, serializeJsonLd, webSiteJsonLd } from "@/server/seo/jsonld";
 
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />;
@@ -16,6 +16,16 @@ export async function RestaurantStructuredData({ lang }: { lang: Lang }) {
   const [branch, site, categories] = await Promise.all([getMainBranch(), getSiteSetting(), getPublicMenu()]);
   if (!branch) return null;
   return <JsonLd data={restaurantJsonLd(branch, site, lang, shopNow().date, categories)} />;
+}
+
+/** JSON-LD `WebSite` (trang chủ). */
+export function WebSiteStructuredData({ lang }: { lang: Lang }) {
+  return <JsonLd data={webSiteJsonLd(lang)} />;
+}
+
+/** JSON-LD `BreadcrumbList` cho trang cấp một: Trang chủ › tên trang. */
+export function BreadcrumbStructuredData({ lang, name, path }: { lang: Lang; name: string; path: string }) {
+  return <JsonLd data={breadcrumbJsonLd([{ name, path }], lang)} />;
 }
 
 /** JSON-LD `Menu` (trang Thực đơn). */

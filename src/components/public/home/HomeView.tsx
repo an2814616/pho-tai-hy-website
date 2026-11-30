@@ -36,42 +36,30 @@ const FALLBACK: Record<Lang, { title: string; text: string; storyTitle: string }
  * Landing page (trang chủ vi/en): mở đầu · món nên thử · câu chuyện · ghé quán.
  * Mọi nội dung lấy từ DB (CMS) – không có số liệu "tiếp thị" viết cứng.
  * Phần mở đầu chỉ dùng SiteSetting (có cache) → nằm sẵn trong khung tĩnh, ảnh hero (LCP) hiện cùng khung trang.
- * Phần còn lại chờ bài viết (đọc lúc request) nên vẫn là khối Suspense riêng. Trạng thái mở cửa
- * (HeroStatus, TodayBand, Visit) tính theo lúc khách xem, không theo lúc build.
+ * Mọi phần dùng dữ liệu có cache đều nằm sẵn trong HTML, không bọc Suspense (khối lớn trong Suspense bị ẩn chờ JS).
+ * Chỉ Tin tức và giờ mở cửa hôm nay (tính theo lúc khách xem, không theo lúc build) là khối Suspense riêng.
  */
 export function HomeView({ lang }: { lang: Lang }) {
   return (
     <>
-        <Suspense fallback={<HeroFallback />}>
-          <Hero lang={lang} />
-        </Suspense>
-        <Suspense fallback={null}>
-          <HomeSections lang={lang} />
-        </Suspense>
+      <Hero lang={lang} />
+      <HomeSections lang={lang} />
     </>
   );
 }
 
 async function HomeSections({ lang }: { lang: Lang }) {
-  const [site, branch, items, posts] = await Promise.all([
-    getSiteSetting(),
-    getMainBranch(),
-    getSignatureItems(6),
-    getHomePosts(),
-  ]);
-  // Khuyến mãi đang chạy ưu tiên trước, rồi tin mới – tối đa 3 thẻ.
-  const highlights = [...posts.offers, ...posts.news].slice(0, 3);
-  // Phần dưới ảnh mở đầu = "mặt bàn" (như các trang khác): Món nên thử + Tin tức chung một tờ giấy kem,
-  // Câu chuyện một tờ giấy kem đậm, Ghé quán đặt thẳng trên bàn (chữ sáng) liền xuống chân trang tối.
+  const [site, branch, items] = await Promise.all([getSiteSetting(), getMainBranch(), getSignatureItems(6)]);
+  // Phần dưới ảnh mở đầu = "mặt bàn" (như các trang khác): Món nên thử, Câu chuyện (kem đậm), Tin tức mỗi phần một tờ giấy,
+  // Ghé quán đặt thẳng trên bàn (chữ sáng) liền xuống chân trang tối.
   return (
     <>
       {branch && <TodayBand lang={lang} branch={branch} />}
       <TableSurface>
         <div className="space-y-6 pt-6 md:space-y-10 md:pt-12">
-          {(items.length > 0 || highlights.length > 0) && (
+          {items.length > 0 && (
             <PaperSheet>
-              {items.length > 0 && <SignatureDishes lang={lang} items={items} />}
-              {highlights.length > 0 && <NewsHighlights lang={lang} posts={highlights} />}
+              <SignatureDishes lang={lang} items={items} />
             </PaperSheet>
           )}
           {site && (
@@ -79,6 +67,9 @@ async function HomeSections({ lang }: { lang: Lang }) {
               <Story lang={lang} site={site} />
             </PaperSheet>
           )}
+          <Suspense fallback={null}>
+            <LatestPosts lang={lang} />
+          </Suspense>
         </div>
         {branch && <Visit lang={lang} branch={branch} />}
       </TableSurface>
@@ -191,7 +182,8 @@ function CampusStrip({ images, lang }: { images: MediaImage[]; lang: Lang }) {
             <img
               src={mediaDefaultSrc(image)}
               srcSet={mediaSrcSet(image)}
-              sizes="(min-width: 768px) 360px, 72vw"
+              // Khung thật 72vw: khai nhỏ như PHONE_FULL_WIDTH để màn 3x lấy bản 800 thay vì 1600.
+              sizes="(min-width: 768px) 360px, 45vw"
               alt={pick(image.altVi, image.altEn, lang) || t.campusPhotos}
               width={image.width}
               height={image.height}
@@ -266,19 +258,9 @@ async function HeroDirections({ lang }: { lang: Lang }) {
   );
 }
 
-function HeroFallback() {
-  return (
-    <div aria-hidden="true" className="bg-ink">
-      <div className="aspect-[16/10] md:hidden" />
-      <div className="h-[22rem] md:h-[38rem]" />
-    </div>
-  );
-}
-
 /** Dải đỏ biển hiệu ngay dưới phần mở đầu: giờ hôm nay + trạng thái · địa chỉ · gọi / Zalo. */
 function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   const t = ui[lang];
-  const status = todayStatus(branch.openingHours, branch.specialHours);
   const pill =
     "inline-flex items-center gap-2 rounded-sm border border-paper/35 px-4 py-2 text-sm font-medium transition-colors hover:border-paper hover:bg-paper/10";
   return (
@@ -290,14 +272,9 @@ function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
             <div>
               <dt className="text-xs uppercase tracking-[0.16em] text-paper/70">{t.today}</dt>
               <dd className="mt-0.5 font-medium">
-                <span className="tabular-nums">{describeInterval(status.today, lang)}</span>
-                <span className="ml-2 inline-flex items-center gap-1.5 text-paper/85">
-                  <span
-                    aria-hidden="true"
-                    className={`h-2 w-2 rounded-full ${status.isOpen ? "bg-[#9fd49a]" : "bg-paper/45"}`}
-                  />
-                  {status.isOpen ? t.openNow : t.closedNow}
-                </span>
+                <Suspense fallback={<span aria-hidden="true">&nbsp;</span>}>
+                  <TodayHours lang={lang} branch={branch} />
+                </Suspense>
               </dd>
             </div>
           </div>
@@ -429,7 +406,7 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
             src={mediaDefaultSrc(item.image)}
             srcSet={mediaSrcSet(item.image)}
             sizes={grid ? "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 96px" : "96px"}
-            alt=""
+            alt={pick(item.image.altVi, item.image.altEn, lang) || name}
             width={item.image.width}
             height={item.image.height}
             loading="lazy"
@@ -462,6 +439,19 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
         )}
       </div>
     </li>
+  );
+}
+
+/** Tin tức đọc lúc request (hẹn giờ đăng, khuyến mãi hết hạn); nằm dưới nội dung tĩnh để không đẩy trang. */
+async function LatestPosts({ lang }: { lang: Lang }) {
+  const posts = await getHomePosts();
+  // Khuyến mãi đang chạy ưu tiên trước, rồi tin mới – tối đa 3 thẻ.
+  const highlights = [...posts.offers, ...posts.news].slice(0, 3);
+  if (highlights.length === 0) return null;
+  return (
+    <PaperSheet>
+      <NewsHighlights lang={lang} posts={highlights} />
+    </PaperSheet>
   );
 }
 
@@ -550,8 +540,6 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
 
 function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   const t = ui[lang];
-  const status = todayStatus(branch.openingHours, branch.specialHours);
-  const upcoming = branch.specialHours.filter((s) => s.date >= status.date).slice(0, 3);
   const note = branch.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
   const outline =
     "items-center gap-2 rounded-sm border border-paper/30 px-5 py-3 font-medium text-paper transition-colors hover:border-paper";
@@ -597,62 +585,119 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
         <div className="reveal rounded-lg bg-paper/[0.04] p-4 ring-1 ring-paper/10 md:col-span-6 md:col-start-7 md:p-6">
           <div className="flex items-center justify-between border-b border-paper/15 px-3 pb-3">
             <h3 className="font-display text-2xl">{t.openingHours}</h3>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                status.isOpen ? "bg-[#b9d8b0]/15 text-[#b9d8b0]" : "bg-paper/10 text-paper/70"
-              }`}
-            >
-              <span aria-hidden="true" className={`size-1.5 rounded-full ${status.isOpen ? "bg-[#b9d8b0]" : "bg-paper/50"}`} />
-              {status.isOpen ? t.openNow : t.closedNow}
-            </span>
+            <Suspense fallback={null}>
+              <OpenPill lang={lang} branch={branch} />
+            </Suspense>
           </div>
           <table className="mt-2 w-full border-separate border-spacing-y-1 text-left">
             <tbody>
-              {WEEK_ORDER.map((d) => {
-                const day = branch.openingHours.find((h) => h.dayOfWeek === d);
-                const isToday = d === status.dayOfWeek;
-                const interval = !day || day.isClosed ? null : { opens: day.opensMinute, closes: day.closesMinute };
-                return (
-                  <tr key={d} aria-current={isToday ? "date" : undefined} className={isToday ? "text-paper" : "text-paper/70"}>
-                    <th
-                      scope="row"
-                      className={`rounded-l-md px-3 py-2.5 ${isToday ? "bg-brand font-semibold" : "font-normal"}`}
-                    >
-                      {DAY_NAMES[lang][d]}
-                      {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
-                    </th>
-                    <td className={`rounded-r-md px-3 py-2.5 text-right tabular-nums ${isToday ? "bg-brand font-semibold" : ""}`}>
-                      {describeInterval(interval, lang)}
-                    </td>
-                  </tr>
-                );
-              })}
+              <Suspense fallback={<WeekRows lang={lang} branch={branch} today={null} />}>
+                <LiveWeekRows lang={lang} branch={branch} />
+              </Suspense>
             </tbody>
           </table>
           {note && <p className="mt-4 whitespace-pre-line px-3 text-sm text-paper/60">{note}</p>}
-          {upcoming.length > 0 && (
-            <div className="mt-6 px-3">
-              <p className="mb-2 text-sm font-semibold text-brass-light">{t.upcomingChanges}</p>
-              <ul className="space-y-1 text-sm text-paper/80">
-                {upcoming.map((s) => (
-                  <li key={s.date}>
-                    {formatShopDate(s.date, lang)}:{" "}
-                    {s.isClosed || s.opensMinute === null || s.closesMinute === null
-                      ? t.closedAllDay
-                      : describeInterval({ opens: s.opensMinute, closes: s.closesMinute }, lang)}
-                    {s.noteVi ? ` · ${pick(s.noteVi, s.noteEn, lang)}` : ""}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <Suspense fallback={null}>
+            <UpcomingChanges lang={lang} branch={branch} />
+          </Suspense>
         </div>
       </div>
     </section>
   );
 }
 
-/** Khung giữ chỗ: giữ bố cục phần mở đầu để trang không nhảy khi dữ liệu về. */
-export function HomeViewFallback() {
-  return <HeroFallback />;
+type LiveProps = { lang: Lang; branch: PublicBranch };
+
+/** Trạng thái theo lúc khách xem, không theo lúc build. */
+async function liveStatus(branch: PublicBranch) {
+  await connection();
+  return todayStatus(branch.openingHours, branch.specialHours);
+}
+
+async function TodayHours({ lang, branch }: LiveProps) {
+  const t = ui[lang];
+  const status = await liveStatus(branch);
+  return (
+    <>
+      <span className="tabular-nums">{describeInterval(status.today, lang)}</span>
+      <span className="ml-2 inline-flex items-center gap-1.5 text-paper/85">
+        <span
+          aria-hidden="true"
+          className={`h-2 w-2 rounded-full ${status.isOpen ? "bg-[#9fd49a]" : "bg-paper/45"}`}
+        />
+        {status.isOpen ? t.openNow : t.closedNow}
+      </span>
+    </>
+  );
+}
+
+async function OpenPill({ lang, branch }: LiveProps) {
+  const t = ui[lang];
+  const status = await liveStatus(branch);
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+        status.isOpen ? "bg-[#b9d8b0]/15 text-[#b9d8b0]" : "bg-paper/10 text-paper/70"
+      }`}
+    >
+      <span aria-hidden="true" className={`size-1.5 rounded-full ${status.isOpen ? "bg-[#b9d8b0]" : "bg-paper/50"}`} />
+      {status.isOpen ? t.openNow : t.closedNow}
+    </span>
+  );
+}
+
+async function LiveWeekRows({ lang, branch }: LiveProps) {
+  const { dayOfWeek } = await liveStatus(branch);
+  return <WeekRows lang={lang} branch={branch} today={dayOfWeek} />;
+}
+
+/** Bảy dòng giờ tuần; `today` = null → chưa tô dòng hôm nay (bản nằm sẵn trong HTML). */
+function WeekRows({ lang, branch, today }: LiveProps & { today: number | null }) {
+  const t = ui[lang];
+  return (
+    <>
+      {WEEK_ORDER.map((d) => {
+        const day = branch.openingHours.find((h) => h.dayOfWeek === d);
+        const isToday = d === today;
+        const interval = !day || day.isClosed ? null : { opens: day.opensMinute, closes: day.closesMinute };
+        return (
+          <tr key={d} aria-current={isToday ? "date" : undefined} className={isToday ? "text-paper" : "text-paper/70"}>
+            <th
+              scope="row"
+              className={`rounded-l-md px-3 py-2.5 ${isToday ? "bg-brand font-semibold" : "font-normal"}`}
+            >
+              {DAY_NAMES[lang][d]}
+              {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
+            </th>
+            <td className={`rounded-r-md px-3 py-2.5 text-right tabular-nums ${isToday ? "bg-brand font-semibold" : ""}`}>
+              {describeInterval(interval, lang)}
+            </td>
+          </tr>
+        );
+      })}
+    </>
+  );
+}
+
+async function UpcomingChanges({ lang, branch }: LiveProps) {
+  const t = ui[lang];
+  const { date } = await liveStatus(branch);
+  const upcoming = branch.specialHours.filter((s) => s.date >= date).slice(0, 3);
+  if (upcoming.length === 0) return null;
+  return (
+    <div className="mt-6 px-3">
+      <p className="mb-2 text-sm font-semibold text-brass-light">{t.upcomingChanges}</p>
+      <ul className="space-y-1 text-sm text-paper/80">
+        {upcoming.map((s) => (
+          <li key={s.date}>
+            {formatShopDate(s.date, lang)}:{" "}
+            {s.isClosed || s.opensMinute === null || s.closesMinute === null
+              ? t.closedAllDay
+              : describeInterval({ opens: s.opensMinute, closes: s.closesMinute }, lang)}
+            {s.noteVi ? ` · ${pick(s.noteVi, s.noteEn, lang)}` : ""}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }

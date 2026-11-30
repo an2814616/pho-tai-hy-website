@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { mediaDefaultSrc, mediaSrcSet } from "@/lib/media";
+import { mediaDefaultSrc, mediaSrcSet, PHONE_FULL_WIDTH } from "@/lib/media";
 import type { PageBannerPage } from "@/lib/page-banners";
 import { getPageBannerImage } from "@/server/dal/site";
 
@@ -31,7 +31,7 @@ export async function PhotoPageHeader({
         <img
           src={mediaDefaultSrc(image)}
           srcSet={mediaSrcSet(image)}
-          sizes="100vw"
+          sizes={`(min-width: 768px) 100vw, ${PHONE_FULL_WIDTH}`}
           alt=""
           width={image.width}
           height={image.height}

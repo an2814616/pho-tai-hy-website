@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { AboutHeader, AboutView, AboutViewFallback, aboutAlternates } from "@/components/public/AboutView";
+import { AboutHeader, AboutView, aboutAlternates } from "@/components/public/AboutView";
 import { getSiteSetting, paragraphs } from "@/server/dal/site";
 import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 
@@ -10,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "About",
     description: site?.seoDescriptionEn ?? story?.slice(0, 160),
-    alternates: aboutAlternates(),
+    alternates: aboutAlternates("en"),
   };
 }
 
@@ -20,9 +19,7 @@ export default function EnglishAboutPage() {
       <AboutHeader lang="en" />
       <TableSurface>
         <PaperSheet>
-          <Suspense fallback={<AboutViewFallback />}>
-            <AboutView lang="en" />
-          </Suspense>
+          <AboutView lang="en" />
         </PaperSheet>
       </TableSurface>
     </>

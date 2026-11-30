@@ -11,7 +11,7 @@ import { getOrderingSettings } from "@/server/dal/site";
 export const metadata: Metadata = {
   title: "Cart",
   robots: { index: false, follow: false },
-  alternates: langAlternates("/gio-hang", "/en/cart"),
+  alternates: langAlternates("en", "/gio-hang", "/en/cart"),
 };
 
 export default async function EnglishCartRoute() {

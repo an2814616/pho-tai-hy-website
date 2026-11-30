@@ -210,7 +210,7 @@ function Photo({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
             image={item.image}
             fallbackAlt={name}
             lang={lang}
-            sizes="(min-width: 1024px) 560px, (min-width: 768px) 480px, 300px"
+            sizes="(min-width: 1024px) 560px, (min-width: 768px) 480px, 260px"
             priority
             aspectClass="h-full"
             className="scale-[1.12] object-[43%_50%]"

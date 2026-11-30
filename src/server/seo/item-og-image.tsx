@@ -6,7 +6,7 @@ import { readVariant } from "@/server/media/storage";
 import { OG_SIZE, renderOgImage } from "./og-image";
 
 /** Ảnh món chiếm nửa trái ảnh chia sẻ (600 × 630). */
-const PHOTO = { width: 600, height: 630 };
+export const OG_PHOTO = { width: 600, height: 630 };
 
 /**
  * Ảnh chia sẻ riêng cho từng món (link món gửi qua Zalo / Facebook): ảnh món bên trái, tên + giá + tên quán bên phải.
@@ -27,9 +27,9 @@ export async function renderMenuItemOgImage(slug: string, lang: Lang) {
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#f7f2ea" }}>
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- next/og chỉ vẽ được <img>
-          <img src={photo} width={PHOTO.width} height={PHOTO.height} alt="" style={{ objectFit: "cover" }} />
+          <img src={photo} width={OG_PHOTO.width} height={OG_PHOTO.height} alt="" style={{ objectFit: "cover" }} />
         ) : (
-          <div style={{ width: PHOTO.width, height: PHOTO.height, display: "flex", background: "#8e1f16" }} />
+          <div style={{ width: OG_PHOTO.width, height: OG_PHOTO.height, display: "flex", background: "#8e1f16" }} />
         )}
         <div
           style={{
@@ -62,13 +62,13 @@ export async function renderMenuItemOgImage(slug: string, lang: Lang) {
   );
 }
 
-async function photoDataUrl(storageKey: string, widths: number[]): Promise<string | null> {
+export async function photoDataUrl(storageKey: string, widths: number[]): Promise<string | null> {
   // Bản nhỏ nhất ≥ 800px (đủ nét cho 600px), không có thì bản lớn nhất.
   const width = [...widths].sort((a, b) => a - b).find((w) => w >= 800) ?? Math.max(...widths);
   const source = await readVariant(storageKey, width);
   if (!source) return null;
   try {
-    const jpeg = await sharp(source).resize(PHOTO.width, PHOTO.height, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
+    const jpeg = await sharp(source).resize(OG_PHOTO.width, OG_PHOTO.height, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
     return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
   } catch {
     return null;

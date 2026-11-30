@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { DAY_NAMES, describeInterval, formatShopDate, shopNow, WEEK_ORDER } from "@/lib/hours";
-import { cartPath, contactPath, faqPath, formatPrice, menuPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
+import { cartPath, contactPath, ENGLISH_ENABLED, faqPath, formatPrice, menuPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
+import { menuPriceRange } from "@/lib/menu-price";
 import { formatKm } from "@/lib/order-pricing";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
+import { getPublicMenu } from "@/server/dal/menu";
 import { getOrderingSettings, type OrderingSettings } from "@/server/dal/site";
 import { BowlMotif, ChatIcon, PhoneIcon } from "./icons";
 
+type PriceRange = ReturnType<typeof menuPriceRange>;
 type Faq = { q: string; a: ReactNode };
 
 const linkClass = "font-medium text-brand underline underline-offset-4 hover:text-brand-dark";
@@ -18,35 +21,16 @@ const linkClass = "font-medium text-brand underline underline-offset-4 hover:tex
  * Câu đặt món / mang về / giao hàng đọc công tắc trong CMS (ADR 0002). Câu còn chờ chủ quán xác nhận
  * (đỗ xe, món chay, dị ứng…) chưa đưa lên – xem docs/HANDOFF.md.
  */
-function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSettings): Faq[] {
+function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSettings, range: PriceRange): Faq[] {
   const t = ui[lang];
   const vi = lang === "vi";
-  const { date: today, dayOfWeek: todayDow } = shopNow();
-  const upcoming = branch?.specialHours.filter((s) => s.date >= today).slice(0, 3) ?? [];
 
   const hours = branch && (
     <>
       {/* Giờ tuần (giờ thường, chưa tính ngày đặc biệt); dòng hôm nay nền đỏ như trang chủ / Liên hệ. */}
-      <ul className="mt-1 max-w-sm space-y-1">
-        {WEEK_ORDER.map((dow) => {
-          const day = branch.openingHours.find((d) => d.dayOfWeek === dow);
-          const interval = day && !day.isClosed ? { opens: day.opensMinute, closes: day.closesMinute } : null;
-          const isToday = dow === todayDow;
-          return (
-            <li
-              key={dow}
-              aria-current={isToday ? "date" : undefined}
-              className={`flex justify-between gap-6 rounded-md px-3 py-1.5 ${isToday ? "bg-brand font-semibold text-paper" : ""}`}
-            >
-              <span>
-                {DAY_NAMES[lang][dow]}
-                {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
-              </span>
-              <span className={`tabular-nums ${isToday ? "" : "text-ink"}`}>{describeInterval(interval, lang)}</span>
-            </li>
-          );
-        })}
-      </ul>
+      <Suspense fallback={<WeekHours branch={branch} lang={lang} today={null} />}>
+        <LiveWeekHours branch={branch} lang={lang} />
+      </Suspense>
       {branch.hoursNoteVi && (
         <p className="mt-2 whitespace-pre-line">{pick(branch.hoursNoteVi, branch.hoursNoteEn, lang)}</p>
       )}
@@ -83,21 +67,9 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
             </Link>
             {vi ? "." : " page."}
           </p>
-          {upcoming.length > 0 && (
-            <ul className="mt-2 space-y-1">
-              {upcoming.map((s) => (
-                <li key={s.date}>
-                  {formatShopDate(s.date, lang)}:{" "}
-                  <span className="text-ink">
-                    {s.isClosed || s.opensMinute === null || s.closesMinute === null
-                      ? t.closedAllDay
-                      : describeInterval({ opens: s.opensMinute, closes: s.closesMinute }, lang)}
-                  </span>
-                  {s.noteVi && ` · ${pick(s.noteVi, s.noteEn, lang)}`}
-                </li>
-              ))}
-            </ul>
-          )}
+          <Suspense fallback={null}>
+            <UpcomingChanges branch={branch} lang={lang} />
+          </Suspense>
         </>
       ),
     },
@@ -162,6 +134,10 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
       q: vi ? "Giá các món là bao nhiêu?" : "How much are the dishes?",
       a: (
         <p>
+          {range &&
+            (vi
+              ? `Món ở quán có giá từ ${formatPrice(range.low, lang)} đến ${formatPrice(range.high, lang)}. `
+              : `Dishes cost from ${formatPrice(range.low, lang)} to ${formatPrice(range.high, lang)}. `)}
           {vi ? "Giá từng món (VNĐ) có trên trang " : "Prices for every dish (in VND) are on our "}
           <Link href={menuPath(lang)} className={linkClass}>
             {t.menu}
@@ -182,7 +158,8 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
         </p>
       ),
     },
-    {
+    // Bản EN đang ẩn (không có nút EN) → không mời khách bấm.
+    ENGLISH_ENABLED && {
       q: vi ? "Có thực đơn tiếng Anh không?" : "Is there a Vietnamese version of this website?",
       a: vi ? (
         <p>
@@ -202,10 +179,9 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
 
 /** Trang Hỏi đáp: danh sách câu hỏi dạng mở/đóng (`<details>`, chạy không cần JS). */
 export async function FaqView({ lang }: { lang: Lang }) {
-  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const t = ui[lang];
-  const [branch, ordering] = await Promise.all([getMainBranch(), getOrderingSettings()]);
-  const items = faqs(lang, branch, ordering);
+  const [branch, ordering, menu] = await Promise.all([getMainBranch(), getOrderingSettings(), getPublicMenu()]);
+  const items = faqs(lang, branch, ordering, menuPriceRange(menu));
 
   return (
     <div className="grid gap-10 md:grid-cols-12 md:gap-16">
@@ -267,10 +243,64 @@ export async function FaqView({ lang }: { lang: Lang }) {
   );
 }
 
-export function FaqViewFallback() {
-  return <div aria-hidden="true" className="h-[28rem] bg-paper-deep/60" />;
+type LiveProps = { branch: PublicBranch; lang: Lang };
+
+/** Giờ tuần có tô dòng hôm nay – tính theo lúc khách xem, không theo lúc build. */
+async function LiveWeekHours({ branch, lang }: LiveProps) {
+  await connection();
+  return <WeekHours branch={branch} lang={lang} today={shopNow().dayOfWeek} />;
 }
 
-export function faqAlternates() {
-  return langAlternates(faqPath("vi"), faqPath("en"));
+function WeekHours({ branch, lang, today }: LiveProps & { today: number | null }) {
+  const t = ui[lang];
+  return (
+    <ul className="mt-1 max-w-sm space-y-1">
+      {WEEK_ORDER.map((dow) => {
+        const day = branch.openingHours.find((d) => d.dayOfWeek === dow);
+        const interval = day && !day.isClosed ? { opens: day.opensMinute, closes: day.closesMinute } : null;
+        const isToday = dow === today;
+        return (
+          <li
+            key={dow}
+            aria-current={isToday ? "date" : undefined}
+            className={`flex justify-between gap-6 rounded-md px-3 py-1.5 ${isToday ? "bg-brand font-semibold text-paper" : ""}`}
+          >
+            <span>
+              {DAY_NAMES[lang][dow]}
+              {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
+            </span>
+            <span className={`tabular-nums ${isToday ? "" : "text-ink"}`}>{describeInterval(interval, lang)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Ngày nghỉ / đổi giờ sắp tới (tối đa 3). */
+async function UpcomingChanges({ branch, lang }: LiveProps) {
+  await connection();
+  const t = ui[lang];
+  const today = shopNow().date;
+  const upcoming = branch.specialHours.filter((s) => s.date >= today).slice(0, 3);
+  if (upcoming.length === 0) return null;
+  return (
+    <ul className="mt-2 space-y-1">
+      {upcoming.map((s) => (
+        <li key={s.date}>
+          {formatShopDate(s.date, lang)}:{" "}
+          <span className="text-ink">
+            {s.isClosed || s.opensMinute === null || s.closesMinute === null
+              ? t.closedAllDay
+              : describeInterval({ opens: s.opensMinute, closes: s.closesMinute }, lang)}
+          </span>
+          {s.noteVi && ` · ${pick(s.noteVi, s.noteEn, lang)}`}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function faqAlternates(lang: Lang) {
+  return langAlternates(lang, faqPath("vi"), faqPath("en"));
 }

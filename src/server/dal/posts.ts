@@ -20,7 +20,7 @@ export type PublicPost = {
   coverImage: MediaImage | null;
 };
 
-export type PublicPostDetail = PublicPost & { bodyVi: string; bodyEn: string | null };
+export type PublicPostDetail = PublicPost & { bodyVi: string; bodyEn: string | null; updatedAt: Date };
 
 const cardSelect = {
   id: true,
@@ -96,7 +96,7 @@ export const getPublicPost = cache(async (slug: string): Promise<PublicPostDetai
   await io();
   const post = await db.post.findFirst({
     where: { slug, ...publishedWhere(new Date()) },
-    select: { ...cardSelect, bodyVi: true, bodyEn: true },
+    select: { ...cardSelect, bodyVi: true, bodyEn: true, updatedAt: true },
   });
   return post ? toPublic(post) : null;
 });

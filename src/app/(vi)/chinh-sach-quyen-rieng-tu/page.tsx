@@ -11,7 +11,7 @@ const t = ui.vi;
 export const metadata: Metadata = {
   title: t.privacy,
   description: "Website Phở Tài Hy không thu thập thông tin cá nhân của khách, không dùng cookie theo dõi.",
-  alternates: privacyAlternates(),
+  alternates: privacyAlternates("vi"),
 };
 
 export default function PrivacyPage() {

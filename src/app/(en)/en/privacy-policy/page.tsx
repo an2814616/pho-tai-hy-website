@@ -11,7 +11,7 @@ const t = ui.en;
 export const metadata: Metadata = {
   title: t.privacy,
   description: "The Phở Tài Hy website collects no personal data from visitors and uses no tracking cookies.",
-  alternates: privacyAlternates(),
+  alternates: privacyAlternates("en"),
 };
 
 export default function EnglishPrivacyPage() {

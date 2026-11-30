@@ -8,7 +8,7 @@ import { PaperSheet, TableSurface } from "@/components/public/TablePage";
 export const metadata: Metadata = {
   title: "News & offers",
   description: "New dishes, offers and announcements from Phở Tài Hy.",
-  alternates: langAlternates("/tin-tuc", "/en/news"),
+  alternates: langAlternates("en", "/tin-tuc", "/en/news"),
 };
 
 export default function NewsPage() {

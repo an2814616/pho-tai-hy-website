@@ -2,8 +2,8 @@ import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { connection } from "next/server";
 import { DAY_NAMES, describeInterval, formatShopDate, todayStatus, WEEK_ORDER } from "@/lib/hours";
 import { pick, ui, type Lang } from "@/lib/i18n";
-import { getMainBranch } from "@/server/dal/branch";
-import type { ReactNode } from "react";
+import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
+import { Suspense, type ReactNode } from "react";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, PhoneIcon, PinIcon } from "./icons";
 
 const tileBase =
@@ -15,20 +15,14 @@ const card = "rounded-lg bg-white shadow-card ring-1 ring-ink/5";
  * thẻ trắng địa chỉ + SĐT + hôm nay (nhãn mở/đóng viên thuốc) · khung giấy "Ghé quán" có tô phở + nút mở bản đồ ·
  * thẻ giờ tuần (dòng hôm nay nền đỏ), ngày nghỉ/đổi giờ sắp tới.
  * Không nhúng bản đồ (nhẹ trang, không gửi dữ liệu cho bên thứ ba).
- * Đọc DB lúc request → trang bọc trong `<Suspense fallback={<ContactViewFallback />}>`.
+ * Dữ liệu có cache nên nằm sẵn trong HTML; chỉ phần theo giờ thật (hôm nay, đang mở, ngày sắp tới) nằm trong `<Suspense>`.
  */
 export async function ContactView({ lang }: { lang: Lang }) {
-  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const t = ui[lang];
   const branch = await getMainBranch();
   if (!branch) return null;
 
-  const status = todayStatus(branch.openingHours, branch.specialHours);
-  const upcoming = branch.specialHours.filter((s) => s.date >= status.date);
   const note = branch.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
-  const specialNote = status.special
-    ? pick(status.special.noteVi ?? "", status.special.noteEn, lang)
-    : "";
   const mapsHref = directionsUrl(branch);
 
   return (
@@ -76,13 +70,9 @@ export async function ContactView({ lang }: { lang: Lang }) {
             </a>
           </InfoRow>
           <InfoRow icon={<ClockIcon />} label={t.today}>
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <span className="tabular-nums text-ink">
-                {describeInterval(status.today, lang)}
-                {specialNote && <span className="text-ink-soft"> · {specialNote}</span>}
-              </span>
-              <StatusPill open={status.isOpen} label={status.isOpen ? t.openNow : t.closedNow} />
-            </span>
+            <Suspense fallback={<span aria-hidden="true">&nbsp;</span>}>
+              <TodayHours branch={branch} lang={lang} />
+            </Suspense>
           </InfoRow>
         </address>
 
@@ -109,69 +99,126 @@ export async function ContactView({ lang }: { lang: Lang }) {
           <h2 id="opening-hours" className="font-display text-2xl font-medium text-ink">
             {t.weeklyHours}
           </h2>
-          <StatusPill open={status.isOpen} label={status.isOpen ? t.openNow : t.closedNow} dataAttr />
+          <Suspense fallback={null}>
+            <LiveStatusPill branch={branch} lang={lang} />
+          </Suspense>
         </div>
 
         <table className="w-full border-separate border-spacing-y-1 text-left">
           <tbody>
-            {WEEK_ORDER.map((d) => {
-              const day = branch.openingHours.find((h) => h.dayOfWeek === d);
-              const isToday = d === status.dayOfWeek;
-              const interval =
-                !day || day.isClosed ? null : { opens: day.opensMinute, closes: day.closesMinute };
-              return (
-                <tr key={d} aria-current={isToday ? "date" : undefined} className={isToday ? "text-paper" : "text-ink-soft"}>
-                  <th
-                    scope="row"
-                    className={`rounded-l-md px-3 py-2.5 ${isToday ? "bg-brand font-semibold" : "border-b border-line font-normal"}`}
-                  >
-                    {DAY_NAMES[lang][d]}
-                    {isToday && (
-                      <span className="ml-2 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-brass-light">
-                        {t.today}
-                      </span>
-                    )}
-                  </th>
-                  <td
-                    className={`whitespace-nowrap rounded-r-md px-3 py-2.5 text-right tabular-nums ${
-                      isToday ? "bg-brand font-semibold" : "border-b border-line"
-                    }`}
-                  >
-                    {describeInterval(interval, lang)}
-                  </td>
-                </tr>
-              );
-            })}
+            <Suspense fallback={<WeekRows branch={branch} lang={lang} today={null} />}>
+              <LiveWeekRows branch={branch} lang={lang} />
+            </Suspense>
           </tbody>
         </table>
         {note && <p className="mt-4 whitespace-pre-line text-sm text-ink-soft">{note}</p>}
 
-        {upcoming.length > 0 && (
-          <div className="mt-5 border-t border-line pt-4">
-            <h3 className="mb-3 font-semibold text-ink">{t.upcomingChanges}</h3>
-            <ul className="space-y-2.5 text-ink-soft" data-upcoming="true">
-              {upcoming.map((s) => {
-                const hours =
-                  s.isClosed || s.opensMinute === null || s.closesMinute === null
-                    ? t.closedAllDay
-                    : describeInterval({ opens: s.opensMinute, closes: s.closesMinute }, lang);
-                const sNote = s.noteVi ? pick(s.noteVi, s.noteEn, lang) : "";
-                return (
-                  <li key={s.date} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                    <span className="rounded-sm bg-paper-deep px-2 py-0.5 text-sm font-semibold text-ink">
-                      {formatShopDate(s.date, lang)}
-                    </span>
-                    <span>
-                      {hours}
-                      {sNote && ` · ${sNote}`}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
+        <Suspense fallback={null}>
+          <UpcomingChanges branch={branch} lang={lang} />
+        </Suspense>
       </section>
+    </div>
+  );
+}
+
+type LiveProps = { branch: PublicBranch; lang: Lang };
+
+/** Trạng thái theo lúc khách xem, không theo lúc build. */
+async function liveStatus(branch: PublicBranch) {
+  await connection();
+  return todayStatus(branch.openingHours, branch.specialHours);
+}
+
+async function TodayHours({ branch, lang }: LiveProps) {
+  const t = ui[lang];
+  const status = await liveStatus(branch);
+  const specialNote = status.special ? pick(status.special.noteVi ?? "", status.special.noteEn, lang) : "";
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <span className="tabular-nums text-ink">
+        {describeInterval(status.today, lang)}
+        {specialNote && <span className="text-ink-soft"> · {specialNote}</span>}
+      </span>
+      <StatusPill open={status.isOpen} label={status.isOpen ? t.openNow : t.closedNow} />
+    </span>
+  );
+}
+
+async function LiveStatusPill({ branch, lang }: LiveProps) {
+  const { isOpen } = await liveStatus(branch);
+  return <StatusPill open={isOpen} label={isOpen ? ui[lang].openNow : ui[lang].closedNow} dataAttr />;
+}
+
+async function LiveWeekRows({ branch, lang }: LiveProps) {
+  const { dayOfWeek } = await liveStatus(branch);
+  return <WeekRows branch={branch} lang={lang} today={dayOfWeek} />;
+}
+
+/** Bảy dòng giờ tuần; `today` = null → chưa tô dòng hôm nay (bản nằm sẵn trong HTML). */
+function WeekRows({ branch, lang, today }: LiveProps & { today: number | null }) {
+  const t = ui[lang];
+  return (
+    <>
+      {WEEK_ORDER.map((d) => {
+        const day = branch.openingHours.find((h) => h.dayOfWeek === d);
+        const isToday = d === today;
+        const interval =
+          !day || day.isClosed ? null : { opens: day.opensMinute, closes: day.closesMinute };
+        return (
+          <tr key={d} aria-current={isToday ? "date" : undefined} className={isToday ? "text-paper" : "text-ink-soft"}>
+            <th
+              scope="row"
+              className={`rounded-l-md px-3 py-2.5 ${isToday ? "bg-brand font-semibold" : "border-b border-line font-normal"}`}
+            >
+              {DAY_NAMES[lang][d]}
+              {isToday && (
+                <span className="ml-2 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-brass-light">
+                  {t.today}
+                </span>
+              )}
+            </th>
+            <td
+              className={`whitespace-nowrap rounded-r-md px-3 py-2.5 text-right tabular-nums ${
+                isToday ? "bg-brand font-semibold" : "border-b border-line"
+              }`}
+            >
+              {describeInterval(interval, lang)}
+            </td>
+          </tr>
+        );
+      })}
+    </>
+  );
+}
+
+async function UpcomingChanges({ branch, lang }: LiveProps) {
+  const t = ui[lang];
+  const { date } = await liveStatus(branch);
+  const upcoming = branch.specialHours.filter((s) => s.date >= date);
+  if (upcoming.length === 0) return null;
+  return (
+    <div className="mt-5 border-t border-line pt-4">
+      <h3 className="mb-3 font-semibold text-ink">{t.upcomingChanges}</h3>
+      <ul className="space-y-2.5 text-ink-soft" data-upcoming="true">
+        {upcoming.map((s) => {
+          const hours =
+            s.isClosed || s.opensMinute === null || s.closesMinute === null
+              ? t.closedAllDay
+              : describeInterval({ opens: s.opensMinute, closes: s.closesMinute }, lang);
+          const sNote = s.noteVi ? pick(s.noteVi, s.noteEn, lang) : "";
+          return (
+            <li key={s.date} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="rounded-sm bg-paper-deep px-2 py-0.5 text-sm font-semibold text-ink">
+                {formatShopDate(s.date, lang)}
+              </span>
+              <span>
+                {hours}
+                {sNote && ` · ${sNote}`}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -206,6 +253,3 @@ function InfoRow({ icon, label, children }: { icon: ReactNode; label: string; ch
   );
 }
 
-export function ContactViewFallback() {
-  return <div aria-hidden="true" className="h-96 animate-pulse rounded-lg bg-paper-deep" />;
-}

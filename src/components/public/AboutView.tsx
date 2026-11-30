@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { aboutPath, contactPath, menuPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { describeInterval, todayStatus } from "@/lib/hours";
-import { getMainBranch } from "@/server/dal/branch";
+import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getSiteSetting, paragraphs } from "@/server/dal/site";
 import { ArrowRightIcon, ClockIcon, Ornament, PinIcon } from "./icons";
 import { MenuImage } from "./MenuImage";
@@ -23,10 +24,8 @@ export async function AboutHeader({ lang }: { lang: Lang }) {
 
 /** Trang Giới thiệu: câu chuyện của quán từ CMS (Cấu hình → Nội dung website). Tiêu đề nằm ở `AboutHeader`. */
 export async function AboutView({ lang }: { lang: Lang }) {
-  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const t = ui[lang];
   const [site, branch] = await Promise.all([getSiteSetting(), getMainBranch()]);
-  const status = branch ? todayStatus(branch.openingHours, branch.specialHours) : null;
   const title = site ? pick(site.storyTitleVi, site.storyTitleEn, lang) : t.about;
   const story = site ? paragraphs(pick(site.storyVi, site.storyEn, lang)) : [];
   const [lede, ...rest] = story;
@@ -77,22 +76,9 @@ export async function AboutView({ lang }: { lang: Lang }) {
                 <PinIcon aria-hidden="true" className="mt-0.5 shrink-0 text-brass-ink" />
                 {branch.address}
               </p>
-              {status && (
-                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
-                  <ClockIcon aria-hidden="true" className="shrink-0 text-brass-ink" />
-                  <span>
-                    {t.today}: <span className="tabular-nums text-ink">{describeInterval(status.today, lang)}</span>
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${
-                      status.isOpen ? "bg-[#e3ecdf] text-[#2f5a2a]" : "bg-ink/[0.07] text-ink-soft"
-                    }`}
-                  >
-                    <span aria-hidden="true" className={`size-1.5 rounded-full ${status.isOpen ? "bg-[#3f7a38]" : "bg-ink-soft/60"}`} />
-                    {status.isOpen ? t.openNow : t.closedNow}
-                  </span>
-                </p>
-              )}
+              <Suspense fallback={<div aria-hidden="true" className="mt-2 h-7" />}>
+                <TodayLine branch={branch} lang={lang} />
+              </Suspense>
               <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
                 <Link
                   href={menuPath(lang)}
@@ -116,10 +102,29 @@ export async function AboutView({ lang }: { lang: Lang }) {
   );
 }
 
-export function AboutViewFallback() {
-  return <div aria-hidden="true" className="h-[32rem] bg-paper-deep/60" />;
+/** Giờ hôm nay + đang mở / đã đóng. */
+async function TodayLine({ branch, lang }: { branch: PublicBranch; lang: Lang }) {
+  await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
+  const t = ui[lang];
+  const status = todayStatus(branch.openingHours, branch.specialHours);
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
+      <ClockIcon aria-hidden="true" className="shrink-0 text-brass-ink" />
+      <span>
+        {t.today}: <span className="tabular-nums text-ink">{describeInterval(status.today, lang)}</span>
+      </span>
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${
+          status.isOpen ? "bg-[#e3ecdf] text-[#2f5a2a]" : "bg-ink/[0.07] text-ink-soft"
+        }`}
+      >
+        <span aria-hidden="true" className={`size-1.5 rounded-full ${status.isOpen ? "bg-[#3f7a38]" : "bg-ink-soft/60"}`} />
+        {status.isOpen ? t.openNow : t.closedNow}
+      </span>
+    </p>
+  );
 }
 
-export function aboutAlternates() {
-  return langAlternates(aboutPath("vi"), aboutPath("en"));
+export function aboutAlternates(lang: Lang) {
+  return langAlternates(lang, aboutPath("vi"), aboutPath("en"));
 }

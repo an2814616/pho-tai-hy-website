@@ -7,6 +7,16 @@ import {
   menuItemMetadata,
 } from "@/components/public/MenuItemDetail";
 import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { getPublicMenu } from "@/server/dal/menu";
+
+/**
+ * Dựng sẵn trang từng món lúc build → nội dung nằm ngay trong HTML (không chờ JS). Món thêm sau vẫn mở được bình thường.
+ * Cache Components đòi ít nhất một giá trị: thực đơn rỗng → một slug không tồn tại (trang "không tìm thấy").
+ */
+export async function generateStaticParams() {
+  const slugs = (await getPublicMenu()).flatMap((category) => category.items.map(({ slug }) => ({ slug })));
+  return slugs.length > 0 ? slugs : [{ slug: "chua-co-mon" }];
+}
 
 export async function generateMetadata({
   params,

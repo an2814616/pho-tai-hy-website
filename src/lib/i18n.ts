@@ -241,9 +241,9 @@ const ROUTE_PAIRS: ReadonlyArray<readonly [vi: string, en: string]> = [
  */
 export const ENGLISH_ENABLED = false;
 
-/** `alternates` hreflang vi ↔ en cho metadata trang; bản EN đang ẩn → không khai báo. */
-export function langAlternates(vi: string, en: string) {
-  return ENGLISH_ENABLED ? { languages: { vi, en } } : undefined;
+/** `alternates` cho metadata trang: canonical của chính trang + hreflang vi ↔ en (bản EN đang ẩn → không khai báo). */
+export function langAlternates(lang: Lang, vi: string, en: string) {
+  return { canonical: lang === "vi" ? vi : en, ...(ENGLISH_ENABLED ? { languages: { vi, en } } : {}) };
 }
 
 export const homePath: Record<Lang, string> = { vi: "/", en: "/en" };

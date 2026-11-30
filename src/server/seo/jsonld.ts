@@ -3,6 +3,7 @@ import { formatPrice, homePath, menuItemPath, menuPath, pick, postPath, ui, type
 import { mediaUrl } from "@/lib/media";
 import { menuPriceRange } from "@/lib/menu-price";
 import { SEED_ADDRESS, SEED_PHONE } from "@/lib/placeholders";
+import { metaText } from "@/lib/post-body";
 import { absoluteUrl } from "@/lib/site-url";
 import type { PublicBranch } from "@/server/dal/branch";
 import type { PublicMenuCategory, PublicMenuItem } from "@/server/dal/menu";
@@ -11,6 +12,12 @@ import type { PublicSiteSetting } from "@/server/dal/site";
 
 
 type Json = Record<string, unknown>;
+
+/** Tỉnh / thành = phần cuối địa chỉ trong CMS ("Số 1 Đường A, Phường B, Cần Thơ"); chỉ một phần → không đoán. */
+function locality(address: string): { addressLocality?: string } {
+  const parts = address.split(",").map((part) => part.trim()).filter(Boolean);
+  return parts.length > 1 ? { addressLocality: parts.at(-1) } : {};
+}
 
 const time = (minute: number) => formatMinute(minute % 1440);
 
@@ -76,7 +83,7 @@ export function restaurantJsonLd(
     hasMenu: { "@type": "Menu", "@id": menuId(lang), url: absoluteUrl(menuPath(lang)) },
     currenciesAccepted: "VND",
     ...(branch.address !== SEED_ADDRESS && {
-      address: { "@type": "PostalAddress", streetAddress: branch.address, addressCountry: "VN" },
+      address: { "@type": "PostalAddress", streetAddress: branch.address, ...locality(branch.address), addressCountry: "VN" },
     }),
     ...(branch.phone !== SEED_PHONE && { telephone: branch.phone }),
     ...(branch.googleMapsUrl && { hasMap: branch.googleMapsUrl }),
@@ -118,13 +125,9 @@ export function menuJsonLd(categories: PublicMenuCategory[], lang: Lang): Json {
   };
 }
 
-/** schema.org `BreadcrumbList` trang món: Trang chủ › Thực đơn › tên món. */
-export function dishBreadcrumbJsonLd(item: Pick<PublicMenuItem, "slug" | "nameVi" | "nameEn">, lang: Lang): Json {
-  const trail = [
-    { name: ui[lang].home, path: homePath[lang] },
-    { name: ui[lang].menu, path: menuPath(lang) },
-    { name: pick(item.nameVi, item.nameEn, lang), path: menuItemPath(lang, item.slug) },
-  ];
+/** schema.org `BreadcrumbList`: Trang chủ › … (`trail` không gồm Trang chủ). */
+export function breadcrumbJsonLd(pages: { name: string; path: string }[], lang: Lang): Json {
+  const trail = [{ name: ui[lang].home, path: homePath[lang] }, ...pages];
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -137,6 +140,30 @@ export function dishBreadcrumbJsonLd(item: Pick<PublicMenuItem, "slug" | "nameVi
   };
 }
 
+/** Trang món: Trang chủ › Thực đơn › tên món. */
+export function dishBreadcrumbJsonLd(item: Pick<PublicMenuItem, "slug" | "nameVi" | "nameEn">, lang: Lang): Json {
+  return breadcrumbJsonLd(
+    [
+      { name: ui[lang].menu, path: menuPath(lang) },
+      { name: pick(item.nameVi, item.nameEn, lang), path: menuItemPath(lang, item.slug) },
+    ],
+    lang,
+  );
+}
+
+/** schema.org `WebSite` (trang chủ): tên trang Google hiện trên kết quả tìm kiếm. */
+export function webSiteJsonLd(lang: Lang): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": absoluteUrl("/#website"),
+    name: ui[lang].siteName,
+    url: absoluteUrl(homePath.vi),
+    inLanguage: lang,
+    publisher: { "@id": absoluteUrl("/#restaurant") },
+  };
+}
+
 /** schema.org `NewsArticle` cho trang chi tiết bài (tin tức / ưu đãi); tác giả + nhà xuất bản = quán. */
 export function newsArticleJsonLd(post: PublicPostDetail, lang: Lang, siteName: string): Json {
   const cover = post.coverImage;
@@ -145,11 +172,12 @@ export function newsArticleJsonLd(post: PublicPostDetail, lang: Lang, siteName: 
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: pick(post.titleVi, post.titleEn, lang).slice(0, 110),
-    description: pick(post.excerptVi, post.excerptEn, lang),
+    description: metaText(pick(post.excerptVi, post.excerptEn, lang)),
     url: absoluteUrl(postPath(lang, post.slug)),
     mainEntityOfPage: absoluteUrl(postPath(lang, post.slug)),
     inLanguage: lang,
     ...(post.publishedAt && { datePublished: post.publishedAt.toISOString() }),
+    dateModified: post.updatedAt.toISOString(),
     ...(cover && { image: absoluteUrl(mediaUrl(cover.storageKey, Math.max(...cover.widths))) }),
     author: publisher,
     publisher,
