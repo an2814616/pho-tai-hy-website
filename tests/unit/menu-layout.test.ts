@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { resolveCategoryLayout, splitFeatured } from "../../src/lib/menu-layout";
+import { resolveCategoryLayout, splitEditorial } from "../../src/lib/menu-layout";
 
 const withPhoto = { image: { storageKey: "x" } };
 const noPhoto = { image: null };
@@ -32,10 +32,25 @@ describe("kiểu hiển thị danh mục", () => {
     assert.equal(resolveCategoryLayout("LIST", [withPhoto, withPhoto]), "rows");
   });
 
-  it("Món nổi bật: tối đa 3 món ★ theo thứ tự, món ★ thứ 4 về danh sách, thứ tự còn lại giữ nguyên", () => {
-    const items = ["a", "b*", "c*", "d", "e*", "f*"].map((n) => ({ n, isFeatured: n.endsWith("*") }));
-    const { featured, rest } = splitFeatured(items);
-    assert.deepEqual(featured.map((i) => i.n), ["b*", "c*", "e*"]);
-    assert.deepEqual(rest.map((i) => i.n), ["a", "d", "f*"]);
+  const dish = (n: string, isFeatured: boolean, image: unknown, isAvailable = true) => ({ n, isFeatured, image, isAvailable });
+
+  it("Trưng bày: món ★ có ảnh làm chủ lực, món có ảnh khác vào lưới, món không ảnh vào bảng giá", () => {
+    const { lead, photos, list } = splitEditorial([
+      dish("a", false, "x"),
+      dish("b", true, null),
+      dish("c", true, "x"),
+      dish("d", false, null),
+      dish("e", true, "x"),
+    ]);
+    assert.equal(lead?.n, "c");
+    assert.deepEqual(photos.map((i) => i.n), ["a", "e"]);
+    assert.deepEqual(list.map((i) => i.n), ["b", "d"]);
+  });
+
+  it("Trưng bày: món hết không làm chủ lực; không món nào có ảnh → không có chủ lực", () => {
+    const soldOut = splitEditorial([dish("a", true, "x", false), dish("b", false, "x")]);
+    assert.equal(soldOut.lead?.n, "b");
+    assert.deepEqual(soldOut.photos.map((i) => i.n), ["a"]);
+    assert.equal(splitEditorial([dish("a", true, null)]).lead, null);
   });
 });

@@ -5,9 +5,6 @@ export type CategoryLayout = (typeof CATEGORY_LAYOUTS)[number];
 /** "Tự động" chuyển sang Trưng bày khi danh mục có từ chừng này món – dưới mức này danh sách dài cũng không ngộp. */
 export const SHOWCASE_MIN_ITEMS = 6;
 
-/** Số món ★ Nổi bật tối đa hiện ảnh lớn ở đầu danh mục Trưng bày; món ★ thứ 4 trở đi nằm trong danh sách. */
-export const FEATURED_MAX = 3;
-
 /** Nhãn + giải thích trong form danh mục ở CMS. */
 export const CATEGORY_LAYOUT_LABEL: Record<CategoryLayout, { label: string; hint: string }> = {
   AUTO: {
@@ -16,7 +13,7 @@ export const CATEGORY_LAYOUT_LABEL: Record<CategoryLayout, { label: string; hint
   },
   SHOWCASE: {
     label: "Trưng bày",
-    hint: `Tối đa ${FEATURED_MAX} món ★ Nổi bật hiện ảnh lớn ở trên, các món còn lại là danh sách gọn tên · giá. Hợp với danh mục nhiều món.`,
+    hint: "Món ★ đầu tiên có ảnh là ảnh lớn mở đầu, các món có ảnh khác thành lưới ảnh, món chưa có ảnh là bảng giá tên · giá · mô tả.",
   },
   CARDS: { label: "Thẻ có ảnh", hint: "Luôn hiện thẻ; món chưa có ảnh là thẻ không ảnh." },
   LIST: { label: "Dòng như thực đơn in", hint: "Tên · · · giá, không hiện ảnh. Hợp với nước uống, món thêm." },
@@ -41,8 +38,18 @@ export function resolveCategoryLayout(layout: CategoryLayout, items: { image: un
   return items.some((item) => item.image) ? "cards" : "rows";
 }
 
-/** Danh mục trưng bày: tối đa `FEATURED_MAX` món ★ (theo thứ tự CMS) lên đầu, phần còn lại giữ thứ tự vào danh sách. */
-export function splitFeatured<T extends { isFeatured: boolean }>(items: T[]): { featured: T[]; rest: T[] } {
-  const featured = items.filter((item) => item.isFeatured).slice(0, FEATURED_MAX);
-  return { featured, rest: items.filter((item) => !featured.includes(item)) };
+type EditorialItem = { isFeatured: boolean; isAvailable: boolean; image: unknown };
+
+/**
+ * Danh mục trưng bày: món chủ lực = món ★ còn bán có ảnh đầu tiên → món còn bán có ảnh → không có.
+ * Các món có ảnh khác vào lưới ảnh, món chưa có ảnh vào bảng giá; cả hai giữ thứ tự CMS.
+ */
+export function splitEditorial<T extends EditorialItem>(items: T[]): { lead: T | null; photos: T[]; list: T[] } {
+  const candidates = items.filter((item) => item.isAvailable && item.image);
+  const lead = candidates.find((item) => item.isFeatured) ?? candidates[0] ?? null;
+  return {
+    lead,
+    photos: items.filter((item) => item.image && item !== lead),
+    list: items.filter((item) => !item.image),
+  };
 }

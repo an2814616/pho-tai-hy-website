@@ -11,12 +11,13 @@ import { phoneDigits } from "@/lib/branch-links";
 import { getMainBranch } from "@/server/dal/branch";
 import { MenuCategoryNav } from "./MenuCategoryNav";
 import { MenuSearch } from "./MenuSearch";
-import { MenuShowcase, searchText } from "./MenuShowcase";
+import { menuSearchText } from "@/lib/menu-search";
+import { MenuChapter } from "./MenuChapter";
 
 /**
  * Trang Thực đơn: một trang cuộn dài, mỗi danh mục một tờ thực đơn giấy xếp chồng trên mặt bàn
  * (`#slug` của từng tờ – link `/thuc-don#do-uong` cuộn thẳng tới). Thanh chip danh mục dính trên cùng, tự sáng
- * theo vị trí cuộn. Ô tìm món (`MenuSearch`) lọc ngay trên máy; Ctrl+F vẫn tìm được mọi món. Gọi trong `<Suspense>`.
+ * theo vị trí cuộn. Không bọc `<Suspense>`: khối lớn bị React để ẩn chờ JS → tắt JS không thấy món. Ô tìm món (`MenuSearch`) lọc ngay trên máy; Ctrl+F vẫn tìm được mọi món.
  */
 export async function MenuView({ lang }: { lang: Lang }) {
   const t = ui[lang];
@@ -54,13 +55,14 @@ export async function MenuView({ lang }: { lang: Lang }) {
             data-category
             className="menu-sheet paper-sheet paper-grain relative rounded-lg bg-paper px-4 pb-5 pt-6 text-ink md:px-8 md:pb-8 md:pt-9"
           >
-            <CategoryPage category={category} lang={lang} orderable={orderable} />
-            {/* Số trang kiểu thực đơn in – giữ cảm giác "cuốn thực đơn" dù không còn lật. */}
-            <p className="mt-6 text-center text-xs font-medium tabular-nums text-brass-ink md:mt-8">
-              <span aria-hidden="true">— </span>
-              {t.bookPage} {index + 1} / {categories.length}
-              <span aria-hidden="true"> —</span>
-            </p>
+            <CategoryHeading
+              id={`${category.slug}-title`}
+              number={index + 1}
+              name={pick(category.nameVi, category.nameEn, lang)}
+              count={category.items.length}
+              lang={lang}
+            />
+            <CategoryItems category={category} lang={lang} orderable={orderable} />
           </section>
         ))}
       </div>
@@ -68,25 +70,10 @@ export async function MenuView({ lang }: { lang: Lang }) {
   );
 }
 
-/** Nội dung một tờ = một danh mục: tiêu đề + danh sách món. Thẻ món hiện ngay (không hiệu ứng hiện dần khi cuộn). */
-function CategoryPage({ category, lang, orderable }: { category: PublicMenuCategory; lang: Lang; orderable: boolean }) {
-  return (
-    <>
-      <CategoryHeading
-        id={`${category.slug}-title`}
-        name={pick(category.nameVi, category.nameEn, lang)}
-        count={category.items.length}
-        lang={lang}
-      />
-      <CategoryItems category={category} lang={lang} orderable={orderable} />
-    </>
-  );
-}
-
 /** Món của một danh mục theo kiểu hiển thị (Trưng bày / thẻ / dòng – `resolveCategoryLayout`). */
 function CategoryItems({ category, lang, orderable }: { category: PublicMenuCategory; lang: Lang; orderable: boolean }) {
   const layout = resolveCategoryLayout(category.layout, category.items);
-  if (layout === "showcase") return <MenuShowcase category={category} lang={lang} orderable={orderable} />;
+  if (layout === "showcase") return <MenuChapter category={category} lang={lang} orderable={orderable} />;
   if (layout === "tags") return <MenuPriceTags items={category.items} lang={lang} />;
   return layout === "cards" ? (
     // Điện thoại: 1 cột. Từ md: 2 cột xếp liền (như thực đơn in – hết cột trái sang cột phải) để thẻ có ảnh
@@ -100,7 +87,9 @@ function CategoryItems({ category, lang, orderable }: { category: PublicMenuCate
     // Cả danh mục chưa có ảnh → thực đơn in (tên · đường chấm · giá) trong khung giấy viền đôi
     // (cùng kiểu khung "Món nên thử" ở trang chủ).
     <div className="rounded-lg bg-white/85 p-1.5 shadow-card ring-1 ring-line">
-      <ul className="grid gap-x-16 gap-y-5 rounded-md border border-line px-4 py-5 md:grid-cols-2 md:gap-y-7 md:px-8 md:py-8">
+      <ul
+        className={`grid gap-x-16 gap-y-5 rounded-md border border-line px-4 py-5 md:gap-y-7 md:px-8 md:py-8 ${category.items.length > 1 ? "md:grid-cols-2" : ""}`}
+      >
         {category.items.map((item) => (
           <MenuItemRow key={item.id} item={item} lang={lang} orderable={orderable} optionGroups={category.optionGroups} />
         ))}
@@ -109,16 +98,37 @@ function CategoryItems({ category, lang, orderable }: { category: PublicMenuCate
   );
 }
 
-/** Tiêu đề danh mục: tên serif · đường kẻ đồng thau · số món. */
-function CategoryHeading({ id, name, count, lang }: { id: string; name: string; count: number; lang: Lang }) {
+/** Mở chương: số chương lớn (trang trí, hiện dần khi cuộn tới) · tên danh mục serif cỡ lớn · số món. */
+function CategoryHeading({
+  id,
+  number,
+  name,
+  count,
+  lang,
+}: {
+  id: string;
+  number: number;
+  name: string;
+  count: number;
+  lang: Lang;
+}) {
   const t = ui[lang];
   return (
-    <div className="mb-5 flex items-end gap-3">
-      <h2 id={id} className="font-display text-[1.9rem] font-medium leading-tight text-ink md:text-4xl">{name}</h2>
-      <span aria-hidden="true" className="mb-3 h-px min-w-6 flex-1 bg-brass/40" />
-      <span className="mb-1.5 shrink-0 text-sm font-medium tabular-nums text-brass-ink">
-        {count} {count === 1 ? t.dishOne : t.dishMany}
+    <div className="mb-5 flex items-end gap-4 md:mb-8 md:gap-6">
+      <span
+        aria-hidden="true"
+        className="reveal font-display text-[4.5rem] font-medium leading-[0.75] tracking-tighter text-brand tabular-nums md:text-[8rem]"
+      >
+        {String(number).padStart(2, "0")}
       </span>
+      <div className="min-w-0">
+        <p className="text-sm font-medium tabular-nums text-brass-ink">
+          {count} {count === 1 ? t.dishOne : t.dishMany}
+        </p>
+        <h2 id={id} className="font-display text-[2.1rem] font-medium leading-none tracking-tight text-ink md:text-6xl">
+          {name}
+        </h2>
+      </div>
     </div>
   );
 }
@@ -155,7 +165,7 @@ function MenuItemCard({ item, lang, orderable, optionGroups }: ItemProps) {
     // Thẻ nổi (nền trắng + bóng ấm). Chạm vào thẻ (link) → lún nhẹ; desktop rê chuột → nhấc lên.
     // Món nổi bật: vạch đồng thau bên trái.
     <li
-      data-search={searchText(item)}
+      data-search={menuSearchText(item)}
       className={`relative overflow-hidden rounded-lg bg-white shadow-card ring-1 ring-ink/5 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.985] md:hover:-translate-y-0.5 md:hover:shadow-lift ${
         item.isFeatured ? "before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-1 before:bg-brass" : ""
       }`}
@@ -210,7 +220,7 @@ function MenuItemRow({ item, lang, orderable, optionGroups }: ItemProps) {
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   return (
     // Kiểu thực đơn in: [tên ···· giá / nhãn / mô tả] | nút "+" bên phải.
-    <li data-search={searchText(item)} className="relative flex items-center gap-4">
+    <li data-search={menuSearchText(item)} className="relative flex items-center gap-4">
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-3">
           <h3 className="font-display text-xl font-medium text-ink md:text-2xl">
@@ -248,7 +258,7 @@ function MenuPriceTags({ items, lang }: { items: PublicMenuItem[]; lang: Lang })
         return (
           <li
             key={item.id}
-            data-search={searchText(item)}
+            data-search={menuSearchText(item)}
             className="relative rounded-md bg-white shadow-card ring-1 ring-ink/5 transition-[translate,box-shadow,scale] duration-200 has-[a:active]:scale-[0.97] md:hover:-translate-y-0.5 md:hover:shadow-lift"
           >
             <Link
@@ -301,11 +311,3 @@ export function MenuItemBadges({
   );
 }
 
-/** Khung chờ khi đang đọc thực đơn. */
-export function MenuViewFallback({ lang }: { lang: Lang }) {
-  return (
-    <p role="status" className="py-12 text-center text-paper/75">
-      {ui[lang].loading}
-    </p>
-  );
-}

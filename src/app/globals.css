@@ -104,46 +104,33 @@ body {
  * Trình duyệt chưa hỗ trợ `animation-timeline` → bỏ qua, phần tử hiện bình thường. Tắt khi giảm chuyển động.
  * Dùng `transform` (không dùng `translate`/`scale`) để không đè các utility hover/active của Tailwind 4.
  */
-/*
- * Bảng thông số thực đơn Trưng bày (`MenuShowcaseList`): đổi món → chữ trượt lên + hiện dần, ảnh hiện dần từ hơi
- * phóng to. Phần tử mang class được gắn `key` theo món nên mỗi lần đổi món chạy lại từ đầu. Tắt khi giảm chuyển động.
- */
-@keyframes insp-text-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes insp-photo-in {
-  from {
-    opacity: 0.2;
-    transform: scale(1.06);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .insp-text-in {
-    animation: insp-text-in 0.38s cubic-bezier(0.22, 0.8, 0.24, 1) both;
-  }
-  .insp-photo-in {
-    animation: insp-photo-in 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
-  }
-}
-
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /*
+     * Ảnh món chủ lực trên trang Thực đơn (MenuChapter): trôi nhẹ trong khung khi cuộn. Timeline đặt tên ở khung ngoài
+     * vì khung cắt (`overflow-hidden`) bọc ảnh sẽ bị `view()` hiểu là vùng cuộn. Các khung bên ngoài nữa (thẻ `li`) phải
+     * dùng `overflow-clip` – cùng lý do.
+     */
+    [data-dish-photo]:has(> .chapter-photo) {
+      view-timeline: --chapter-photo block;
+    }
+    .chapter-photo {
+      animation: chapter-photo linear both;
+      animation-timeline: --chapter-photo;
+    }
     .reveal {
       animation: reveal-up linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
     }
+  }
+}
+@keyframes chapter-photo {
+  from {
+    transform: scale(1.14) translateY(-4%);
+  }
+  to {
+    transform: scale(1.14) translateY(4%);
   }
 }
 @keyframes reveal-up {
