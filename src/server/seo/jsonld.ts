@@ -1,10 +1,11 @@
 import { DAY_NAMES, formatMinute } from "@/lib/hours";
-import { formatPrice, homePath, menuItemPath, menuPath, pick, postPath, type Lang } from "@/lib/i18n";
+import { formatPrice, homePath, menuItemPath, menuPath, pick, postPath, ui, type Lang } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
+import { menuPriceRange } from "@/lib/menu-price";
 import { SEED_ADDRESS, SEED_PHONE } from "@/lib/placeholders";
 import { absoluteUrl } from "@/lib/site-url";
 import type { PublicBranch } from "@/server/dal/branch";
-import type { PublicMenuCategory } from "@/server/dal/menu";
+import type { PublicMenuCategory, PublicMenuItem } from "@/server/dal/menu";
 import type { PublicPostDetail } from "@/server/dal/posts";
 import type { PublicSiteSetting } from "@/server/dal/site";
 
@@ -40,12 +41,14 @@ function openingHours(branch: PublicBranch, today: string): Json[] {
   return [...weekly, ...special];
 }
 
+/** Định danh `Menu`: `Restaurant.hasMenu` (trang chủ, Liên hệ) trỏ về đúng thực đơn trên trang Thực đơn. */
+const menuId = (lang: Lang) => absoluteUrl(`${menuPath(lang)}#menu`);
+
 /** Khoảng giá thực đơn cho `priceRange`, vd. "35.000đ – 80.000đ" (chuỗi tự do theo schema.org). */
 function priceRange(categories: PublicMenuCategory[], lang: Lang): string | null {
-  const prices = categories.flatMap((c) => c.items.map((item) => item.price)).filter((price) => price > 0);
-  if (prices.length === 0) return null;
-  const low = Math.min(...prices);
-  const high = Math.max(...prices);
+  const range = menuPriceRange(categories);
+  if (!range) return null;
+  const { low, high } = range;
   return low === high ? formatPrice(low, lang) : `${formatPrice(low, lang)} – ${formatPrice(high, lang)}`;
 }
 
@@ -70,7 +73,7 @@ export function restaurantJsonLd(
     name: branch.name,
     url: absoluteUrl(homePath[lang]),
     servesCuisine: lang === "vi" ? "Phở, món Việt" : "Pho, Vietnamese",
-    hasMenu: absoluteUrl(menuPath(lang)),
+    hasMenu: { "@type": "Menu", "@id": menuId(lang), url: absoluteUrl(menuPath(lang)) },
     currenciesAccepted: "VND",
     ...(branch.address !== SEED_ADDRESS && {
       address: { "@type": "PostalAddress", streetAddress: branch.address, addressCountry: "VN" },
@@ -95,6 +98,8 @@ export function menuJsonLd(categories: PublicMenuCategory[], lang: Lang): Json {
   return {
     "@context": "https://schema.org",
     "@type": "Menu",
+    "@id": menuId(lang),
+    name: `${ui[lang].menu} ${ui[lang].siteName}`,
     url: absoluteUrl(menuPath(lang)),
     inLanguage: lang,
     hasMenuSection: categories.map((c) => ({
@@ -103,11 +108,31 @@ export function menuJsonLd(categories: PublicMenuCategory[], lang: Lang): Json {
       hasMenuItem: c.items.map((item) => ({
         "@type": "MenuItem",
         name: pick(item.nameVi, item.nameEn, lang),
-        description: pick(item.descriptionVi, item.descriptionEn, lang),
-        url: absoluteUrl(menuItemPath(lang, item.slug)),
+        ...(item.descriptionVi && { description: pick(item.descriptionVi, item.descriptionEn, lang) }),
+        // Topping (Thẻ giá): trang riêng noindex → không trỏ tới.
+        ...(c.layout !== "PRICE_TAGS" && { url: absoluteUrl(menuItemPath(lang, item.slug)) }),
         ...(item.image && { image: absoluteUrl(mediaUrl(item.image.storageKey, Math.max(...item.image.widths))) }),
         offers: { "@type": "Offer", price: item.price, priceCurrency: "VND" },
       })),
+    })),
+  };
+}
+
+/** schema.org `BreadcrumbList` trang món: Trang chủ › Thực đơn › tên món. */
+export function dishBreadcrumbJsonLd(item: Pick<PublicMenuItem, "slug" | "nameVi" | "nameEn">, lang: Lang): Json {
+  const trail = [
+    { name: ui[lang].home, path: homePath[lang] },
+    { name: ui[lang].menu, path: menuPath(lang) },
+    { name: pick(item.nameVi, item.nameEn, lang), path: menuItemPath(lang, item.slug) },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map(({ name, path }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+      item: absoluteUrl(path),
     })),
   };
 }

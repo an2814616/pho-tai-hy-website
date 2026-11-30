@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MenuView, MenuViewFallback } from "@/components/public/MenuView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
-import { langAlternates, ui } from "@/lib/i18n";
+import { ui } from "@/lib/i18n";
 import { MenuStructuredData } from "@/components/public/StructuredData";
+import { menuMetadata } from "@/server/seo/menu-metadata";
 
-export const metadata: Metadata = {
-  title: "Thực đơn",
-  description: "Thực đơn và giá các món phở, súp tủy tại Phở Tài Hy.",
-  alternates: langAlternates("/thuc-don", "/en/menu"),
-};
+export function generateMetadata(): Promise<Metadata> {
+  return menuMetadata("vi");
+}
 
 export default function MenuPage() {
   return (

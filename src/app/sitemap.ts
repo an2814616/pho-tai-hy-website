@@ -34,9 +34,10 @@ function pair(path: PathFn, lastModified?: Date): MetadataRoute.Sitemap {
 /** /sitemap.xml – đọc DB lúc request nên món / bài mới hiện ngay, không cần build lại. Staging: rỗng. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (IS_STAGING) return [];
-  const { items, posts } = await getSitemapData();
-  const pages: PathFn[] = [(l) => homePath[l], menuPath, newsPath, aboutPath, contactPath, faqPath, privacyPath];
+  const { items, posts, menuUpdatedAt } = await getSitemapData();
+  const pages: PathFn[] = [(l) => homePath[l], newsPath, aboutPath, contactPath, faqPath, privacyPath];
   return [
+    ...pair(menuPath, menuUpdatedAt),
     ...pages.flatMap((p) => pair(p)),
     ...items.flatMap((i) => pair((l) => menuItemPath(l, i.slug), i.updatedAt)),
     ...posts.flatMap((p) => pair((l) => postPath(l, p.slug), p.updatedAt)),

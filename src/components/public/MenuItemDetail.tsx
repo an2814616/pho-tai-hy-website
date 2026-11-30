@@ -1,29 +1,21 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicMenu, getPublicMenuItem, type PublicMenuItem } from "@/server/dal/menu";
-import { formatPrice, menuItemPath, menuPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
+import { formatPrice, menuItemPath, menuPath, pick,ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getOrderingSettings } from "@/server/dal/site";
+import { dishBreadcrumbJsonLd } from "@/server/seo/jsonld";
 import { LinkPendingHint } from "./LinkPendingHint";
 import { MenuImage } from "./MenuImage";
 import { BowlMotif, StarAniseMotif } from "./icons";
 import { AddToCartButton } from "./cart/AddToCartButton";
 import { MenuItemBadges } from "./MenuView";
+import { JsonLd } from "./StructuredData";
 
 const RELATED_LIMIT = 6;
 
 /** Metadata dùng chung cho trang chi tiết món vi/en. */
-export async function menuItemMetadata(slug: string, lang: Lang): Promise<Metadata> {
-  const item = await getPublicMenuItem(slug);
-  if (!item) return { robots: { index: false } };
-
-  return {
-    title: pick(item.nameVi, item.nameEn, lang),
-    description: pick(item.descriptionVi, item.descriptionEn, lang) || undefined,
-    alternates: langAlternates(menuItemPath("vi", item.slug), menuItemPath("en", item.slug)),
-  };
-}
+export { menuItemMetadata } from "@/server/seo/menu-metadata";
 
 /**
  * Nội dung trang chi tiết món. Gọi trong `<Suspense>`; món không hiển thị → 404.
@@ -61,6 +53,7 @@ export async function MenuItemDetail({
 
   return (
     <>
+      {!inSheet && <JsonLd data={dishBreadcrumbJsonLd(item, lang)} />}
       <article className="md:grid md:grid-cols-2 md:items-start md:gap-10 lg:gap-14">
         {item.image ? (
           <div

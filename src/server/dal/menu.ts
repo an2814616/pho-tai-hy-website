@@ -97,7 +97,13 @@ export async function getPublicMenu(): Promise<PublicMenuCategory[]> {
 }
 
 export type PublicMenuItemDetail = PublicMenuItem & {
-  category: { slug: string; nameVi: string; nameEn: string | null; optionGroups: PublicOptionGroup[] };
+  category: {
+    slug: string;
+    nameVi: string;
+    nameEn: string | null;
+    layout: CategoryLayout;
+    optionGroups: PublicOptionGroup[];
+  };
 };
 
 /**
@@ -111,7 +117,7 @@ export async function getPublicMenuItem(slug: string): Promise<PublicMenuItemDet
     where: { slug, isActive: true, category: { isActive: true } },
     select: {
       ...publicMenuItemSelect,
-      category: { select: { slug: true, nameVi: true, nameEn: true, optionGroups: optionGroupsSelect } },
+      category: { select: { slug: true, nameVi: true, nameEn: true, layout: true, optionGroups: optionGroupsSelect } },
     },
   });
   if (!item) return null;
