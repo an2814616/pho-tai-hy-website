@@ -22,8 +22,10 @@ export default function GlobalNotFound() {
             {/* Biển hiệu đỏ như logo đầu trang của web. */}
             <a
               href={homePath.vi}
-              className="inline-flex min-h-11 items-center rounded-sm bg-brand px-3 font-display text-xl font-medium text-paper transition-colors hover:bg-brand-dark"
+              className="inline-flex min-h-11 items-center gap-2.5 rounded-sm bg-brand px-3 font-display text-xl font-medium text-paper transition-colors hover:bg-brand-dark"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/logo-mark.png" alt="" width={421} height={601} className="h-10 w-auto" />
               Phở Tài Hy
             </a>
           </div>

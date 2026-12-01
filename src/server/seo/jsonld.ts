@@ -79,6 +79,7 @@ export function restaurantJsonLd(
     "@id": absoluteUrl("/#restaurant"),
     name: branch.name,
     url: absoluteUrl(homePath[lang]),
+    logo: absoluteUrl("/images/logo.png"),
     servesCuisine: lang === "vi" ? "Phở, món Việt" : "Pho, Vietnamese",
     hasMenu: { "@type": "Menu", "@id": menuId(lang), url: absoluteUrl(menuPath(lang)) },
     currenciesAccepted: "VND",

@@ -26,9 +26,11 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         {/* Biển hiệu đỏ (cùng tinh thần dải TodayBand) để khách nhận ra đây là nút về trang chủ. */}
         <Link
           href={homePath[lang]}
-          className="flex min-h-11 shrink-0 items-center rounded-sm bg-brand px-3 text-paper transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:bg-brand-dark md:px-4"
+          className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-sm bg-brand px-3 text-paper transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:bg-brand-dark md:px-4"
           aria-label={t.siteName}
         >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/logo-mark.png" alt="" width={421} height={601} className="h-10 w-auto" />
           <span className="font-display text-xl font-medium tracking-tight md:text-2xl">{t.siteName}</span>
         </Link>
         <div className="flex items-center gap-1 sm:gap-2 md:gap-6">
