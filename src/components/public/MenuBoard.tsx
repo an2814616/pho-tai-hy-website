@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { describeNextChange, nextChange } from "@/lib/hours";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
 import { boardPrice, menuBoxes, type BoardBox } from "@/lib/menu-layout";
 import { SEED_ADDRESS, SEED_PHONE } from "@/lib/placeholders";
@@ -9,8 +12,9 @@ import { LinkPendingHint } from "./LinkPendingHint";
 import { MenuImage } from "./MenuImage";
 
 /**
- * Trang Thực đơn: một tờ menu theo đúng tờ menu in của quán – giấy kem, tiêu đề đỏ chen giữa viền đỏ bo góc, tên món
- * in hoa bên trái, giá bên phải, món thêm nền be với nhãn giá vàng. Không đặt món, không ô tìm, không hiệu ứng.
+ * Trang Thực đơn: một tờ menu theo đúng tờ menu in của quán – giấy kem, tiêu đề đỏ chen giữa viền đỏ bo góc, dòng
+ * "tên ······ giá" kèm mô tả in nghiêng, món thêm nền be với nhãn giá vàng. Thanh tab dính (link neo, không JS) nhảy tới
+ * từng khung; trạng thái mở cửa là phần duy nhất trong Suspense. Không đặt món, không ô tìm, không hiệu ứng.
  * Mọi món là chữ thật + link tới trang món. Dữ liệu có cache và KHÔNG bọc `<Suspense>`: khối lớn trong Suspense bị React
  * để ẩn chờ JS → tắt JS không thấy món nào.
  */
@@ -34,10 +38,14 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
             </span>{" "}
             <span className="mt-2 block text-[0.95rem] font-semibold text-ink md:text-xl">{t.menuTitle}</span>
           </h1>
+          <p className="mt-1.5 font-display text-[1.05rem] italic leading-snug text-ink-soft md:text-xl">{t.brothStory}</p>
         </div>
       </header>
       {branch && (
-        <p className="mt-4 flex flex-col gap-x-8 gap-y-0.5 border-y border-brass/60 py-2.5 text-sm font-medium sm:flex-row sm:justify-between md:mt-6">
+        <div className="mt-4 flex flex-col gap-x-8 gap-y-0.5 border-y border-brass/60 py-2.5 text-sm font-medium sm:flex-row sm:flex-wrap sm:justify-between md:mt-6">
+          <Suspense fallback={<span aria-hidden="true" className="h-5" />}>
+            <BoardStatus lang={lang} />
+          </Suspense>
           {branch.address !== SEED_ADDRESS && (
             <span>
               {t.address}: {branch.address}
@@ -48,25 +56,36 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
               {t.phone}: {branch.phone}
             </span>
           )}
-        </p>
+        </div>
       )}
 
+      {boxes.length > 1 && <SectionTabs boxes={boxes} lang={lang} />}
       {boxes.length === 0 && <p className="py-12 text-center text-ink-soft">{t.emptyMenu}</p>}
-      <div className="mt-8 space-y-9 md:mt-10 md:space-y-11">
+      <div className="mt-9 space-y-9 md:mt-11 md:space-y-11">
         {boxes.map((box) => (
           <Box key={(box.categories[0] ?? box.extras[0]).id} box={box} lang={lang} />
         ))}
       </div>
 
       {branch && (
-        <p className="mt-8 flex flex-wrap justify-center gap-x-7 border-t border-brass/60 pt-3 font-semibold text-brand">
-          <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={contactLink}>
+        <p className="mt-9 grid grid-cols-3 gap-2 border-t border-brass/60 pt-5 sm:gap-4 md:mx-auto md:max-w-2xl">
+          <a
+            href={directionsUrl(branch)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${contactButton} bg-brand text-paper hover:bg-brand-dark`}
+          >
             {t.directions}
           </a>
-          <a href={`tel:${phoneDigits(branch.phone)}`} className={contactLink}>
+          <a href={`tel:${phoneDigits(branch.phone)}`} className={`${contactButton} ${contactOutline}`}>
             {t.call}
           </a>
-          <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={contactLink}>
+          <a
+            href={zaloUrl(branch.zaloPhone ?? branch.phone)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${contactButton} ${contactOutline}`}
+          >
             {t.zalo}
           </a>
         </p>
@@ -77,7 +96,10 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
 
 /** Số danh mục nằm cạnh ảnh trên máy tính (vd. Phở nhỏ + Phở 1 món cao xấp xỉ ảnh). */
 const BESIDE_PHOTO = 2;
-const contactLink = "inline-flex min-h-11 items-center underline-offset-4 hover:underline";
+const contactButton = "flex min-h-12 items-center justify-center rounded-lg px-2 text-center font-semibold";
+const contactOutline = "border-2 border-brand text-brand hover:bg-brand hover:text-paper";
+/** Neo của khung Phở bò (các danh mục bên trong giữ neo riêng theo slug). */
+const PHO_ANCHOR = "pho-bo";
 const boxTitle = "text-[1.7rem] font-bold uppercase leading-none tracking-tight text-brand md:text-4xl";
 
 /** Một khung viền đỏ bo góc; tiêu đề chen giữa viền trên. Khung Phở có một ảnh tô phở và nhiều danh mục nhỏ. */
@@ -99,7 +121,9 @@ function Box({ box, lang }: { box: BoardBox<PublicMenuCategory>; lang: Lang }) {
       <Rows key={category.id} items={category.items} lang={lang} />
     );
   return (
-    <section className="relative rounded-2xl border border-brand/50 px-3 pb-4 pt-8 sm:px-6 md:px-8 md:pb-7 md:pt-11">
+    <section
+      id={isPho ? PHO_ANCHOR : undefined}
+      className="menu-anchor relative rounded-2xl border border-brand/50 px-3 pb-4 pt-8 sm:px-6 md:px-8 md:pb-7 md:pt-11">
       {first && (
         <h2
           id={isPho ? undefined : first.slug}
@@ -150,28 +174,50 @@ function Box({ box, lang }: { box: BoardBox<PublicMenuCategory>; lang: Lang }) {
 const isSingle = (category: PublicMenuCategory) =>
   category.items.length === 1 && category.items[0].nameVi === category.nameVi;
 
-/** Dòng "TÊN MÓN   giá" như tờ in; từ 5 món trở lên, máy tính xếp 2 cột đọc từ trên xuống. */
+/**
+ * Dòng kiểu menu nhà hàng: "Tên món ········ 55K", dưới là mô tả in nghiêng (chữ thật – Google đọc được). Từ 5 món trở
+ * lên, máy tính xếp 2 cột đọc từ trên xuống.
+ */
 function Rows({ items, lang }: { items: PublicMenuItem[]; lang: Lang }) {
   return (
-    <ul className={items.length >= 5 ? "sm:columns-2 sm:gap-10" : ""}>
-      {items.map((item) => (
-        <li key={item.id} data-dish={item.slug} className="relative break-inside-avoid">
-          <Link
-            href={menuItemPath(lang, item.slug)}
-            className="flex min-h-11 items-center justify-between gap-4 text-[1.02rem] font-medium hover:text-brand"
-          >
-            <span className="min-w-0 uppercase">
-              {pick(item.nameVi, item.nameEn, lang)}
-              <SoldOut item={item} lang={lang} />
-              <LinkPendingHint />
-            </span>
-            <data value={item.price} title={formatPrice(item.price, lang)} className="shrink-0 font-bold tabular-nums">
-              {boardPrice(item.price)}
-            </data>
-          </Link>
-        </li>
-      ))}
+    <ul className={items.length >= 5 ? "md:columns-2 md:gap-10" : ""}>
+      {items.map((item) => {
+        const description = pick(item.descriptionVi, item.descriptionEn, lang);
+        return (
+          <li key={item.id} data-dish={item.slug} className="relative break-inside-avoid">
+            <Link href={menuItemPath(lang, item.slug)} className="group block min-h-11 py-1.5">
+              <span className="flex items-baseline gap-2">
+                <span className="min-w-0 text-[1.05rem] font-semibold group-hover:text-brand">
+                  {pick(item.nameVi, item.nameEn, lang)}
+                  <HouseSpecial item={item} lang={lang} />
+                  <SoldOut item={item} lang={lang} />
+                  <LinkPendingHint />
+                </span>
+                <span aria-hidden="true" className="min-w-6 flex-1 translate-y-[-0.3em] border-b-2 border-dotted border-ink/30" />
+                <data value={item.price} title={formatPrice(item.price, lang)} className="shrink-0 font-bold tabular-nums">
+                  {boardPrice(item.price)}
+                </data>
+              </span>
+              {description && (
+                <span className="mt-0.5 line-clamp-2 block font-display text-[0.95rem] italic leading-snug text-ink-soft md:line-clamp-none">
+                  {description}
+                </span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
+  );
+}
+
+/** Món ★ trong CMS → nhãn nhỏ "Món của quán". */
+function HouseSpecial({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
+  if (!item.isFeatured) return null;
+  return (
+    <span className="ml-2 inline-block whitespace-nowrap rounded-sm border border-brand/60 px-1.5 align-[0.15em] text-[0.68rem] font-semibold uppercase leading-[1.3rem] tracking-wide text-brand">
+      {ui[lang].houseSpecial}
+    </span>
   );
 }
 
@@ -221,5 +267,52 @@ function Photo({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
       </div>
       <figcaption className="mt-2 text-center text-lg font-bold uppercase">{name}</figcaption>
     </figure>
+  );
+}
+
+/**
+ * Thanh tab dính: một link neo cho mỗi khung (Phở bò · Súp · …) + món thêm. Điện thoại dính sát đỉnh (header không dính),
+ * máy tính dính dưới header. Không JS – trình duyệt tự cuộn tới neo; `.menu-anchor` chừa chỗ cho thanh này.
+ */
+function SectionTabs({ boxes, lang }: { boxes: BoardBox<PublicMenuCategory>[]; lang: Lang }) {
+  const t = ui[lang];
+  const tabs: { href: string; label: string }[] = [];
+  for (const box of boxes) {
+    const [first] = box.categories;
+    if (first) tabs.push({ href: `#${box.kind === "pho" ? PHO_ANCHOR : first.slug}`, label: box.kind === "pho" ? t.phoBox : pick(first.nameVi, first.nameEn, lang) });
+    for (const extra of box.extras) tabs.push({ href: `#${extra.slug}`, label: pick(extra.nameVi, extra.nameEn, lang) });
+  }
+  return (
+    <nav
+      aria-label={t.menuSections}
+      className="sticky top-0 z-20 -mx-3 mt-4 border-b border-brass/60 bg-[#fbf6ec] px-3 sm:-mx-6 sm:px-6 md:top-16 md:-mx-10 md:px-10"
+    >
+      <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+        {tabs.map((tab) => (
+          <li key={tab.href} className="shrink-0">
+            <a
+              href={tab.href}
+              className="flex min-h-11 items-center whitespace-nowrap px-3 text-[0.95rem] font-semibold text-ink hover:text-brand"
+            >
+              {tab.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** "● Đang mở · đến 22:00" – tính lúc khách xem (không theo lúc build), nên nằm riêng trong Suspense. */
+async function BoardStatus({ lang }: { lang: Lang }) {
+  await connection();
+  const branch = await getMainBranch();
+  if (!branch) return null;
+  const change = nextChange(branch.openingHours, branch.specialHours);
+  return (
+    <span className="flex items-center gap-2 font-semibold">
+      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${change.isOpen ? "bg-[#3f8f3a]" : "bg-ink-soft/50"}`} />
+      {describeNextChange(change, lang)}
+    </span>
   );
 }

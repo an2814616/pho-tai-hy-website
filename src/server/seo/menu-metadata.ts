@@ -5,6 +5,8 @@ import { SEED_ADDRESS } from "@/lib/placeholders";
 import { getMainBranch } from "@/server/dal/branch";
 import { getPublicMenu, getPublicMenuItem } from "@/server/dal/menu";
 
+const DESCRIPTION_MAX = 160;
+
 /** Địa chỉ quán để ghép vào mô tả; còn là giá trị mẫu → bỏ. */
 export async function shopAddress(): Promise<string | null> {
   const branch = await getMainBranch();
@@ -26,14 +28,19 @@ export async function menuMetadata(lang: Lang): Promise<Metadata> {
   const low = range && formatPrice(range.low, lang);
   const high = range && formatPrice(range.high, lang);
   const prices = range && (low === high ? low : vi ? `từ ${low} đến ${high}` : `from ${low} to ${high}`);
-  const description = [
+  const base = [
     `${vi ? "Thực đơn" : "Menu at"} ${ui[lang].siteName}${names && `: ${names}`}.`,
+    ui[lang].brothStory,
     prices && `${vi ? "Giá" : "Prices"} ${prices}.`,
-    address && `${vi ? "Địa chỉ" : "Address"}: ${address}.`,
-  ];
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const withAddress = address && `${base} ${vi ? "Địa chỉ" : "Address"}: ${address}.`;
+  // Google cắt mô tả khoảng 160 ký tự → quá dài thì bỏ câu địa chỉ (địa chỉ đã có trên trang và trong JSON-LD).
+  const description = withAddress && withAddress.length <= DESCRIPTION_MAX ? withAddress : base;
   return {
     title: vi ? "Thực đơn & bảng giá phở bò tại Cần Thơ" : "Beef pho menu & prices in Can Tho",
-    description: description.filter(Boolean).join(" "),
+    description,
     alternates: langAlternates(lang, menuPath("vi"), menuPath("en")),
   };
 }

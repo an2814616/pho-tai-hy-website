@@ -16,15 +16,15 @@ export async function expectNoHorizontalScroll(page: Page) {
 }
 
 /**
- * Một món trong danh mục nhiều món (không ghi cứng tên – thực đơn đổi trong CMS). Tên lấy từ trang món vì trên tờ menu
- * chữ được in hoa bằng CSS.
+ * Một món trong danh mục nhiều món (không ghi cứng tên – thực đơn đổi trong CMS). Tên lấy từ text node đầu của span tên.
  */
 export async function sampleDish(page: Page) {
   const row = page.locator("ul:has(> li[data-dish] + li[data-dish]) > li[data-dish]").first();
   await expect(row).toBeVisible();
   const slug = (await row.getAttribute("data-dish"))!;
   const link = row.locator("a");
-  const name = ((await link.locator("span").first().evaluate((el) => el.firstChild?.textContent)) ?? "").trim();
+  // Hàng "tên ···· giá" là span ngoài; span tên nằm trong, text node đầu là tên (sau đó là nhãn Món của quán / Hết món).
+  const name = ((await link.locator("span span").first().evaluate((el) => el.firstChild?.textContent)) ?? "").trim();
   return { slug, name, link };
 }
 

@@ -154,12 +154,13 @@ body {
 }
 
 /* Tờ thực đơn: mở link `#slug` danh mục → tiêu đề không bị header dính (máy tính) che. */
+/* chừa chỗ cho thanh tab dính của tờ menu (MenuBoard) */
 .menu-anchor {
-  scroll-margin-top: 1.5rem;
+  scroll-margin-top: 4.25rem;
 }
 @media (min-width: 768px) {
   .menu-anchor {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: 9rem;
   }
 }
 
