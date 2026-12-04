@@ -13,11 +13,13 @@ export async function getAdminPageBanners() {
   return db.pageBanner.findMany({ select: { page: true, imageId: true } });
 }
 
-/** Ảnh khuôn viên thêm của chuỗi ảnh trang chủ, theo thứ tự hiển thị (chỉ ADMIN). */
-export async function getAdminHeroSlideIds(): Promise<string[]> {
+/** Ảnh khuôn viên thêm của chuỗi ảnh trang chủ + chú thích, theo thứ tự hiển thị (chỉ ADMIN). */
+export async function getAdminHeroSlides() {
   await requireRole("ADMIN");
-  const slides = await db.heroSlide.findMany({ orderBy: { displayOrder: "asc" }, select: { imageId: true } });
-  return slides.map((slide) => slide.imageId);
+  return db.heroSlide.findMany({
+    orderBy: { displayOrder: "asc" },
+    select: { imageId: true, captionVi: true, captionEn: true },
+  });
 }
 
 /** Công tắc đặt hàng online cho trang cấu hình (chỉ ADMIN). Chưa có dòng SiteSetting → null. */

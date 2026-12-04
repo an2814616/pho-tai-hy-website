@@ -13,6 +13,9 @@ export const MEDIA_ROUTE = "/media";
 /** Số ảnh khuôn viên thêm tối đa trong chuỗi ảnh trang chủ (không tính ảnh lớn). */
 export const MAX_HERO_SLIDES = 10;
 
+/** Chữ trên ảnh khuôn viên, vd. "Ô tô đậu thoải mái" – ngắn để đọc được trên điện thoại (CMS + Zod). */
+export const HERO_CAPTION_MAX = 60;
+
 export function mediaUrl(storageKey: string, width: number): string {
   return `${MEDIA_ROUTE}/${storageKey}/${width}.webp`;
 }

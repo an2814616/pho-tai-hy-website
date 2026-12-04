@@ -372,6 +372,9 @@ model HeroSlide {
   image        MediaAsset @relation(fields: [imageId], references: [id], onDelete: Cascade)
   /// Cách nhau 10, nhỏ trước
   displayOrder Int
+  /// Chữ hiện đè lên ảnh trên trang chủ, vd. "Ô tô đậu thoải mái" (trống = không hiện)
+  captionVi    String?
+  captionEn    String?
   createdAt    DateTime   @default(now())
 
   @@index([displayOrder])

@@ -17,7 +17,8 @@ import { mediaDefaultSrc, mediaSrcSet, PHONE_FULL_WIDTH, type MediaImage } from 
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
 import { getHomePosts, type PublicPost } from "@/server/dal/posts";
-import { getHeroImages, getSiteSetting, paragraphs, type PublicSiteSetting } from "@/server/dal/site";
+import { getHeroImages, getSiteSetting, paragraphs, type HeroImage, type PublicSiteSetting } from "@/server/dal/site";
+import { CampusCarousel } from "./CampusCarousel";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, PhoneIcon, PinIcon, StarAniseMotif } from "../icons";
 import { MenuImage } from "../MenuImage";
 import { PostCard } from "../news/PostCard";
@@ -151,40 +152,30 @@ async function Hero({ lang }: { lang: Lang }) {
   );
 }
 
-/**
- * Ảnh khuôn viên quán: dải vuốt ngang (scroll-snap thuần CSS), ảnh 4:3, tải khi cuộn tới.
- * Mép phải lộ một phần ảnh kế tiếp để khách biết là vuốt được. Bàn phím: dải nhận focus, ← → cuộn.
- */
-function CampusStrip({ images, lang }: { images: MediaImage[]; lang: Lang }) {
+/** Ảnh khuôn viên quán (ảnh thêm trong CMS): thanh trượt tự chuyển + nút ‹ › + chú thích – xem CampusCarousel. */
+function CampusStrip({ images, lang }: { images: HeroImage[]; lang: Lang }) {
   const t = ui[lang];
   return (
     <div className="border-t border-paper/10 bg-ink py-5 md:py-8">
       <div className={container}>
         <p className={`${eyebrow} mb-3 text-brass-light`}>{t.campusPhotos}</p>
       </div>
-      <ul
-        tabIndex={0}
-        aria-label={t.campusPhotos}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper md:mx-auto md:max-w-6xl md:scroll-px-6 md:px-6 [&::-webkit-scrollbar]:hidden"
-      >
-        {images.map((image) => (
-          <li key={image.storageKey} className="w-[72%] shrink-0 snap-start sm:w-[45%] md:w-[30%]">
-            {/* eslint-disable-next-line @next/next/no-img-element -- ảnh đã nén sẵn nhiều cỡ bằng sharp, phục vụ qua /media */}
-            <img
-              src={mediaDefaultSrc(image)}
-              srcSet={mediaSrcSet(image)}
-              // Khung thật 72vw: khai nhỏ như PHONE_FULL_WIDTH để màn 3x lấy bản 800 thay vì 1600.
-              sizes="(min-width: 768px) 360px, 45vw"
-              alt={pick(image.altVi, image.altEn, lang) || t.campusPhotos}
-              width={image.width}
-              height={image.height}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[4/3] w-full rounded-md object-cover ring-1 ring-paper/10"
-            />
-          </li>
-        ))}
-      </ul>
+      <CampusCarousel
+        label={t.campusPhotos}
+        prevLabel={t.prevPhoto}
+        nextLabel={t.nextPhoto}
+        slides={images.map((image) => {
+          const caption = image.captionVi ? pick(image.captionVi, image.captionEn, lang) : null;
+          return {
+            src: mediaDefaultSrc(image),
+            srcSet: mediaSrcSet(image),
+            alt: caption || pick(image.altVi, image.altEn, lang) || t.campusPhotos,
+            width: image.width,
+            height: image.height,
+            caption,
+          };
+        })}
+      />
     </div>
   );
 }

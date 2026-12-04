@@ -58,20 +58,27 @@ export async function getSiteSetting(): Promise<PublicSiteSetting | null> {
   });
 }
 
+/** Ảnh trong chuỗi trang chủ + chú thích hiện trên ảnh (chỉ ảnh khuôn viên thêm mới có; ảnh chính = null). */
+export type HeroImage = MediaImage & { captionVi: string | null; captionEn: string | null };
+
 /**
  * Ảnh chuỗi trang chủ: ảnh chính (SiteSetting.heroImage) trước, rồi ảnh khuôn viên thêm theo thứ tự CMS.
  * Bỏ ảnh trùng. Có cache như getSiteSetting (Server Action CMS gọi refreshPublicContent()).
  */
-export async function getHeroImages(): Promise<MediaImage[]> {
+export async function getHeroImages(): Promise<HeroImage[]> {
   "use cache";
   cachePublicContent();
   const [site, slides] = await Promise.all([
     db.siteSetting.findUnique({ where: { id: "site" }, select: { heroImage: imageSelect } }),
-    db.heroSlide.findMany({ orderBy: { displayOrder: "asc" }, select: { image: imageSelect } }),
+    db.heroSlide.findMany({
+      orderBy: { displayOrder: "asc" },
+      select: { image: imageSelect, captionVi: true, captionEn: true },
+    }),
   ]);
-  const images = [site?.heroImage, ...slides.map((slide) => slide.image)].filter(
-    (image): image is MediaImage => Boolean(image),
-  );
+  const images: HeroImage[] = [
+    ...(site?.heroImage ? [{ ...site.heroImage, captionVi: null, captionEn: null }] : []),
+    ...slides.map(({ image, captionVi, captionEn }) => ({ ...image, captionVi, captionEn })),
+  ];
   return images.filter((image, i) => images.findIndex((other) => other.storageKey === image.storageKey) === i);
 }
 

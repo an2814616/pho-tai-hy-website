@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteSettingForm, type SiteSettingFormValues } from "@/components/admin/site/SiteSettingForm";
 import { getMediaOptions } from "@/server/dal/admin-media";
-import { getAdminHeroSlideIds, getAdminPageBanners, getAdminSiteSetting } from "@/server/dal/admin-site";
+import { getAdminHeroSlides, getAdminPageBanners, getAdminSiteSetting } from "@/server/dal/admin-site";
 import { PAGE_BANNER_PAGES, pageBannerField } from "@/lib/page-banners";
 import { SITE_SETTING_KEYS } from "@/server/site/schemas";
 import { saveSiteSetting } from "./actions";
@@ -13,10 +13,10 @@ export const instant = false;
 export const metadata: Metadata = { title: "Nội dung website" };
 
 export default async function SiteSettingsPage() {
-  const [setting, images, slideIds, banners] = await Promise.all([
+  const [setting, images, slides, banners] = await Promise.all([
     getAdminSiteSetting(),
     getMediaOptions(),
-    getAdminHeroSlideIds(),
+    getAdminHeroSlides(),
     getAdminPageBanners(),
   ]);
 
@@ -27,7 +27,12 @@ export default async function SiteSettingsPage() {
         return [key, value === null || value === undefined ? "" : String(value)];
       }),
     ),
-    heroSlideIds: slideIds.join(","),
+    heroSlideIds: slides.map((slide) => slide.imageId).join(","),
+    heroSlideCaptions: JSON.stringify(
+      Object.fromEntries(
+        slides.map((slide) => [slide.imageId, { vi: slide.captionVi ?? "", en: slide.captionEn ?? "" }]),
+      ),
+    ),
     ...Object.fromEntries(
       PAGE_BANNER_PAGES.map((page) => [pageBannerField(page), banners.find((b) => b.page === page)?.imageId ?? ""]),
     ),

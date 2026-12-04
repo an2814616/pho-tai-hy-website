@@ -56,6 +56,7 @@ export function SiteSettingForm({
         <HeroSlidesPicker
           images={images}
           defaultValue={values.heroSlideIds ?? ""}
+          defaultCaptions={values.heroSlideCaptions ?? ""}
           max={MAX_HERO_SLIDES}
           error={errors.heroSlideIds}
         />
