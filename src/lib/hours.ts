@@ -41,8 +41,21 @@ export function parseTime(value: string): number | null {
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
-export function formatRange(opens: number, closes: number): string {
-  return `${formatMinute(opens)} – ${formatMinute(closes)}`;
+/**
+ * Giờ cho khách đọc: 360 → "6:00 sáng" / "6:00 AM", 1320 → "10:00 tối" / "10:00 PM" (nhiều khách không quen "22:00").
+ * Chỉ để hiển thị – CMS, JSON-LD và khung giờ đặt món vẫn dùng `formatMinute` (24 giờ).
+ */
+export function formatClock(minute: number, lang: Lang): string {
+  const m = ((minute % 1440) + 1440) % 1440;
+  const hour = Math.floor(m / 60);
+  const time = `${hour % 12 || 12}:${String(m % 60).padStart(2, "0")}`;
+  if (lang === "vi") return `${time} ${partOfDay(m)}`;
+  return `${time} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** "6:00 sáng – 10:00 tối" / "6:00 AM – 10:00 PM". */
+export function formatRange(opens: number, closes: number, lang: Lang): string {
+  return `${formatClock(opens, lang)} – ${formatClock(closes, lang)}`;
 }
 
 /** Ngày, thứ, phút hiện tại theo giờ Việt Nam. */
@@ -113,10 +126,10 @@ export function isOpenAt(weekly: DayHours[], special: SpecialDay[], now: Date = 
   return Boolean(yesterday && spansMidnight(yesterday) && minute < yesterday.closes);
 }
 
-/** "06:00 – 22:00" hoặc "Nghỉ"/"Closed" cho một ngày. */
+/** "6:00 sáng – 10:00 tối" hoặc "Nghỉ"/"Closed" cho một ngày. */
 export function describeInterval(interval: Interval, lang: Lang): string {
   if (!interval) return lang === "vi" ? "Nghỉ" : "Closed";
-  return formatRange(interval.opens, interval.closes);
+  return formatRange(interval.opens, interval.closes, lang);
 }
 
 /** "Thứ bảy, 14/02/2027" / "Saturday, 14 Feb 2027" cho ngày đặc biệt. */
@@ -184,8 +197,9 @@ export function nextChange(weekly: DayHours[], special: SpecialDay[], now: Date 
   return { isOpen: false, opens: null };
 }
 
-/** Buổi trong ngày cho câu "mở lại 06:00 sáng mai". */
+/** Buổi trong ngày: "đêm" (0–4 giờ), "sáng", "trưa", "chiều", "tối". */
 function partOfDay(minute: number): string {
+  if (minute < 4 * 60) return "đêm";
   if (minute < 11 * 60) return "sáng";
   if (minute < 13 * 60) return "trưa";
   if (minute < 18 * 60) return "chiều";
@@ -193,8 +207,8 @@ function partOfDay(minute: number): string {
 }
 
 /**
- * Câu trạng thái ngắn: "Đang mở · đến 22:00", "Sắp đóng · còn 25 phút", "Đã đóng · mở lại 06:00 sáng mai",
- * "Đã đóng · mở lại Thứ hai 06:00", "Tạm nghỉ" (en tương ứng).
+ * Câu trạng thái ngắn: "Đang mở · đến 10:00 tối", "Sắp đóng · còn 25 phút", "Đã đóng · mở lại 6:00 sáng mai",
+ * "Đã đóng · mở lại Thứ hai 6:00 sáng", "Tạm nghỉ" (en tương ứng, giờ AM/PM).
  */
 export function describeNextChange(change: NextChange, lang: Lang): string {
   const vi = lang === "vi";
@@ -202,16 +216,16 @@ export function describeNextChange(change: NextChange, lang: Lang): string {
     if (change.minutesLeft <= CLOSING_SOON_MINUTES) {
       return vi ? `Sắp đóng · còn ${change.minutesLeft} phút` : `Closing soon · ${change.minutesLeft} min left`;
     }
-    const time = formatMinute(change.closesMinute);
-    if (vi) return `Đang mở · đến ${time}${change.nextDay ? ` ${partOfDay(change.closesMinute)} mai` : ""}`;
+    const time = formatClock(change.closesMinute, lang);
+    if (vi) return `Đang mở · đến ${time}${change.nextDay ? " mai" : ""}`;
     return `Open now · until ${time}${change.nextDay ? " tomorrow" : ""}`;
   }
   if (!change.opens) return vi ? "Tạm nghỉ" : "Temporarily closed";
   const { minute, dayOffset, dayOfWeek } = change.opens;
-  const time = formatMinute(minute);
+  const time = formatClock(minute, lang);
   if (vi) {
     if (dayOffset === 0) return `Đã đóng · mở lúc ${time}`;
-    if (dayOffset === 1) return `Đã đóng · mở lại ${time} ${partOfDay(minute)} mai`;
+    if (dayOffset === 1) return `Đã đóng · mở lại ${time} mai`;
     return `Đã đóng · mở lại ${DAY_NAMES.vi[dayOfWeek]} ${time}`;
   }
   if (dayOffset === 0) return `Closed · opens at ${time}`;

@@ -205,7 +205,7 @@ function HeroImage({ image, alt, lang }: { image: MediaImage; alt: string; lang:
   );
 }
 
-/** Dòng trạng thái trong hero (di động): "● Đang mở · đến 22:00" + địa chỉ. Tính lúc request. */
+/** Dòng trạng thái trong hero (di động): "● Đang mở · đến 10:00 tối" + địa chỉ. Tính lúc request. */
 async function HeroStatus({ lang }: { lang: Lang }) {
   await connection(); // giờ mở cửa / ngày hôm nay tính theo lúc khách xem, không theo lúc build
   const branch = await getMainBranch();
