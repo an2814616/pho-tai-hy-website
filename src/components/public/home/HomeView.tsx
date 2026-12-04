@@ -113,15 +113,6 @@ async function Hero({ lang }: { lang: Lang }) {
           image ? "py-7" : "min-h-[26rem] py-10"
         }`}
       >
-        {image && (
-          // Di động: con dấu tròn tô phở bốc khói, gối lên mép dưới ảnh – điểm nhấn riêng cho khổ nhỏ.
-          <div
-            aria-hidden="true"
-            className="absolute -top-8 right-4 flex h-16 w-16 items-center justify-center rounded-full bg-ink ring-1 ring-brass-light/35 md:hidden"
-          >
-            <BowlMotif className="steam-rise w-10 text-brass-light" />
-          </div>
-        )}
         <div className="max-w-2xl">
           <p className="mb-5 hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-brass-light md:flex">
             <span aria-hidden="true" className="h-px w-8 bg-brass-light/70" />
