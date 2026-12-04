@@ -81,6 +81,8 @@ Thang chữ hay dùng:
 | `shadow-card` | `--shadow-card` trong `@theme`: bóng mực 2 lớp rất mềm | Thẻ món, khung thực đơn in, tab danh mục đang chọn, nút "+" |
 | `shadow-lift` | `--shadow-lift` | Thẻ khi rê chuột (chỉ từ `md`, kèm `md:hover:-translate-y-0.5`) |
 | `.reveal` | `@keyframes reveal-up` + `animation-timeline: view()` | Hiện dần + trượt 16px khi cuộn tới. CSS thuần; trình duyệt không hỗ trợ → hiện bình thường; tắt khi giảm chuyển động. Animation dùng `transform`, **không** dùng `translate`/`scale` để không đè utility hover/active của Tailwind 4 |
+| `AniseField` (client, trong `TableSurface`) | `<canvas>` dính đỉnh màn hình trong mặt bàn | Hoa hồi trôi lơ lửng (12–30 bông theo diện tích, sprite vẽ sẵn, DPR ≤ 1.5): trôi + xoay chậm, lệch tầng khi cuộn, chạm nền (ngoài tờ giấy / nút) → sóng đẩy bông dạt ra + vòng mờ, chuột → bông dạt khỏi con trỏ. Dừng khi tab ẩn / mặt bàn ra khỏi màn hình. Chạy → class `anise-live` tắt nền hoa hồi tĩnh `--anise`; giảm chuyển động / tiết kiệm dữ liệu / không JS → nền tĩnh như cũ |
+| `TapRipple` (client, trong `PublicShell`) + `[data-press]`, `.tap-ripple` | Bộ nghe `pointerdown` chung | Mọi `a[href]`, `button`, `summary`, `[role=button]` dạng khối: lún (`scale` 0.96; rộng > 260px → 0.985) + vòng loang màu chữ của nút từ chỗ chạm, vẽ trên lớp phủ `fixed` trùng khung + bo góc (không chèn vào nút). Bỏ qua link chữ `display: inline`, phần tử tắt, `data-no-press`, giảm chuyển động. Body tắt `-webkit-tap-highlight-color` |
 
 Phản hồi khi chạm: thẻ có link phủ dùng `has-[a:active]:scale-[0.985]` (bấm nút "+" bên trong không làm lún cả thẻ); nút tròn `active:scale-90` kèm `transition-[…,scale]`.
 

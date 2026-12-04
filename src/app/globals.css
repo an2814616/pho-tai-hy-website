@@ -139,6 +139,50 @@ body {
   color: var(--color-paper);
 }
 
+/* Hoa hồi trôi (AniseField) đang chạy → bỏ lớp hoa hồi tĩnh để hai lớp không chồng nhau. */
+.menu-table.anise-live {
+  --anise: none;
+}
+
+/*
+ * Phản hồi khi chạm (TapRipple): lún nhẹ khi nhấn + vòng loang từ chỗ chạm. Dùng thuộc tính `scale` (cùng cách
+ * Tailwind 4 làm `active:scale-*`) để không đè `transform` sẵn có của phần tử.
+ */
+[data-press] {
+  transition:
+    scale 0.14s cubic-bezier(0.2, 0.8, 0.3, 1),
+    background-color 0.15s,
+    color 0.15s;
+}
+[data-press="down"] {
+  scale: var(--press-scale, 0.96);
+}
+.tap-ripple-layer {
+  position: fixed;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tap-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  transform: scale(0);
+  animation: tap-ripple 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes tap-ripple {
+  0% {
+    transform: scale(0);
+    opacity: 0.22;
+  }
+  55% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
 /*
  * Tờ giấy trên mặt bàn (`.paper-sheet` – các tờ thực đơn và tờ giấy các trang khác): mép giấy xếp chồng ở góc
  * phải dưới, bóng đổ sâu.

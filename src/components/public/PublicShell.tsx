@@ -8,6 +8,7 @@ import { AnalyticsClicks } from "./AnalyticsClicks";
 import { MobileActionBar, MobileActionBarFallback } from "./MobileActionBar";
 import { SiteFooter, SiteFooterFallback } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
+import { TapRipple } from "./TapRipple";
 
 /**
  * Viewport chung cho root layout vi và en.
@@ -24,7 +25,7 @@ export const publicViewport: Viewport = {
 export function PublicShell({ lang, children, modal }: { lang: Lang; children: ReactNode; modal?: ReactNode }) {
   return (
     <html lang={lang} className={`${fontVariables} h-full antialiased`}>
-      <body className="paper-grain flex min-h-full flex-col bg-paper text-ink pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <body className="paper-grain flex [-webkit-tap-highlight-color:transparent] min-h-full flex-col bg-paper text-ink pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
         {/* Người dùng bàn phím: Tab đầu tiên → nhảy qua header vào thẳng nội dung. */}
         <a
           href="#noi-dung"
@@ -43,6 +44,7 @@ export function PublicShell({ lang, children, modal }: { lang: Lang; children: R
           <MobileActionBar lang={lang} />
         </Suspense>
         {modal}
+        <TapRipple />
         {UMAMI_WEBSITE_ID && (
           <>
             {/* Đo lượt truy cập (Umami Cloud, không cookie) – chỉ khi đặt NEXT_PUBLIC_UMAMI_WEBSITE_ID, xem lib/analytics. */}

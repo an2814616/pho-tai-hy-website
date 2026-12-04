@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
+import { AniseField } from "./AniseField";
 
 /**
  * "Tờ giấy trên mặt bàn" – bố cục chung của các trang công khai (trừ trang chủ và Thực đơn đã có cuốn sách riêng):
- * nền gỗ sẫm `.menu-table` trải hết bề ngang, nội dung nằm trong một tờ giấy kem `PaperSheet`.
+ * nền gỗ sẫm `.menu-table` trải hết bề ngang (hoa hồi trôi nhẹ – `AniseField`), nội dung nằm trong một tờ giấy kem `PaperSheet`.
  * Nội dung bên trong tờ giấy vẫn ở trên nền kem nên các component cũ giữ nguyên màu.
  * Điện thoại: mép bàn chỉ 8px mỗi bên để tờ giấy không làm nội dung hẹp đi nhiều.
  */
 export function TableSurface({ children }: { children: ReactNode }) {
   return (
-    <div className="menu-table">
-      <div className="mx-auto max-w-6xl px-2 pb-14 sm:px-4 md:px-6 md:pb-20">{children}</div>
+    <div className="menu-table relative">
+      <AniseField />
+      {/* `relative` để nội dung nằm trên lớp hoa hồi (không z-index → tab dính bên trong vẫn hoạt động như cũ). */}
+      <div className="relative mx-auto max-w-6xl px-2 pb-14 sm:px-4 md:px-6 md:pb-20">{children}</div>
     </div>
   );
 }
