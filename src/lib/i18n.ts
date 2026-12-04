@@ -5,7 +5,7 @@ export type Lang = (typeof LANGS)[number];
 export const ui = {
   vi: {
     siteName: "Phở Tài Hy",
-    tagline: "Hương vị phở gia truyền",
+    tagline: "Bò Tươi Mỗi Ngày",
     home: "Trang chủ",
     menu: "Thực đơn",
     viewMenu: "Xem thực đơn",
@@ -109,7 +109,7 @@ export const ui = {
   },
   en: {
     siteName: "Phở Tài Hy",
-    tagline: "Traditional family-recipe pho",
+    tagline: "Fresh Beef Every Day",
     home: "Home",
     menu: "Menu",
     viewMenu: "View menu",
