@@ -1,6 +1,6 @@
 # Bàn giao dự án – Website & CMS Phở Tài Hy
 
-> Cập nhật: 04/12/2026 (bước 44: hoa hồi trôi + hiệu ứng chạm) · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
+> Cập nhật: 04/12/2026 (bước 45: chuẩn bị lên web photaihy.vn – diễn tập production đạt) · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
 > Đọc theo thứ tự: mục 1 (quy tắc) → 3 (tiến độ) → 4 (kiến trúc) → 7 (việc tiếp theo).
 > Giao diện / design token / từng khối trang chủ: **`docs/design/FRONTEND.md`**.
 >
@@ -63,10 +63,10 @@ Tài liệu G1: `docs/requirements/{PROJECT_REQUIREMENTS,SITEMAP,CONTENT_CHECKLI
 |---|---|
 | G0 – Môi trường | Phần code xong (PR #1–#5). Anh Tài còn tự làm: cài Node 24 LTS, `npm uninstall -g node`, chuyển repo vào Organization, bật 2FA/secret scanning, cài MCP Context7 + Playwright |
 | G1 – Phạm vi & thiết kế | Xong (PR #6). Câu hỏi Q1–Q4 chưa có trả lời |
-| G2 – Nền tảng dữ liệu & public | **Đang làm**: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** + **Nhật ký thay đổi** + **Thư viện ảnh** + **Cấu hình chi nhánh & giờ mở cửa** + **Liên hệ** + **Nội dung website / Giới thiệu / landing page** + **Tin tức & khuyến mãi** xong |
-| G3 – CMS chủ quán dùng được | Chưa bắt đầu |
-| G4 – Hoàn thiện nội dung, SEO | Chưa bắt đầu |
-| G5 – Triển khai (VPS, tên miền, sao lưu, khôi phục thử) | Đã có file triển khai + hướng dẫn (`docs/development/DEPLOY.md`, bước 39) – chờ anh Tài thuê VPS + tên miền |
+| G2 – Nền tảng dữ liệu & public | **Xong phần code (bước 1–44)** – chi tiết mục 7. Trước đó: schema lõi + seed + layout song ngữ + thực đơn + chi tiết món + footer/menu di động + đăng nhập CMS + **CMS Thực đơn** + **Nhật ký thay đổi** + **Thư viện ảnh** + **Cấu hình chi nhánh & giờ mở cửa** + **Liên hệ** + **Nội dung website / Giới thiệu / landing page** + **Tin tức & khuyến mãi** xong |
+| G3 – CMS chủ quán dùng được | Chưa qua chính thức – anh Tài/anh An đã tự nhập dữ liệu thật qua CMS (quán, ảnh, 5 bài, 55 món) |
+| G4 – Hoàn thiện nội dung, SEO | SEO xong (bước 41). Nội dung còn thiếu: ảnh 45/55 món, tên EN 6 món – anh Tài chấp nhận lên web rồi bổ sung trong CMS (04/12/2026) |
+| G5 – Triển khai (VPS, tên miền, sao lưu, khôi phục thử) | **Sẵn sàng phía code** (bước 45): diễn tập sao lưu → khôi phục → build → chạy production trên Docker local đạt. Tên miền chốt **`photaihy.vn`**. Chờ anh Tài mua tên miền + thuê VPS → làm theo **danh sách mục 0 của `DEPLOY.md`** |
 | G6 – Ra mắt & vận hành | Chưa bắt đầu |
 
 ### 3.2 Git
@@ -280,6 +280,7 @@ Mỗi bước = 1 commit local, có lint + build + chạy thử. Trình kế ho�
 | 42 | **Logo thật của quán (01/12/2026, anh Tài duyệt)** – `public/images/logo-mark.png` (chữ trắng, nền trong suốt) và `logo.png` (vuông, nền đỏ `#8e1f16`), tách từ `logo.jpg` 827×831 (cắt viền đen, giữ nguyên nét, kể cả vạch ngang trên chữ A). Dùng ở đầu trang, Thực đơn, 404, icon tab / iPhone (`src/app/icon.png`, `apple-icon.png`), JSON-LD `logo`. Ảnh chia sẻ chưa đổi. Cần file vector nếu in lớn. | Xong |
 | 43 | **Thực đơn kiểu tạp chí ẩm thực (04/12/2026, anh Tài duyệt cả gói)** – trên tờ menu in `MenuBoard`: câu nước dùng in nghiêng dưới tiêu đề ("Nước dùng ninh hàng giờ bằng xương ống." – anh Tài xác nhận; **viết cứng trong `ui.brothStory`**, muốn sửa trong CMS cần thêm trường); trạng thái mở cửa "Đang mở · đến …" ở dải địa chỉ (`BoardStatus`, `connection()` + Suspense – phần món vẫn ngoài Suspense, tắt JS vẫn thấy 55/55 món); **thanh tab dính** (link neo, không JS; `top-0` điện thoại, `md:top-16`; `.menu-anchor` chừa 4.25rem / 9rem; khung Phở có neo `#pho-bo`); dòng món "Tên ····· 55K" + mô tả in nghiêng (`font-display`, điện thoại tối đa 2 dòng), tên bỏ in hoa, 2 cột từ md; món ★ có nhãn **"Món của quán"** (không thêm cờ mới); cuối tờ 3 nút lớn Chỉ đường · Gọi · Zalo. Mô tả SEO trang Thực đơn thêm câu nước dùng, bỏ câu địa chỉ khi vượt 160 ký tự. Không làm: size, Grab (quán không có), tab Đồ uống (chưa có món). `tests/e2e/helpers.ts` đọc tên món từ span tên. Đã thử: lint, tsc, unit 20/20, build, e2e 33 qua / 5 bỏ qua, chụp 360/390/1366 (không tràn ngang, không lỗi console, tab không che tiêu đề, giá không xuống dòng). Chưa thử máy thật. | Xong |
 | 44 | **Hoa hồi trôi + hiệu ứng chạm (04/12/2026, anh Tài duyệt: mọi trang, lún nhẹ + vòng loang)** – `AniseField` (canvas trong `TableSurface` → mọi trang công khai kể cả trang chủ) và `TapRipple` (`PublicShell`); CSS `.anise-live`, `[data-press]`, `.tap-ripple` trong globals.css; quy ước ở `docs/design/FRONTEND.md`. Không thư viện, không đổi dữ liệu. Đã thử bản build 390px cảm ứng: 6 trang có lớp hoa hồi, không tràn ngang, không lỗi console; CPU ×4 vừa cuộn: không khung nào > 50ms (p95 ~21ms); lún + vòng loang có và tự dọn; giảm chuyển động → nền tĩnh. e2e 32–33 qua, còn lại bỏ qua có điều kiện. **Lưu ý:** trên điện thoại tờ giấy phủ gần hết mặt bàn → hoa hồi chủ yếu thấy ở khối "Ghé quán" trang chủ và khoảng giữa các tờ. Chưa thử máy thật (pin, iPhone Safari). | Xong |
+| 45 | **Chuẩn bị lên web photaihy.vn (04/12/2026, anh Tài duyệt cả gói)** – (1) **xoá 7 đơn thử** trong DB local (có tên/SĐT, không đưa lên web thật) bằng 1 transaction + 1 dòng nhật ký `Order DELETE` (người làm "Hệ thống"; nhật ký trạng thái đơn cũ giữ lại vì không có dữ liệu khách). (2) Bản sao `backups/pth-20261204-100258` (35MB) – **bản để chuyển lên VPS**. (3) Diễn tập production trên Docker local (project riêng `photaihy-rehearsal`, cổng 8080/8443, `local_certs`; file ghi đè ở scratchpad, không vào repo): khôi phục 21/21 bảng + 312/312 ảnh khớp → migrate (không có gì chờ) → build đọc bản khôi phục → 3 container healthy → kiểm tra HTTPS, sitemap `https://photaihy.vn`, www → 301, đăng nhập 401/403 đúng, 390px không lỗi. Đã gỡ bộ diễn tập. (4) `DEPLOY.md` thêm **mục 0 – danh sách ngày lên web**; `BACKUP.md` ghi lần diễn tập 2. Không đổi code. **Thử chuyển trang (View Transitions) đã bỏ**: `useSelectedLayoutSegments` trong layout làm hỏng build với `cacheComponents`; anh Tài cho hoàn tác. DB có **2 tài khoản ADMIN** (không phải tài khoản thử) – sẽ lên web cùng mật khẩu như máy dev. | Xong (local) |
 
 #### Trước khi bật nhận đơn (`/admin/settings/ordering`)
 

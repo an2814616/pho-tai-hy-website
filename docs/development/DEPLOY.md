@@ -17,6 +17,47 @@ Lưu ý quan trọng:
   - `prisma migrate deploy` chạy được.
   - `compose.prod.yml` và `Caddyfile` hợp lệ.
   - **Chưa chạy trên VPS thật.**
+- **Diễn tập toàn bộ ngày 04/12/2026** (code bước 44, `DOMAIN=photaihy.vn`, project Docker riêng, chỉ đổi cổng sang
+  8080/8443 và dùng chứng chỉ nội bộ của Caddy): xoá 7 đơn thử → `backup.sh` → `restore.sh` vào database production
+  mới (21/21 bảng khớp số dòng, 312/312 file ảnh, SHA256 OK) → `migrate deploy` (không có migration chờ) → build ảnh
+  web **đọc chính bản khôi phục** → cả 3 container `healthy`. Qua HTTPS: 16 trang công khai 200, 404 đúng,
+  `/gio-hang` 404 (đúng – đang tắt nhận đơn), `www` → 301 về tên miền chính, HSTS + CSP có, sitemap toàn
+  `https://photaihy.vn` (không còn `localhost`), ảnh `/media/…` tải được, `/admin` → 307 về đăng nhập, sai mật khẩu
+  → 401, origin lạ → 403. Điện thoại 390px: 9 trang không lỗi console, không tràn ngang, không ảnh vỡ.
+- Log lúc build có `BetterAuthError: You are using the default secret` và `Base URL is not set`: **bình thường** –
+  khoá và tên miền chỉ đưa vào lúc chạy (không nằm trong ảnh Docker). `prisma:warn … libssl` cũng vô hại.
+
+## 0. Danh sách ngày lên web – photaihy.vn
+
+Tick lần lượt. Chi tiết từng việc ở các mục bên dưới.
+
+**Trước ngày lên (anh Tài):**
+
+- [ ] Mua tên miền `photaihy.vn` (nhà đăng ký tên miền .vn ở Việt Nam, cần giấy tờ của chủ thể đăng ký).
+- [ ] Thuê VPS: Ubuntu 24.04, ≥ 2 GB RAM, ≥ 25 GB, đặt ở Việt Nam hoặc Singapore.
+- [ ] DNS: bản ghi `A` cho `@` và `www` → IP của VPS. Kiểm tra bằng `nslookup photaihy.vn` ra đúng IP **trước khi
+      deploy** (Caddy cần DNS đúng mới xin được HTTPS).
+- [ ] Chọn nơi lưu bản sao **ngoài VPS** (Google Drive, R2…) – `BACKUP.md`.
+- [ ] Gộp nhánh `feat/public-layout-menu` vào `main` (VPS lấy code từ `main`).
+
+**Trên VPS:**
+
+- [ ] Cài Docker + tường lửa (mục 1.3).
+- [ ] Deploy key + `git clone` (mục 1.4).
+- [ ] `.env`: `DOMAIN=photaihy.vn` + 2 khoá ngẫu nhiên (mục 1.5).
+- [ ] Chép bản sao từ máy dev lên rồi khôi phục (mục 2). Bản `backups/pth-20261204-100258` đã diễn tập khôi phục
+      thành công; **sửa gì trong CMS ở máy dev sau ngày đó thì tạo bản sao mới** rồi chép bản mới.
+- [ ] `bash scripts/deploy/deploy.sh` (mục 3) → in `200 {"status":"healthy"…}`.
+
+**Sau khi lên:**
+
+- [ ] Mở `https://photaihy.vn` trên điện thoại: trang chủ, thực đơn, một món, Gọi / Zalo / Chỉ đường, đăng nhập CMS.
+- [ ] `https://www.photaihy.vn` chuyển về `https://photaihy.vn`.
+- [ ] CMS → Cài đặt → Đặt hàng: "Nhận đặt món online" đang **tắt** (dữ liệu chuyển lên đã tắt sẵn).
+- [ ] Cron sao lưu 3 giờ sáng + chép ra ngoài VPS (mục 4), rồi **diễn tập khôi phục một lần trên VPS**.
+- [ ] Google Search Console (gửi `https://photaihy.vn/sitemap.xml`), link website trong Google Business Profile,
+      UptimeRobot gọi `https://photaihy.vn/api/health`.
+- [ ] Bổ sung dần trong CMS: ảnh cho 45/55 món, tên tiếng Anh cho 6 món.
 
 ## 1. Chuẩn bị (một lần)
 

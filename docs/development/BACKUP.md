@@ -46,6 +46,8 @@ RESTORE_DATABASE_URL='postgresql://…/photaihy_restore_test' RESTORE_MEDIA_DIR=
 4. Xoá database thử và thư mục tạm.
 
 Đã diễn tập trên Docker local ngày 15/11/2026: 16/16 bảng khớp số dòng, 27/27 file ảnh khớp, SHA256 OK.
+Diễn tập lần 2 ngày 04/12/2026 (khôi phục vào database production giả lập, rồi build + chạy web trên bản khôi phục –
+xem `DEPLOY.md`): 21/21 bảng khớp số dòng, 312/312 file ảnh khớp, SHA256 OK.
 
 ## Theo dõi website
 
