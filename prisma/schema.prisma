@@ -19,16 +19,21 @@ enum Role {
 }
 
 model User {
-  id            String    @id
+  id            String       @id
   name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
+  email         String       @unique
+  emailVerified Boolean      @default(false)
   image         String?
-  role          Role      @default(EDITOR)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  role          Role         @default(EDITOR)
+  /// Khác null = tài khoản bị khoá (không đăng nhập được, mọi phiên đã bị xoá)
+  disabledAt    DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
   sessions      Session[]
   accounts      Account[]
+  auditLogs     AuditLog[]
+  mediaAssets   MediaAsset[]
+  posts         Post[]
 
   @@map("users")
 }
@@ -85,18 +90,61 @@ model Verification {
 // ---------------------------------------------------------------------------
 
 model Branch {
-  id             String   @id @default(cuid())
-  name           String
-  address        String
-  phone          String
-  googleMapsUrl  String?
-  openingHoursVi String
-  openingHoursEn String?
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            String         @id @default(cuid())
+  name          String
+  address       String
+  phone         String
+  /// Số Zalo nếu khác số điện thoại; null → dùng `phone`
+  zaloPhone     String?
+  googleMapsUrl String?
+  /// Toạ độ quán (WGS84) – điểm xuất phát tính quãng đường giao hàng (ADR 0003); null = chưa nhận giao
+  latitude      Float?
+  longitude     Float?
+  /// Ghi chú thêm về giờ mở cửa (vd. "Bếp nhận món cuối lúc 21:30"); giờ chính nằm ở OpeningHours
+  hoursNoteVi   String?
+  hoursNoteEn   String?
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  openingHours  OpeningHours[]
+  specialHours  SpecialHours[]
 
   @@map("branches")
+}
+
+/// Giờ mở cửa cố định theo thứ (7 dòng / chi nhánh). Phút tính từ 0:00, giờ Việt Nam.
+model OpeningHours {
+  id           String  @id @default(cuid())
+  branchId     String
+  branch       Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  /// 0 = Chủ nhật, 1 = Thứ hai … 6 = Thứ bảy (giống Date.getDay())
+  dayOfWeek    Int
+  isClosed     Boolean @default(false)
+  /// vd. 360 = 06:00
+  opensMinute  Int     @default(360)
+  /// vd. 1320 = 22:00; nhỏ hơn hoặc bằng opensMinute nghĩa là đóng sau nửa đêm
+  closesMinute Int     @default(1320)
+
+  @@unique([branchId, dayOfWeek])
+  @@map("opening_hours")
+}
+
+/// Ngày nghỉ / giờ đặc biệt (Tết, lễ). Ghi đè giờ cố định của ngày đó.
+model SpecialHours {
+  id           String   @id @default(cuid())
+  branchId     String
+  branch       Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  date         DateTime @db.Date
+  isClosed     Boolean  @default(true)
+  opensMinute  Int?
+  closesMinute Int?
+  noteVi       String?
+  noteEn       String?
+  createdAt    DateTime @default(now())
+
+  @@unique([branchId, date])
+  @@index([date])
+  @@map("special_hours")
 }
 
 model MenuCategory {
@@ -106,11 +154,61 @@ model MenuCategory {
   slug         String     @unique
   displayOrder Int        @default(0)
   isActive     Boolean    @default(true)
+  /// Kiểu hiện trên trang Thực đơn: AUTO = thẻ nếu có món có ảnh, không thì dòng (src/lib/menu-layout.ts)
+  layout       MenuCategoryLayout @default(AUTO)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   items        MenuItem[]
+  /// Nhóm tuỳ chọn (topping / sở thích phục vụ) áp cho mọi món trong danh mục – ADR 0004
+  optionGroups MenuOptionGroup[] @relation("CategoryOptionGroups")
 
   @@map("menu_categories")
+}
+
+/// Kiểu hiển thị danh mục trên thực đơn: tự động theo ảnh / luôn thẻ có ảnh / luôn dòng như thực đơn in.
+enum MenuCategoryLayout {
+  AUTO
+  CARDS
+  LIST
+  /// Món ★ nổi bật lên trên + danh sách gọn kèm bảng thông số (máy tính) / bảng trượt (điện thoại)
+  SHOWCASE
+  /// Lưới thẻ nhỏ tên + giá, không ảnh, không mô tả – món thêm / topping
+  PRICE_TAGS
+}
+
+/// Nhóm tuỳ chọn món, vd. "Thêm topping", "Sở thích phục vụ" (ADR 0004). Gắn theo danh mục.
+model MenuOptionGroup {
+  id           String         @id @default(cuid())
+  nameVi       String
+  nameEn       String?
+  /// Khách chọn tối đa bao nhiêu lựa chọn trong nhóm; null = không giới hạn, 1 = chọn một
+  maxSelect    Int?
+  /// Tắt = không hỏi nhóm này khi khách thêm món (giữ lại để bật lại sau)
+  isActive     Boolean        @default(true)
+  displayOrder Int            @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  options      MenuOption[]
+  categories   MenuCategory[] @relation("CategoryOptionGroups")
+
+  @@map("menu_option_groups")
+}
+
+/// Một lựa chọn trong nhóm, vd. "Thêm tái" +15.000đ, "Ít hành" 0đ.
+model MenuOption {
+  id           String          @id @default(cuid())
+  groupId      String
+  group        MenuOptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  nameVi       String
+  nameEn       String?
+  /// Giá cộng thêm cho 1 phần món (Int VNĐ, ≥ 0; 0 = sở thích phục vụ miễn phí)
+  price        Int             @default(0)
+  /// Tạm hết (vd. hết bò viên) – vẫn hiện nhưng không chọn được
+  isAvailable  Boolean         @default(true)
+  displayOrder Int             @default(0)
+
+  @@index([groupId])
+  @@map("menu_options")
 }
 
 model MenuItem {
@@ -122,15 +220,299 @@ model MenuItem {
   descriptionEn String?      @db.Text
   /// Giá bán, số nguyên VNĐ (không dùng số thập phân)
   price         Int
-  imageUrl      String?
+  imageId       String?
+  image         MediaAsset?  @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  /// Ẩn/hiện món trên website (khác isAvailable = hết món tạm thời)
+  isActive      Boolean      @default(true)
   isAvailable   Boolean      @default(true)
   isFeatured    Boolean      @default(false)
   displayOrder  Int          @default(0)
   categoryId    String
   category      MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  orderItems    OrderItem[]
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
   @@index([categoryId])
+  @@index([imageId])
   @@map("menu_items")
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  REORDER
+  SIGN_IN
+}
+
+/// Nhật ký thao tác CMS: ai làm gì, lúc nào. Không lưu IP / dữ liệu khách.
+model AuditLog {
+  id         String      @id @default(cuid())
+  /// Null khi tài khoản đã bị xoá; email/tên vẫn giữ ở userEmail/userName
+  userId     String?
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userEmail  String
+  userName   String
+  action     AuditAction
+  /// "MenuCategory" | "MenuItem" | "User"
+  entityType String
+  entityId   String?
+  /// Mô tả ngắn tiếng Việt, vd. "Sửa món Phở Tái: giá 45.000đ → 50.000đ"
+  summary    String
+  /// { field: { from, to } } cho UPDATE; bản ghi đầy đủ cho CREATE/DELETE
+  changes    Json?
+  createdAt  DateTime    @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+/// Ảnh đã tải lên (lưu trên ổ đĩa, xem src/server/media). Mỗi ảnh có 3 cỡ WebP: 400/800/1600px.
+model MediaAsset {
+  id           String        @id @default(cuid())
+  /// Tên thư mục trên đĩa (ngẫu nhiên, không đoán được), chứa 400.webp, 800.webp, 1600.webp, 2400.webp
+  storageKey   String        @unique
+  originalName String
+  /// Kích thước ảnh gốc sau khi xoay đúng chiều
+  width        Int
+  height       Int
+  /// Tổng dung lượng các bản WebP (byte)
+  sizeBytes    Int
+  /// Các cỡ đã tạo (px, theo chiều rộng), vd. [400, 800, 1600, 2400]
+  widths       Int[]
+  altVi        String        @default("")
+  altEn        String?
+  uploadedById String?
+  uploadedBy   User?         @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  menuItems    MenuItem[]
+  heroFor      SiteSetting[] @relation("SiteHeroImage")
+  storyFor     SiteSetting[] @relation("SiteStoryImage")
+  pageBanners  PageBanner[]
+  heroSlides   HeroSlide[]
+  postCovers   Post[]
+
+  @@index([createdAt])
+  @@map("media_assets")
+}
+
+/// Nội dung chung của website (1 dòng, id = "site"): trang chủ, câu chuyện, mạng xã hội, SEO.
+model SiteSetting {
+  id               String      @id @default("site")
+  heroTitleVi      String
+  heroTitleEn      String?
+  heroTextVi       String
+  heroTextEn       String?
+  heroImageId      String?
+  heroImage        MediaAsset? @relation("SiteHeroImage", fields: [heroImageId], references: [id], onDelete: SetNull)
+  storyTitleVi     String
+  storyTitleEn     String?
+  /// Văn bản thuần, đoạn cách nhau bằng dòng trống
+  storyVi          String
+  storyEn          String?
+  storyImageId     String?
+  storyImage       MediaAsset? @relation("SiteStoryImage", fields: [storyImageId], references: [id], onDelete: SetNull)
+  /// Năm thành lập (tuỳ chọn) – chỉ hiện khi chủ quán nhập
+  establishedYear  Int?
+  facebookUrl      String?
+  instagramUrl     String?
+  tiktokUrl        String?
+  seoDescriptionVi String?
+  seoDescriptionEn String?
+  /// Đặt hàng online (ADR 0002) – mặc định TẮT, chỉ ADMIN bật khi quán sẵn sàng
+  orderingEnabled  Boolean     @default(false)
+  /// Cho chọn "giao tận nơi" (cần orderingEnabled); tắt thì chỉ nhận mang về
+  deliveryEnabled  Boolean     @default(false)
+  /// Ghi chú thêm về giao hàng (văn bản thuần), vd. "Nước dùng đóng riêng" – phí tính tự động bên dưới
+  deliveryNoteVi   String?
+  deliveryNoteEn   String?
+  /// Phí giao (ADR 0003): quãng đường xe máy × đơn giá, km làm tròn lên 0,1, phí làm tròn lên 1.000đ
+  deliveryFeePerKm Int         @default(5000)
+  /// Bán kính giao tối đa theo quãng đường (mét)
+  deliveryMaxMeters Int        @default(5000)
+  /// Phí giao tối thiểu (VNĐ); null = không có
+  deliveryMinFee   Int?
+  /// Tiền món từ mức này trở lên → miễn phí giao; null = không miễn phí
+  freeDeliveryFrom Int?
+  /// Phụ phí mưa / cao điểm – nhân viên bật tay, hiện thành dòng riêng TRƯỚC khi khách đặt (chỉ đơn giao)
+  surchargeEnabled Boolean     @default(false)
+  surchargeAmount  Int         @default(0)
+  surchargeLabelVi String?
+  surchargeLabelEn String?
+  /// Đơn "Mới" quá số phút này mà quán chưa nhận → tự huỷ (bước 16c). 0 = tắt
+  autoCancelMinutes Int @default(10)
+  updatedAt        DateTime    @updatedAt
+
+  @@map("site_settings")
+}
+
+/// Ảnh đầu trang của các trang công khai có ảnh (Thực đơn, Giới thiệu, Liên hệ, Tin tức).
+/// `page` là khoá trong PAGE_BANNER_PAGES (src/lib/page-banners.ts) – kiểm tra bằng Zod, không dùng enum để thêm trang
+/// mới không cần migration. Không có dòng = trang dùng ảnh đầu tiên của chuỗi ảnh trang chủ.
+model PageBanner {
+  page      String     @id
+  imageId   String
+  /// Ảnh đang dùng không xoá được trong thư viện; Cascade chỉ là lưới an toàn (xoá dòng → trang về ảnh trang chủ)
+  image     MediaAsset @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  updatedAt DateTime   @updatedAt
+
+  @@index([imageId])
+  @@map("page_banners")
+}
+
+/// Ảnh khuôn viên thêm cho chuỗi ảnh trang chủ, hiện SAU ảnh chính (SiteSetting.heroImage).
+/// Mỗi ảnh chỉ một dòng (kiểm tra ở Server Action). Ảnh đang nằm đây không xoá được khỏi thư viện.
+model HeroSlide {
+  id           String     @id @default(cuid())
+  imageId      String
+  image        MediaAsset @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  /// Cách nhau 10, nhỏ trước
+  displayOrder Int
+  createdAt    DateTime   @default(now())
+
+  @@index([displayOrder])
+  @@map("hero_slides")
+}
+
+enum PostType {
+  NEWS
+  PROMOTION
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Bài viết & khuyến mãi. Nội dung là văn bản thuần (đoạn cách nhau bằng dòng trống) – không lưu HTML.
+/// "Hẹn giờ" = PUBLISHED với publishedAt ở tương lai: website chỉ hiện khi publishedAt <= hiện tại.
+model Post {
+  id            String      @id @default(cuid())
+  type          PostType    @default(NEWS)
+  titleVi       String
+  titleEn       String?
+  slug          String      @unique
+  excerptVi     String
+  excerptEn     String?
+  bodyVi        String
+  bodyEn        String?
+  coverImageId  String?
+  coverImage    MediaAsset? @relation(fields: [coverImageId], references: [id], onDelete: SetNull)
+  status        PostStatus  @default(DRAFT)
+  publishedAt   DateTime?
+  /// Chỉ cho khuyến mãi: ngày theo giờ Việt Nam; hết ngày kết thúc thì tự ẩn khỏi danh sách
+  promoStartsOn DateTime?   @db.Date
+  promoEndsOn   DateTime?   @db.Date
+  authorId      String?
+  author        User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([type, promoEndsOn])
+  @@map("posts")
+}
+
+// ---------------------------------------------------------------------------
+// Đặt hàng online (ADR 0002) – trả khi nhận, không có thanh toán online
+// ---------------------------------------------------------------------------
+
+/// Mới → Đang nấu → (Đang giao, chỉ đơn giao) → Hoàn tất; Huỷ được trước khi Hoàn tất
+enum OrderStatus {
+  NEW
+  PREPARING
+  DELIVERING
+  COMPLETED
+  CANCELLED
+}
+
+/// Lý do huỷ đơn (bước 16b) – khách thấy câu tương ứng trên trang theo dõi đơn
+enum CancelReason {
+  SOLD_OUT
+  BUSY
+  OUT_OF_AREA
+  CUSTOMER_REQUEST
+  UNREACHABLE
+  OTHER
+  /// Tự huỷ: quán không nhận đơn trong `autoCancelMinutes` phút (bước 16c)
+  NOT_CONFIRMED
+}
+
+enum FulfillmentType {
+  PICKUP
+  DELIVERY
+}
+
+/// Đơn đặt món từ website. Chứa dữ liệu cá nhân khách → sau 90 ngày xoá tên/SĐT/địa chỉ/ghi chú
+/// (đặt anonymizedAt), giữ món + tổng tiền. Không ghi dữ liệu khách vào AuditLog.
+model Order {
+  id              String          @id @default(cuid())
+  /// Mã ngắn hiện cho khách, vd. "TH-7K3P9" – dùng trong URL /dat-hang/[code]
+  code            String          @unique
+  status          OrderStatus     @default(NEW)
+  fulfillment     FulfillmentType
+  customerName    String
+  customerPhone   String
+  /// Bắt buộc khi fulfillment = DELIVERY
+  deliveryAddress String?
+  note            String?
+  /// Giờ khách muốn nhận; null = sớm nhất có thể
+  requestedTime   DateTime?
+  /// Tiền món (Int VNĐ) = tổng unitPrice × quantity, tính trên máy chủ
+  subtotal        Int
+  /// Điểm giao khách ghim trên bản đồ (ADR 0003) – xoá cùng dữ liệu khách sau 90 ngày
+  deliveryLat     Float?
+  deliveryLng     Float?
+  /// Quãng đường xe máy quán → điểm giao (mét) lúc báo giá
+  distanceMeters  Int?
+  /// Phí giao, phụ phí, tổng – CHỐT lúc đặt, khách đã thấy trước khi bấm; không sửa sau
+  deliveryFee     Int             @default(0)
+  surcharge       Int             @default(0)
+  /// Tên phụ phí lúc đặt, vd. "Phụ phí trời mưa"
+  surchargeLabel  String?
+  /// = subtotal + deliveryFee + surcharge
+  total           Int
+  /// Ngôn ngữ khách dùng khi đặt ("vi" | "en")
+  lang            String          @default("vi")
+  /// Thời điểm khách tick ô đồng ý xử lý dữ liệu cá nhân
+  consentAt       DateTime
+  anonymizedAt    DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  /// Lần đổi trạng thái gần nhất (hiện "đang nấu 5 phút" trong CMS)
+  statusChangedAt DateTime        @default(now())
+  /// Có khi status = CANCELLED
+  cancelReason    CancelReason?
+  /// Ghi chú nội bộ khi huỷ (≤ 200 ký tự) – khách KHÔNG thấy; xoá cùng dữ liệu khách sau 90 ngày
+  cancelNote      String?
+  items           OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+/// Một dòng món trong đơn. Lưu ảnh chụp tên + đơn giá lúc đặt để sửa thực đơn sau này không đổi đơn cũ.
+model OrderItem {
+  id         String    @id @default(cuid())
+  orderId    String
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// Null khi món đã bị xoá khỏi thực đơn
+  menuItemId String?
+  menuItem   MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  nameVi     String
+  nameEn     String?
+  /// Đơn giá 1 phần lúc đặt (Int VNĐ) = giá món + giá các tuỳ chọn đã chọn
+  unitPrice  Int
+  quantity   Int
+  /// Ảnh chụp tuỳ chọn lúc đặt (ADR 0004): [{ nameVi, nameEn, price }] – không phụ thuộc thực đơn sau này
+  options    Json?
+
+  @@index([orderId])
+  @@index([menuItemId])
+  @@map("order_items")
 }

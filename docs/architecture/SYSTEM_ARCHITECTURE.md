@@ -28,19 +28,14 @@ flowchart TD
         APIRoute["api/ Health & Webhooks"]
     end
 
-    subgraph Business ["Domain & Business Modules (src/modules)"]
-        AuthMod["auth (Better Auth)"]
-        MenuMod["menu"]
-        RestMod["restaurant & branches"]
-        ContentMod["content & posts"]
-        MediaMod["media & uploads"]
-        SeoMod["seo & schema.org"]
-        AuditMod["audit logs"]
+    subgraph Business ["Nghiệp vụ (src/server/*: menu, branch, site, posts, users, media, seo, audit)"]
+        Actions["Server Actions (app/(admin)/.../actions.ts) + Zod schemas"]
+        AuthMod["auth (Better Auth) – requireUser / requireRole"]
     end
 
     subgraph ServerLayer ["Server Layer (src/server)"]
-        DAL["Data Access Layer (DAL)"]
-        Security["Security & Authorization"]
+        DAL["Data Access Layer (src/server/dal)"]
+        Security["Kiểm tra quyền trong DAL + Server Action (proxy.ts chỉ chặn sớm)"]
         DB["Database Client (Prisma 7)"]
     end
 
@@ -59,6 +54,6 @@ flowchart TD
 ## 3. Chiến lược kiểm thử & Vận hành
 
 1. **Local Dev**: Docker Compose chạy PostgreSQL 17 (`docker-compose.yml`), biến môi trường dev trong `.env.local` (không commit).
-2. **CI Pipeline**: Tự động chạy Lint, Type Check và Unit Test trên GitHub Actions trước khi cho phép gộp Pull Request.
+2. **CI Pipeline**: GitHub Actions chạy `npm ci` → Lint → Build (Build có kiểm tra kiểu TypeScript). Hiện **chỉ chạy tay** (`workflow_dispatch`) để tiết kiệm phút Actions của repo Private; chưa có Unit Test.
 3. **Backup & Recovery**: Sao lưu cơ sở dữ liệu định kỳ hằng ngày ra lưu trữ độc lập ngoài VPS; định kỳ kiểm tra khôi phục mẫu.
 

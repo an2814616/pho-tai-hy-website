@@ -16,6 +16,8 @@
 | Liên hệ & chi nhánh | `/lien-he` | `/en/contact` | `Branch` (giờ mở cửa), `SpecialHours` (ngày lễ/Tết), `SiteSetting` (Zalo, mạng xã hội) | Có |
 | Câu hỏi thường gặp | `/hoi-dap` | `/en/faq` | Nội dung tĩnh vi/en (có thể đưa vào CMS sau) | Có |
 | Chính sách quyền riêng tư | `/chinh-sach-quyen-rieng-tu` | `/en/privacy-policy` | Nội dung tĩnh vi/en | Có |
+| Giỏ hàng & gửi đơn | `/gio-hang` | `/en/cart` | Giỏ trong `localStorage` + `MenuItem` (giá đọc lại từ DB), `SiteSetting` (bật nhận đơn / giao hàng), `Branch` (giờ mở cửa) – `noindex` | Có (ADR 0002) |
+| Xác nhận đơn | `/dat-hang/[code]` | `/en/order/[code]` | `Order` + `OrderItem` (không hiện SĐT/địa chỉ) – `noindex` | Có (ADR 0002) |
 | Đặt bàn | `/dat-ban` | `/en/reservation` | `Reservation` | Sau MVP |
 
 ### Tệp kỹ thuật cho SEO
@@ -32,6 +34,7 @@
 
 - **Header:** logo, nút chuyển ngôn ngữ `VI | EN`, menu dạng ngăn kéo (☰) trên di động.
 - **Thanh hành động cố định cạnh dưới (chỉ di động):** `Gọi` · `Zalo` · `Chỉ đường`.
+- **Giỏ hàng** (khi nhận đơn đang bật): nút giỏ có số món ở header; trên di động hiện dải "Giỏ (n) · tạm tính" phía trên thanh hành động khi giỏ có món.
 - **Footer:** địa chỉ, giờ mở cửa hôm nay, mạng xã hội, link chính sách quyền riêng tư.
 
 ## 2. CMS quản trị (chỉ tiếng Việt, không index)
@@ -47,6 +50,7 @@
 | Cấu hình website & SEO | `/admin/settings` | ADMIN | Có |
 | Người dùng | `/admin/users` | ADMIN | Có |
 | Nhật ký hoạt động | `/admin/audit` | ADMIN | Có |
+| Đơn hàng | `/admin/orders`, `/admin/orders/[id]` | ADMIN, EDITOR | Có (ADR 0002) |
 | Hộp thư đặt bàn | `/admin/reservations` | ADMIN, EDITOR | Sau MVP |
 
 Giao diện CMS chỉ tiếng Việt; **nội dung** nhập trong CMS có 2 ô vi/en cạnh nhau (xem `WIREFRAMES.md`).
@@ -56,6 +60,7 @@ Giao diện CMS chỉ tiếng Việt; **nội dung** nhập trong CMS có 2 ô v
 ```text
 Website (vi: /        en: /en)
 ├── Thực đơn ─────────── Chi tiết món
+├── Giỏ hàng ─────────── Xác nhận đơn (/dat-hang/[code])
 ├── Tin tức & khuyến mãi ─ Chi tiết bài viết
 ├── Giới thiệu
 ├── Liên hệ & chi nhánh
@@ -64,6 +69,7 @@ Website (vi: /        en: /en)
 
 CMS (/admin – cần đăng nhập)
 ├── Tổng quan
+├── Đơn hàng ── Chi tiết đơn
 ├── Thực đơn ── Danh mục / Món
 ├── Bài viết & khuyến mãi
 ├── Thư viện ảnh

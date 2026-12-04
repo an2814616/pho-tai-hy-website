@@ -1,0 +1,17 @@
+# Không đưa bí mật, dữ liệu khách, ảnh gốc hay thứ sinh ra trên máy vào ảnh Docker
+.env*
+!.env.example
+node_modules
+.next
+src/generated
+storage
+backups
+Hình ảnh
+test-results
+playwright-report
+coverage
+*.tsbuildinfo
+.git
+.claude
+.tmp-*
+Danh-gia-chuyen-gia.md

@@ -1,0 +1,93 @@
+# Chạy production trên VPS (G5): database + website + Caddy (HTTPS tự động). Xem docs/development/DEPLOY.md.
+# Không dùng trên máy dev – máy dev dùng docker-compose.yml (chỉ database).
+#
+# Biến lấy từ file .env cạnh file này (mẫu: deploy/production.env.example).
+# Triển khai / cập nhật: bash scripts/deploy/deploy.sh
+
+name: photaihy
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: photaihy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: photaihy
+    # Chỉ mở trong máy chủ (127.0.0.1) – để bước build đọc dữ liệu; Internet không vào được.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U photaihy -d photaihy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lệnh một lần: migrate, tạo tài khoản admin. Không tự chạy khi `up` (profile "tools").
+  tools:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: tools
+    environment:
+      DATABASE_URL: postgresql://photaihy:${POSTGRES_PASSWORD}@db:5432/photaihy?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      target: runner
+      # Build cần đọc database qua 127.0.0.1:5432 của máy chủ (cổng mở ở service db phía trên).
+      network: host
+      args:
+        NEXT_PUBLIC_APP_URL: https://${DOMAIN:?Thiếu DOMAIN trong .env}
+        NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}
+        NEXT_PUBLIC_GOONG_MAPTILES_KEY: ${NEXT_PUBLIC_GOONG_MAPTILES_KEY:-}
+      secrets:
+        - database_url
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://photaihy:${POSTGRES_PASSWORD}@db:5432/photaihy?schema=public
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Thiếu BETTER_AUTH_SECRET trong .env}
+      BETTER_AUTH_URL: https://${DOMAIN}
+      NEXT_PUBLIC_APP_URL: https://${DOMAIN}
+      GOONG_API_KEY: ${GOONG_API_KEY:-}
+    volumes:
+      # Ảnh tải lên từ CMS – nằm trên máy chủ để sao lưu (scripts/backup/backup.sh). Chủ sở hữu phải là uid 1000.
+      - ./storage/media:/app/storage/media
+    depends_on:
+      db:
+        condition: service_healthy
+    # Không mở cổng 3000 ra ngoài: chỉ Caddy gọi vào (để x-forwarded-for không bị giả – HANDOFF bước 29b).
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+secrets:
+  # Chuỗi kết nối cho lúc build (qua 127.0.0.1) – scripts/deploy/deploy.sh đặt biến này từ .env.
+  database_url:
+    environment: BUILD_DATABASE_URL
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
