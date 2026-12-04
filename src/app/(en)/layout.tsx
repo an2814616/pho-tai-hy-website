@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   },
   description:
     "Official website of Phở Tài Hy restaurant. Traditional family-recipe pho made with fresh ingredients.",
-  // Bản EN đang tạm ẩn cho tới khi dịch xong – không cho Google lập chỉ mục (xem ENGLISH_ENABLED).
-  ...(!ENGLISH_ENABLED && { robots: { index: false, follow: true } }),
+  // Khi tắt bản EN (ENGLISH_ENABLED = false) – không cho Google lập chỉ mục.
+  ...(ENGLISH_ENABLED ? {} : { robots: { index: false, follow: true } }),
 };
 
 /** `modal`: chi tiết món dạng bảng trượt khi bấm món từ trong site (xem `@modal`, MenuItemSheet). */
