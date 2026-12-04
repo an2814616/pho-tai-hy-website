@@ -15,10 +15,25 @@ concurrency:
 jobs:
   lint-and-build:
     runs-on: ubuntu-latest
+    # Build đọc database (trang công khai dựng sẵn từ dữ liệu – HANDOFF bước 28) → Postgres 17 tạm, chỉ sống trong
+    # lượt CI này, nạp dữ liệu mẫu (seed). Không liên quan database thật.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      # Giá trị giả, không phải bí mật. Cần ở cấp job vì prisma.config.ts dùng
-      # env("DATABASE_URL") – thiếu biến thì `prisma generate` (postinstall) lỗi ngay ở `npm ci`.
-      DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy?schema=public"
+      # Mật khẩu của database tạm ở trên, không phải bí mật.
+      DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci?schema=public"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - name: Checkout
@@ -35,6 +50,11 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Migrate + seed temporary database
+        run: |
+          npx prisma migrate deploy
+          npm run db:seed
 
       - name: Build
         run: npm run build
