@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_HERO_SLIDES } from "@/lib/media";
+import { HERO_CAPTION_MAX, MAX_HERO_SLIDES } from "@/lib/media";
 import { PAGE_BANNER_PAGES, pageBannerField } from "@/lib/page-banners";
 import { idSchema, text } from "@/server/menu/schemas";
 
@@ -98,6 +98,32 @@ export const heroSlideIdsSchema = z
       .max(MAX_HERO_SLIDES, `Tối đa ${MAX_HERO_SLIDES} ảnh khuôn viên`)
       .refine((ids) => new Set(ids).size === ids.length, "Mỗi ảnh chỉ chọn một lần"),
   );
+
+
+const captionText = z
+  .string()
+  .trim()
+  .max(HERO_CAPTION_MAX, `Chú thích tối đa ${HERO_CAPTION_MAX} ký tự`)
+  .transform((value) => value || null);
+
+/**
+ * Ô ẩn `heroSlideCaptions` = JSON `{ "<imageId>": { "vi": "…", "en": "…" } }`. Trống / JSON hỏng → báo lỗi chung;
+ * ảnh không có trong chuỗi bị bỏ qua ở Server Action.
+ */
+export const heroSlideCaptionsSchema = z
+  .string()
+  .transform((value, ctx) => {
+    if (!value.trim()) return {};
+    try {
+      return JSON.parse(value) as unknown;
+    } catch {
+      ctx.addIssue({ code: "custom", message: "Chú thích ảnh không hợp lệ, hãy tải lại trang" });
+      return z.NEVER;
+    }
+  })
+  .pipe(z.record(idSchema, z.object({ vi: captionText, en: captionText })));
+
+export type HeroSlideCaptions = z.infer<typeof heroSlideCaptionsSchema>;
 
 /* ───────────── Đặt hàng online (ADR 0002) ───────────── */
 

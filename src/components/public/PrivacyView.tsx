@@ -2,7 +2,7 @@ import { ANALYTICS_ENABLED } from "@/lib/analytics";
 import { phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { privacyPath, ui, langAlternates, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
-import { getOrderingSettings } from "@/server/dal/site";
+import { getOrderingSettings, getSiteSetting } from "@/server/dal/site";
 
 /**
  * Ngày sửa nội dung chính sách gần nhất (YYYY-MM-DD). Đổi nội dung → đổi ngày này.
@@ -267,8 +267,12 @@ export async function PrivacySections({ lang }: { lang: Lang }) {
 
 export async function PrivacyContact({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const branch = await getMainBranch();
+  const [branch, site] = await Promise.all([getMainBranch(), getSiteSetting()]);
   if (!branch) return null;
+  const socials = [
+    { label: "Facebook", href: site?.facebookUrl },
+    { label: "TikTok", href: site?.tiktokUrl },
+  ].filter((s): s is { label: string; href: string } => Boolean(s.href));
   return (
     <section aria-labelledby="p-contact" className="mt-12 rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 sm:p-6">
       <h2 id="p-contact" className="font-display text-2xl font-medium text-ink">
@@ -292,6 +296,24 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
             Zalo
           </a>
         </p>
+        {socials.length > 0 && (
+          <p>
+            {lang === "vi" ? "Mạng xã hội" : "Social media"}:{" "}
+            {socials.map((s, i) => (
+              <span key={s.label}>
+                {i > 0 && " · "}
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4"
+                >
+                  {s.label}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
       </address>
     </section>
   );

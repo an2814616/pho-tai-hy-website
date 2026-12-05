@@ -5,7 +5,7 @@ export type Lang = (typeof LANGS)[number];
 export const ui = {
   vi: {
     siteName: "Phở Tài Hy",
-    tagline: "Hương vị phở gia truyền",
+    tagline: "Bò Tươi Mỗi Ngày",
     home: "Trang chủ",
     menu: "Thực đơn",
     viewMenu: "Xem thực đơn",
@@ -57,6 +57,8 @@ export const ui = {
     readOurStory: "Đọc câu chuyện của quán",
     visitUs: "Ghé quán",
     campusPhotos: "Không gian quán",
+    prevPhoto: "Ảnh trước",
+    nextPhoto: "Ảnh sau",
     openInMaps: "Mở bản đồ",
     visitInvite: "Mời anh chị ghé quán thưởng thức tô phở nóng.",
     followUs: "Theo dõi quán",
@@ -109,7 +111,7 @@ export const ui = {
   },
   en: {
     siteName: "Phở Tài Hy",
-    tagline: "Traditional family-recipe pho",
+    tagline: "Fresh Beef Every Day",
     home: "Home",
     menu: "Menu",
     viewMenu: "View menu",
@@ -161,6 +163,8 @@ export const ui = {
     readOurStory: "Read our story",
     visitUs: "Visit us",
     campusPhotos: "Inside the shop",
+    prevPhoto: "Previous photo",
+    nextPhoto: "Next photo",
     openInMaps: "Open in Maps",
     visitInvite: "Drop by for a hot bowl of phở.",
     followUs: "Follow us",
@@ -241,11 +245,11 @@ const ROUTE_PAIRS: ReadonlyArray<readonly [vi: string, en: string]> = [
 ];
 
 /**
- * Bản tiếng Anh đang tạm ẩn (đánh giá UI/UX 21/11/2026: trang lẫn hai thứ tiếng tệ hơn không có bản EN) cho tới khi
- * dịch xong Thực đơn, Liên hệ, Hỏi đáp. `false`: ẩn nút VI/EN ở các trang tiếng Việt, `/en` gắn `noindex`,
- * sitemap và hreflang chỉ còn tiếng Việt. Các trang `/en` vẫn mở được bằng link trực tiếp. Dịch xong → đổi thành `true`.
+ * Bật/tắt bản tiếng Anh. Từng tạm ẩn 21/11/2026 (trang lẫn hai thứ tiếng), bật lại 04/12/2026 theo yêu cầu anh Tài.
+ * `true`: nút VI/EN ở mọi trang, `/en` được lập chỉ mục, sitemap + hreflang có cả vi/en.
+ * `false`: ẩn nút VI/EN ở các trang tiếng Việt, `/en` gắn `noindex`, sitemap và hreflang chỉ còn tiếng Việt.
  */
-export const ENGLISH_ENABLED = false;
+export const ENGLISH_ENABLED = true;
 
 /** `alternates` cho metadata trang: canonical của chính trang + hreflang vi ↔ en (bản EN đang ẩn → không khai báo). */
 export function langAlternates(lang: Lang, vi: string, en: string) {

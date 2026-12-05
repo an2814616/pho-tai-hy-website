@@ -175,14 +175,13 @@ const isSingle = (category: PublicMenuCategory) =>
   category.items.length === 1 && category.items[0].nameVi === category.nameVi;
 
 /**
- * Dòng kiểu menu nhà hàng: "Tên món ········ 55K", dưới là mô tả in nghiêng (chữ thật – Google đọc được). Từ 5 món trở
- * lên, máy tính xếp 2 cột đọc từ trên xuống.
+ * Dòng kiểu menu nhà hàng: "Tên món ········ 55K" – chỉ tên + giá cho gọn (yêu cầu chủ quán 05/12/2026); mô tả món
+ * xem ở trang chi tiết món và vẫn có trong JSON-LD `Menu`. Từ 5 món trở lên, máy tính xếp 2 cột đọc từ trên xuống.
  */
 function Rows({ items, lang }: { items: PublicMenuItem[]; lang: Lang }) {
   return (
     <ul className={items.length >= 5 ? "md:columns-2 md:gap-10" : ""}>
       {items.map((item) => {
-        const description = pick(item.descriptionVi, item.descriptionEn, lang);
         return (
           <li key={item.id} data-dish={item.slug} className="relative break-inside-avoid">
             <Link href={menuItemPath(lang, item.slug)} className="group block min-h-11 py-1.5">
@@ -198,11 +197,6 @@ function Rows({ items, lang }: { items: PublicMenuItem[]; lang: Lang }) {
                   {boardPrice(item.price)}
                 </data>
               </span>
-              {description && (
-                <span className="mt-0.5 line-clamp-2 block font-display text-[0.95rem] italic leading-snug text-ink-soft md:line-clamp-none">
-                  {description}
-                </span>
-              )}
             </Link>
           </li>
         );
@@ -303,7 +297,7 @@ function SectionTabs({ boxes, lang }: { boxes: BoardBox<PublicMenuCategory>[]; l
   );
 }
 
-/** "● Đang mở · đến 22:00" – tính lúc khách xem (không theo lúc build), nên nằm riêng trong Suspense. */
+/** "● Đang mở · đến 10:00 tối" – tính lúc khách xem (không theo lúc build), nên nằm riêng trong Suspense. */
 async function BoardStatus({ lang }: { lang: Lang }) {
   await connection();
   const branch = await getMainBranch();

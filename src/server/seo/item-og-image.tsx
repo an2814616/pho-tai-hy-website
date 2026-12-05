@@ -62,13 +62,18 @@ export async function renderMenuItemOgImage(slug: string, lang: Lang) {
   );
 }
 
-export async function photoDataUrl(storageKey: string, widths: number[]): Promise<string | null> {
-  // Bản nhỏ nhất ≥ 800px (đủ nét cho 600px), không có thì bản lớn nhất.
-  const width = [...widths].sort((a, b) => a - b).find((w) => w >= 800) ?? Math.max(...widths);
+export async function photoDataUrl(
+  storageKey: string,
+  widths: number[],
+  size: { width: number; height: number } = OG_PHOTO,
+): Promise<string | null> {
+  // Bản nhỏ nhất đủ nét cho khung (≥ 800px, hoặc ≥ bề ngang khung), không có thì bản lớn nhất.
+  const min = Math.max(800, size.width);
+  const width = [...widths].sort((a, b) => a - b).find((w) => w >= min) ?? Math.max(...widths);
   const source = await readVariant(storageKey, width);
   if (!source) return null;
   try {
-    const jpeg = await sharp(source).resize(OG_PHOTO.width, OG_PHOTO.height, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
+    const jpeg = await sharp(source).resize(size.width, size.height, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
     return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
   } catch {
     return null;

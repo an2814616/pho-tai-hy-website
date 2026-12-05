@@ -8,8 +8,8 @@ import { menuPriceRange } from "@/lib/menu-price";
 import { formatKm } from "@/lib/order-pricing";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getPublicMenu } from "@/server/dal/menu";
-import { getOrderingSettings, type OrderingSettings } from "@/server/dal/site";
-import { BowlMotif, ChatIcon, PhoneIcon } from "./icons";
+import { getOrderingSettings, getSiteSetting, type OrderingSettings, type PublicSiteSetting } from "@/server/dal/site";
+import { BowlMotif, ChatIcon, FacebookIcon, PhoneIcon, TikTokIcon } from "./icons";
 
 type PriceRange = ReturnType<typeof menuPriceRange>;
 type Faq = { q: string; a: ReactNode };
@@ -21,7 +21,13 @@ const linkClass = "font-medium text-brand underline underline-offset-4 hover:tex
  * Câu đặt món / mang về / giao hàng đọc công tắc trong CMS (ADR 0002). Câu còn chờ chủ quán xác nhận
  * (đỗ xe, món chay, dị ứng…) chưa đưa lên – xem docs/HANDOFF.md.
  */
-function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSettings, range: PriceRange): Faq[] {
+function faqs(
+  lang: Lang,
+  branch: PublicBranch | null,
+  ordering: OrderingSettings,
+  range: PriceRange,
+  site: PublicSiteSetting | null,
+): Faq[] {
   const t = ui[lang];
   const vi = lang === "vi";
 
@@ -48,6 +54,13 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
       </a>
     </>
   );
+
+  const contactChannels = [
+    branch && { label: vi ? `Gọi ${branch.phone}` : `Call ${branch.phone}`, href: `tel:${phoneDigits(branch.phone)}`, Icon: PhoneIcon, external: false },
+    branch && { label: "Zalo", href: zaloUrl(branch.zaloPhone ?? branch.phone), Icon: ChatIcon, external: true },
+    site?.facebookUrl && { label: "Facebook", href: site.facebookUrl, Icon: FacebookIcon, external: true },
+    site?.tiktokUrl && { label: "TikTok", href: site.tiktokUrl, Icon: TikTokIcon, external: true },
+  ].filter((c) => Boolean(c)) as { label: string; href: string; Icon: typeof PhoneIcon; external: boolean }[];
 
   const list: (Faq | false | null)[] = [
     branch && {
@@ -148,16 +161,6 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
         </p>
       ),
     },
-    {
-      q: vi ? "Làm sao biết món nào đang hết?" : "How do I know if a dish is sold out?",
-      a: (
-        <p>
-          {vi
-            ? `Món tạm hết được ghi “${ui.vi.soldOut}” ngay trên thực đơn và được bật lại khi có hàng.`
-            : `Dishes that are temporarily unavailable are marked “${ui.en.soldOut}” on the menu.`}
-        </p>
-      ),
-    },
     // Bản EN đang ẩn (không có nút EN) → không mời khách bấm.
     ENGLISH_ENABLED && {
       q: vi ? "Có thực đơn tiếng Anh không?" : "Is there a Vietnamese version of this website?",
@@ -173,6 +176,33 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
         </p>
       ),
     },
+    // Câu cuối: các kênh liên hệ (thay câu "món đang hết" – yêu cầu chủ quán 05/12/2026).
+    contactChannels.length > 0 && {
+      q: vi ? "Muốn hỏi thêm thì liên hệ quán qua đâu?" : "How else can I reach you?",
+      a: (
+        <>
+          <p>
+            {vi
+              ? "Anh chị gọi điện, nhắn Zalo hoặc nhắn tin qua Facebook, TikTok của quán – quán trả lời sớm nhất có thể."
+              : "Call us, message us on Zalo, or reach us on Facebook or TikTok – we reply as soon as we can."}
+          </p>
+          <ul className="flex flex-wrap gap-2 pt-1">
+            {contactChannels.map(({ label, href, Icon, external }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 font-medium text-paper shadow-card transition-colors hover:bg-brand-dark active:bg-brand-dark"
+                >
+                  <Icon width={18} height={18} />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ),
+    },
   ];
   return list.filter((f): f is Faq => Boolean(f));
 }
@@ -180,8 +210,13 @@ function faqs(lang: Lang, branch: PublicBranch | null, ordering: OrderingSetting
 /** Trang Hỏi đáp: danh sách câu hỏi dạng mở/đóng (`<details>`, chạy không cần JS). */
 export async function FaqView({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const [branch, ordering, menu] = await Promise.all([getMainBranch(), getOrderingSettings(), getPublicMenu()]);
-  const items = faqs(lang, branch, ordering, menuPriceRange(menu));
+  const [branch, ordering, menu, site] = await Promise.all([
+    getMainBranch(),
+    getOrderingSettings(),
+    getPublicMenu(),
+    getSiteSetting(),
+  ]);
+  const items = faqs(lang, branch, ordering, menuPriceRange(menu), site);
 
   return (
     <div className="grid gap-10 md:grid-cols-12 md:gap-16">

@@ -38,6 +38,24 @@ export function ChatIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Logo Facebook (chữ "f", tô đặc) – cho nút mạng xã hội, khách nhận ra ngay. */
+export function FacebookIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon fill="currentColor" stroke="none" {...props}>
+      <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.3-3.8 3.8v2.4H8v3h2.5V21h3Z" />
+    </Icon>
+  );
+}
+
+/** Logo TikTok (nốt nhạc, tô đặc). */
+export function TikTokIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon fill="currentColor" stroke="none" {...props}>
+      <path d="M16.6 3h-3.1v12.2a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.4a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.4 1.4V7.4A4.4 4.4 0 0 1 16.6 3Z" />
+    </Icon>
+  );
+}
+
 /** Túi mang về – nút giỏ hàng. */
 export function BagIcon(props: SVGProps<SVGSVGElement>) {
   return (

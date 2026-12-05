@@ -1,9 +1,11 @@
-import { OG_SIZE, renderOgImage } from "@/server/seo/og-image";
+import { OG_SIZE } from "@/server/seo/og-image";
+import { renderSiteOgImage } from "@/server/seo/site-og-image";
 
-export const alt = "Phở Tài Hy – Hương vị phở gia truyền";
+export const alt = "Phở Tài Hy – Bò Tươi Mỗi Ngày";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-export default function OpengraphImage() {
-  return renderOgImage("vi");
+/** Ảnh đầu trang (CMS) + logo + tên quán + khẩu hiệu – xem renderSiteOgImage. */
+export default async function OpengraphImage() {
+  return renderSiteOgImage("vi");
 }

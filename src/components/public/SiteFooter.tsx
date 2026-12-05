@@ -5,6 +5,11 @@ import { describeInterval, todayStatus } from "@/lib/hours";
 import { faqPath, mainNavItems, pick, privacyPath, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 import { getSiteSetting } from "@/server/dal/site";
+import { FacebookIcon, PhoneIcon, TikTokIcon } from "./icons";
+
+/** Nút đặc (nền sáng / đỏ + biểu tượng) – khách nhận ra là bấm được, không lẫn với chữ thường (yêu cầu chủ quán 05/12/2026). */
+const buttonClass =
+  "inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold shadow-card transition-colors";
 
 const linkClass = "inline-flex min-h-11 items-center text-paper/80 underline-offset-4 md:min-h-0 transition-colors hover:text-paper hover:underline";
 
@@ -20,10 +25,10 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
   const status = branch && todayStatus(branch.openingHours, branch.specialHours);
   const note = branch?.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
   const socials = [
-    { label: "Facebook", href: site?.facebookUrl },
-    { label: "Instagram", href: site?.instagramUrl },
-    { label: "TikTok", href: site?.tiktokUrl },
-  ].filter((s): s is { label: string; href: string } => Boolean(s.href));
+    { label: "Facebook", href: site?.facebookUrl, Icon: FacebookIcon },
+    { label: "Instagram", href: site?.instagramUrl, Icon: null },
+    { label: "TikTok", href: site?.tiktokUrl, Icon: TikTokIcon },
+  ].filter((s): s is { label: string; href: string; Icon: typeof FacebookIcon | null } => Boolean(s.href));
 
   return (
     <footer className="border-t border-paper/10 bg-ink text-sm text-paper/80">
@@ -41,15 +46,16 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
             <div className="mt-5 md:mt-6">
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.followUs}</p>
               <ul className="flex flex-wrap gap-2">
-                {socials.map((s) => (
-                  <li key={s.label}>
+                {socials.map(({ label, href, Icon }) => (
+                  <li key={label}>
                     <a
-                      href={s.href}
+                      href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center rounded-full px-4 text-paper/85 ring-1 ring-paper/20 transition-colors hover:bg-paper/10 hover:text-paper"
+                      className={`${buttonClass} bg-paper text-ink hover:bg-paper-deep active:bg-paper-deep`}
                     >
-                      {s.label}
+                      {Icon && <Icon width={18} height={18} />}
+                      {label}
                     </a>
                   </li>
                 ))}
@@ -71,8 +77,12 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
               </div>
               <div>
                 <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.phone}</dt>
-                <dd>
-                  <a href={`tel:${phoneDigits(branch.phone)}`} className={linkClass}>
+                <dd className="pt-1">
+                  <a
+                    href={`tel:${phoneDigits(branch.phone)}`}
+                    className={`${buttonClass} bg-brand text-paper hover:bg-brand-dark active:bg-brand-dark`}
+                  >
+                    <PhoneIcon width={18} height={18} />
                     {branch.phone}
                   </a>
                 </dd>
