@@ -21,6 +21,7 @@ import { getHomePosts, type PublicPost } from "@/server/dal/posts";
 import { getHeroImages, getSiteSetting, paragraphs, type HeroImage, type PublicSiteSetting } from "@/server/dal/site";
 import { CampusCarousel } from "./CampusCarousel";
 import { ShopClock } from "../ShopClock";
+import { SwipeStrip } from "../SwipeStrip";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, PhoneIcon, PinIcon, StarAniseMotif } from "../icons";
 import { MenuImage } from "../MenuImage";
 import { PostCard } from "../news/PostCard";
@@ -454,13 +455,14 @@ function NewsHighlights({ lang, posts }: { lang: Lang; posts: PublicPost[] }) {
   return (
     <section className="relative mt-12 border-t border-line pt-12 first:mt-0 first:border-t-0 first:pt-0 md:mt-16 md:pt-16" aria-labelledby="home-news">
       <SectionHeading id="home-news" kicker={t.news} title={t.newsAndOffers} action={action} />
-      <ul className="grid gap-5 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
+      {/* Điện thoại: dải vuốt ngang (cao ~1 màn hình thay vì 3 thẻ chồng nhau); từ sm: lưới như cũ. */}
+      <SwipeStrip label={t.newsAndOffers} prevLabel={t.prevItem} nextLabel={t.nextItem}>
         {posts.map((post) => (
-          <li key={post.id}>
+          <li key={post.id} className="flex [&>*]:w-full">
             <PostCard post={post} lang={lang} today={today} tone={post.type === "PROMOTION" ? "offer" : "light"} />
           </li>
         ))}
-      </ul>
+      </SwipeStrip>
     </section>
   );
 }
