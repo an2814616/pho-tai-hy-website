@@ -11,6 +11,8 @@ import { getMainBranch } from "@/server/dal/branch";
 import { getPublicMenu, type PublicMenuCategory, type PublicMenuItem } from "@/server/dal/menu";
 import { LinkPendingHint } from "./LinkPendingHint";
 import { MenuImage } from "./MenuImage";
+import { BowlMotif } from "./icons";
+import { mediaDefaultSrc, mediaSrcSet } from "@/lib/media";
 
 /**
  * Trang Thực đơn: một tờ menu theo đúng tờ menu in của quán – giấy kem, tiêu đề đỏ chen giữa viền đỏ bo góc, dòng
@@ -172,17 +174,45 @@ const isSingle = (category: PublicMenuCategory) =>
   category.items.length === 1 && category.items[0].nameVi === category.nameVi;
 
 /**
- * Dòng kiểu menu nhà hàng: "Tên món ········ 55K" – chỉ tên + giá cho gọn (yêu cầu chủ quán 05/12/2026); mô tả món
- * xem ở trang chi tiết món và vẫn có trong JSON-LD `Menu`. Từ 5 món trở lên, máy tính xếp 2 cột đọc từ trên xuống.
+ * Dòng kiểu menu nhà hàng: [ảnh nhỏ] "Tên món ········ 55K" – tên + giá cho gọn (yêu cầu chủ quán 05/12/2026), ảnh vuông
+ * nhỏ để khách nhìn là chọn được (07/12/2026). Mô tả món xem ở trang chi tiết và vẫn có trong JSON-LD `Menu`.
+ * Từ 5 món trở lên, máy tính xếp 2 cột đọc từ trên xuống.
  */
+/** Ảnh vuông 56px (tải khi cuộn tới); chưa có ảnh → ô nền giấy có tô phở mờ cho thẳng hàng. Tên món đứng cạnh nên ảnh để alt rỗng. */
+function RowThumb({ item }: { item: PublicMenuItem }) {
+  const box = "size-14 shrink-0 rounded-md ring-1 ring-ink/10";
+  if (!item.image) {
+    return (
+      <span aria-hidden="true" className={`${box} flex items-center justify-center bg-paper-deep`}>
+        <BowlMotif className="w-9 text-ink/25" />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- ảnh đã nén sẵn nhiều cỡ bằng sharp, phục vụ qua /media
+    <img
+      src={mediaDefaultSrc(item.image)}
+      srcSet={mediaSrcSet(item.image)}
+      sizes="56px"
+      alt=""
+      width={item.image.width}
+      height={item.image.height}
+      loading="lazy"
+      decoding="async"
+      className={`${box} bg-paper-deep object-cover transition-transform group-hover:scale-[1.04]`}
+    />
+  );
+}
+
 function Rows({ items, lang }: { items: PublicMenuItem[]; lang: Lang }) {
   return (
     <ul className={items.length >= 5 ? "md:columns-2 md:gap-10" : ""}>
       {items.map((item) => {
         return (
           <li key={item.id} data-dish={item.slug} className="relative break-inside-avoid">
-            <Link href={menuItemPath(lang, item.slug)} className="group block min-h-11 py-1.5">
-              <span className="flex items-baseline gap-2">
+            <Link href={menuItemPath(lang, item.slug)} className="group flex min-h-11 items-center gap-3 py-1.5">
+              <RowThumb item={item} />
+              <span className="flex min-w-0 flex-1 items-baseline gap-2">
                 <span className="min-w-0 text-[1.05rem] font-semibold group-hover:text-brand">
                   {pick(item.nameVi, item.nameEn, lang)}
                   <HouseSpecial item={item} lang={lang} />
