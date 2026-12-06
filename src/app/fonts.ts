@@ -38,4 +38,13 @@ export const headingFont = localFont({
   adjustFontFallback: "Times New Roman",
 });
 
-export const fontVariables = `${bodyFont.variable} ${headingFont.variable}`;
+/** Chữ thương hiệu: chỉ cho khung đỏ "Phở Tài Hy" và khẩu hiệu (serif đậm kiểu biển hiệu, 13 KB). */
+export const brandFont = localFont({
+  src: [{ path: "../assets/fonts/yeseva-one-400.woff2", weight: "400", style: "normal" }],
+  variable: "--font-brand-face",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: "Times New Roman",
+});
+
+export const fontVariables = `${bodyFont.variable} ${headingFont.variable} ${brandFont.variable}`;

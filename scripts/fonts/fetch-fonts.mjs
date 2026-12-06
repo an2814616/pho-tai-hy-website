@@ -2,6 +2,7 @@
 // Mỗi độ đậm = 1 file woff2 gộp bộ ký tự latin + tiếng Việt (tham số text= của Google Fonts), không có latin-ext.
 // Dùng đúng user-agent mà next/font/google dùng → bản không hinting, nhẹ, glyph giống hệt bản cũ.
 // Thêm/bớt độ đậm ở JOBS thì sửa luôn danh sách src trong src/app/fonts.ts.
+// Chỉ tải vài file: node scripts/fonts/fetch-fonts.mjs yeseva-one-400 (tên file, không đuôi).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,14 +30,17 @@ const JOBS = [
   ["newsreader-500", "Newsreader:wght@500"],
   ["newsreader-600", "Newsreader:wght@600"],
   ["newsreader-italic-400", "Newsreader:ital,wght@1,400"],
+  // Chữ thương hiệu: khung đỏ "Phở Tài Hy" + khẩu hiệu (chọn ngày 07/12/2026).
+  ["yeseva-one-400", "Yeseva+One"],
 ];
+const only = process.argv.slice(2);
 
 const codePoints = new Set();
 for (const [from, to] of RANGES) for (let c = from; c <= to; c++) codePoints.add(c);
 const text = [...codePoints].sort((a, b) => a - b).map((c) => String.fromCodePoint(c)).join("");
 
 mkdirSync(OUT, { recursive: true });
-for (const [name, family] of JOBS) {
+for (const [name, family] of JOBS.filter(([name]) => only.length === 0 || only.includes(name))) {
   const cssUrl = `https://fonts.googleapis.com/css2?family=${family}&display=swap&text=${encodeURIComponent(text)}`;
   const res = await fetch(cssUrl, { headers: { "User-Agent": UA } });
   const css = await res.text();

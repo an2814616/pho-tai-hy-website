@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "./BrandMark";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
@@ -25,18 +26,14 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
 
   return (
     <div className="paper-sheet mx-auto max-w-5xl rounded-lg bg-[#fbf6ec] px-3 pb-8 pt-6 text-ink sm:px-6 md:px-10 md:pb-12 md:pt-10">
-      <header className="flex items-center gap-4 md:gap-7">
-        {/* Logo vuông như góc trái tờ menu in. */}
-        <div className="flex size-[4.75rem] shrink-0 items-center justify-center rounded-lg bg-brand md:size-28">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo-mark.png" alt="" width={421} height={601} className="h-[86%] w-auto" />
-        </div>
-        <div className="min-w-0 flex-1">
+      <header>
+        {/* Biển hiệu đỏ như đầu trang (không lặp logo nồi + chữ to như bản cũ). */}
+        <div className="min-w-0">
           <h1>
-            <span className="block text-[2.1rem] font-bold uppercase leading-none tracking-tight text-brand min-[380px]:text-[2.35rem] md:text-7xl">
-              {t.siteName}
-            </span>{" "}
-            <span className="mt-2 block text-[0.95rem] font-semibold text-ink md:text-xl">{t.menuTitle}</span>
+            <BrandMark name={t.siteName} size="lg" />{" "}
+            <span className="mt-3 block text-[0.95rem] font-semibold uppercase tracking-[0.16em] text-ink md:text-lg">
+              {t.menuTitle}
+            </span>
           </h1>
           <p className="mt-1.5 font-display text-[1.05rem] italic leading-snug text-ink-soft md:text-xl">{t.brothStory}</p>
         </div>
