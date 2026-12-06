@@ -44,6 +44,7 @@ export default async function NewMenuItemPage({ searchParams }: PageProps<"/admi
           descriptionVi: "",
           descriptionEn: "",
           price: "",
+          priceMax: "",
           categoryId: preselected,
           imageId: "",
           isActive: true,

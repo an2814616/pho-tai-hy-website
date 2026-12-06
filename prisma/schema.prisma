@@ -220,6 +220,8 @@ model MenuItem {
   descriptionEn String?      @db.Text
   /// Giá bán, số nguyên VNĐ (không dùng số thập phân)
   price         Int
+  /// Giá đến (không bắt buộc): món nhiều lựa chọn hiện "55K–65K"; null = một giá. Luôn > price.
+  priceMax      Int?
   imageId       String?
   image         MediaAsset?  @relation(fields: [imageId], references: [id], onDelete: SetNull)
   /// Ẩn/hiện món trên website (khác isAvailable = hết món tạm thời)

@@ -120,7 +120,9 @@ export function menuJsonLd(categories: PublicMenuCategory[], lang: Lang): Json {
         // Topping (Thẻ giá): trang riêng noindex → không trỏ tới.
         ...(c.layout !== "PRICE_TAGS" && { url: absoluteUrl(menuItemPath(lang, item.slug)) }),
         ...(item.image && { image: absoluteUrl(mediaUrl(item.image.storageKey, Math.max(...item.image.widths))) }),
-        offers: { "@type": "Offer", price: item.price, priceCurrency: "VND" },
+        offers: item.priceMax
+          ? { "@type": "AggregateOffer", lowPrice: item.price, highPrice: item.priceMax, priceCurrency: "VND" }
+          : { "@type": "Offer", price: item.price, priceCurrency: "VND" },
       })),
     })),
   };

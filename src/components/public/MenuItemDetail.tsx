@@ -89,8 +89,12 @@ export async function MenuItemDetail({
             {name}
           </h1>
           <MenuItemBadges item={item} lang={lang} className="mt-3" />
-          <p className={`mt-4 font-display text-4xl font-medium tabular-nums ${item.isAvailable ? "text-brand" : "text-ink-soft"}`}>
-            {formatPrice(item.price, lang)}
+          <p
+            className={`mt-4 whitespace-nowrap font-display font-medium tabular-nums ${
+              item.priceMax ? "text-[1.7rem] min-[380px]:text-3xl md:text-4xl" : "text-4xl"
+            } ${item.isAvailable ? "text-brand" : "text-ink-soft"}`}
+          >
+            {formatPrice(item.price, lang, item.priceMax)}
           </p>
           {description && (
             <p className="mt-4 whitespace-pre-line border-t border-line pt-4 text-[1.0625rem] leading-relaxed text-ink-soft">
@@ -178,7 +182,7 @@ function RelatedDishes({
                   </Link>
                 </h3>
                 <p className={`mt-1 font-semibold tabular-nums ${other.isAvailable ? "text-brand" : "text-ink-soft"}`}>
-                  {formatPrice(other.price, lang)}
+                  {formatPrice(other.price, lang, other.priceMax)}
                 </p>
                 <MenuItemBadges item={other} lang={lang} className="mt-1.5" />
               </div>

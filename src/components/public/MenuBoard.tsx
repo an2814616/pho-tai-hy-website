@@ -153,10 +153,10 @@ function Box({ box, lang }: { box: BoardBox<PublicMenuCategory>; lang: Lang }) {
                   </span>
                   <data
                     value={item.price}
-                    title={formatPrice(item.price, lang)}
+                    title={formatPrice(item.price, lang, item.priceMax)}
                     className="shrink-0 rounded-sm bg-[#8a5f1f] px-2 py-0.5 text-sm font-bold tabular-nums text-white"
                   >
-                    +{boardPrice(item.price)}
+                    +{boardPrice(item.price, item.priceMax)}
                   </data>
                 </Link>
               </li>
@@ -190,8 +190,8 @@ function Rows({ items, lang }: { items: PublicMenuItem[]; lang: Lang }) {
                   <LinkPendingHint />
                 </span>
                 <span aria-hidden="true" className="min-w-6 flex-1 translate-y-[-0.3em] border-b-2 border-dotted border-ink/30" />
-                <data value={item.price} title={formatPrice(item.price, lang)} className="shrink-0 font-bold tabular-nums">
-                  {boardPrice(item.price)}
+                <data value={item.price} title={formatPrice(item.price, lang, item.priceMax)} className="shrink-0 font-bold tabular-nums">
+                  {boardPrice(item.price, item.priceMax)}
                 </data>
               </span>
             </Link>
@@ -251,9 +251,11 @@ function Photo({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
         </div>
         <span
           aria-hidden="true"
-          className="absolute bottom-1 right-1 flex size-16 items-center justify-center rounded-full bg-brand text-xl font-bold text-paper md:size-20 md:text-2xl"
+          className={`absolute bottom-1 right-1 flex items-center justify-center rounded-full bg-brand font-bold text-paper ${
+            item.priceMax ? "h-12 px-4 text-lg md:h-14 md:text-xl" : "size-16 text-xl md:size-20 md:text-2xl"
+          }`}
         >
-          {boardPrice(item.price)}
+          {boardPrice(item.price, item.priceMax)}
         </span>
       </div>
       <figcaption className="mt-2 text-center text-lg font-bold uppercase">{name}</figcaption>

@@ -50,6 +50,7 @@ export function menuBoxes<T extends BoardCategory>(categories: T[]): BoardBox<T>
 }
 
 /** Giá kiểu tờ menu in: 55000 → "55K"; giá lẻ nghìn giữ nguyên chữ số ("12.500"). */
-export function boardPrice(vnd: number): string {
-  return vnd % 1000 === 0 ? `${vnd / 1000}K` : vnd.toLocaleString("vi-VN");
+export function boardPrice(vnd: number, max?: number | null): string {
+  const short = (n: number) => (n % 1000 === 0 ? `${n / 1000}K` : n.toLocaleString("vi-VN"));
+  return max ? `${short(vnd)}–${short(max)}` : short(vnd);
 }

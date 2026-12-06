@@ -417,7 +417,7 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
             aria-hidden="true"
             className={`mb-1.5 flex-1 border-b border-dotted border-ink/30 ${grid ? "hidden" : "hidden md:block"}`}
           />
-          <p className="ml-auto shrink-0 font-semibold tabular-nums text-brand">{formatPrice(item.price, lang)}</p>
+          <p className="ml-auto shrink-0 font-semibold tabular-nums text-brand">{formatPrice(item.price, lang, item.priceMax)}</p>
         </div>
         {description && (
           <p className="mt-1 line-clamp-1 text-sm text-ink-soft md:mt-1.5 md:line-clamp-2 md:text-base">{description}</p>

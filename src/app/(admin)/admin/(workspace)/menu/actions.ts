@@ -40,6 +40,7 @@ const ITEM_FIELDS = {
   descriptionVi: true,
   descriptionEn: true,
   price: true,
+  priceMax: true,
   categoryId: true,
   imageId: true,
   isActive: true,

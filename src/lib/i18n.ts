@@ -234,7 +234,8 @@ const viNumber = new Intl.NumberFormat("vi-VN");
 const enNumber = new Intl.NumberFormat("en-US");
 
 /** Giá VNĐ: `45.000đ` (vi) / `45,000 VND` (en). */
-export function formatPrice(vnd: number, lang: Lang): string {
+export function formatPrice(vnd: number, lang: Lang, max?: number | null): string {
+  if (max) return `${formatPrice(vnd, lang)} – ${formatPrice(max, lang)}`;
   return lang === "vi" ? `${viNumber.format(vnd)}đ` : `${enNumber.format(vnd)} VND`;
 }
 
