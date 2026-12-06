@@ -29,7 +29,7 @@ const LABELS: Record<string, string> = {
   descriptionVi: "mô tả",
   descriptionEn: "mô tả tiếng Anh",
   price: "giá",
-  priceMax: "giá đến",
+  priceMax: "giá cao nhất",
   categoryId: "danh mục",
   isActive: "hiện trên web",
   layout: "kiểu hiển thị",

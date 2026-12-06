@@ -80,7 +80,7 @@ export function MenuItemForm({
       <div className="grid gap-4 md:grid-cols-2">
         <TextField
           name="price"
-          label="Giá (VNĐ) *"
+          label="Giá từ (VNĐ) *"
           defaultValue={values.price}
           inputMode="numeric"
           placeholder="vd. 45000"
@@ -90,11 +90,11 @@ export function MenuItemForm({
         />
         <TextField
           name="priceMax"
-          label="Giá đến (VNĐ)"
+          label="Đến (VNĐ), nếu có"
           defaultValue={values.priceMax}
           inputMode="numeric"
           placeholder="vd. 65000"
-          hint="Không bắt buộc. Món nhiều lựa chọn (vd. phở chọn thịt) nhập giá cao nhất → web hiện 55K–65K."
+          hint="Món một giá thì để trống. Phở chọn thịt: từ 55000 đến 65000 → web hiện 55K–65K."
           error={errors.priceMax}
         />
         <div>

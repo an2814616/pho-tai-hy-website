@@ -12,7 +12,7 @@ export type PublicMenuItem = {
   descriptionVi: string;
   descriptionEn: string | null;
   price: number;
-  /** Giá đến – món nhiều lựa chọn ("55K–65K"); null = một giá. */
+  /** Giá cao nhất – món nhiều lựa chọn ("55K–65K"); null = một giá. */
   priceMax: number | null;
   isAvailable: boolean;
   isFeatured: boolean;

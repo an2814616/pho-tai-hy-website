@@ -71,7 +71,7 @@ const priceField = z
       .max(MAX_PRICE, `Giá tối đa ${MAX_PRICE.toLocaleString("vi-VN")}đ`),
   );
 
-/** "Giá đến": để trống → null (món một giá). */
+/** Ô "Đến" của khoảng giá: để trống → null (món một giá). */
 const optionalPriceField = z
   .string()
   .trim()
@@ -99,7 +99,7 @@ export const menuItemSchema = z
   })
   .refine((item) => item.priceMax === null || item.priceMax > item.price, {
     path: ["priceMax"],
-    message: "Giá đến phải lớn hơn giá (để trống nếu món chỉ có một giá)",
+    message: "Giá \"đến\" phải lớn hơn giá \"từ\" (món một giá thì để trống)",
   });
 
 export type MenuItemInput = z.infer<typeof menuItemSchema>;
