@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { describeNextChange, nextChange } from "@/lib/hours";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
 import { boardPrice, menuBoxes, type BoardBox } from "@/lib/menu-layout";
@@ -53,7 +53,7 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
           )}
           {branch.phone !== SEED_PHONE && (
             <span className="shrink-0 tabular-nums">
-              {t.phone}: {branch.phone}
+              {t.phone}: {formatPhone(branch.phone)}
             </span>
           )}
         </div>

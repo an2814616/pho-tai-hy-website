@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { directionsUrl, phoneDigits } from "@/lib/branch-links";
+import { directionsUrl, formatPhone, phoneDigits } from "@/lib/branch-links";
 import { describeInterval, todayStatus } from "@/lib/hours";
 import { faqPath, mainNavItems, pick, privacyPath, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
@@ -83,7 +83,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
                     className={`${buttonClass} bg-brand text-paper hover:bg-brand-dark active:bg-brand-dark`}
                   >
                     <PhoneIcon width={18} height={18} />
-                    {branch.phone}
+                    {formatPhone(branch.phone)}
                   </a>
                 </dd>
               </div>

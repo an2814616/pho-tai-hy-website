@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
-import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import {
   DAY_NAMES,
   describeInterval,
@@ -10,6 +10,7 @@ import {
   nextChange,
   shopNow,
   todayStatus,
+  uniformHours,
   WEEK_ORDER,
 } from "@/lib/hours";
 import { aboutPath, formatPrice, menuItemPath, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
@@ -19,6 +20,7 @@ import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
 import { getHomePosts, type PublicPost } from "@/server/dal/posts";
 import { getHeroImages, getSiteSetting, paragraphs, type HeroImage, type PublicSiteSetting } from "@/server/dal/site";
 import { CampusCarousel } from "./CampusCarousel";
+import { ShopClock } from "../ShopClock";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, PhoneIcon, PinIcon, StarAniseMotif } from "../icons";
 import { MenuImage } from "../MenuImage";
 import { PostCard } from "../news/PostCard";
@@ -271,7 +273,7 @@ function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
         <div className="hidden shrink-0 gap-3 md:flex">
           <a href={`tel:${phoneDigits(branch.phone)}`} className={pill}>
             <PhoneIcon width={16} height={16} />
-            {branch.phone}
+            {formatPhone(branch.phone)}
           </a>
           <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={pill}>
             <ChatIcon width={16} height={16} />
@@ -523,6 +525,7 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
 function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   const t = ui[lang];
   const note = branch.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
+  const everyDay = uniformHours(branch.openingHours);
   const outline =
     "items-center gap-2 rounded-sm border border-paper/30 px-5 py-3 font-medium text-paper transition-colors hover:border-paper";
 
@@ -538,7 +541,7 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
           </h2>
           <p className="mt-2">
             <a href={`tel:${phoneDigits(branch.phone)}`} className="inline-flex min-h-11 items-center text-lg text-paper/80 hover:text-paper">
-              {branch.phone}
+              {formatPhone(branch.phone)}
             </a>
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -571,13 +574,27 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
               <OpenPill lang={lang} branch={branch} />
             </Suspense>
           </div>
-          <table className="mt-2 w-full border-separate border-spacing-y-1 text-left">
-            <tbody>
-              <Suspense fallback={<WeekRows lang={lang} branch={branch} today={null} />}>
-                <LiveWeekRows lang={lang} branch={branch} />
-              </Suspense>
-            </tbody>
-          </table>
+          {everyDay ? (
+            // Cả tuần cùng giờ → một dòng gọn + dòng "sống" theo giờ hiện tại (thay 7 dòng giống hệt nhau).
+            <div className="px-3 pt-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.openEveryDay}</p>
+              <p className="mt-1 font-display text-3xl tabular-nums md:text-4xl">{describeInterval(everyDay, lang)}</p>
+              <ShopClock
+                weekly={branch.openingHours}
+                special={branch.specialHours}
+                lang={lang}
+                className="mt-3 text-sm text-paper/75"
+              />
+            </div>
+          ) : (
+            <table className="mt-2 w-full border-separate border-spacing-y-1 text-left">
+              <tbody>
+                <Suspense fallback={<WeekRows lang={lang} branch={branch} today={null} />}>
+                  <LiveWeekRows lang={lang} branch={branch} />
+                </Suspense>
+              </tbody>
+            </table>
+          )}
           {note && <p className="mt-4 whitespace-pre-line px-3 text-sm text-paper/60">{note}</p>}
           <Suspense fallback={null}>
             <UpcomingChanges lang={lang} branch={branch} />
@@ -651,7 +668,7 @@ function WeekRows({ lang, branch, today }: LiveProps & { today: number | null })
               {DAY_NAMES[lang][d]}
               {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
             </th>
-            <td className={`rounded-r-md px-3 py-2.5 text-right tabular-nums ${isToday ? "bg-brand font-semibold" : ""}`}>
+            <td className={`whitespace-nowrap rounded-r-md px-3 py-2.5 text-right tabular-nums ${isToday ? "bg-brand font-semibold" : ""}`}>
               {describeInterval(interval, lang)}
             </td>
           </tr>

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { formatShopDateTime, formatShopTime } from "@/lib/hours";
 import { formatPrice, pick, ui, type Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
@@ -189,7 +189,7 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-medium text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-dark active:scale-[0.97]"
             >
               <PhoneIcon />
-              {u.callNow} {branch.phone}
+              {u.callNow} {formatPhone(branch.phone)}
             </a>
             <a
               href={zaloUrl(branch.zaloPhone ?? branch.phone)}

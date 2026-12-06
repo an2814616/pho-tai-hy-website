@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { describeNextChange, isOpenAt, nextChange } from "@/lib/hours";
 import { menuPath, pick, ui, type Lang } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
@@ -82,7 +82,7 @@ function ContactButtons({
   return (
     <div className="flex flex-wrap gap-3">
       <a href={`tel:${phoneDigits(branch.phone)}`} className={button}>
-        {t.callNow} {branch.phone}
+        {t.callNow} {formatPhone(branch.phone)}
       </a>
       <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={button}>
         {t.zaloChat}

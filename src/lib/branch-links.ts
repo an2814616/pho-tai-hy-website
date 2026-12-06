@@ -5,6 +5,16 @@ export function phoneDigits(phone: string): string {
   return phone.replace(/[^\d+]/g, "");
 }
 
+/**
+ * Số điện thoại để khách đọc: "0852658865" → "0852 658 865" (di động 10 số, nhóm 4-3-3). Số dạng khác giữ nguyên
+ * như nhập trong CMS. Chỉ để hiển thị – link `tel:` / Zalo vẫn dùng `phoneDigits`.
+ */
+export function formatPhone(phone: string): string {
+  const digits = phoneDigits(phone);
+  const match = /^(0\d{3})(\d{3})(\d{3})$/.exec(digits);
+  return match ? `${match[1]} ${match[2]} ${match[3]}` : phone;
+}
+
 /** Link Zalo theo số điện thoại (đổi +84 → 0). */
 export function zaloUrl(phone: string): string {
   return `https://zalo.me/${phoneDigits(phone).replace(/^\+84/, "0")}`;

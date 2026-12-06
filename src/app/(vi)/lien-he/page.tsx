@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatPhone } from "@/lib/branch-links";
 import { Suspense } from "react";
 import { ContactView } from "@/components/public/ContactView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Liên hệ – địa chỉ, giờ mở cửa & số điện thoại",
     description:
       branch && address
-        ? `Phở Tài Hy: ${address}. Gọi / Zalo ${branch.phone}. Xem giờ mở cửa từng ngày và chỉ đường trên Google Maps.`
+        ? `Phở Tài Hy: ${address}. Gọi / Zalo ${formatPhone(branch.phone)}. Xem giờ mở cửa từng ngày và chỉ đường trên Google Maps.`
         : "Địa chỉ, số điện thoại, Zalo và giờ mở cửa của Phở Tài Hy.",
     alternates: langAlternates("vi", "/lien-he", "/en/contact"),
   };
