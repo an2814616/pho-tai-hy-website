@@ -48,6 +48,7 @@ export default async function EditMenuItemPage({ params }: PageProps<"/admin/men
             descriptionVi: item.descriptionVi,
             descriptionEn: item.descriptionEn ?? "",
             price: String(item.price),
+            priceMax: item.priceMax ? String(item.priceMax) : "",
             categoryId: item.categoryId,
             imageId: item.imageId ?? "",
             isActive: item.isActive,

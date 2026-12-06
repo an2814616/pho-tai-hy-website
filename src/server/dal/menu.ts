@@ -12,6 +12,8 @@ export type PublicMenuItem = {
   descriptionVi: string;
   descriptionEn: string | null;
   price: number;
+  /** Giá cao nhất – món nhiều lựa chọn ("55K–65K"); null = một giá. */
+  priceMax: number | null;
   isAvailable: boolean;
   isFeatured: boolean;
   image: MediaImage | null;
@@ -58,6 +60,7 @@ const publicMenuItemSelect = {
   descriptionVi: true,
   descriptionEn: true,
   price: true,
+  priceMax: true,
   isAvailable: true,
   isFeatured: true,
   image: {

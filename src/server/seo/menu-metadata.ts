@@ -52,7 +52,7 @@ export async function menuItemMetadata(slug: string, lang: Lang): Promise<Metada
 
   const vi = lang === "vi";
   const name = pick(item.nameVi, item.nameEn, lang);
-  const price = formatPrice(item.price, lang);
+  const price = formatPrice(item.price, lang, item.priceMax);
   const address = await shopAddress();
   const fallback = [
     `${name} ${vi ? "tại" : "at"} ${ui[lang].siteName}${address ? `, ${address}` : ""}.`,

@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { BrandMark } from "./BrandMark";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { describeNextChange, nextChange } from "@/lib/hours";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
 import { boardPrice, menuBoxes, type BoardBox } from "@/lib/menu-layout";
@@ -10,6 +11,8 @@ import { getMainBranch } from "@/server/dal/branch";
 import { getPublicMenu, type PublicMenuCategory, type PublicMenuItem } from "@/server/dal/menu";
 import { LinkPendingHint } from "./LinkPendingHint";
 import { MenuImage } from "./MenuImage";
+import { BowlMotif } from "./icons";
+import { mediaDefaultSrc, mediaSrcSet } from "@/lib/media";
 
 /**
  * Trang Thực đơn: một tờ menu theo đúng tờ menu in của quán – giấy kem, tiêu đề đỏ chen giữa viền đỏ bo góc, dòng
@@ -25,18 +28,14 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
 
   return (
     <div className="paper-sheet mx-auto max-w-5xl rounded-lg bg-[#fbf6ec] px-3 pb-8 pt-6 text-ink sm:px-6 md:px-10 md:pb-12 md:pt-10">
-      <header className="flex items-center gap-4 md:gap-7">
-        {/* Logo vuông như góc trái tờ menu in. */}
-        <div className="flex size-[4.75rem] shrink-0 items-center justify-center rounded-lg bg-brand md:size-28">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo-mark.png" alt="" width={421} height={601} className="h-[86%] w-auto" />
-        </div>
-        <div className="min-w-0 flex-1">
+      <header>
+        {/* Biển hiệu đỏ như đầu trang (không lặp logo nồi + chữ to như bản cũ). */}
+        <div className="min-w-0">
           <h1>
-            <span className="block text-[2.1rem] font-bold uppercase leading-none tracking-tight text-brand min-[380px]:text-[2.35rem] md:text-7xl">
-              {t.siteName}
-            </span>{" "}
-            <span className="mt-2 block text-[0.95rem] font-semibold text-ink md:text-xl">{t.menuTitle}</span>
+            <BrandMark name={t.siteName} size="lg" />{" "}
+            <span className="mt-3 block text-[0.95rem] font-semibold uppercase tracking-[0.16em] text-ink md:text-lg">
+              {t.menuTitle}
+            </span>
           </h1>
           <p className="mt-1.5 font-display text-[1.05rem] italic leading-snug text-ink-soft md:text-xl">{t.brothStory}</p>
         </div>
@@ -53,7 +52,7 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
           )}
           {branch.phone !== SEED_PHONE && (
             <span className="shrink-0 tabular-nums">
-              {t.phone}: {branch.phone}
+              {t.phone}: {formatPhone(branch.phone)}
             </span>
           )}
         </div>
@@ -156,10 +155,10 @@ function Box({ box, lang }: { box: BoardBox<PublicMenuCategory>; lang: Lang }) {
                   </span>
                   <data
                     value={item.price}
-                    title={formatPrice(item.price, lang)}
+                    title={formatPrice(item.price, lang, item.priceMax)}
                     className="shrink-0 rounded-sm bg-[#8a5f1f] px-2 py-0.5 text-sm font-bold tabular-nums text-white"
                   >
-                    +{boardPrice(item.price)}
+                    +{boardPrice(item.price, item.priceMax)}
                   </data>
                 </Link>
               </li>
@@ -175,17 +174,45 @@ const isSingle = (category: PublicMenuCategory) =>
   category.items.length === 1 && category.items[0].nameVi === category.nameVi;
 
 /**
- * Dòng kiểu menu nhà hàng: "Tên món ········ 55K" – chỉ tên + giá cho gọn (yêu cầu chủ quán 05/12/2026); mô tả món
- * xem ở trang chi tiết món và vẫn có trong JSON-LD `Menu`. Từ 5 món trở lên, máy tính xếp 2 cột đọc từ trên xuống.
+ * Dòng kiểu menu nhà hàng: [ảnh nhỏ] "Tên món ········ 55K" – tên + giá cho gọn (yêu cầu chủ quán 05/12/2026), ảnh vuông
+ * nhỏ để khách nhìn là chọn được (07/12/2026). Mô tả món xem ở trang chi tiết và vẫn có trong JSON-LD `Menu`.
+ * Từ 5 món trở lên, máy tính xếp 2 cột đọc từ trên xuống.
  */
+/** Ảnh vuông 56px (tải khi cuộn tới); chưa có ảnh → ô nền giấy có tô phở mờ cho thẳng hàng. Tên món đứng cạnh nên ảnh để alt rỗng. */
+function RowThumb({ item }: { item: PublicMenuItem }) {
+  const box = "size-14 shrink-0 rounded-md ring-1 ring-ink/10";
+  if (!item.image) {
+    return (
+      <span aria-hidden="true" className={`${box} flex items-center justify-center bg-paper-deep`}>
+        <BowlMotif className="w-9 text-ink/25" />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- ảnh đã nén sẵn nhiều cỡ bằng sharp, phục vụ qua /media
+    <img
+      src={mediaDefaultSrc(item.image)}
+      srcSet={mediaSrcSet(item.image)}
+      sizes="56px"
+      alt=""
+      width={item.image.width}
+      height={item.image.height}
+      loading="lazy"
+      decoding="async"
+      className={`${box} bg-paper-deep object-cover transition-transform group-hover:scale-[1.04]`}
+    />
+  );
+}
+
 function Rows({ items, lang }: { items: PublicMenuItem[]; lang: Lang }) {
   return (
     <ul className={items.length >= 5 ? "md:columns-2 md:gap-10" : ""}>
       {items.map((item) => {
         return (
           <li key={item.id} data-dish={item.slug} className="relative break-inside-avoid">
-            <Link href={menuItemPath(lang, item.slug)} className="group block min-h-11 py-1.5">
-              <span className="flex items-baseline gap-2">
+            <Link href={menuItemPath(lang, item.slug)} className="group flex min-h-11 items-center gap-3 py-1.5">
+              <RowThumb item={item} />
+              <span className="flex min-w-0 flex-1 items-baseline gap-2">
                 <span className="min-w-0 text-[1.05rem] font-semibold group-hover:text-brand">
                   {pick(item.nameVi, item.nameEn, lang)}
                   <HouseSpecial item={item} lang={lang} />
@@ -193,8 +220,8 @@ function Rows({ items, lang }: { items: PublicMenuItem[]; lang: Lang }) {
                   <LinkPendingHint />
                 </span>
                 <span aria-hidden="true" className="min-w-6 flex-1 translate-y-[-0.3em] border-b-2 border-dotted border-ink/30" />
-                <data value={item.price} title={formatPrice(item.price, lang)} className="shrink-0 font-bold tabular-nums">
-                  {boardPrice(item.price)}
+                <data value={item.price} title={formatPrice(item.price, lang, item.priceMax)} className="shrink-0 font-bold tabular-nums">
+                  {boardPrice(item.price, item.priceMax)}
                 </data>
               </span>
             </Link>
@@ -254,9 +281,11 @@ function Photo({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
         </div>
         <span
           aria-hidden="true"
-          className="absolute bottom-1 right-1 flex size-16 items-center justify-center rounded-full bg-brand text-xl font-bold text-paper md:size-20 md:text-2xl"
+          className={`absolute bottom-1 right-1 flex items-center justify-center rounded-full bg-brand font-bold text-paper ${
+            item.priceMax ? "h-12 px-4 text-lg md:h-14 md:text-xl" : "size-16 text-xl md:size-20 md:text-2xl"
+          }`}
         >
-          {boardPrice(item.price)}
+          {boardPrice(item.price, item.priceMax)}
         </span>
       </div>
       <figcaption className="mt-2 text-center text-lg font-bold uppercase">{name}</figcaption>

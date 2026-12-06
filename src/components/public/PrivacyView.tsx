@@ -1,5 +1,5 @@
 import { ANALYTICS_ENABLED } from "@/lib/analytics";
-import { phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { privacyPath, ui, langAlternates, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 import { getOrderingSettings, getSiteSetting } from "@/server/dal/site";
@@ -284,7 +284,7 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
         <p>
           {t.phone}:{" "}
           <a href={`tel:${phoneDigits(branch.phone)}`} className="inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4">
-            {branch.phone}
+            {formatPhone(branch.phone)}
           </a>{" "}
           ·{" "}
           <a

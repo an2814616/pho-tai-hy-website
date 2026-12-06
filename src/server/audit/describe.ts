@@ -29,6 +29,7 @@ const LABELS: Record<string, string> = {
   descriptionVi: "mô tả",
   descriptionEn: "mô tả tiếng Anh",
   price: "giá",
+  priceMax: "giá cao nhất",
   categoryId: "danh mục",
   isActive: "hiện trên web",
   layout: "kiểu hiển thị",
@@ -123,7 +124,7 @@ const LONG_TEXT = new Set([
   "deliveryNoteEn",
 ]);
 
-const MONEY_KEYS = new Set(["price", "deliveryFeePerKm", "deliveryMinFee", "freeDeliveryFrom", "surchargeAmount"]);
+const MONEY_KEYS = new Set(["price", "priceMax", "deliveryFeePerKm", "deliveryMinFee", "freeDeliveryFrom", "surchargeAmount"]);
 
 function formatValue(key: string, value: unknown, names: Record<string, string>): string {
   if (value === null || value === undefined || value === "") return "(trống)";

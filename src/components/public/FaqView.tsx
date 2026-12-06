@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
-import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
-import { DAY_NAMES, describeInterval, formatShopDate, shopNow, WEEK_ORDER } from "@/lib/hours";
+import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { DAY_NAMES, describeInterval, formatShopDate, shopNow, uniformHours, WEEK_ORDER } from "@/lib/hours";
 import { cartPath, contactPath, ENGLISH_ENABLED, faqPath, formatPrice, menuPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
 import { menuPriceRange } from "@/lib/menu-price";
 import { formatKm } from "@/lib/order-pricing";
@@ -10,6 +10,7 @@ import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getPublicMenu } from "@/server/dal/menu";
 import { getOrderingSettings, getSiteSetting, type OrderingSettings, type PublicSiteSetting } from "@/server/dal/site";
 import { BowlMotif, ChatIcon, FacebookIcon, PhoneIcon, TikTokIcon } from "./icons";
+import { ShopClock } from "./ShopClock";
 
 type PriceRange = ReturnType<typeof menuPriceRange>;
 type Faq = { q: string; a: ReactNode };
@@ -31,12 +32,23 @@ function faqs(
   const t = ui[lang];
   const vi = lang === "vi";
 
+  const everyDay = branch && uniformHours(branch.openingHours);
   const hours = branch && (
     <>
-      {/* Giờ tuần (giờ thường, chưa tính ngày đặc biệt); dòng hôm nay nền đỏ như trang chủ / Liên hệ. */}
-      <Suspense fallback={<WeekHours branch={branch} lang={lang} today={null} />}>
-        <LiveWeekHours branch={branch} lang={lang} />
-      </Suspense>
+      {everyDay ? (
+        // Cả tuần cùng giờ → một câu + dòng "sống" theo giờ hiện tại.
+        <>
+          <p>
+            {t.openEveryDay}: <strong className="text-ink">{describeInterval(everyDay, lang)}</strong>.
+          </p>
+          <ShopClock weekly={branch.openingHours} special={branch.specialHours} lang={lang} className="text-sm" />
+        </>
+      ) : (
+        // Giờ tuần (giờ thường, chưa tính ngày đặc biệt); dòng hôm nay nền đỏ như trang chủ / Liên hệ.
+        <Suspense fallback={<WeekHours branch={branch} lang={lang} today={null} />}>
+          <LiveWeekHours branch={branch} lang={lang} />
+        </Suspense>
+      )}
       {branch.hoursNoteVi && (
         <p className="mt-2 whitespace-pre-line">{pick(branch.hoursNoteVi, branch.hoursNoteEn, lang)}</p>
       )}
@@ -46,7 +58,7 @@ function faqs(
   const contactLine = branch && (
     <>
       <a href={`tel:${phoneDigits(branch.phone)}`} className={linkClass}>
-        {branch.phone}
+        {formatPhone(branch.phone)}
       </a>{" "}
       {vi ? "hoặc" : "or"}{" "}
       <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={linkClass}>
@@ -56,7 +68,7 @@ function faqs(
   );
 
   const contactChannels = [
-    branch && { label: vi ? `Gọi ${branch.phone}` : `Call ${branch.phone}`, href: `tel:${phoneDigits(branch.phone)}`, Icon: PhoneIcon, external: false },
+    branch && { label: vi ? `Gọi ${formatPhone(branch.phone)}` : `Call ${formatPhone(branch.phone)}`, href: `tel:${phoneDigits(branch.phone)}`, Icon: PhoneIcon, external: false },
     branch && { label: "Zalo", href: zaloUrl(branch.zaloPhone ?? branch.phone), Icon: ChatIcon, external: true },
     site?.facebookUrl && { label: "Facebook", href: site.facebookUrl, Icon: FacebookIcon, external: true },
     site?.tiktokUrl && { label: "TikTok", href: site.tiktokUrl, Icon: TikTokIcon, external: true },
@@ -304,7 +316,7 @@ function WeekHours({ branch, lang, today }: LiveProps & { today: number | null }
               {DAY_NAMES[lang][dow]}
               {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
             </span>
-            <span className={`tabular-nums ${isToday ? "" : "text-ink"}`}>{describeInterval(interval, lang)}</span>
+            <span className={`whitespace-nowrap tabular-nums ${isToday ? "" : "text-ink"}`}>{describeInterval(interval, lang)}</span>
           </li>
         );
       })}

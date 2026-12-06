@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { BrandMark } from "./BrandMark";
 import { connection } from "next/server";
-import { directionsUrl, phoneDigits } from "@/lib/branch-links";
+import { directionsUrl, formatPhone, phoneDigits } from "@/lib/branch-links";
 import { describeInterval, todayStatus } from "@/lib/hours";
 import { faqPath, mainNavItems, pick, privacyPath, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
@@ -34,10 +35,8 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
     <footer className="border-t border-paper/10 bg-ink text-sm text-paper/80">
       <div className="mx-auto grid max-w-6xl gap-7 px-4 py-9 md:grid-cols-12 md:gap-10 md:px-6 md:py-14">
         <div className="md:col-span-5">
-          {/* Biển hiệu đỏ như logo đầu trang. */}
-          <p className="inline-block rounded-sm bg-brand px-3 py-1 font-display text-2xl font-medium text-paper shadow-card md:text-3xl">
-            {t.siteName}
-          </p>
+          {/* Biển hiệu đỏ như đầu trang. */}
+          <BrandMark name={t.siteName} as="p" />
           <p className="mt-3 max-w-xs leading-relaxed">
             {t.tagline}
             {site?.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ""}
@@ -83,7 +82,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
                     className={`${buttonClass} bg-brand text-paper hover:bg-brand-dark active:bg-brand-dark`}
                   >
                     <PhoneIcon width={18} height={18} />
-                    {branch.phone}
+                    {formatPhone(branch.phone)}
                   </a>
                 </dd>
               </div>

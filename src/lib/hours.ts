@@ -126,6 +126,19 @@ export function isOpenAt(weekly: DayHours[], special: SpecialDay[], now: Date = 
   return Boolean(yesterday && spansMidnight(yesterday) && minute < yesterday.closes);
 }
 
+/**
+ * Cả 7 ngày đều mở cùng một khung giờ → khung giờ đó (để gộp bảng thành "Mở cửa tất cả các ngày"); khác → null.
+ * Chỉ xét giờ cố định trong tuần – ngày đặc biệt hiện riêng ở mục "Sắp tới".
+ */
+export function uniformHours(weekly: DayHours[]): NonNullable<Interval> | null {
+  const days = WEEK_ORDER.map((d) => weekly.find((h) => h.dayOfWeek === d));
+  const [first] = days;
+  if (!first || days.some((d) => !d || d.isClosed || d.opensMinute !== first.opensMinute || d.closesMinute !== first.closesMinute)) {
+    return null;
+  }
+  return { opens: first.opensMinute, closes: first.closesMinute };
+}
+
 /** "6:00 sáng – 10:00 tối" hoặc "Nghỉ"/"Closed" cho một ngày. */
 export function describeInterval(interval: Interval, lang: Lang): string {
   if (!interval) return lang === "vi" ? "Nghỉ" : "Closed";

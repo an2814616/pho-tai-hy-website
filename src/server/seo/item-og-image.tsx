@@ -48,7 +48,7 @@ export async function renderMenuItemOgImage(slug: string, lang: Lang) {
               {name}
             </div>
             <div style={{ display: "flex", marginTop: 24, fontSize: 56, fontWeight: 700, color: "#8e1f16" }}>
-              {formatPrice(item.price, lang)}
+              {formatPrice(item.price, lang, item.priceMax)}
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>

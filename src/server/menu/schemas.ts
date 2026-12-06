@@ -71,13 +71,22 @@ const priceField = z
       .max(MAX_PRICE, `Giá tối đa ${MAX_PRICE.toLocaleString("vi-VN")}đ`),
   );
 
-export const menuItemSchema = z.object({
+/** Ô "Đến" của khoảng giá: để trống → null (món một giá). */
+const optionalPriceField = z
+  .string()
+  .trim()
+  .transform((value) => (value === "" ? null : value))
+  .pipe(priceField.nullable());
+
+export const menuItemSchema = z
+  .object({
   nameVi,
   nameEn: optionalText(100),
   slug: slugField,
   descriptionVi: z.string().trim().max(2000, "Tối đa 2000 ký tự"),
   descriptionEn: optionalText(2000),
   price: priceField,
+  priceMax: optionalPriceField,
   categoryId: z.string().min(1, "Chọn danh mục"),
   imageId: z
     .string()
@@ -87,7 +96,11 @@ export const menuItemSchema = z.object({
   isActive: z.boolean(),
   isAvailable: z.boolean(),
   isFeatured: z.boolean(),
-});
+  })
+  .refine((item) => item.priceMax === null || item.priceMax > item.price, {
+    path: ["priceMax"],
+    message: "Giá \"đến\" phải lớn hơn giá \"từ\" (món một giá thì để trống)",
+  });
 
 export type MenuItemInput = z.infer<typeof menuItemSchema>;
 
@@ -99,6 +112,7 @@ export function readMenuItemForm(formData: FormData) {
     descriptionVi: text(formData, "descriptionVi"),
     descriptionEn: text(formData, "descriptionEn"),
     price: text(formData, "price"),
+    priceMax: text(formData, "priceMax"),
     categoryId: text(formData, "categoryId"),
     imageId: text(formData, "imageId"),
     isActive: checked(formData, "isActive"),

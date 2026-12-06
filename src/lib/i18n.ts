@@ -37,6 +37,7 @@ export const ui = {
     address: "Địa chỉ",
     phone: "Điện thoại",
     openingHours: "Giờ mở cửa",
+    openEveryDay: "Mở cửa tất cả các ngày",
     today: "Hôm nay",
     openNow: "Đang mở cửa",
     closedNow: "Đã đóng cửa",
@@ -48,7 +49,7 @@ export const ui = {
     zaloChat: "Nhắn Zalo",
     callNow: "Gọi",
     callToOrder: "Gọi đặt món",
-    preOrder: "Đặt trước",
+    preOrder: "Nhắn Zalo",
     zaloPreOrder: "Nhắn Zalo đặt trước",
     about: "Giới thiệu",
     since: "Từ năm",
@@ -59,6 +60,8 @@ export const ui = {
     campusPhotos: "Không gian quán",
     prevPhoto: "Ảnh trước",
     nextPhoto: "Ảnh sau",
+    prevItem: "Tin trước",
+    nextItem: "Tin tiếp theo",
     openInMaps: "Mở bản đồ",
     visitInvite: "Mời anh chị ghé quán thưởng thức tô phở nóng.",
     followUs: "Theo dõi quán",
@@ -143,6 +146,7 @@ export const ui = {
     address: "Address",
     phone: "Phone",
     openingHours: "Opening hours",
+    openEveryDay: "Open every day",
     today: "Today",
     openNow: "Open now",
     closedNow: "Closed now",
@@ -154,7 +158,7 @@ export const ui = {
     zaloChat: "Message on Zalo",
     callNow: "Call",
     callToOrder: "Call to order",
-    preOrder: "Pre-order",
+    preOrder: "Zalo us",
     zaloPreOrder: "Message to pre-order",
     about: "About",
     since: "Since",
@@ -165,6 +169,8 @@ export const ui = {
     campusPhotos: "Inside the shop",
     prevPhoto: "Previous photo",
     nextPhoto: "Next photo",
+    prevItem: "Previous post",
+    nextItem: "Next post",
     openInMaps: "Open in Maps",
     visitInvite: "Drop by for a hot bowl of phở.",
     followUs: "Follow us",
@@ -228,7 +234,8 @@ const viNumber = new Intl.NumberFormat("vi-VN");
 const enNumber = new Intl.NumberFormat("en-US");
 
 /** Giá VNĐ: `45.000đ` (vi) / `45,000 VND` (en). */
-export function formatPrice(vnd: number, lang: Lang): string {
+export function formatPrice(vnd: number, lang: Lang, max?: number | null): string {
+  if (max) return `${formatPrice(vnd, lang)} – ${formatPrice(max, lang)}`;
   return lang === "vi" ? `${viNumber.format(vnd)}đ` : `${enNumber.format(vnd)} VND`;
 }
 

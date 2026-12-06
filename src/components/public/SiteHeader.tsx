@@ -5,6 +5,7 @@ import { ENGLISH_ENABLED, homePath, mainNavItems, ui, type Lang } from "@/lib/i1
 import { getMainBranch } from "@/server/dal/branch";
 import { HeaderCta, HeaderCtaFallback } from "./HeaderCta";
 import { LanguageSwitcher, LanguageSwitcherFallback } from "./LanguageSwitcher";
+import { BrandMark } from "./BrandMark";
 import { MobileNav } from "./MobileNav";
 import { HeaderCartLink } from "./cart/CartLinks";
 import { getOrderingSettings } from "@/server/dal/site";
@@ -23,14 +24,12 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   return (
     <header className="relative z-30 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85 md:sticky md:top-0">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
-        {/* Chỉ logo (đã có chữ PHỞ TÀI HY) – không lặp tên quán bên cạnh. Bấm về trang chủ. */}
+        {/* Biển hiệu đỏ "Phở Tài Hy" (giống chân trang, tờ Thực đơn). Bấm về trang chủ. */}
         <Link
           href={homePath[lang]}
           className="shrink-0 rounded-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:opacity-80"
-          aria-label={t.siteName}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo.png" alt="" width={512} height={512} className="size-14 rounded-sm" />
+          <BrandMark name={t.siteName} size="sm" />
         </Link>
         <div className="flex items-center gap-1 sm:gap-2 md:gap-6">
           <nav aria-label={t.mainNav} className="hidden md:block">

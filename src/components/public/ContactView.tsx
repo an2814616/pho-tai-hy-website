@@ -1,10 +1,11 @@
-import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { connection } from "next/server";
-import { DAY_NAMES, describeInterval, formatShopDate, todayStatus, WEEK_ORDER } from "@/lib/hours";
+import { DAY_NAMES, describeInterval, formatShopDate, todayStatus, uniformHours, WEEK_ORDER } from "@/lib/hours";
 import { pick, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { Suspense, type ReactNode } from "react";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, PhoneIcon, PinIcon } from "./icons";
+import { ShopClock } from "./ShopClock";
 
 const tileBase =
   "flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-center text-sm font-semibold shadow-card transition-[background-color,border-color,scale] duration-150 active:scale-[0.97] sm:min-h-14 sm:flex-row sm:gap-2 sm:text-base";
@@ -23,6 +24,7 @@ export async function ContactView({ lang }: { lang: Lang }) {
   if (!branch) return null;
 
   const note = branch.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
+  const everyDay = uniformHours(branch.openingHours);
   const mapsHref = directionsUrl(branch);
 
   return (
@@ -66,7 +68,7 @@ export async function ContactView({ lang }: { lang: Lang }) {
               href={`tel:${phoneDigits(branch.phone)}`}
               className="-my-2 inline-flex min-h-11 items-center text-lg font-semibold text-ink tabular-nums hover:text-brand"
             >
-              {branch.phone}
+              {formatPhone(branch.phone)}
             </a>
           </InfoRow>
           <InfoRow icon={<ClockIcon />} label={t.today}>
@@ -104,13 +106,27 @@ export async function ContactView({ lang }: { lang: Lang }) {
           </Suspense>
         </div>
 
-        <table className="w-full border-separate border-spacing-y-1 text-left">
-          <tbody>
-            <Suspense fallback={<WeekRows branch={branch} lang={lang} today={null} />}>
-              <LiveWeekRows branch={branch} lang={lang} />
-            </Suspense>
-          </tbody>
-        </table>
+        {everyDay ? (
+          // Cả tuần cùng giờ → một dòng gọn + dòng "sống" theo giờ hiện tại.
+          <div className="rounded-md bg-paper-deep/60 px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brass-ink">{t.openEveryDay}</p>
+            <p className="mt-1 font-display text-3xl tabular-nums text-ink">{describeInterval(everyDay, lang)}</p>
+            <ShopClock
+              weekly={branch.openingHours}
+              special={branch.specialHours}
+              lang={lang}
+              className="mt-2 text-sm text-ink-soft"
+            />
+          </div>
+        ) : (
+          <table className="w-full border-separate border-spacing-y-1 text-left">
+            <tbody>
+              <Suspense fallback={<WeekRows branch={branch} lang={lang} today={null} />}>
+                <LiveWeekRows branch={branch} lang={lang} />
+              </Suspense>
+            </tbody>
+          </table>
+        )}
         {note && <p className="mt-4 whitespace-pre-line text-sm text-ink-soft">{note}</p>}
 
         <Suspense fallback={null}>
