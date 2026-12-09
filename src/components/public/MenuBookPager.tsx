@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 
 /**
- * "2 / 6" + nút ‹ › cho cuốn thực đơn trên điện thoại (`.menu-book` trong MenuBoard). Chỉ hiện sau khi có JS – không JS
- * khách vẫn vuốt / bấm tab để lật. Trang hiện tại tính theo `scrollLeft` (không dùng IntersectionObserver: hiệu ứng lật
+ * Số trang "2/6" cho cuốn thực đơn trên điện thoại (`.menu-book` trong MenuBoard) – chỉ để khách biết còn bao nhiêu trang;
+ * lật bằng vuốt hoặc bấm tab (không có nút ‹ › để thanh tab đủ chỗ, yêu cầu chủ quán 09/12/2026). Chỉ hiện sau khi có JS. Trang hiện tại tính theo `scrollLeft` (không dùng IntersectionObserver: hiệu ứng lật
  * ghim các trang chồng lên nhau nên trang nào cũng "đang hiện").
  */
-export function MenuBookPager({ bookId, label, prevLabel, nextLabel }: { bookId: string; label: string; prevLabel: string; nextLabel: string }) {
+export function MenuBookPager({ bookId, label }: { bookId: string; label: string }) {
   const [state, setState] = useState<{ current: number; count: number } | null>(null);
 
   useEffect(() => {
@@ -35,27 +35,10 @@ export function MenuBookPager({ bookId, label, prevLabel, nextLabel }: { bookId:
 
   if (!state) return null;
 
-  const go = (delta: number) => {
-    const book = document.getElementById(bookId);
-    if (!book) return;
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    book.scrollBy({ left: delta * book.clientWidth, behavior: smooth ? "smooth" : "auto" });
-  };
-  const arrow =
-    "flex size-11 items-center justify-center text-2xl leading-none text-brand disabled:text-ink/25 active:bg-paper-deep rounded-full";
-
   return (
-    <div className="flex shrink-0 items-center border-l border-brass/60 pl-1 md:hidden">
-      <button type="button" onClick={() => go(-1)} disabled={state.current === 0} aria-label={prevLabel} className={arrow}>
-        <span aria-hidden="true">‹</span>
-      </button>
-      <span className="min-w-9 text-center text-sm font-semibold tabular-nums text-ink-soft">
-        <span className="sr-only">{label} </span>
-        {state.current + 1}/{state.count}
-      </span>
-      <button type="button" onClick={() => go(1)} disabled={state.current === state.count - 1} aria-label={nextLabel} className={arrow}>
-        <span aria-hidden="true">›</span>
-      </button>
-    </div>
+    <span className="shrink-0 pl-1.5 pr-1 text-sm font-semibold tabular-nums text-ink-soft md:hidden">
+      <span className="sr-only">{label} </span>
+      {state.current + 1}/{state.count}
+    </span>
   );
 }

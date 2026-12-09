@@ -397,14 +397,14 @@ function SectionTabs({ boxes, lang }: { boxes: BoardBox<PublicMenuCategory>[]; l
           <li key={tab.href} className="shrink-0">
             <a
               href={tab.href}
-              className="flex min-h-11 items-center whitespace-nowrap px-3 text-[0.95rem] font-semibold text-ink hover:text-brand"
+              className="flex min-h-11 items-center whitespace-nowrap px-2.5 text-[0.95rem] font-semibold text-ink hover:text-brand md:px-3"
             >
               {tab.label}
             </a>
           </li>
         ))}
       </ul>
-      <MenuBookPager bookId={BOOK_ID} label={t.pageLabel} prevLabel={t.pagePrev} nextLabel={t.pageNext} />
+      <MenuBookPager bookId={BOOK_ID} label={t.pageLabel} />
     </nav>
   );
 }
