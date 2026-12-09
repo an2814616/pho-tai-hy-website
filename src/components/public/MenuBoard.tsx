@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { describeNextChange, nextChange } from "@/lib/hours";
 import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
@@ -10,6 +10,7 @@ import { SEED_ADDRESS, SEED_PHONE } from "@/lib/placeholders";
 import { getMainBranch } from "@/server/dal/branch";
 import { getPublicMenu, type PublicMenuCategory, type PublicMenuItem } from "@/server/dal/menu";
 import { LinkPendingHint } from "./LinkPendingHint";
+import { MenuBookPager } from "./MenuBookPager";
 import { MenuImage } from "./MenuImage";
 import { BowlMotif } from "./icons";
 import { mediaDefaultSrc, mediaSrcSet } from "@/lib/media";
@@ -35,8 +36,8 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
     // thành phần tử của cột flex, `md:order-*` xếp lại đúng tờ menu in: bìa → thanh tab dính → các khung → liên hệ.
     <div className="paper-sheet mx-auto flex max-w-5xl flex-col rounded-lg bg-[#fbf6ec] text-ink md:px-10 md:pb-12 md:pt-10">
       {boxes.length > 1 && <SectionTabs boxes={boxes} lang={lang} />}
-      <div className="menu-book md:contents">
-        <section className="menu-page flex flex-col px-4 pb-4 pt-5 md:order-1 md:block md:p-0">
+      <div id={BOOK_ID} className="menu-book md:contents">
+        <Page className="md:order-1" leafClassName="flex flex-col px-4 pb-4 pt-5 md:block md:p-0">
           <header className="md:flex md:items-start md:justify-between md:gap-8">
             {/* Biển hiệu đỏ như đầu trang. Điện thoại: địa chỉ + SĐT dời sang trang cuối để bìa vừa màn hình. */}
             <div className="min-w-0">
@@ -77,7 +78,7 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
               </a>
             </div>
           )}
-        </section>
+        </Page>
 
         {boxes.length === 0 && <p className="menu-page py-12 text-center text-ink-soft md:order-3">{t.emptyMenu}</p>}
         {boxes.map((box) => (
@@ -85,7 +86,10 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
         ))}
 
         {branch && (
-          <section className="menu-page flex flex-col justify-center gap-5 px-4 py-5 md:order-4 md:mt-9 md:block md:border-t md:border-brass/60 md:p-0 md:pt-5">
+          <Page
+            className="md:order-4 md:mt-9 md:border-t md:border-brass/60 md:pt-5"
+            leafClassName="flex flex-col justify-center gap-5 px-4 py-5 md:block md:p-0"
+          >
             {/* Trang cuối trên điện thoại: nhắc lại địa chỉ + số điện thoại (máy tính đã có ở đầu tờ). */}
             <div className="space-y-1 text-center md:hidden">
               <BrandMark name={t.siteName} size="sm" />
@@ -113,7 +117,7 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
                 {t.zalo}
               </a>
             </p>
-          </section>
+          </Page>
         )}
       </div>
     </div>
@@ -124,7 +128,22 @@ const contactButton = "flex min-h-12 items-center justify-center rounded-lg px-2
 const contactOutline = "border-2 border-brand text-brand hover:bg-brand hover:text-paper";
 /** Neo của khung Phở bò (các danh mục bên trong giữ neo riêng theo slug). */
 const PHO_ANCHOR = "pho-bo";
+/** Id của cuốn sổ (điện thoại) – `MenuBookPager` tìm các trang trong đó. */
+const BOOK_ID = "menu-book";
 const boxTitle = "text-[1.7rem] font-bold uppercase leading-none tracking-tight text-brand md:text-4xl";
+
+/**
+ * Một trang của cuốn sổ (điện thoại). Hai lớp: `.menu-page` đứng yên – điểm snap + view timeline `--page`; `.menu-leaf` là
+ * tờ giấy được ghim + gập khi lật (globals.css). Tách lớp vì Chrome tính điểm snap theo vị trí đã biến đổi – gập ngay trên
+ * phần tử snap làm nút › nhảy 2 trang. Máy tính: hai lớp là khối thường.
+ */
+function Page({ id, className = "", leafClassName, children }: { id?: string; className?: string; leafClassName: string; children: ReactNode }) {
+  return (
+    <section id={id} className={`menu-page menu-anchor ${className}`}>
+      <div className={`menu-leaf ${leafClassName}`}>{children}</div>
+    </section>
+  );
+}
 
 /** Neo của trang đầu một khung (để link "Vuốt để lật" và thanh tab trỏ tới). */
 function boxAnchor(box: BoardBox<PublicMenuCategory>): string {
@@ -162,19 +181,15 @@ function Box({ box, lang }: { box: BoardBox<PublicMenuCategory>; lang: Lang }) {
     <div className="max-md:contents md:relative md:order-3 md:mt-11 md:flex md:flex-col md:gap-5 md:rounded-2xl md:border md:border-brand/50 md:px-8 md:pb-7 md:pt-11">
       {title && <h2 className={`max-md:hidden ${notch}`}>{title}</h2>}
       {pages.map((page, index) => (
-        <section
-          key={page[0].id}
-          id={index === 0 ? boxAnchor(box) : undefined}
-          className="menu-page menu-anchor px-2 pb-2 pt-5 md:p-0"
-        >
+        <Page key={page[0].id} id={index === 0 ? boxAnchor(box) : undefined} leafClassName="px-2 pb-2 pt-5 md:p-0">
           <div className="relative min-h-full rounded-2xl border border-brand/50 px-2.5 pb-2 pt-7 md:min-h-0 md:rounded-none md:border-0 md:p-0">
             {title && <h2 className={`md:hidden ${notch}`}>{title}</h2>}
             <div className="space-y-3 md:space-y-5">{page.map(renderCategory)}</div>
           </div>
-        </section>
+        </Page>
       ))}
       {box.extras.map((category) => (
-        <section key={category.id} id={category.slug} className="menu-page menu-anchor px-3 pb-3 pt-5 md:mt-4 md:p-0">
+        <Page key={category.id} id={category.slug} className="md:mt-4" leafClassName="px-3 pb-3 pt-5 md:p-0">
           <div className="relative min-h-full rounded-lg bg-[#f5e3c8] px-3 pb-3 pt-7 sm:px-5 md:min-h-0">
             <h3 className="absolute inset-x-0 top-0 -translate-y-1/2 text-center text-xl font-bold uppercase leading-none text-brand md:text-2xl">
               {pick(category.nameVi, category.nameEn, lang)}
@@ -203,7 +218,7 @@ function Box({ box, lang }: { box: BoardBox<PublicMenuCategory>; lang: Lang }) {
               ))}
             </ul>
           </div>
-        </section>
+        </Page>
       ))}
     </div>
   );
@@ -375,9 +390,9 @@ function SectionTabs({ boxes, lang }: { boxes: BoardBox<PublicMenuCategory>[]; l
   return (
     <nav
       aria-label={t.menuSections}
-      className="z-20 border-b border-brass/60 bg-[#fbf6ec] px-2 md:sticky md:top-16 md:order-2 md:-mx-10 md:mt-4 md:px-10"
+      className="z-20 flex items-center border-b border-brass/60 bg-[#fbf6ec] px-2 md:sticky md:top-16 md:order-2 md:-mx-10 md:mt-4 md:px-10"
     >
-      <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+      <ul className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
         {tabs.map((tab) => (
           <li key={tab.href} className="shrink-0">
             <a
@@ -389,6 +404,7 @@ function SectionTabs({ boxes, lang }: { boxes: BoardBox<PublicMenuCategory>[]; l
           </li>
         ))}
       </ul>
+      <MenuBookPager bookId={BOOK_ID} label={t.pageLabel} prevLabel={t.pagePrev} nextLabel={t.pageNext} />
     </nav>
   );
 }

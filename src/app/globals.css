@@ -228,9 +228,78 @@ body {
   }
   .menu-page {
     flex: 0 0 100%;
-    overflow-y: auto;
     scroll-snap-align: start;
     scroll-snap-stop: always;
+    view-timeline: --page inline;
+  }
+  .menu-leaf {
+    position: relative;
+    height: 100%;
+    overflow-y: auto;
+    background: #fbf6ec;
+  }
+}
+
+/*
+ * Lật trang (CSS thuần, theo vị trí cuộn ngang – không JS): trong lúc vuốt, hai tờ giấy (`.menu-leaf`, theo timeline
+ * `--page` của trang chứa nó) được "ghim" tại chỗ bằng `translate`
+ * ngược chiều cuộn; trang đang rời gập quanh gáy trái (rotateY, tối dần) để lộ trang sau nằm bên dưới (sáng dần lên).
+ * Trình duyệt chưa hỗ trợ `animation-timeline` → trang chỉ trượt ngang. Tắt khi giảm chuyển động.
+ * `translate` cho phần ghim (khớp tốc độ cuộn) và `transform` cho phần gập – hai animation riêng. Lớp: trang đang hiện /
+ * đang rời ở z 3, trang sắp tới nằm dưới (z 1) tới khi đã lật được 80% (lúc đó trang cũ gần như đã gập hết). Đổi lớp ở
+ * 40% chứ không ở 50% vì trang đứng yên nằm đúng 50% – sai số làm tròn khi cuộn có thể làm trang sau đè lên. Không dùng
+ * `animation-fill-mode`: trang ngoài khoảng lật (xa hơn một trang) phải nằm yên chỗ cũ, không bị keyframe đầu/cuối kéo vào.
+ */
+@supports (animation-timeline: view()) {
+  @media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
+    .menu-leaf {
+      transform-origin: left center;
+      animation-name: page-pin, page-fold, page-reveal;
+      animation-duration: auto;
+      animation-timing-function: linear, linear, ease-out;
+      animation-timeline: --page;
+      animation-range:
+        cover 0% cover 100%,
+        exit 0% exit 100%,
+        entry 0% entry 100%;
+    }
+  }
+}
+@keyframes page-pin {
+  0% {
+    translate: -100% 0;
+    z-index: 1;
+  }
+  40% {
+    z-index: 1;
+  }
+  40.01% {
+    z-index: 3;
+  }
+  50% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 100% 0;
+    z-index: 3;
+  }
+}
+@keyframes page-fold {
+  from {
+    transform: perspective(1600px) rotateY(0deg);
+    box-shadow: 0 0 0 rgb(0 0 0 / 0);
+  }
+  to {
+    transform: perspective(1600px) rotateY(-100deg);
+    box-shadow: -18px 0 28px rgb(0 0 0 / 0.35);
+  }
+}
+@keyframes page-reveal {
+  from {
+    filter: brightness(0.82);
+  }
+  to {
+    filter: none;
   }
 }
 
