@@ -209,6 +209,31 @@ body {
   }
 }
 
+/*
+ * Cuốn thực đơn trên điện thoại (MenuBoard): mỗi trang vừa một màn hình, vuốt ngang để lật (scroll-snap, không JS).
+ * Chiều cao = màn hình − header (4rem) − thanh tab (2.75rem) − thanh liên hệ dưới đáy (3.5rem + vùng an toàn).
+ * Trang dài hơn (chủ quán thêm món) cuộn dọc bên trong trang. Máy tính: các trang xếp dọc như tờ menu in.
+ */
+@media (max-width: 767.98px) {
+  .menu-book {
+    display: flex;
+    height: max(26rem, calc(100svh - 10.75rem - env(safe-area-inset-bottom)));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .menu-book::-webkit-scrollbar {
+    display: none;
+  }
+  .menu-page {
+    flex: 0 0 100%;
+    overflow-y: auto;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
 ::selection {
   background: #8e1f16;
   color: #f7f2ea;
