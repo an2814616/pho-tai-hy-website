@@ -54,3 +54,21 @@ export function boardPrice(vnd: number, max?: number | null): string {
   const short = (n: number) => (n % 1000 === 0 ? `${n / 1000}K` : n.toLocaleString("vi-VN"));
   return max ? `${short(vnd)}–${short(max)}` : short(vnd);
 }
+
+/**
+ * Trang của cuốn thực đơn trên điện thoại: mỗi danh mục một trang; danh mục ít món (≤ 3, vd. Phở nhỏ) ghép vào trang
+ * của danh mục ngay sau để trang không trống.
+ */
+export function bookPages<T>(categories: T[], size: (category: T) => number): T[][] {
+  const pages: T[][] = [];
+  let pending: T[] = [];
+  for (const category of categories) {
+    pending.push(category);
+    if (size(category) > 3) {
+      pages.push(pending);
+      pending = [];
+    }
+  }
+  if (pending.length > 0) pages.push(pending);
+  return pages;
+}

@@ -13,7 +13,7 @@ export default function MenuPage() {
   return (
     <>
       <TableSurface>
-        <div className="pt-4 md:pt-10">
+        <div className="pt-2 md:pt-10">
           <MenuBoard lang="vi" />
         </div>
       </TableSurface>
