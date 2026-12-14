@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/admin/homepage", label: "Giải phẫu tô phở" },
   { href: "/admin/homepage/behind", label: "Đằng sau mỗi tô phở" },
-  { href: "/admin/settings/site", label: "Ảnh & chữ đầu trang ↗" },
+  { href: "/admin/settings/site", label: "Đầu trang chủ ↗" },
 ];
 
 /** Các phần của trang chủ trong CMS (bước 47) – hàng tab cuộn ngang được trên điện thoại. */

@@ -10,7 +10,7 @@ import { saveSiteSetting } from "./actions";
 /** Trang CMS đọc DB + phiên lúc request: cho phép chặn chờ khi chuyển trang. */
 export const instant = false;
 
-export const metadata: Metadata = { title: "Nội dung website" };
+export const metadata: Metadata = { title: "Chữ, ảnh & SEO" };
 
 export default async function SiteSettingsPage() {
   const [setting, images, slides, banners] = await Promise.all([
@@ -41,7 +41,7 @@ export default async function SiteSettingsPage() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-bold text-stone-900">Nội dung website</h1>
+        <h1 className="text-2xl font-bold text-stone-900">Chữ, ảnh &amp; SEO</h1>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
           <Link href="/" target="_blank" className="text-red-700 hover:underline">
             Xem trang chủ ↗

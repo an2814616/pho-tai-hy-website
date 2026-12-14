@@ -7,16 +7,18 @@ import { ImagePicker, type ImageOption } from "../menu/ImagePicker";
 import { MAX_HERO_SLIDES } from "@/lib/media";
 import { PAGE_BANNER_LABELS, PAGE_BANNER_PAGES, pageBannerField } from "@/lib/page-banners";
 import { HeroSlidesPicker } from "./HeroSlidesPicker";
+import { Panel } from "../Panel";
 
 export type SiteSettingFormValues = Record<string, string>;
 
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+/**
+ * Một nhóm ô trong form – khung mở / thu gọn (bước 48). `open`: mở sẵn (nhóm đầu, hoặc nhóm có ô báo lỗi sau khi lưu).
+ */
+function Section({ title, description, open = false, children }: { title: string; description?: string; open?: boolean; children: ReactNode }) {
   return (
-    <fieldset className="space-y-4 rounded-xl border border-stone-200 bg-white p-4 md:p-5">
-      <legend className="px-1 text-lg font-semibold text-stone-900">{title}</legend>
-      {description && <p className="-mt-2 text-sm text-stone-600">{description}</p>}
+    <Panel title={title} description={description} defaultOpen={open}>
       {children}
-    </fieldset>
+    </Panel>
   );
 }
 
@@ -33,13 +35,14 @@ export function SiteSettingForm({
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE);
   const values = { ...initial, ...state.values } as SiteSettingFormValues;
   const errors = state.fieldErrors ?? {};
+  const has = (...keys: string[]) => keys.some((key) => Boolean(errors[key]));
   const formKey = state.values ? JSON.stringify(state.values) : `initial-${JSON.stringify(initial)}`;
 
   return (
-    <form key={formKey} action={formAction} className="max-w-3xl space-y-6" noValidate>
+    <form key={formKey} action={formAction} className="max-w-3xl space-y-4" noValidate>
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
 
-      <Section title="Trang chủ" description="Phần đầu trang chủ – điều khách thấy đầu tiên.">
+      <Section title="Đầu trang chủ" description="Tiêu đề, đoạn giới thiệu, ảnh lớn và ảnh khuôn viên – điều khách thấy đầu tiên." open>
         <div className="grid gap-4 md:grid-cols-2">
           <TextField name="heroTitleVi" label="Tiêu đề *" defaultValue={values.heroTitleVi} maxLength={120} error={errors.heroTitleVi} />
           <TextField name="heroTitleEn" label="Tiêu đề (tiếng Anh)" defaultValue={values.heroTitleEn} maxLength={120} error={errors.heroTitleEn} />
@@ -62,7 +65,11 @@ export function SiteSettingForm({
         />
       </Section>
 
-      <Section title="Câu chuyện của quán" description="Hiện ở trang Giới thiệu và tóm tắt trên trang chủ. Cách đoạn bằng một dòng trống.">
+      <Section
+        title="Câu chuyện của quán"
+        description="Hiện ở trang Giới thiệu. Cách đoạn bằng một dòng trống."
+        open={has("storyTitleVi", "storyTitleEn", "storyVi", "storyEn", "establishedYear", "storyImageId")}
+      >
         <div className="grid gap-4 md:grid-cols-2">
           <TextField name="storyTitleVi" label="Tiêu đề *" defaultValue={values.storyTitleVi} maxLength={120} error={errors.storyTitleVi} />
           <TextField name="storyTitleEn" label="Tiêu đề (tiếng Anh)" defaultValue={values.storyTitleEn} maxLength={120} error={errors.storyTitleEn} />
@@ -88,6 +95,7 @@ export function SiteSettingForm({
       </Section>
 
       <Section
+        open={PAGE_BANNER_PAGES.some((page) => has(pageBannerField(page)))}
         title="Ảnh đầu trang"
         description="Ảnh nền phía sau tiêu đề ở đầu từng trang. Nên chọn ảnh ngang, ít chữ (tô phở chụp từ trên xuống, bàn ăn, bếp…) để tiêu đề dễ đọc. Để “Dùng ảnh trang chủ” thì trang đó dùng ảnh lớn trang chủ."
       >
@@ -107,7 +115,11 @@ export function SiteSettingForm({
         })}
       </Section>
 
-      <Section title="Mạng xã hội & Google" description="Để trống mục nào thì mục đó không hiện trên website.">
+      <Section
+        title="Mạng xã hội & Google"
+        description="Để trống mục nào thì mục đó không hiện trên website."
+        open={has("facebookUrl", "instagramUrl", "tiktokUrl", "googleReviewUrl")}
+      >
         <div className="grid gap-4 md:grid-cols-3">
           <TextField name="facebookUrl" label="Facebook" type="url" defaultValue={values.facebookUrl} placeholder="https://facebook.com/…" error={errors.facebookUrl} />
           <TextField name="instagramUrl" label="Instagram" type="url" defaultValue={values.instagramUrl} placeholder="https://instagram.com/…" error={errors.instagramUrl} />
@@ -124,7 +136,11 @@ export function SiteSettingForm({
         />
       </Section>
 
-      <Section title="Mô tả khi chia sẻ / tìm kiếm" description="Dòng mô tả hiện dưới tên quán trên Google và khi gửi link qua Zalo, Facebook. Tối đa 160 ký tự.">
+      <Section
+        title="Mô tả khi chia sẻ / tìm kiếm"
+        description="Dòng mô tả hiện dưới tên quán trên Google và khi gửi link qua Zalo, Facebook. Tối đa 160 ký tự."
+        open={has("seoDescriptionVi", "seoDescriptionEn")}
+      >
         <div className="grid gap-4 md:grid-cols-2">
           <TextAreaField name="seoDescriptionVi" label="Mô tả" rows={3} defaultValue={values.seoDescriptionVi} maxLength={160} error={errors.seoDescriptionVi} />
           <TextAreaField name="seoDescriptionEn" label="Mô tả (tiếng Anh)" rows={3} defaultValue={values.seoDescriptionEn} maxLength={160} error={errors.seoDescriptionEn} />

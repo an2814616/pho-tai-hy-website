@@ -171,3 +171,38 @@ export const IconClock = (p: P) => (
     <path d="M12 7.5V12l3 2" />
   </Icon>
 );
+
+export const IconLayout = (p: P) => (
+  <Icon {...p}>
+    <rect x="3.5" y="4" width="17" height="16" rx="2" />
+    <path d="M3.5 9.5h17M9.5 9.5V20" />
+  </Icon>
+);
+
+export const IconStore = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 9.5 5.5 4h13L20 9.5" />
+    <path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0" />
+    <path d="M5.5 12v8h13v-8M10 20v-4.5h4V20" />
+  </Icon>
+);
+
+export const IconSidebar = (p: P) => (
+  <Icon {...p}>
+    <rect x="3.5" y="4" width="17" height="16" rx="2" />
+    <path d="M9 4v16" />
+  </Icon>
+);
+
+export const IconExternal = (p: P) => (
+  <Icon {...p}>
+    <path d="M14 4h6v6M20 4l-9 9" />
+    <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+  </Icon>
+);
+
+export const IconChevronDown = (p: P) => (
+  <Icon {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Icon>
+);

@@ -62,7 +62,16 @@ export async function getDashboard(user: CurrentUser) {
     isAdmin
       ? db.siteSetting.findUnique({
           where: { id: "site" },
-          select: { heroImageId: true, facebookUrl: true, instagramUrl: true, tiktokUrl: true, deliveryEnabled: true },
+          select: {
+            heroImageId: true,
+            facebookUrl: true,
+            instagramUrl: true,
+            tiktokUrl: true,
+            deliveryEnabled: true,
+            orderingEnabled: true,
+            googleReviewUrl: true,
+            bowlImageId: true,
+          },
         })
       : null,
     isAdmin ? db.menuItem.count({ where: { isActive: true, imageId: null } }) : 0,
@@ -98,6 +107,31 @@ export async function getDashboard(user: CurrentUser) {
     : [0, 0, 0];
   const hasSocial = Boolean(site?.facebookUrl || site?.instagramUrl || site?.tiktokUrl);
 
+  // Bước 48: tình trạng các phần trang chủ (chỉ ADMIN) + món đang hết (mọi vai trò – để bật lại khi có hàng).
+  const [bowlParts, moments, momentsWithoutImage, soldOutItems, orderingOn] = await Promise.all([
+    isAdmin ? db.bowlPart.count() : 0,
+    isAdmin ? db.behindMoment.count() : 0,
+    isAdmin ? db.behindMoment.count({ where: { imageId: null } }) : 0,
+    db.menuItem.findMany({
+      where: { isActive: true, isAvailable: false },
+      orderBy: { nameVi: "asc" },
+      take: 8,
+      select: { id: true, nameVi: true },
+    }),
+    isAdmin
+      ? Promise.resolve(Boolean(site?.orderingEnabled))
+      : db.siteSetting.findUnique({ where: { id: "site" }, select: { orderingEnabled: true } }).then((row) => Boolean(row?.orderingEnabled)),
+  ]);
+  const homepage = isAdmin
+    ? {
+        bowlReady: Boolean(site?.bowlImageId) && bowlParts >= 2,
+        bowlParts,
+        moments,
+        momentsWithoutImage,
+        hasReviewLink: Boolean(site?.googleReviewUrl),
+      }
+    : null;
+
   const checklist: ChecklistItem[] | null = isAdmin
     ? [
         { label: "Điền địa chỉ thật của quán", href: "/admin/settings/branch", done: !!branch && branch.address !== SEED_ADDRESS },
@@ -124,6 +158,18 @@ export async function getDashboard(user: CurrentUser) {
         },
         { label: "Đăng ít nhất 1 tin tức hoặc khuyến mãi", href: "/admin/content/new", done: publishedPosts > 0 },
         { label: "Thêm link Facebook / TikTok của quán", href: "/admin/settings/site", done: hasSocial },
+        {
+          label: "Lưu phần Giải phẫu tô phở cho trang chủ (ảnh + ít nhất 2 điểm)",
+          href: "/admin/homepage",
+          done: Boolean(site?.bowlImageId) && bowlParts >= 2,
+        },
+        { label: "Lưu các khoảnh khắc “Đằng sau mỗi tô phở”", href: "/admin/homepage/behind", done: moments > 0 },
+        {
+          label: momentsWithoutImage > 0 ? `Thêm ảnh cho ${momentsWithoutImage} khoảnh khắc “Đằng sau mỗi tô phở”` : "Mọi khoảnh khắc đều có ảnh",
+          href: "/admin/homepage/behind",
+          done: momentsWithoutImage === 0,
+        },
+        { label: "Dán link viết đánh giá Google", href: "/admin/settings/site", done: Boolean(site?.googleReviewUrl) },
         {
           // Chỉ kiểm tra có/không – không đọc hay hiện giá trị khoá.
           label: "Giao hàng đang bật nhưng chưa có khoá bản đồ Goong – khách chưa đặt giao được",
@@ -157,7 +203,7 @@ export async function getDashboard(user: CurrentUser) {
     revenueToday: doneToday._sum.total ?? 0,
   };
 
-  return { today, menu, drafts, scheduled, endingOffers, hours, upcomingSpecial, checklist, recent, orders };
+  return { today, menu, drafts, scheduled, endingOffers, hours, upcomingSpecial, checklist, recent, orders, homepage, soldOutItems, orderingOn };
 }
 
 export type Dashboard = Awaited<ReturnType<typeof getDashboard>>;
