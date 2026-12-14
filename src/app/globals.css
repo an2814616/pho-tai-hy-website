@@ -235,71 +235,113 @@ body {
   .menu-leaf {
     position: relative;
     height: 100%;
-    overflow-y: auto;
     background: #fbf6ec;
+  }
+  /* Phần cuộn dọc nằm trong tờ giấy (không đặt trên chính tờ giấy: overflow sẽ cắt mất bóng đổ khi gập). */
+  .menu-leaf-body {
+    height: 100%;
+    overflow-y: auto;
   }
 }
 
 /*
  * Lật trang (CSS thuần, theo vị trí cuộn ngang – không JS): trong lúc vuốt, hai tờ giấy (`.menu-leaf`, theo timeline
- * `--page` của trang chứa nó) được "ghim" tại chỗ bằng `translate`
- * ngược chiều cuộn; trang đang rời gập quanh gáy trái (rotateY, tối dần) để lộ trang sau nằm bên dưới (sáng dần lên).
+ * `--page` của trang chứa nó) được "ghim" tại chỗ bằng `translate` ngược chiều cuộn; trang đang rời gập quanh gáy trái
+ * (rotateY, bóng đổ đậm dần) để lộ trang sau nằm bên dưới (sáng dần lên).
  * Trình duyệt chưa hỗ trợ `animation-timeline` → trang chỉ trượt ngang. Tắt khi giảm chuyển động.
- * `translate` cho phần ghim (khớp tốc độ cuộn) và `transform` cho phần gập – hai animation riêng. Lớp: trang đang hiện /
- * đang rời ở z 3, trang sắp tới nằm dưới (z 1) tới khi đã lật được 80% (lúc đó trang cũ gần như đã gập hết). Đổi lớp ở
- * 40% chứ không ở 50% vì trang đứng yên nằm đúng 50% – sai số làm tròn khi cuộn có thể làm trang sau đè lên. Không dùng
+ *
+ * Mượt (bước 46): mọi animation chạy theo cuộn chỉ đổi `translate` / `transform` / `opacity` → Chrome chạy trên
+ * compositor, đồng bộ với ngón tay. Bóng đổ và độ tối là hai lớp giả (::before / ::after) chỉ đổi `opacity` – không animate
+ * `box-shadow` / `filter` (bắt vẽ lại cả tờ giấy mỗi khung hình). Đổi lớp (`z-index`) tách thành animation riêng
+ * `page-layer`: nó không chạy trên compositor nhưng chỉ đổi giá trị một lần, không kéo animation ghim/gập về luồng chính.
+ * Lớp: trang đang hiện / đang rời ở z 3, trang sắp tới nằm dưới (z 1) tới khi đã lật được 80%. Đổi ở 40% chứ không ở 50%
+ * vì trang đứng yên nằm đúng 50% – sai số làm tròn khi cuộn có thể làm trang sau đè lên. Không dùng
  * `animation-fill-mode`: trang ngoài khoảng lật (xa hơn một trang) phải nằm yên chỗ cũ, không bị keyframe đầu/cuối kéo vào.
  */
 @supports (animation-timeline: view()) {
   @media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
     .menu-leaf {
       transform-origin: left center;
-      animation-name: page-pin, page-fold, page-reveal;
+      will-change: transform, translate;
+      animation-name: page-pin, page-layer, page-fold;
       animation-duration: auto;
-      animation-timing-function: linear, linear, ease-out;
+      animation-timing-function: linear;
       animation-timeline: --page;
       animation-range:
         cover 0% cover 100%,
-        exit 0% exit 100%,
-        entry 0% entry 100%;
+        cover 0% cover 100%,
+        exit 0% exit 100%;
+    }
+    .menu-leaf::before,
+    .menu-leaf::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      animation-duration: auto;
+      animation-timeline: --page;
+    }
+    /* Bóng đổ phía sau tờ giấy (z -1 trong lớp xếp chồng của chính tờ giấy – tờ đang gập có transform). */
+    .menu-leaf::before {
+      z-index: -1;
+      box-shadow: -18px 0 28px rgb(0 0 0 / 0.35);
+      animation-name: page-shadow;
+      animation-timing-function: linear;
+      animation-range: exit 0% exit 100%;
+    }
+    /* Trang sắp tới tối nhẹ rồi sáng dần lên (thay `filter: brightness`). */
+    .menu-leaf::after {
+      background: #000;
+      animation-name: page-dim;
+      animation-timing-function: ease-out;
+      animation-range: entry 0% entry 100%;
     }
   }
 }
 @keyframes page-pin {
-  0% {
+  from {
     translate: -100% 0;
-    z-index: 1;
-  }
-  40% {
-    z-index: 1;
-  }
-  40.01% {
-    z-index: 3;
   }
   50% {
     translate: 0 0;
   }
-  100% {
+  to {
     translate: 100% 0;
+  }
+}
+@keyframes page-layer {
+  0%,
+  40% {
+    z-index: 1;
+  }
+  40.01%,
+  100% {
     z-index: 3;
   }
 }
 @keyframes page-fold {
   from {
     transform: perspective(1600px) rotateY(0deg);
-    box-shadow: 0 0 0 rgb(0 0 0 / 0);
   }
   to {
     transform: perspective(1600px) rotateY(-100deg);
-    box-shadow: -18px 0 28px rgb(0 0 0 / 0.35);
   }
 }
-@keyframes page-reveal {
+@keyframes page-shadow {
   from {
-    filter: brightness(0.82);
+    opacity: 0;
   }
   to {
-    filter: none;
+    opacity: 1;
+  }
+}
+@keyframes page-dim {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0;
   }
 }
 
