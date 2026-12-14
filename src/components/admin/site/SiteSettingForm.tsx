@@ -107,12 +107,21 @@ export function SiteSettingForm({
         })}
       </Section>
 
-      <Section title="Mạng xã hội" description="Để trống mục nào thì mục đó không hiện ở chân trang.">
+      <Section title="Mạng xã hội & Google" description="Để trống mục nào thì mục đó không hiện trên website.">
         <div className="grid gap-4 md:grid-cols-3">
           <TextField name="facebookUrl" label="Facebook" type="url" defaultValue={values.facebookUrl} placeholder="https://facebook.com/…" error={errors.facebookUrl} />
           <TextField name="instagramUrl" label="Instagram" type="url" defaultValue={values.instagramUrl} placeholder="https://instagram.com/…" error={errors.instagramUrl} />
           <TextField name="tiktokUrl" label="TikTok" type="url" defaultValue={values.tiktokUrl} placeholder="https://tiktok.com/@…" error={errors.tiktokUrl} />
         </div>
+        <TextField
+          name="googleReviewUrl"
+          label="Link viết đánh giá Google"
+          type="url"
+          defaultValue={values.googleReviewUrl}
+          placeholder="https://g.page/r/…/review"
+          hint="Lấy trong Google Business Profile → “Nhận thêm đánh giá”. Có link thì trang chủ hiện nút “Đánh giá quán trên Google”."
+          error={errors.googleReviewUrl}
+        />
       </Section>
 
       <Section title="Mô tả khi chia sẻ / tìm kiếm" description="Dòng mô tả hiện dưới tên quán trên Google và khi gửi link qua Zalo, Facebook. Tối đa 160 ký tự.">

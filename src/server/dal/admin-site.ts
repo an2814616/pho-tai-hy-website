@@ -43,3 +43,47 @@ export async function getAdminOrderingSetting() {
     },
   });
 }
+
+/** "Giải phẫu tô phở" cho trang CMS Trang chủ (chỉ ADMIN). */
+export async function getAdminBowl() {
+  await requireRole("ADMIN");
+  const [site, parts] = await Promise.all([
+    db.siteSetting.findUnique({
+      where: { id: "site" },
+      select: { bowlImageId: true, bowlTitleVi: true, bowlTitleEn: true, bowlIntroVi: true, bowlIntroEn: true, bowlItemId: true },
+    }),
+    db.bowlPart.findMany({
+      orderBy: { displayOrder: "asc" },
+      select: { x: true, y: true, nameVi: true, nameEn: true, factVi: true, factEn: true, menuItemId: true },
+    }),
+  ]);
+  return { site, parts };
+}
+
+/** "Đằng sau mỗi tô phở" cho trang CMS Trang chủ (chỉ ADMIN). */
+export async function getAdminBehind() {
+  await requireRole("ADMIN");
+  const [site, moments] = await Promise.all([
+    db.siteSetting.findUnique({ where: { id: "site" }, select: { behindTitleVi: true, behindTitleEn: true } }),
+    db.behindMoment.findMany({
+      orderBy: { displayOrder: "asc" },
+      select: { timeVi: true, timeEn: true, titleVi: true, titleEn: true, textVi: true, textEn: true, imageId: true },
+    }),
+  ]);
+  return { site, moments };
+}
+
+/** Món để chọn trong trò chơi Giải phẫu tô phở (mọi món, món ẩn có ghi chú). */
+export async function getMenuItemChoices() {
+  await requireRole("ADMIN");
+  return db.menuItem.findMany({
+    orderBy: [{ category: { displayOrder: "asc" } }, { displayOrder: "asc" }],
+    select: { id: true, nameVi: true, price: true, priceMax: true, isActive: true, category: { select: { nameVi: true } } },
+  });
+}
+
+/** Một món theo slug (id + ảnh) – dựng bản gợi ý trong CMS Trang chủ (chỉ ADMIN). */
+export async function getMenuItemBySlug(slug: string) {
+  await requireRole("ADMIN");
+  return db.menuItem.findUnique({ where: { slug }, select: { id: true, imageId: true } });
+}

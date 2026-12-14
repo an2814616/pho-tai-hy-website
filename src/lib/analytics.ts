@@ -8,7 +8,15 @@ export const ANALYTICS_ENABLED = UMAMI_WEBSITE_ID !== null;
 export const UMAMI_SCRIPT_URL = "https://cloud.umami.is/script.js";
 
 /** Tên sự kiện (tiếng Việt không dấu cho dễ đọc trên bảng Umami). */
-export type AnalyticsEvent = "goi" | "zalo" | "chi-duong" | "them-vao-gio" | "dat-hang";
+export type AnalyticsEvent =
+  | "goi"
+  | "zalo"
+  | "chi-duong"
+  | "them-vao-gio"
+  | "dat-hang"
+  // Trò chơi Giải phẫu tô phở (trang chủ): mở một phần · khám phá đủ và chan nước dùng
+  | "kham-pha-to-pho"
+  | "chan-nuoc-dung";
 
 type UmamiData = Record<string, string | number>;
 declare global {
