@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore, Fragment } from "react";
 import { DAY_NAMES, describeNextChange, formatClock, nextChange, shopNow } from "@/lib/hours";
 import type { Lang } from "@/lib/i18n";
 import type { ShopHours } from "./useShopOpen";
@@ -28,11 +28,14 @@ export function ShopClock({ weekly, special, lang, className }: ShopHours & { la
   // Mỗi cụm ("Thứ năm", "2:30 chiều", "mở lúc 6:00 sáng"…) không bị cắt giữa chừng; chỉ xuống dòng giữa các cụm.
   return (
     <p className={`min-h-6 ${className ?? ""}`} aria-live="off">
-      {text.split("|").map((part, i) => (
-        <span key={i} className="whitespace-nowrap">
-          {i > 0 && " · "}
-          {part}
-        </span>
+      {text.split("|").map((part, i, all) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span className="whitespace-nowrap">
+            {part}
+            {i < all.length - 1 && " ·"}
+          </span>
+        </Fragment>
       ))}
     </p>
   );

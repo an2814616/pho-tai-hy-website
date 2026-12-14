@@ -18,7 +18,7 @@ export function HeaderCartLink({ lang }: { lang: Lang }) {
     <Link
       href={cartPath(lang)}
       aria-label={count > 0 ? `${t.cart}: ${count} ${t.cartItems}` : t.cart}
-      className="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-sm text-ink transition-colors hover:text-brand md:text-ink-soft md:hover:text-ink"
+      className="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-sm text-paper transition-colors hover:text-brass-light md:text-paper/80 md:hover:text-paper"
     >
       <BagIcon width={22} height={22} />
       {count > 0 && (

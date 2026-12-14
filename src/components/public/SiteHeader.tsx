@@ -11,9 +11,11 @@ import { HeaderCartLink } from "./cart/CartLinks";
 import { getOrderingSettings } from "@/server/dal/site";
 
 /**
- * Header: logo · điều hướng · VI|EN · nút Thực đơn (desktop).
+ * Header: logo · điều hướng · VI|EN · nút Thực đơn (desktop). Nền nâu mực + viền đồng thau để biển đỏ nổi bật.
  * Điện thoại: không dính – cuộn đi như một phần trang (header tự ẩn làm khách lớn tuổi lạc ☰);
  * điều hướng thường ngày do thanh dưới đáy gánh. Từ md: dính trên cùng.
+ * Trang có ảnh lớn (trang chủ): thanh trong suốt phủ lên ảnh; máy tính cuộn xuống thì đặc dần + thu gọn
+ * (CSS theo vị trí cuộn, xem `.site-header` trong globals.css – không JS).
  */
 export function SiteHeader({ lang }: { lang: Lang }) {
   const t = ui[lang];
@@ -22,12 +24,12 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   const desktopItems = navItems.filter((item) => item.href !== homePath[lang]);
 
   return (
-    <header className="relative z-30 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85 md:sticky md:top-0">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
+    <header className="site-header relative z-30 h-16 border-b border-brass/60 bg-ink text-paper md:sticky md:top-0">
+      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
         {/* Biển hiệu đỏ "Phở Tài Hy" (giống chân trang, tờ Thực đơn). Bấm về trang chủ. */}
         <Link
           href={homePath[lang]}
-          className="shrink-0 rounded-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:opacity-80"
+          className="shrink-0 rounded-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-light active:opacity-80"
         >
           <BrandMark name={t.siteName} size="sm" />
         </Link>
@@ -38,7 +40,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-[0.95rem] text-ink-soft underline-offset-[6px] transition-colors hover:text-ink hover:underline"
+                    className="text-[0.95rem] text-paper/80 underline-offset-[6px] transition-colors hover:text-paper hover:underline"
                   >
                     {item.label}
                   </Link>

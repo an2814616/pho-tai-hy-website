@@ -61,6 +61,8 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
   const [poured, setPoured] = useState(false);
   const [live, setLive] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [reveal, setReveal] = useState(0);
   const total = parts.length;
   // Dữ liệu đổi (bản xem thử trong CMS: xoá bớt điểm) → bỏ lựa chọn không còn hợp lệ.
   const selected = picked !== null && picked < total ? picked : null;
@@ -79,6 +81,7 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
   function open(index: number) {
     const part = parts[index];
     if (!part) return;
+    setReveal((n) => n + 1);
     setSelected(index);
     setPoured(false);
     if (!found.has(part.id)) {
@@ -91,6 +94,7 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
   }
 
   function pour() {
+    setReveal((n) => n + 1);
     setSelected(null);
     setPoured(true);
     if (!preview) {
@@ -104,6 +108,22 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
     setSelected(null);
     setFound(new Set());
   }
+
+  // Sau khi khách chạm: thẻ kể chuyện nằm dưới tô, trên máy màn hình ngắn dễ bị thanh dưới đáy che →
+  // cuộn nhẹ cho thẻ hiện đủ. Thẻ đã nằm trọn trong màn hình thì không cuộn. Bản xem thử trong CMS không cuộn.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!reveal || preview || !card) return;
+    const bottomBar = document.querySelector<HTMLElement>("[data-mobile-bar]")?.getBoundingClientRect().height ?? 0;
+    const visibleBottom = window.innerHeight - bottomBar - 12;
+    const rect = card.getBoundingClientRect();
+    // Không đẩy mép trên của tô ra khỏi màn hình: chỉ cuộn tối đa tới khi tô chạm đỉnh.
+    const stageTop = root.current?.getBoundingClientRect().top ?? 0;
+    const delta = Math.min(rect.bottom - visibleBottom, stageTop - 8);
+    if (delta <= 0) return;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollBy({ top: delta, behavior: smooth ? "smooth" : "auto" });
+  }, [reveal, preview]);
 
   useEffect(() => {
     if (selected === null) return;
@@ -244,7 +264,7 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
       </div>
 
       {/* Thẻ kể chuyện – đổi cao khi khách chạm (thay đổi do người dùng chạm không tính là nhảy bố cục) */}
-      <div className="mt-3" aria-live="polite">
+      <div ref={cardRef} className="mt-3" aria-live="polite">
         {poured ? (
           <Card key="ready">
             <p className="font-display text-2xl leading-snug text-ink">{labels.readyTitle}</p>
