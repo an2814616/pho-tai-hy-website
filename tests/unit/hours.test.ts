@@ -34,19 +34,19 @@ describe("isOpenAt", () => {
 
 describe("describeNextChange", () => {
   it("đang mở → giờ đóng; còn ≤ 30 phút → sắp đóng", () => {
-    assert.equal(status(day, "12:00"), "Đang mở · đến 22:00");
-    assert.equal(status(day, "21:29"), "Đang mở · đến 22:00");
+    assert.equal(status(day, "12:00"), "Đang mở · đến 10:00 tối");
+    assert.equal(status(day, "21:29"), "Đang mở · đến 10:00 tối");
     assert.equal(status(day, "21:35"), "Sắp đóng · còn 25 phút");
     assert.equal(status(day, "21:35", [], "en"), "Closing soon · 25 min left");
   });
 
   it("đã đóng → giờ mở lại", () => {
-    assert.equal(status(day, "05:00"), "Đã đóng · mở lúc 06:00");
-    assert.equal(status(day, "22:00"), "Đã đóng · mở lại 06:00 sáng mai");
+    assert.equal(status(day, "05:00"), "Đã đóng · mở lúc 6:00 sáng");
+    assert.equal(status(day, "22:00"), "Đã đóng · mở lại 6:00 sáng mai");
   });
 
   it("sắp đóng tính cả khung qua nửa đêm", () => {
-    assert.equal(status(night, "23:00"), "Đang mở · đến 02:00 sáng mai");
+    assert.equal(status(night, "23:00"), "Đang mở · đến 2:00 đêm mai");
     assert.equal(status(night, "01:40"), "Sắp đóng · còn 20 phút");
   });
 });

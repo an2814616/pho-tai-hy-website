@@ -16,7 +16,8 @@ const SUGGESTED_SLUG = "pho-thap-cam";
 
 /**
  * Bản gợi ý vị trí (ước theo ảnh Phở Thập Cẩm chụp từ trên xuống) + câu mô tả chung về từng phần.
- * Chỉ hiện khi chưa lưu gì; chủ quán kiểm tra / sửa rồi Lưu.
+ * Chỉ hiện khi chưa lưu gì; chủ quán kiểm tra / sửa rồi Lưu. Vị trí gầu (mảng vàng bên phải) và gân (mảng trắng xốp
+ * dưới bên trái) đã được chủ quán xác nhận 15/12/2026.
  */
 const SUGGESTED_PARTS: Omit<BowlPartDraft, "menuItemId">[] = [
   { x: 47, y: 49, nameVi: "Tái", nameEn: "Rare beef", factVi: "Bò tươi thái mỏng, chần bằng nước dùng sôi nên vẫn hồng và mềm.", factEn: "Thin slices of fresh beef, cooked by the boiling broth so they stay pink and tender." },
