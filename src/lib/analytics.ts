@@ -16,7 +16,9 @@ export type AnalyticsEvent =
   | "dat-hang"
   // Trò chơi Giải phẫu tô phở (trang chủ): mở một phần · khám phá đủ và chan nước dùng
   | "kham-pha-to-pho"
-  | "chan-nuoc-dung";
+  | "chan-nuoc-dung"
+  // Nút "Đánh giá quán trên Google" (phần Ghé quán trang chủ)
+  | "danh-gia-google";
 
 type UmamiData = Record<string, string | number>;
 declare global {

@@ -16,7 +16,7 @@ import {
 import { aboutPath, formatPrice, menuItemPath, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
 import { mediaDefaultSrc, mediaSrcSet, PHONE_FULL_WIDTH, type MediaImage } from "@/lib/media";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
-import { getBowl, type PublicBowl } from "@/server/dal/home";
+import { getBehind, getBowl, type PublicBehind, type PublicBowl } from "@/server/dal/home";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
 import { getHomePosts, type PublicPost } from "@/server/dal/posts";
 import { getHeroImages, getSiteSetting, paragraphs, type HeroImage, type PublicSiteSetting } from "@/server/dal/site";
@@ -55,7 +55,13 @@ export function HomeView({ lang }: { lang: Lang }) {
 }
 
 async function HomeSections({ lang }: { lang: Lang }) {
-  const [site, branch, items, bowl] = await Promise.all([getSiteSetting(), getMainBranch(), getSignatureItems(6), getBowl()]);
+  const [site, branch, items, bowl, behind] = await Promise.all([
+    getSiteSetting(),
+    getMainBranch(),
+    getSignatureItems(6),
+    getBowl(),
+    getBehind(),
+  ]);
   // Phần dưới ảnh mở đầu = "mặt bàn" (như các trang khác): Món nên thử, Câu chuyện (kem đậm), Tin tức mỗi phần một tờ giấy,
   // Ghé quán đặt thẳng trên bàn (chữ sáng) liền xuống chân trang tối.
   return (
@@ -73,16 +79,23 @@ async function HomeSections({ lang }: { lang: Lang }) {
               </PaperSheet>
             )
           )}
-          {site && (
+          {/* Đằng sau mỗi tô phở thay đoạn Câu chuyện dài (đã có ở trang Giới thiệu); chưa có khoảnh khắc nào → giữ Câu chuyện. */}
+          {behind ? (
             <PaperSheet tone="deep">
-              <Story lang={lang} site={site} />
+              <Behind lang={lang} behind={behind} />
             </PaperSheet>
+          ) : (
+            site && (
+              <PaperSheet tone="deep">
+                <Story lang={lang} site={site} />
+              </PaperSheet>
+            )
           )}
           <Suspense fallback={null}>
             <LatestPosts lang={lang} />
           </Suspense>
         </div>
-        {branch && <Visit lang={lang} branch={branch} />}
+        {branch && <Visit lang={lang} branch={branch} reviewUrl={site?.googleReviewUrl ?? null} />}
       </TableSurface>
     </>
   );
@@ -542,6 +555,80 @@ function NewsHighlights({ lang, posts }: { lang: Lang; posts: PublicPost[] }) {
   );
 }
 
+/**
+ * Đằng sau mỗi tô phở (bước 47): dòng thời gian dọc – đường kẻ đồng "chạy" theo cuộn (`.behind-line`, CSS theo vị trí
+ * cuộn), mỗi khoảnh khắc hiện dần (`.reveal`). Từ md: ảnh và chữ so le hai bên. Khoảnh khắc chưa có ảnh → ô hoạ tiết.
+ */
+function Behind({ lang, behind }: { lang: Lang; behind: PublicBehind }) {
+  const t = ui[lang];
+  const title = behind.titleVi ? pick(behind.titleVi, behind.titleEn, lang) : t.behindTitle;
+  const motifs = [BowlMotif, HerbMotif, StarAniseMotif];
+  return (
+    <section aria-labelledby="behind-title">
+      <HerbMotif className="pointer-events-none absolute -right-8 -top-8 w-48 rotate-90 text-[#4f6b3a]/20 md:w-64" />
+      <div className="relative">
+        <SectionHeading id="behind-title" kicker={t.behindKicker} title={title} />
+        <div className="behind-timeline relative">
+          <span aria-hidden="true" className="absolute bottom-2 left-[0.6875rem] top-2 w-px bg-brass/25 md:left-1/2">
+            <span className="behind-line absolute inset-0 bg-brass" />
+          </span>
+          <ol className="relative space-y-10 md:space-y-16">
+          {behind.moments.map((moment, index) => {
+            const time = moment.timeVi ? pick(moment.timeVi, moment.timeEn, lang) : null;
+            const Motif = motifs[index % motifs.length];
+            const flip = index % 2 === 1;
+            return (
+              <li key={moment.id} className="relative pl-10 md:grid md:grid-cols-2 md:items-center md:gap-16 md:pl-0">
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-1 flex size-6 items-center justify-center rounded-full bg-paper-deep ring-2 ring-brass md:left-1/2 md:top-1/2 md:-ml-3 md:-mt-3"
+                >
+                  <span className="size-2 rounded-full bg-brand" />
+                </span>
+                <div className={`reveal ${flip ? "md:order-2" : ""}`}>
+                  {moment.image ? (
+                    <div className="rounded-sm bg-white p-1.5 shadow-lift ring-1 ring-ink/5 md:p-2">
+                      <MenuImage
+                        image={moment.image}
+                        fallbackAlt={pick(moment.titleVi, moment.titleEn, lang)}
+                        lang={lang}
+                        sizes={`(min-width: 768px) 40vw, ${PHONE_FULL_WIDTH}`}
+                        className="aspect-[4/3]! rounded-[2px]"
+                      />
+                    </div>
+                  ) : (
+                    // Chưa có ảnh: điện thoại bỏ hẳn ô hoạ tiết cho gọn (chấm trên dòng thời gian đã đủ); máy tính giữ để hai cột cân.
+                    <div aria-hidden="true" className="hidden aspect-[4/3] items-center justify-center rounded-sm bg-paper/70 ring-1 ring-brass/20 md:flex">
+                      <Motif className="w-24 text-brass/45 md:w-32" />
+                    </div>
+                  )}
+                </div>
+                <div className={`reveal md:mt-0 ${moment.image ? "mt-4" : ""} ${flip ? "md:order-1 md:text-right" : ""}`}>
+                  {time && <p className={`${eyebrow} text-brand`}>{time}</p>}
+                  <h3 className="mt-1 font-display text-2xl font-medium leading-snug text-ink md:text-3xl">
+                    {pick(moment.titleVi, moment.titleEn, lang)}
+                  </h3>
+                  <p className="mt-2 text-lg leading-relaxed text-ink-soft">{pick(moment.textVi, moment.textEn, lang)}</p>
+                </div>
+              </li>
+            );
+          })}
+          </ol>
+        </div>
+        <div className="mt-10 text-center md:mt-14">
+          <Link
+            href={aboutPath(lang)}
+            className="inline-flex min-h-11 items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
+          >
+            {t.readOurStory}
+            <ArrowRightIcon width={18} height={18} />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
   const t = ui[lang];
   const title = pick(site.storyTitleVi, site.storyTitleEn, lang);
@@ -599,7 +686,7 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
   );
 }
 
-function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
+function Visit({ lang, branch, reviewUrl }: { lang: Lang; branch: PublicBranch; reviewUrl: string | null }) {
   const t = ui[lang];
   const note = branch.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
   const everyDay = uniformHours(branch.openingHours);
@@ -641,6 +728,18 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
               Zalo
             </a>
           </div>
+          {/* Đánh giá thật trên Google giúp quán lên cao trên Google Maps – chỉ hiện khi CMS có link (bước 47). */}
+          {reviewUrl && (
+            <a
+              href={reviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 font-medium text-brass-light underline decoration-brass-light/40 underline-offset-[6px] hover:decoration-brass-light"
+            >
+              <StarIcon />
+              {t.reviewOnGoogle}
+            </a>
+          )}
         </div>
 
         {/* Bảng giờ trong khung sáng mờ; dòng hôm nay nền đỏ biển hiệu. */}
@@ -679,6 +778,14 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
         </div>
       </div>
     </section>
+  );
+}
+
+function StarIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+      <path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />
+    </svg>
   );
 }
 

@@ -243,8 +243,8 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
         </div>
       </div>
 
-      {/* Thẻ kể chuyện – cao tối thiểu cố định để trang không nhảy khi đổi nội dung */}
-      <div className="mt-3 min-h-[11.5rem] md:min-h-[9.5rem]" aria-live="polite">
+      {/* Thẻ kể chuyện – đổi cao khi khách chạm (thay đổi do người dùng chạm không tính là nhảy bố cục) */}
+      <div className="mt-3" aria-live="polite">
         {poured ? (
           <Card key="ready">
             <p className="font-display text-2xl leading-snug text-ink">{labels.readyTitle}</p>
@@ -311,7 +311,7 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
             </button>
           </Card>
         ) : (
-          <p key="hint" className="bowl-card-in flex min-h-[5rem] items-center gap-3 px-1 text-paper/80">
+          <p key="hint" className="bowl-card-in flex min-h-12 items-center gap-3 px-1 text-paper/80">
             <span aria-hidden="true" className="bowl-hint-dot" />
             {labels.hint}
           </p>
