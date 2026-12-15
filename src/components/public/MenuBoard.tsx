@@ -133,14 +133,16 @@ const BOOK_ID = "menu-book";
 const boxTitle = "text-[1.7rem] font-bold uppercase leading-none tracking-tight text-brand md:text-4xl";
 
 /**
- * Một trang của cuốn sổ (điện thoại). Hai lớp: `.menu-page` đứng yên – điểm snap + view timeline `--page`; `.menu-leaf` là
- * tờ giấy được ghim + gập khi lật (globals.css). Tách lớp vì Chrome tính điểm snap theo vị trí đã biến đổi – gập ngay trên
+ * Một trang của cuốn sổ (điện thoại). Ba lớp: `.menu-page` đứng yên – điểm snap + view timeline `--page`; `.menu-leaf` là
+ * tờ giấy được ghim + gập khi lật (globals.css); `.menu-leaf-body` cuộn dọc bên trong (để overflow không cắt bóng đổ). Tách lớp vì Chrome tính điểm snap theo vị trí đã biến đổi – gập ngay trên
  * phần tử snap làm nút › nhảy 2 trang. Máy tính: hai lớp là khối thường.
  */
 function Page({ id, className = "", leafClassName, children }: { id?: string; className?: string; leafClassName: string; children: ReactNode }) {
   return (
     <section id={id} className={`menu-page menu-anchor ${className}`}>
-      <div className={`menu-leaf ${leafClassName}`}>{children}</div>
+      <div className="menu-leaf">
+        <div className={`menu-leaf-body ${leafClassName}`}>{children}</div>
+      </div>
     </section>
   );
 }

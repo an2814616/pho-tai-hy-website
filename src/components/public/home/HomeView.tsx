@@ -16,9 +16,11 @@ import {
 import { aboutPath, formatPrice, menuItemPath, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
 import { mediaDefaultSrc, mediaSrcSet, PHONE_FULL_WIDTH, type MediaImage } from "@/lib/media";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
+import { getBehind, getBowl, type PublicBehind, type PublicBowl } from "@/server/dal/home";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
 import { getHomePosts, type PublicPost } from "@/server/dal/posts";
 import { getHeroImages, getSiteSetting, paragraphs, type HeroImage, type PublicSiteSetting } from "@/server/dal/site";
+import { BowlGame } from "./BowlGame";
 import { CampusCarousel } from "./CampusCarousel";
 import { ShopClock } from "../ShopClock";
 import { SwipeStrip } from "../SwipeStrip";
@@ -53,7 +55,13 @@ export function HomeView({ lang }: { lang: Lang }) {
 }
 
 async function HomeSections({ lang }: { lang: Lang }) {
-  const [site, branch, items] = await Promise.all([getSiteSetting(), getMainBranch(), getSignatureItems(6)]);
+  const [site, branch, items, bowl, behind] = await Promise.all([
+    getSiteSetting(),
+    getMainBranch(),
+    getSignatureItems(6),
+    getBowl(),
+    getBehind(),
+  ]);
   // Phần dưới ảnh mở đầu = "mặt bàn" (như các trang khác): Món nên thử, Câu chuyện (kem đậm), Tin tức mỗi phần một tờ giấy,
   // Ghé quán đặt thẳng trên bàn (chữ sáng) liền xuống chân trang tối.
   return (
@@ -61,21 +69,33 @@ async function HomeSections({ lang }: { lang: Lang }) {
       {branch && <TodayBand lang={lang} branch={branch} />}
       <TableSurface>
         <div className="space-y-6 pt-6 md:space-y-10 md:pt-12">
-          {items.length > 0 && (
-            <PaperSheet>
-              <SignatureDishes lang={lang} items={items} />
-            </PaperSheet>
+          {/* Giải phẫu tô phở thay "Món nên thử" (danh sách món đã có ở trang Thực đơn); CMS chưa cấu hình → giữ danh sách cũ. */}
+          {bowl ? (
+            <BowlSection lang={lang} bowl={bowl} />
+          ) : (
+            items.length > 0 && (
+              <PaperSheet>
+                <SignatureDishes lang={lang} items={items} />
+              </PaperSheet>
+            )
           )}
-          {site && (
+          {/* Đằng sau mỗi tô phở thay đoạn Câu chuyện dài (đã có ở trang Giới thiệu); chưa có khoảnh khắc nào → giữ Câu chuyện. */}
+          {behind ? (
             <PaperSheet tone="deep">
-              <Story lang={lang} site={site} />
+              <Behind lang={lang} behind={behind} />
             </PaperSheet>
+          ) : (
+            site && (
+              <PaperSheet tone="deep">
+                <Story lang={lang} site={site} />
+              </PaperSheet>
+            )
           )}
           <Suspense fallback={null}>
             <LatestPosts lang={lang} />
           </Suspense>
         </div>
-        {branch && <Visit lang={lang} branch={branch} />}
+        {branch && <Visit lang={lang} branch={branch} reviewUrl={site?.googleReviewUrl ?? null} />}
       </TableSurface>
     </>
   );
@@ -427,6 +447,74 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
   );
 }
 
+/**
+ * Giải phẫu tô phở (bước 47): đặt thẳng trên "mặt bàn" tối (ảnh tô chụp trên nền tối hoà vào bàn), chữ sáng.
+ * Chữ / món tính sẵn ở server theo ngôn ngữ, trò chơi (BowlGame) chỉ nhận dữ liệu thuần.
+ */
+function BowlSection({ lang, bowl }: { lang: Lang; bowl: PublicBowl }) {
+  const t = ui[lang];
+  const title = bowl.titleVi ? pick(bowl.titleVi, bowl.titleEn, lang) : t.bowlTitle;
+  const intro = bowl.introVi ? pick(bowl.introVi, bowl.introEn, lang) : t.bowlIntro;
+  const link = (item: { slug: string; nameVi: string; nameEn: string | null; price: number; priceMax: number | null }) => ({
+    href: menuItemPath(lang, item.slug),
+    name: pick(item.nameVi, item.nameEn, lang),
+    price: formatPrice(item.price, lang, item.priceMax),
+  });
+  return (
+    <section aria-labelledby="bowl-title" className="px-2 pt-4 text-paper sm:px-0 md:pt-6">
+      <div className="reveal mx-auto max-w-3xl">
+        <p className={`${eyebrow} mb-3 flex items-center gap-3 text-brass-light`}>
+          <span aria-hidden="true" className="h-px w-8 bg-brass-light/60" />
+          {t.bowlKicker}
+        </p>
+        <h2 id="bowl-title" className="font-display text-4xl font-medium tracking-tight md:text-5xl">
+          {title}
+        </h2>
+        <p className="mt-3 max-w-xl leading-relaxed text-paper/75 md:text-lg">{intro}</p>
+        <div className="mt-6">
+          <BowlGame
+            image={{
+              src: mediaDefaultSrc(bowl.image),
+              srcSet: mediaSrcSet(bowl.image),
+              width: bowl.image.width,
+              height: bowl.image.height,
+              alt: pick(bowl.image.altVi, bowl.image.altEn, lang) || title,
+            }}
+            sizes="(min-width: 768px) 768px, 100vw"
+            parts={bowl.parts.map((part) => ({
+              id: part.id,
+              x: part.x,
+              y: part.y,
+              name: pick(part.nameVi, part.nameEn, lang),
+              fact: pick(part.factVi, part.factEn, lang),
+              item: part.item ? { ...link(part.item), soldOut: !part.item.isAvailable } : null,
+            }))}
+            finale={bowl.finale ? link(bowl.finale) : null}
+            menuHref={menuPath(lang)}
+            labels={{
+              progress: t.bowlProgress,
+              part: t.bowlPart,
+              next: t.bowlNext,
+              prev: t.bowlPrev,
+              overview: t.bowlOverview,
+              foundIn: t.bowlFoundIn,
+              allFound: t.bowlAllFound,
+              pour: t.bowlPour,
+              readyTitle: t.bowlReadyTitle,
+              readyText: t.bowlReadyText,
+              viewDish: t.bowlViewDish,
+              viewMenu: t.viewFullMenu,
+              replay: t.bowlReplay,
+              soldOut: t.soldOutToday,
+              hint: t.bowlHint,
+            }}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Tin tức đọc lúc request (hẹn giờ đăng, khuyến mãi hết hạn); nằm dưới nội dung tĩnh để không đẩy trang. */
 async function LatestPosts({ lang }: { lang: Lang }) {
   const posts = await getHomePosts();
@@ -463,6 +551,80 @@ function NewsHighlights({ lang, posts }: { lang: Lang; posts: PublicPost[] }) {
           </li>
         ))}
       </SwipeStrip>
+    </section>
+  );
+}
+
+/**
+ * Đằng sau mỗi tô phở (bước 47): dòng thời gian dọc – đường kẻ đồng "chạy" theo cuộn (`.behind-line`, CSS theo vị trí
+ * cuộn), mỗi khoảnh khắc hiện dần (`.reveal`). Từ md: ảnh và chữ so le hai bên. Khoảnh khắc chưa có ảnh → ô hoạ tiết.
+ */
+function Behind({ lang, behind }: { lang: Lang; behind: PublicBehind }) {
+  const t = ui[lang];
+  const title = behind.titleVi ? pick(behind.titleVi, behind.titleEn, lang) : t.behindTitle;
+  const motifs = [BowlMotif, HerbMotif, StarAniseMotif];
+  return (
+    <section aria-labelledby="behind-title">
+      <HerbMotif className="pointer-events-none absolute -right-8 -top-8 w-48 rotate-90 text-[#4f6b3a]/20 md:w-64" />
+      <div className="relative">
+        <SectionHeading id="behind-title" kicker={t.behindKicker} title={title} />
+        <div className="behind-timeline relative">
+          <span aria-hidden="true" className="absolute bottom-2 left-[0.6875rem] top-2 w-px bg-brass/25 md:left-1/2">
+            <span className="behind-line absolute inset-0 bg-brass" />
+          </span>
+          <ol className="relative space-y-10 md:space-y-16">
+          {behind.moments.map((moment, index) => {
+            const time = moment.timeVi ? pick(moment.timeVi, moment.timeEn, lang) : null;
+            const Motif = motifs[index % motifs.length];
+            const flip = index % 2 === 1;
+            return (
+              <li key={moment.id} className="relative pl-10 md:grid md:grid-cols-2 md:items-center md:gap-16 md:pl-0">
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-1 flex size-6 items-center justify-center rounded-full bg-paper-deep ring-2 ring-brass md:left-1/2 md:top-1/2 md:-ml-3 md:-mt-3"
+                >
+                  <span className="size-2 rounded-full bg-brand" />
+                </span>
+                <div className={`reveal ${flip ? "md:order-2" : ""}`}>
+                  {moment.image ? (
+                    <div className="rounded-sm bg-white p-1.5 shadow-lift ring-1 ring-ink/5 md:p-2">
+                      <MenuImage
+                        image={moment.image}
+                        fallbackAlt={pick(moment.titleVi, moment.titleEn, lang)}
+                        lang={lang}
+                        sizes={`(min-width: 768px) 40vw, ${PHONE_FULL_WIDTH}`}
+                        className="aspect-[4/3]! rounded-[2px]"
+                      />
+                    </div>
+                  ) : (
+                    // Chưa có ảnh: điện thoại bỏ hẳn ô hoạ tiết cho gọn (chấm trên dòng thời gian đã đủ); máy tính giữ để hai cột cân.
+                    <div aria-hidden="true" className="hidden aspect-[4/3] items-center justify-center rounded-sm bg-paper/70 ring-1 ring-brass/20 md:flex">
+                      <Motif className="w-24 text-brass/45 md:w-32" />
+                    </div>
+                  )}
+                </div>
+                <div className={`reveal md:mt-0 ${moment.image ? "mt-4" : ""} ${flip ? "md:order-1 md:text-right" : ""}`}>
+                  {time && <p className={`${eyebrow} text-brand`}>{time}</p>}
+                  <h3 className="mt-1 font-display text-2xl font-medium leading-snug text-ink md:text-3xl">
+                    {pick(moment.titleVi, moment.titleEn, lang)}
+                  </h3>
+                  <p className="mt-2 text-lg leading-relaxed text-ink-soft">{pick(moment.textVi, moment.textEn, lang)}</p>
+                </div>
+              </li>
+            );
+          })}
+          </ol>
+        </div>
+        <div className="mt-10 text-center md:mt-14">
+          <Link
+            href={aboutPath(lang)}
+            className="inline-flex min-h-11 items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline"
+          >
+            {t.readOurStory}
+            <ArrowRightIcon width={18} height={18} />
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
@@ -524,7 +686,7 @@ function Story({ lang, site }: { lang: Lang; site: PublicSiteSetting }) {
   );
 }
 
-function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
+function Visit({ lang, branch, reviewUrl }: { lang: Lang; branch: PublicBranch; reviewUrl: string | null }) {
   const t = ui[lang];
   const note = branch.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
   const everyDay = uniformHours(branch.openingHours);
@@ -566,6 +728,18 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
               Zalo
             </a>
           </div>
+          {/* Đánh giá thật trên Google giúp quán lên cao trên Google Maps – chỉ hiện khi CMS có link (bước 47). */}
+          {reviewUrl && (
+            <a
+              href={reviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 font-medium text-brass-light underline decoration-brass-light/40 underline-offset-[6px] hover:decoration-brass-light"
+            >
+              <StarIcon />
+              {t.reviewOnGoogle}
+            </a>
+          )}
         </div>
 
         {/* Bảng giờ trong khung sáng mờ; dòng hôm nay nền đỏ biển hiệu. */}
@@ -604,6 +778,14 @@ function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
         </div>
       </div>
     </section>
+  );
+}
+
+function StarIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+      <path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />
+    </svg>
   );
 }
 

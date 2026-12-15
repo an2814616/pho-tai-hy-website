@@ -6,6 +6,8 @@ import { useLinkStatus } from "next/link";
  * Phản hồi ngay khi bấm một món mà mạng chậm (chi tiết món phải hỏi máy chủ): thẻ mờ đi + vòng xoay nhỏ.
  * Đặt *bên trong* `<Link>` của thẻ; phủ cả thẻ nhờ thẻ `li` có `relative`. Luôn render (không xô bố cục),
  * chỉ đổi độ mờ; chờ 150ms mới hiện để mạng nhanh không bị nháy.
+ * Vòng xoay chỉ quay khi đang chờ: trang Thực đơn có ~55 thẻ – 55 animation vô hạn chạy ngầm (dù trong suốt) bắt trình
+ * duyệt tính lại style mỗi khung hình, làm giật lúc lật trang.
  */
 export function LinkPendingHint() {
   const { pending } = useLinkStatus();
@@ -16,7 +18,9 @@ export function LinkPendingHint() {
         pending ? "opacity-100 delay-150 duration-200" : "opacity-0 duration-100"
       }`}
     >
-      <span className="size-7 animate-spin rounded-full border-[3px] border-brand/25 border-t-brand motion-reduce:animate-none" />
+      <span
+        className={`size-7 rounded-full border-[3px] border-brand/25 border-t-brand ${pending ? "animate-spin motion-reduce:animate-none" : ""}`}
+      />
     </span>
   );
 }

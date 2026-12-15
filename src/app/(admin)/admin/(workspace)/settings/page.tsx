@@ -17,9 +17,9 @@ const SECTIONS = [
   },
   {
     href: "/admin/settings/site",
-    title: "Nội dung website",
+    title: "Chữ, ảnh & SEO",
     Icon: IconNews,
-    description: "Tiêu đề và ảnh trang chủ, câu chuyện của quán, mạng xã hội, mô tả khi chia sẻ link.",
+    description: "Tiêu đề và ảnh đầu trang chủ, câu chuyện của quán, ảnh đầu các trang, mạng xã hội, mô tả khi chia sẻ link.",
   },
   {
     href: "/admin/settings/branch",

@@ -16,7 +16,7 @@ import { TapRipple } from "./TapRipple";
  * Chrome Android (giấy kem bị đổi thành xám đen). `viewportFit: "cover"` để `env(safe-area-inset-*)` có giá trị trên iPhone.
  */
 export const publicViewport: Viewport = {
-  themeColor: "#f7f2ea",
+  themeColor: "#1d1916", // trùng nền thanh đầu trang
   colorScheme: "only light",
   viewportFit: "cover",
 };

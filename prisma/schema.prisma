@@ -148,19 +148,19 @@ model SpecialHours {
 }
 
 model MenuCategory {
-  id           String     @id @default(cuid())
+  id           String             @id @default(cuid())
   nameVi       String
   nameEn       String?
-  slug         String     @unique
-  displayOrder Int        @default(0)
-  isActive     Boolean    @default(true)
+  slug         String             @unique
+  displayOrder Int                @default(0)
+  isActive     Boolean            @default(true)
   /// Kiểu hiện trên trang Thực đơn: AUTO = thẻ nếu có món có ảnh, không thì dòng (src/lib/menu-layout.ts)
   layout       MenuCategoryLayout @default(AUTO)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
   items        MenuItem[]
   /// Nhóm tuỳ chọn (topping / sở thích phục vụ) áp cho mọi món trong danh mục – ADR 0004
-  optionGroups MenuOptionGroup[] @relation("CategoryOptionGroups")
+  optionGroups MenuOptionGroup[]  @relation("CategoryOptionGroups")
 
   @@map("menu_categories")
 }
@@ -212,28 +212,30 @@ model MenuOption {
 }
 
 model MenuItem {
-  id            String       @id @default(cuid())
+  id            String        @id @default(cuid())
   nameVi        String
   nameEn        String?
-  slug          String       @unique
-  descriptionVi String       @db.Text
-  descriptionEn String?      @db.Text
+  slug          String        @unique
+  descriptionVi String        @db.Text
+  descriptionEn String?       @db.Text
   /// Giá bán, số nguyên VNĐ (không dùng số thập phân)
   price         Int
   /// Giá đến (không bắt buộc): món nhiều lựa chọn hiện "55K–65K"; null = một giá. Luôn > price.
   priceMax      Int?
   imageId       String?
-  image         MediaAsset?  @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  image         MediaAsset?   @relation(fields: [imageId], references: [id], onDelete: SetNull)
   /// Ẩn/hiện món trên website (khác isAvailable = hết món tạm thời)
-  isActive      Boolean      @default(true)
-  isAvailable   Boolean      @default(true)
-  isFeatured    Boolean      @default(false)
-  displayOrder  Int          @default(0)
+  isActive      Boolean       @default(true)
+  isAvailable   Boolean       @default(true)
+  isFeatured    Boolean       @default(false)
+  displayOrder  Int           @default(0)
   categoryId    String
-  category      MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  category      MenuCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   orderItems    OrderItem[]
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  bowlParts     BowlPart[]
+  bowlFinaleFor SiteSetting[] @relation("SiteBowlItem")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   @@index([categoryId])
   @@index([imageId])
@@ -274,29 +276,31 @@ model AuditLog {
 
 /// Ảnh đã tải lên (lưu trên ổ đĩa, xem src/server/media). Mỗi ảnh có 3 cỡ WebP: 400/800/1600px.
 model MediaAsset {
-  id           String        @id @default(cuid())
+  id            String         @id @default(cuid())
   /// Tên thư mục trên đĩa (ngẫu nhiên, không đoán được), chứa 400.webp, 800.webp, 1600.webp, 2400.webp
-  storageKey   String        @unique
-  originalName String
+  storageKey    String         @unique
+  originalName  String
   /// Kích thước ảnh gốc sau khi xoay đúng chiều
-  width        Int
-  height       Int
+  width         Int
+  height        Int
   /// Tổng dung lượng các bản WebP (byte)
-  sizeBytes    Int
+  sizeBytes     Int
   /// Các cỡ đã tạo (px, theo chiều rộng), vd. [400, 800, 1600, 2400]
-  widths       Int[]
-  altVi        String        @default("")
-  altEn        String?
-  uploadedById String?
-  uploadedBy   User?         @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  menuItems    MenuItem[]
-  heroFor      SiteSetting[] @relation("SiteHeroImage")
-  storyFor     SiteSetting[] @relation("SiteStoryImage")
-  pageBanners  PageBanner[]
-  heroSlides   HeroSlide[]
-  postCovers   Post[]
+  widths        Int[]
+  altVi         String         @default("")
+  altEn         String?
+  uploadedById  String?
+  uploadedBy    User?          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  menuItems     MenuItem[]
+  heroFor       SiteSetting[]  @relation("SiteHeroImage")
+  storyFor      SiteSetting[]  @relation("SiteStoryImage")
+  pageBanners   PageBanner[]
+  heroSlides    HeroSlide[]
+  postCovers    Post[]
+  bowlFor       SiteSetting[]  @relation("SiteBowlImage")
+  behindMoments BehindMoment[]
 
   @@index([createdAt])
   @@map("media_assets")
@@ -304,50 +308,67 @@ model MediaAsset {
 
 /// Nội dung chung của website (1 dòng, id = "site"): trang chủ, câu chuyện, mạng xã hội, SEO.
 model SiteSetting {
-  id               String      @id @default("site")
-  heroTitleVi      String
-  heroTitleEn      String?
-  heroTextVi       String
-  heroTextEn       String?
-  heroImageId      String?
-  heroImage        MediaAsset? @relation("SiteHeroImage", fields: [heroImageId], references: [id], onDelete: SetNull)
-  storyTitleVi     String
-  storyTitleEn     String?
+  id                String      @id @default("site")
+  heroTitleVi       String
+  heroTitleEn       String?
+  heroTextVi        String
+  heroTextEn        String?
+  heroImageId       String?
+  heroImage         MediaAsset? @relation("SiteHeroImage", fields: [heroImageId], references: [id], onDelete: SetNull)
+  storyTitleVi      String
+  storyTitleEn      String?
   /// Văn bản thuần, đoạn cách nhau bằng dòng trống
-  storyVi          String
-  storyEn          String?
-  storyImageId     String?
-  storyImage       MediaAsset? @relation("SiteStoryImage", fields: [storyImageId], references: [id], onDelete: SetNull)
+  storyVi           String
+  storyEn           String?
+  storyImageId      String?
+  storyImage        MediaAsset? @relation("SiteStoryImage", fields: [storyImageId], references: [id], onDelete: SetNull)
   /// Năm thành lập (tuỳ chọn) – chỉ hiện khi chủ quán nhập
-  establishedYear  Int?
-  facebookUrl      String?
-  instagramUrl     String?
-  tiktokUrl        String?
-  seoDescriptionVi String?
-  seoDescriptionEn String?
+  establishedYear   Int?
+  facebookUrl       String?
+  instagramUrl      String?
+  tiktokUrl         String?
+  /// Link mở trang viết đánh giá Google của quán (nút "Đánh giá quán trên Google" ở phần Ghé quán trang chủ)
+  googleReviewUrl   String?
+  seoDescriptionVi  String?
+  seoDescriptionEn  String?
   /// Đặt hàng online (ADR 0002) – mặc định TẮT, chỉ ADMIN bật khi quán sẵn sàng
-  orderingEnabled  Boolean     @default(false)
+  orderingEnabled   Boolean     @default(false)
   /// Cho chọn "giao tận nơi" (cần orderingEnabled); tắt thì chỉ nhận mang về
-  deliveryEnabled  Boolean     @default(false)
+  deliveryEnabled   Boolean     @default(false)
   /// Ghi chú thêm về giao hàng (văn bản thuần), vd. "Nước dùng đóng riêng" – phí tính tự động bên dưới
-  deliveryNoteVi   String?
-  deliveryNoteEn   String?
+  deliveryNoteVi    String?
+  deliveryNoteEn    String?
   /// Phí giao (ADR 0003): quãng đường xe máy × đơn giá, km làm tròn lên 0,1, phí làm tròn lên 1.000đ
-  deliveryFeePerKm Int         @default(5000)
+  deliveryFeePerKm  Int         @default(5000)
   /// Bán kính giao tối đa theo quãng đường (mét)
-  deliveryMaxMeters Int        @default(5000)
+  deliveryMaxMeters Int         @default(5000)
   /// Phí giao tối thiểu (VNĐ); null = không có
-  deliveryMinFee   Int?
+  deliveryMinFee    Int?
   /// Tiền món từ mức này trở lên → miễn phí giao; null = không miễn phí
-  freeDeliveryFrom Int?
+  freeDeliveryFrom  Int?
   /// Phụ phí mưa / cao điểm – nhân viên bật tay, hiện thành dòng riêng TRƯỚC khi khách đặt (chỉ đơn giao)
-  surchargeEnabled Boolean     @default(false)
-  surchargeAmount  Int         @default(0)
-  surchargeLabelVi String?
-  surchargeLabelEn String?
+  surchargeEnabled  Boolean     @default(false)
+  surchargeAmount   Int         @default(0)
+  surchargeLabelVi  String?
+  surchargeLabelEn  String?
   /// Đơn "Mới" quá số phút này mà quán chưa nhận → tự huỷ (bước 16c). 0 = tắt
-  autoCancelMinutes Int @default(10)
-  updatedAt        DateTime    @updatedAt
+  autoCancelMinutes Int         @default(10)
+  /// Giải phẫu tô phở (trang chủ): ảnh tô chụp thẳng từ trên xuống – các điểm chạm nằm trong bảng bowl_parts.
+  /// Chưa có ảnh hoặc dưới 2 điểm → phần này không hiện.
+  bowlImageId       String?
+  bowlImage         MediaAsset? @relation("SiteBowlImage", fields: [bowlImageId], references: [id], onDelete: SetNull)
+  /// Tiêu đề / lời dẫn (trống = chữ mặc định)
+  bowlTitleVi       String?
+  bowlTitleEn       String?
+  bowlIntroVi       String?
+  bowlIntroEn       String?
+  /// Món mời gọi ở màn kết (sau khi "chan nước dùng"), thường là món của ảnh
+  bowlItemId        String?
+  bowlItem          MenuItem?   @relation("SiteBowlItem", fields: [bowlItemId], references: [id], onDelete: SetNull)
+  /// Đằng sau mỗi tô phở: tiêu đề phần (trống = chữ mặc định); các khoảnh khắc trong bảng behind_moments
+  behindTitleVi     String?
+  behindTitleEn     String?
+  updatedAt         DateTime    @updatedAt
 
   @@map("site_settings")
 }
@@ -381,6 +402,47 @@ model HeroSlide {
 
   @@index([displayOrder])
   @@map("hero_slides")
+}
+
+/// Một điểm chạm trên ảnh "Giải phẫu tô phở" (SiteSetting.bowlImage): khách chạm → hiện tên phần + một sự thật ngắn.
+model BowlPart {
+  id           String    @id @default(cuid())
+  /// Vị trí tâm điểm trên ảnh, % theo chiều ngang / dọc (0–100)
+  x            Float
+  y            Float
+  nameVi       String
+  nameEn       String?
+  factVi       String
+  factEn       String?
+  /// Món có phần này để khách bấm sang (tuỳ chọn)
+  menuItemId   String?
+  menuItem     MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  /// Cách nhau 10, nhỏ trước
+  displayOrder Int
+
+  @@index([displayOrder])
+  @@index([menuItemId])
+  @@map("bowl_parts")
+}
+
+/// Một khoảnh khắc "Đằng sau mỗi tô phở" trên trang chủ (rạng sáng ninh xương → đi chợ → người nấu → bàn ăn).
+model BehindMoment {
+  id           String      @id @default(cuid())
+  /// Mốc giờ / nhãn ngắn, vd. "3:00 sáng" (trống = không hiện)
+  timeVi       String?
+  timeEn       String?
+  titleVi      String
+  titleEn      String?
+  textVi       String
+  textEn       String?
+  /// Ảnh không bắt buộc – chưa có ảnh thì trang chủ hiện hoạ tiết
+  imageId      String?
+  image        MediaAsset? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  displayOrder Int
+
+  @@index([displayOrder])
+  @@index([imageId])
+  @@map("behind_moments")
 }
 
 enum PostType {

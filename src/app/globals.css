@@ -235,71 +235,113 @@ body {
   .menu-leaf {
     position: relative;
     height: 100%;
-    overflow-y: auto;
     background: #fbf6ec;
+  }
+  /* Phần cuộn dọc nằm trong tờ giấy (không đặt trên chính tờ giấy: overflow sẽ cắt mất bóng đổ khi gập). */
+  .menu-leaf-body {
+    height: 100%;
+    overflow-y: auto;
   }
 }
 
 /*
  * Lật trang (CSS thuần, theo vị trí cuộn ngang – không JS): trong lúc vuốt, hai tờ giấy (`.menu-leaf`, theo timeline
- * `--page` của trang chứa nó) được "ghim" tại chỗ bằng `translate`
- * ngược chiều cuộn; trang đang rời gập quanh gáy trái (rotateY, tối dần) để lộ trang sau nằm bên dưới (sáng dần lên).
+ * `--page` của trang chứa nó) được "ghim" tại chỗ bằng `translate` ngược chiều cuộn; trang đang rời gập quanh gáy trái
+ * (rotateY, bóng đổ đậm dần) để lộ trang sau nằm bên dưới (sáng dần lên).
  * Trình duyệt chưa hỗ trợ `animation-timeline` → trang chỉ trượt ngang. Tắt khi giảm chuyển động.
- * `translate` cho phần ghim (khớp tốc độ cuộn) và `transform` cho phần gập – hai animation riêng. Lớp: trang đang hiện /
- * đang rời ở z 3, trang sắp tới nằm dưới (z 1) tới khi đã lật được 80% (lúc đó trang cũ gần như đã gập hết). Đổi lớp ở
- * 40% chứ không ở 50% vì trang đứng yên nằm đúng 50% – sai số làm tròn khi cuộn có thể làm trang sau đè lên. Không dùng
+ *
+ * Mượt (bước 46): mọi animation chạy theo cuộn chỉ đổi `translate` / `transform` / `opacity` → Chrome chạy trên
+ * compositor, đồng bộ với ngón tay. Bóng đổ và độ tối là hai lớp giả (::before / ::after) chỉ đổi `opacity` – không animate
+ * `box-shadow` / `filter` (bắt vẽ lại cả tờ giấy mỗi khung hình). Đổi lớp (`z-index`) tách thành animation riêng
+ * `page-layer`: nó không chạy trên compositor nhưng chỉ đổi giá trị một lần, không kéo animation ghim/gập về luồng chính.
+ * Lớp: trang đang hiện / đang rời ở z 3, trang sắp tới nằm dưới (z 1) tới khi đã lật được 80%. Đổi ở 40% chứ không ở 50%
+ * vì trang đứng yên nằm đúng 50% – sai số làm tròn khi cuộn có thể làm trang sau đè lên. Không dùng
  * `animation-fill-mode`: trang ngoài khoảng lật (xa hơn một trang) phải nằm yên chỗ cũ, không bị keyframe đầu/cuối kéo vào.
  */
 @supports (animation-timeline: view()) {
   @media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
     .menu-leaf {
       transform-origin: left center;
-      animation-name: page-pin, page-fold, page-reveal;
+      will-change: transform, translate;
+      animation-name: page-pin, page-layer, page-fold;
       animation-duration: auto;
-      animation-timing-function: linear, linear, ease-out;
+      animation-timing-function: linear;
       animation-timeline: --page;
       animation-range:
         cover 0% cover 100%,
-        exit 0% exit 100%,
-        entry 0% entry 100%;
+        cover 0% cover 100%,
+        exit 0% exit 100%;
+    }
+    .menu-leaf::before,
+    .menu-leaf::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      animation-duration: auto;
+      animation-timeline: --page;
+    }
+    /* Bóng đổ phía sau tờ giấy (z -1 trong lớp xếp chồng của chính tờ giấy – tờ đang gập có transform). */
+    .menu-leaf::before {
+      z-index: -1;
+      box-shadow: -18px 0 28px rgb(0 0 0 / 0.35);
+      animation-name: page-shadow;
+      animation-timing-function: linear;
+      animation-range: exit 0% exit 100%;
+    }
+    /* Trang sắp tới tối nhẹ rồi sáng dần lên (thay `filter: brightness`). */
+    .menu-leaf::after {
+      background: #000;
+      animation-name: page-dim;
+      animation-timing-function: ease-out;
+      animation-range: entry 0% entry 100%;
     }
   }
 }
 @keyframes page-pin {
-  0% {
+  from {
     translate: -100% 0;
-    z-index: 1;
-  }
-  40% {
-    z-index: 1;
-  }
-  40.01% {
-    z-index: 3;
   }
   50% {
     translate: 0 0;
   }
-  100% {
+  to {
     translate: 100% 0;
+  }
+}
+@keyframes page-layer {
+  0%,
+  40% {
+    z-index: 1;
+  }
+  40.01%,
+  100% {
     z-index: 3;
   }
 }
 @keyframes page-fold {
   from {
     transform: perspective(1600px) rotateY(0deg);
-    box-shadow: 0 0 0 rgb(0 0 0 / 0);
   }
   to {
     transform: perspective(1600px) rotateY(-100deg);
-    box-shadow: -18px 0 28px rgb(0 0 0 / 0.35);
   }
 }
-@keyframes page-reveal {
+@keyframes page-shadow {
   from {
-    filter: brightness(0.82);
+    opacity: 0;
   }
   to {
-    filter: none;
+    opacity: 1;
+  }
+}
+@keyframes page-dim {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0;
   }
 }
 
@@ -351,4 +393,315 @@ body {
 /* Bảng chi tiết món đang mở (MenuItemSheet) → khoá cuộn trang phía sau, giữ nguyên vị trí. */
 html:has(dialog.dish-sheet[open]) {
   overflow: hidden;
+}
+
+/*
+ * Giải phẫu tô phở (BowlGame, bước 47). Khung `.bowl-stage` (vuông trên điện thoại, 16:10 từ md – biến `--sa`) cắt ảnh
+ * kiểu object-fit: cover bằng `.bowl-photo` (to hơn khung, căn giữa) để các điểm chạm (% trên ảnh) luôn khớp ảnh.
+ * "Ống kính" `.bowl-camera` phủ cả khung: transform = dời + phóng sao cho điểm đang xem về giữa khung, kẹp để không lộ
+ * mép – tính hoàn toàn bằng CSS từ `--fx/--fy` (điểm, 0–1 trên ảnh) và `--s` (độ phóng). Chỉ animate transform /
+ * translate / scale / opacity → chạy trên compositor. Tắt chuyển động khi người dùng chọn giảm chuyển động.
+ */
+.bowl-stage {
+  container-type: inline-size;
+  --wf: max(1, var(--ia) / var(--sa));
+  --hf: max(1, var(--sa) / var(--ia));
+  --ease-lens: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.bowl-photo {
+  width: calc(var(--wf) * 100%);
+  height: calc(var(--hf) * 100%);
+  left: calc((1 - var(--wf)) * 50%);
+  top: calc((1 - var(--hf)) * 50%);
+}
+.bowl-camera {
+  --px: calc((1 - var(--wf)) / 2 + var(--wf) * var(--fx));
+  --py: calc((1 - var(--hf)) / 2 + var(--hf) * var(--fy));
+  transform-origin: 0 0;
+  transform: translate(
+      calc(clamp(1 - var(--s), 0.5 - var(--s) * var(--px), 0) * 100%),
+      calc(clamp(1 - var(--s), 0.5 - var(--s) * var(--py), 0) * 100%)
+    )
+    scale(var(--s));
+  transition: transform 0.7s var(--ease-lens);
+  will-change: transform;
+}
+
+/* Chấm chạm: vùng bấm 44px, giữ nguyên cỡ khi ống kính phóng (scale nghịch đảo). */
+.bowl-marker {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  align-items: center;
+  justify-content: center;
+  scale: calc(1 / var(--s));
+  transition:
+    scale 0.7s var(--ease-lens),
+    opacity 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.bowl-stage[data-focus] .bowl-marker:not([data-current]),
+.bowl-game[data-poured] .bowl-marker {
+  opacity: 0;
+  pointer-events: none;
+}
+.bowl-dot {
+  position: relative;
+  display: flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgb(251 246 236 / 0.95);
+  color: var(--color-brand);
+  box-shadow:
+    0 0 0 3px rgb(142 31 22 / 0.9),
+    0 2px 10px rgb(0 0 0 / 0.55);
+  transition: scale 0.2s;
+}
+.bowl-marker:active .bowl-dot {
+  scale: 0.88;
+}
+.bowl-marker[data-found] .bowl-dot {
+  background: var(--color-brass-light);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 3px rgb(251 246 236 / 0.9),
+    0 2px 10px rgb(0 0 0 / 0.55);
+}
+.bowl-dot::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2px solid rgb(251 246 236 / 0.9);
+  border-radius: inherit;
+  opacity: 0;
+}
+.bowl-game[data-live] .bowl-stage:not([data-focus]) .bowl-marker:not([data-found]) .bowl-dot::before {
+  animation: bowl-pulse 1.8s ease-out infinite;
+  animation-delay: calc(var(--n) * -0.35s);
+}
+@keyframes bowl-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+.bowl-tag {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  translate: -50% 6px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    translate 0.25s;
+}
+.bowl-marker[data-current] .bowl-tag {
+  translate: -50% 0;
+  opacity: 1;
+  transition-delay: 0.35s;
+}
+
+/* Vòng rọi sáng: lớp cỡ bằng ảnh dời tới điểm đang xem; bóng đổ lớn làm tối phần còn lại. */
+.bowl-spot-holder {
+  translate: calc(var(--fx) * 100%) calc(var(--fy) * 100%);
+  transition: translate 0.7s var(--ease-lens);
+}
+.bowl-spotlight {
+  width: 17cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  box-shadow:
+    0 0 0 120cqw rgb(18 12 8 / 0.58),
+    inset 0 0 0 1.5px rgb(251 246 236 / 0.55);
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.bowl-stage[data-focus] .bowl-spotlight {
+  opacity: 1;
+}
+
+/* Màn kết: nước dùng loang từ giữa lòng tô, khói bốc lên. */
+.bowl-broth {
+  background: radial-gradient(
+    circle at 46% 42%,
+    rgb(232 168 80 / 0.78),
+    rgb(186 108 36 / 0.74) 58%,
+    rgb(140 74 22 / 0.4) 68%,
+    rgb(130 70 22 / 0) 71%
+  );
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.15);
+  transition:
+    transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.6s;
+}
+.bowl-broth::after {
+  content: "";
+  position: absolute;
+  inset: 12% 18% 48% 22%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(255 236 200 / 0.55), rgb(255 236 200 / 0));
+  mix-blend-mode: screen;
+}
+.bowl-game[data-poured] .bowl-broth {
+  opacity: 1;
+  transform: none;
+}
+.bowl-steam {
+  color: rgb(251 246 236 / 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s 0.9s;
+}
+.bowl-game[data-poured] .bowl-steam {
+  opacity: 1;
+}
+.bowl-wisp {
+  display: block;
+  flex: 1;
+}
+.bowl-game[data-poured][data-live] .bowl-wisp {
+  animation: bowl-wisp 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -1.05s);
+}
+@keyframes bowl-wisp {
+  from {
+    opacity: 0;
+    transform: translateY(20%) scaleY(0.9);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-25%) scaleY(1.05);
+  }
+}
+
+.bowl-card-in {
+  animation: bowl-card-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes bowl-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bowl-game[data-live] .bowl-pour-cta {
+  animation: bowl-nudge 1.6s ease-in-out infinite;
+}
+@keyframes bowl-nudge {
+  50% {
+    transform: scale(1.04);
+  }
+}
+.bowl-hint-dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 9999px;
+  background: rgb(251 246 236 / 0.95);
+  box-shadow: 0 0 0 3px rgb(142 31 22 / 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bowl-camera,
+  .bowl-marker,
+  .bowl-spot-holder,
+  .bowl-broth {
+    transition: none;
+  }
+  .bowl-game .bowl-dot::before,
+  .bowl-game .bowl-wisp,
+  .bowl-game .bowl-pour-cta,
+  .bowl-card-in {
+    animation: none !important;
+  }
+}
+
+/*
+ * Đằng sau mỗi tô phở (bước 47): đường kẻ đồng của dòng thời gian dài dần theo cuộn (scaleY, view timeline của cả danh
+ * sách – chạy trên compositor). Trình duyệt chưa hỗ trợ / giảm chuyển động → đường kẻ hiện đủ.
+ */
+.behind-line {
+  transform-origin: top;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .behind-timeline {
+      view-timeline: --behind block;
+    }
+    .behind-line {
+      animation: behind-grow linear both;
+      animation-timeline: --behind;
+      animation-range: entry 40% exit 60%;
+    }
+  }
+}
+@keyframes behind-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* ---------- Thanh đầu trang trên trang có ảnh lớn (trang chủ) ----------
+ * Thanh phủ lên ảnh (margin âm bằng đúng chiều cao → nội dung không xê dịch), nền dải tối mờ dần để chữ vẫn đọc được.
+ * Điện thoại: thanh không dính, cuộn đi cùng ảnh. Máy tính: dính trên cùng, cuộn 0–12rem thì đặc dần, thu từ 4rem
+ * còn 3.25rem (margin âm thu theo để bố cục đứng yên), thêm bóng đổ. Trình duyệt không có scroll timeline →
+ * máy tính giữ thanh tối đặc như mọi trang (không phủ, không bao giờ trong suốt đè lên chữ). */
+@media (width < 48rem) {
+  body:has([data-hero="image"]) .site-header {
+    margin-bottom: -4rem;
+    border-bottom-color: transparent;
+    background-color: transparent;
+    background-image: linear-gradient(rgb(29 25 22 / 0.62), rgb(29 25 22 / 0));
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (width >= 48rem) {
+    body:has([data-hero="image"]) .site-header {
+      margin-bottom: -4rem;
+      border-bottom-color: transparent;
+      background-color: transparent;
+      background-image: linear-gradient(rgb(29 25 22 / 0.55), rgb(29 25 22 / 0));
+      animation: header-solid linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 12rem;
+    }
+  }
+}
+@keyframes header-solid {
+  to {
+    height: 3.25rem;
+    margin-bottom: -3.25rem;
+    background-color: #1d1916;
+    border-bottom-color: rgb(164 116 57 / 0.6);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+  }
 }

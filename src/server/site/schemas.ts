@@ -59,6 +59,10 @@ export const siteSettingSchema = z.object({
   facebookUrl: socialUrl(["facebook.com", "fb.com"], "https://facebook.com/photaihy"),
   instagramUrl: socialUrl(["instagram.com"], "https://instagram.com/photaihy"),
   tiktokUrl: socialUrl(["tiktok.com"], "https://tiktok.com/@photaihy"),
+  googleReviewUrl: socialUrl(
+    ["g.page", "search.google.com", "google.com", "maps.app.goo.gl", "goo.gl"],
+    "https://g.page/r/…/review",
+  ),
   seoDescriptionVi: optionalText(160),
   seoDescriptionEn: optionalText(160),
 });

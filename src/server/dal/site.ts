@@ -24,6 +24,7 @@ export type PublicSiteSetting = {
   facebookUrl: string | null;
   instagramUrl: string | null;
   tiktokUrl: string | null;
+  googleReviewUrl: string | null;
   seoDescriptionVi: string | null;
   seoDescriptionEn: string | null;
 };
@@ -52,6 +53,7 @@ export async function getSiteSetting(): Promise<PublicSiteSetting | null> {
       facebookUrl: true,
       instagramUrl: true,
       tiktokUrl: true,
+      googleReviewUrl: true,
       seoDescriptionVi: true,
       seoDescriptionEn: true,
     },

@@ -143,6 +143,11 @@ export async function updateMediaAlt(_prev: FormState, formData: FormData): Prom
   return { status: "success", message: "Đã lưu chú thích." };
 }
 
+/** Ảnh đang nằm ở các mục nội dung trang (không tính món / bài viết). */
+function siteUses(c: { heroFor: number; storyFor: number; pageBanners: number; heroSlides: number; bowlFor: number; behindMoments: number }) {
+  return c.heroFor + c.storyFor + c.pageBanners + c.heroSlides + c.bowlFor + c.behindMoments;
+}
+
 /** Xoá ảnh: chỉ ADMIN, chỉ khi không món nào đang dùng. */
 export async function deleteMedia(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireRole("ADMIN");
@@ -156,7 +161,7 @@ export async function deleteMedia(_prev: FormState, formData: FormData): Promise
       originalName: true,
       width: true,
       height: true,
-      _count: { select: { menuItems: true, heroFor: true, storyFor: true, pageBanners: true, heroSlides: true, postCovers: true } },
+      _count: { select: { menuItems: true, heroFor: true, storyFor: true, pageBanners: true, heroSlides: true, postCovers: true, bowlFor: true, behindMoments: true } },
     },
   });
   if (!asset) return { status: "error", message: "Ảnh này không còn tồn tại." };
@@ -166,10 +171,11 @@ export async function deleteMedia(_prev: FormState, formData: FormData): Promise
       message: `Ảnh đang làm ảnh bìa của ${asset._count.postCovers} bài viết. Hãy đổi ảnh bìa các bài đó trước.`,
     };
   }
-  if (asset._count.heroFor + asset._count.storyFor + asset._count.pageBanners + asset._count.heroSlides > 0) {
+  if (siteUses(asset._count) > 0) {
     return {
       status: "error",
-      message: "Ảnh đang dùng trên website (trang chủ, câu chuyện hoặc ảnh đầu trang). Hãy đổi ảnh ở Cấu hình → Nội dung website trước.",
+      message:
+        "Ảnh đang dùng trên website (trang chủ, câu chuyện, ảnh đầu trang, tô phở hoặc khoảnh khắc). Hãy đổi ảnh ở mục Trang chủ / Nội dung website trước.",
     };
   }
   if (asset._count.menuItems > 0) {

@@ -27,7 +27,7 @@ export async function MobileActionBar({ lang }: { lang: Lang }) {
   return (
     <>
       {ordering.orderingEnabled && <MobileCartBar lang={lang} />}
-      <nav aria-label={t.siteName} className={`${barClass} ${ordering.orderingEnabled ? "grid-cols-5" : "grid-cols-4"}`}>
+      <nav data-mobile-bar aria-label={t.siteName} className={`${barClass} ${ordering.orderingEnabled ? "grid-cols-5" : "grid-cols-4"}`}>
         <MobileMenuTab lang={lang} className={itemClass} />
         <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={itemClass}>
           <PinIcon className="text-brand" />

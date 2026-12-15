@@ -7,6 +7,7 @@ import { track, type AnalyticsEvent } from "@/lib/analytics";
 function eventFor(href: string): AnalyticsEvent | null {
   if (href.startsWith("tel:")) return "goi";
   if (/^https:\/\/zalo\.me\//.test(href)) return "zalo";
+  if (/^https:\/\/(g\.page\/r\/|search\.google\.com\/local\/writereview)/.test(href)) return "danh-gia-google";
   if (/^https:\/\/(www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\.app\.goo\.gl\/|^https:\/\/goo\.gl\/maps\//.test(href)) {
     return "chi-duong";
   }

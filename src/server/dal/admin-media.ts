@@ -17,7 +17,7 @@ export async function getAdminMedia() {
       altVi: true,
       altEn: true,
       createdAt: true,
-      _count: { select: { menuItems: true, heroFor: true, storyFor: true, pageBanners: true, heroSlides: true, postCovers: true } },
+      _count: { select: { menuItems: true, heroFor: true, storyFor: true, pageBanners: true, heroSlides: true, postCovers: true, bowlFor: true, behindMoments: true } },
     },
   });
 }
@@ -29,7 +29,7 @@ export async function getMediaOptions() {
   await requireUser();
   return db.mediaAsset.findMany({
     orderBy: { createdAt: "desc" },
-    select: { id: true, storageKey: true, widths: true, width: true, altVi: true, originalName: true },
+    select: { id: true, storageKey: true, widths: true, width: true, height: true, altVi: true, originalName: true },
   });
 }
 

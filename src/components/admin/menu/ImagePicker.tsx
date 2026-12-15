@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { mediaUrl } from "@/lib/media";
 
-export type ImageOption = { id: string; storageKey: string; widths: number[]; altVi: string; originalName: string };
+export type ImageOption = {
+  id: string;
+  storageKey: string;
+  widths: number[];
+  altVi: string;
+  originalName: string;
+  width?: number;
+  height?: number;
+};
 
 /** Chọn ảnh từ thư viện (radio, chạy cả khi chưa tải JS). */
 export function ImagePicker({
