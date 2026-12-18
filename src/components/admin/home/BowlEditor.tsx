@@ -155,8 +155,8 @@ export function BowlEditor({
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
       {suggested && state.status === "idle" && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
-          Đây là <strong>bản gợi ý</strong> dựng sẵn từ ảnh Phở Thập Cẩm – vị trí và câu chữ chưa được lưu. Anh kiểm tra từng điểm
-          (đặc biệt tên phần thịt), sửa nếu cần rồi bấm <strong>Lưu</strong> để hiện lên trang chủ.
+          Trò chơi <strong>đang chạy trên trang chủ</strong> bằng bản mặc định dưới đây (ảnh Phở Thập Cẩm). Không cần làm gì
+          thêm – chỉ bấm <strong>Lưu</strong> khi anh muốn đổi ảnh, vị trí hay câu chữ.
         </p>
       )}
       <input type="hidden" name="parts" value={payload} />
@@ -355,7 +355,7 @@ export function BowlEditor({
         <button type="submit" disabled={pending} className={`${primaryButtonClass} flex-1 sm:flex-none`}>
           {pending ? "Đang lưu…" : "Lưu"}
         </button>
-        <a href="/#bowl-title" target="_blank" rel="noreferrer" className={secondaryButtonClass}>
+        <a href="/" target="_blank" rel="noreferrer" className={secondaryButtonClass}>
           Xem trang chủ ↗
         </a>
       </FormActions>
