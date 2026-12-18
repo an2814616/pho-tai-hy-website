@@ -47,4 +47,13 @@ export const brandFont = localFont({
   adjustFontFallback: "Times New Roman",
 });
 
-export const fontVariables = `${bodyFont.variable} ${headingFont.variable} ${brandFont.variable}`;
+/** Tiêu đề khung trang Thực đơn: chữ đứng, đậm, hẹp như tờ menu in (14 KB, chỉ trang Thực đơn dùng nên chỉ ở đó tải). */
+export const menuFont = localFont({
+  src: [{ path: "../assets/fonts/anton-400.woff2", weight: "400", style: "normal" }],
+  variable: "--font-menu-face",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: "Arial",
+});
+
+export const fontVariables = `${bodyFont.variable} ${headingFont.variable} ${brandFont.variable} ${menuFont.variable}`;

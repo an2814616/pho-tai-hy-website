@@ -1,74 +1,120 @@
-/** Kiểu hiển thị danh mục chọn trong CMS (khớp enum `MenuCategoryLayout` trong Prisma). */
-export const CATEGORY_LAYOUTS = ["AUTO", "SHOWCASE", "CARDS", "LIST", "PRICE_TAGS"] as const;
+/** Kiểu hiển thị danh mục chọn trong CMS (khớp enum `MenuCategoryLayout` trong Prisma). Thứ tự = thứ tự trong form CMS. */
+export const CATEGORY_LAYOUTS = ["AUTO", "PRICE_TAGS", "LIST", "CARDS", "SHOWCASE"] as const;
 export type CategoryLayout = (typeof CATEGORY_LAYOUTS)[number];
 
-const ROWS_HINT = "Dòng tên · giá trên tờ thực đơn.";
-
 /**
- * Nhãn + giải thích trong form danh mục ở CMS. Trang Thực đơn là một tờ menu in (`MenuBoard`) nên chỉ "Thẻ giá" hiện
- * khác; 4 kiểu kia giữ lại trong DB (không đổi enum) và hiện giống nhau.
+ * Nhãn + giải thích trong form danh mục ở CMS. Trang Thực đơn trình bày theo tờ menu in (19/12/2026): enum giữ nguyên
+ * (không migration), nhãn đổi theo chỗ danh mục nằm trên tờ.
  */
 export const CATEGORY_LAYOUT_LABEL: Record<CategoryLayout, { label: string; hint: string }> = {
-  AUTO: { label: "Tự động", hint: ROWS_HINT },
-  SHOWCASE: { label: "Trưng bày", hint: `${ROWS_HINT} Hiện giống Tự động.` },
-  CARDS: { label: "Thẻ có ảnh", hint: `${ROWS_HINT} Hiện giống Tự động.` },
-  LIST: { label: "Dòng như thực đơn in", hint: `${ROWS_HINT} Hiện giống Tự động.` },
-  PRICE_TAGS: {
-    label: "Thẻ giá",
-    hint: "Ô Món thêm: tên + nhãn giá “+30K”, nằm cuối khung Phở bò. Trang riêng của từng món không đưa lên Google.",
+  AUTO: {
+    label: "Khung riêng",
+    hint: "Một khung viền đỏ, tên danh mục chen giữa viền trên (vd. Phở truyền thống, Phở thố đá).",
   },
+  PRICE_TAGS: {
+    label: "Thẻ giá (topping)",
+    hint: "Một cột trong khung Món gọi thêm, giá có nhãn “+30” (vd. Topping thêm). Trang riêng của từng món không đưa lên Google.",
+  },
+  LIST: {
+    label: "Món gọi thêm",
+    hint: "Một cột trong khung Món gọi thêm, giá thường; món có chữ “thêm” trong tên hiện nhãn “+10”, món 0đ hiện “Miễn phí” (vd. Súp & ăn kèm).",
+  },
+  CARDS: {
+    label: "Dải nước uống",
+    hint: "Dải cuối tờ: tên danh mục chữ đỏ to bên trái, món xếp 2 cột (vd. Nước uống).",
+  },
+  SHOWCASE: { label: "Khung riêng (kiểu cũ)", hint: "Hiện giống Khung riêng." },
 };
 
-type BoardCategory = { layout: CategoryLayout; nameVi: string };
+type SheetCategory = { layout: CategoryLayout; nameVi: string };
 
-export type BoardBox<T> = { kind: "pho" | "other"; categories: T[]; extras: T[] };
+/** Tờ thực đơn: các khung riêng (theo thứ tự CMS) → khung Món gọi thêm (mỗi danh mục một cột) → dải nước uống. */
+export type MenuSheet<T> = { boxes: T[]; extras: T[]; drinks: T[] };
 
-/** Món thêm: danh mục kiểu Thẻ giá, hoặc tên bắt đầu bằng "Topping" / "Món thêm". */
-export function isExtras(category: BoardCategory): boolean {
-  return category.layout === "PRICE_TAGS" || /^(topping|món thêm)/iu.test(category.nameVi.normalize("NFC").trim());
+/** Cột của khung Món gọi thêm: kiểu Thẻ giá / Món gọi thêm, hoặc tên bắt đầu bằng "Topping" / "Món thêm". */
+export function isExtras(category: SheetCategory): boolean {
+  return (
+    category.layout === "PRICE_TAGS" ||
+    category.layout === "LIST" ||
+    /^(topping|món thêm)/iu.test(category.nameVi.normalize("NFC").trim())
+  );
 }
 
-/**
- * Chia danh mục thành các khung của tờ menu, giữ thứ tự CMS: mọi danh mục tên "Phở …" chung một khung Phở bò (món thêm
- * nằm cuối khung này); danh mục khác mỗi cái một khung. Chưa có danh mục phở → món thêm nằm trong khung cuối.
- */
-export function menuBoxes<T extends BoardCategory>(categories: T[]): BoardBox<T>[] {
-  const boxes: BoardBox<T>[] = [];
-  for (const category of categories.filter((c) => !isExtras(c))) {
-    const isPho = /^phở(\s|$)/iu.test(category.nameVi.normalize("NFC").trim());
-    const phoBox = boxes.find((box) => box.kind === "pho");
-    if (isPho && phoBox) phoBox.categories.push(category);
-    else boxes.push({ kind: isPho ? "pho" : "other", categories: [category], extras: [] });
+/** Chia danh mục theo chỗ nằm trên tờ menu, giữ thứ tự CMS trong từng phần. */
+export function menuSheet<T extends SheetCategory>(categories: T[]): MenuSheet<T> {
+  const sheet: MenuSheet<T> = { boxes: [], extras: [], drinks: [] };
+  for (const category of categories) {
+    if (category.layout === "CARDS") sheet.drinks.push(category);
+    else if (isExtras(category)) sheet.extras.push(category);
+    else sheet.boxes.push(category);
   }
-  const extras = categories.filter(isExtras);
-  if (extras.length > 0) {
-    const home = boxes.find((box) => box.kind === "pho") ?? boxes.at(-1);
-    if (home) home.extras = extras;
-    else boxes.push({ kind: "other", categories: [], extras });
-  }
-  return boxes;
+  return sheet;
 }
 
-/** Giá kiểu tờ menu in: 55000 → "55K"; giá lẻ nghìn giữ nguyên chữ số ("12.500"). */
-export function boardPrice(vnd: number, max?: number | null): string {
-  const short = (n: number) => (n % 1000 === 0 ? `${n / 1000}K` : n.toLocaleString("vi-VN"));
+/** Giá kiểu tờ menu in (đơn vị 1.000đ): 55000 → "55"; giá lẻ nghìn 12500 → "12,5"; nhiều giá → "55–65". */
+export function sheetPrice(vnd: number, max?: number | null): string {
+  const short = (n: number) => (n % 1000 === 0 ? String(n / 1000) : String(n / 1000).replace(".", ","));
   return max ? `${short(vnd)}–${short(max)}` : short(vnd);
 }
 
-/**
- * Trang của cuốn thực đơn trên điện thoại: mỗi danh mục một trang; danh mục ít món (≤ 3, vd. Phở nhỏ) ghép vào trang
- * của danh mục ngay sau để trang không trống.
- */
-export function bookPages<T>(categories: T[], size: (category: T) => number): T[][] {
-  const pages: T[][] = [];
-  let pending: T[] = [];
-  for (const category of categories) {
-    pending.push(category);
-    if (size(category) > 3) {
-      pages.push(pending);
-      pending = [];
+const ADD_ON = /^thêm\s+|\s+thêm$/iu;
+
+/** Món gọi kèm vào tô ("Thêm tái", "Bánh phở thêm") → hiện nhãn "+10" thay cho giá thường. */
+export function isAddOn(nameVi: string): boolean {
+  return ADD_ON.test(nameVi.normalize("NFC").trim());
+}
+
+/** "Thêm Tái" → "Tái", "Bánh phở thêm" → "Bánh phở": nhãn đã có dấu "+" nên bỏ chữ "thêm". */
+export function addOnName(name: string): string {
+  return name.normalize("NFC").trim().replace(ADD_ON, "") || name;
+}
+
+/** Loại thịt dùng để ghép gợi ý (mặt 2 tờ menu in): tên tiếng Việt + tiếng Anh. */
+export const GUIDE_MEATS = [
+  { vi: "Tái", en: "Rare beef" },
+  { vi: "Nạm", en: "Flank" },
+  { vi: "Gầu", en: "Brisket" },
+  { vi: "Gân", en: "Tendon" },
+  { vi: "Viên", en: "Meatballs" },
+] as const;
+
+export type GuideMeat = (typeof GUIDE_MEATS)[number];
+
+/** Mọi cách chọn `k` loại thịt, theo thứ tự trong danh sách (Tái · Nạm, Tái · Gầu, …). */
+export function combinations<T>(list: readonly T[], k: number): T[][] {
+  if (k === 0) return [[]];
+  return list.flatMap((head, index) => combinations(list.slice(index + 1), k - 1).map((rest) => [head, ...rest]));
+}
+
+/** Giá cho phần "Gợi ý chọn thịt" – lấy từ món cùng tên trong CMS; thiếu món nào thì phần đó ẩn. */
+export type MeatGuidePrices = {
+  small: number | null;
+  one: number | null;
+  two: number | null;
+  three: number | null;
+  /** "Phở 3 món" trong danh mục có chữ "thố đá" */
+  threeStone: number | null;
+};
+
+type GuideCategory = { nameVi: string; items: { nameVi: string; price: number }[] };
+
+const norm = (s: string) => s.normalize("NFC").trim().toLowerCase().replace(/\s+/gu, " ");
+
+export function meatGuidePrices(categories: GuideCategory[]): MeatGuidePrices {
+  const isStone = (category: GuideCategory) => norm(category.nameVi).includes("thố đá");
+  const find = (names: string[], stone: boolean) => {
+    for (const category of categories) {
+      if (isStone(category) !== stone) continue;
+      const item = category.items.find((i) => names.includes(norm(i.nameVi)));
+      if (item) return item.price;
     }
-  }
-  if (pending.length > 0) pages.push(pending);
-  return pages;
+    return null;
+  };
+  return {
+    small: find(["phở tô nhỏ", "phở nhỏ"], false),
+    one: find(["phở 1 món"], false),
+    two: find(["phở 2 món"], false),
+    three: find(["phở 3 món"], false),
+    threeStone: find(["phở 3 món"], true),
+  };
 }
