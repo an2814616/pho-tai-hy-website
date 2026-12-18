@@ -100,7 +100,7 @@ function CategoryCard({
               )}
             </h2>
             <p className="truncate text-xs text-stone-500">
-              {category.nameEn || "—"} · {category.items.length} món · #{category.slug}
+              {category.items.length} món
             </p>
           </div>
           <Link href={`/admin/menu/items/new?category=${category.id}`} className={linkButton}>
@@ -120,7 +120,7 @@ function CategoryCard({
             <FilterRow
               key={item.id}
               name={item.nameVi}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 sm:flex-nowrap sm:px-4 sm:py-3"
+              className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3"
             >
               <div className="hidden group-data-[sorting=on]/menu:block">
                 <MoveButtons
@@ -132,15 +132,19 @@ function CategoryCard({
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className={`font-medium ${item.isActive ? "text-stone-900" : "text-stone-400 line-through"}`}>
+                <p className={`font-medium ${item.isActive ? "text-stone-900" : "text-stone-400"}`}>
+                  {item.isFeatured && (
+                    <span title="Món nổi bật" className="mr-1 text-amber-600">
+                      ★<span className="sr-only"> Nổi bật:</span>
+                    </span>
+                  )}
                   {item.nameVi}
+                  {!item.isActive && <span className="ml-2 text-xs font-normal">(đang ẩn khỏi web)</span>}
                 </p>
                 <p className="text-sm tabular-nums text-stone-600">{formatPrice(item.price, "vi")}</p>
               </div>
-              <Link href={`/admin/menu/items/${item.id}`} className={`${linkButton} sm:order-last`}>
-                Sửa
-              </Link>
-              <div className="flex basis-full flex-wrap gap-1.5 sm:basis-auto">
+              {/* Việc hằng ngày: Còn / Hết món. Ẩn khỏi web và ★ Nổi bật chỉnh trong form Sửa món. */}
+              <div className="shrink-0">
                 <FlagToggle
                   action={setMenuItemFlag.bind(null, item.id, "isAvailable", !item.isAvailable)}
                   on={item.isAvailable}
@@ -149,21 +153,10 @@ function CategoryCard({
                   offTone="warning"
                   itemName={item.nameVi}
                 />
-                <FlagToggle
-                  action={setMenuItemFlag.bind(null, item.id, "isActive", !item.isActive)}
-                  on={item.isActive}
-                  onLabel="Đang hiện"
-                  offLabel="Đang ẩn"
-                  itemName={item.nameVi}
-                />
-                <FlagToggle
-                  action={setMenuItemFlag.bind(null, item.id, "isFeatured", !item.isFeatured)}
-                  on={item.isFeatured}
-                  onLabel="★ Nổi bật"
-                  offLabel="☆ Thường"
-                  itemName={item.nameVi}
-                />
               </div>
+              <Link href={`/admin/menu/items/${item.id}`} className={linkButton}>
+                Sửa
+              </Link>
             </FilterRow>
           ))}
         </ul>
