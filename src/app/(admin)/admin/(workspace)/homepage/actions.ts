@@ -7,7 +7,7 @@ import { describeChanges, diffFields } from "@/server/audit/describe";
 import { recordAudit } from "@/server/audit/log";
 import { requireRole } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { behindSettingSchema, bowlSettingSchema, listErrorMessage, readBehindForm, readBowlForm } from "@/server/home/schemas";
+import { bowlSettingSchema, listErrorMessage, readBowlForm } from "@/server/home/schemas";
 import { fieldErrorsOf } from "@/server/menu/schemas";
 import { refreshPublicContent } from "@/server/public-cache";
 
@@ -85,59 +85,3 @@ export async function saveBowl(_prev: FormState, formData: FormData): Promise<Fo
   return { status: "success", message: "Đã lưu. Trang chủ đã cập nhật." };
 }
 
-/** Lưu "Đằng sau mỗi tô phở": tiêu đề + toàn bộ khoảnh khắc (thay cả danh sách). Chỉ ADMIN. */
-export async function saveBehind(_prev: FormState, formData: FormData): Promise<FormState> {
-  const user = await requireRole("ADMIN");
-  const raw = readBehindForm(formData);
-  const parsed = behindSettingSchema.safeParse(raw);
-  if (!parsed.success) {
-    const momentsError = parsed.error.issues.some((issue) => issue.path[0] === "moments");
-    return {
-      status: "error",
-      message: momentsError ? listErrorMessage(parsed.error, "Khoảnh khắc") : "Kiểm tra lại các ô báo lỗi.",
-      fieldErrors: fieldErrorsOf(parsed.error),
-      values: raw,
-    };
-  }
-  const { moments, ...setting } = parsed.data;
-  const missing = await missingRefs(moments.map((m) => m.imageId), []);
-  if (missing) return { status: "error", message: missing, values: raw };
-
-  const before = await db.siteSetting.findUnique({
-    where: { id: SITE_ID },
-    select: { behindTitleVi: true, behindTitleEn: true },
-  });
-  if (!before) return { status: "error", message: NO_SITE, values: raw };
-  const beforeMoments = await db.behindMoment.findMany({
-    orderBy: { displayOrder: "asc" },
-    select: { timeVi: true, timeEn: true, titleVi: true, titleEn: true, textVi: true, textEn: true, imageId: true },
-  });
-  const changes = diffFields(before, setting);
-  const momentsChanged = JSON.stringify(beforeMoments) !== JSON.stringify(moments);
-  if (momentsChanged) {
-    changes.behindMoments = { from: beforeMoments.map((m) => m.titleVi), to: moments.map((m) => m.titleVi) };
-  }
-  if (Object.keys(changes).length === 0) return { status: "success", message: "Không có gì thay đổi." };
-
-  await db.$transaction(async (tx) => {
-    await tx.siteSetting.update({ where: { id: SITE_ID }, data: setting });
-    if (momentsChanged) {
-      await tx.behindMoment.deleteMany();
-      await tx.behindMoment.createMany({ data: moments.map((moment, i) => ({ ...moment, displayOrder: (i + 1) * 10 })) });
-    }
-    await recordAudit(
-      user,
-      {
-        action: "UPDATE",
-        entityType: "SiteSetting",
-        entityId: SITE_ID,
-        summary: `Sửa Đằng sau mỗi tô phở: ${describeChanges(changes)}`,
-        changes: changes as Prisma.InputJsonValue,
-      },
-      tx,
-    );
-  });
-  refreshPublicContent();
-  refresh();
-  return { status: "success", message: "Đã lưu. Trang chủ đã cập nhật." };
-}

@@ -4,9 +4,7 @@ import { useActionState, type ReactNode } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
 import { FormMessage, primaryButtonClass, TextAreaField, TextField, FormActions } from "../FormFields";
 import { ImagePicker, type ImageOption } from "../menu/ImagePicker";
-import { MAX_HERO_SLIDES } from "@/lib/media";
 import { PAGE_BANNER_LABELS, PAGE_BANNER_PAGES, pageBannerField } from "@/lib/page-banners";
-import { HeroSlidesPicker } from "./HeroSlidesPicker";
 import { Panel } from "../Panel";
 
 export type SiteSettingFormValues = Record<string, string>;
@@ -22,7 +20,7 @@ function Section({ title, description, open = false, children }: { title: string
   );
 }
 
-/** Nội dung website: trang chủ, câu chuyện (trang Giới thiệu), mạng xã hội, SEO. */
+/** Trang chủ & giới thiệu: đầu trang chủ, trang Giới thiệu, ảnh đầu các trang, mạng xã hội, SEO (chỉ nhóm đầu mở sẵn). */
 export function SiteSettingForm({
   action,
   initial,
@@ -42,7 +40,7 @@ export function SiteSettingForm({
     <form key={formKey} action={formAction} className="max-w-3xl space-y-4" noValidate>
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
 
-      <Section title="Đầu trang chủ" description="Tiêu đề, đoạn giới thiệu, ảnh lớn và ảnh khuôn viên – điều khách thấy đầu tiên." open>
+      <Section title="Đầu trang chủ" description="Tiêu đề, đoạn giới thiệu và ảnh lớn – điều khách thấy đầu tiên khi mở web." open>
         <div className="grid gap-4 md:grid-cols-2">
           <TextField name="heroTitleVi" label="Tiêu đề *" defaultValue={values.heroTitleVi} maxLength={120} error={errors.heroTitleVi} />
           <TextField name="heroTitleEn" label="Tiêu đề (tiếng Anh)" defaultValue={values.heroTitleEn} maxLength={120} error={errors.heroTitleEn} />
@@ -51,23 +49,19 @@ export function SiteSettingForm({
         </div>
         <ImagePicker
           name="heroImageId"
-          legend="Ảnh lớn trang chủ – ảnh đầu tiên khách thấy, cũng là ảnh khi chia sẻ link (nên dùng ảnh ngang, rõ nét)"
+          legend="Ảnh lớn trang chủ – trang chủ chỉ dùng ảnh này; cũng là ảnh khi chia sẻ link (nên chọn ảnh tô phở ngang, rõ nét)"
           images={images}
           defaultValue={values.heroImageId ?? ""}
           error={errors.heroImageId}
         />
-        <HeroSlidesPicker
-          images={images}
-          defaultValue={values.heroSlideIds ?? ""}
-          defaultCaptions={values.heroSlideCaptions ?? ""}
-          max={MAX_HERO_SLIDES}
-          error={errors.heroSlideIds}
-        />
+        {/* Ảnh khuôn viên thêm không còn hiện trên trang chủ (gọn lại 19/12/2026): giữ nguyên dữ liệu khi lưu. */}
+        <input type="hidden" name="heroSlideIds" value={values.heroSlideIds ?? ""} />
+        <input type="hidden" name="heroSlideCaptions" value={values.heroSlideCaptions ?? ""} />
       </Section>
 
       <Section
-        title="Câu chuyện của quán"
-        description="Hiện ở trang Giới thiệu. Cách đoạn bằng một dòng trống."
+        title="Trang Giới thiệu"
+        description="Câu chuyện của quán, năm thành lập và ảnh. Cách đoạn bằng một dòng trống."
         open={has("storyTitleVi", "storyTitleEn", "storyVi", "storyEn", "establishedYear", "storyImageId")}
       >
         <div className="grid gap-4 md:grid-cols-2">
@@ -131,7 +125,7 @@ export function SiteSettingForm({
           type="url"
           defaultValue={values.googleReviewUrl}
           placeholder="https://g.page/r/…/review"
-          hint="Lấy trong Google Business Profile → “Nhận thêm đánh giá”. Có link thì trang chủ hiện nút “Đánh giá quán trên Google”."
+          hint="Lấy trong Google Business Profile → “Nhận thêm đánh giá”. Có link thì phần Ghé quán trên trang chủ hiện nút “Đánh giá quán trên Google”."
           error={errors.googleReviewUrl}
         />
       </Section>

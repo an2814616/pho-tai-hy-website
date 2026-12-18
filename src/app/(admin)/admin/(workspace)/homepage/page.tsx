@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { BowlEditor, type BowlEditorInitial } from "@/components/admin/home/BowlEditor";
-import { HomepageTabs } from "@/components/admin/home/HomepageTabs";
 import { getMediaOptions } from "@/server/dal/admin-media";
 import { getAdminBowl, getMenuItemChoices, getMenuItemBySlug } from "@/server/dal/admin-site";
 import { DEFAULT_BOWL_PARTS, DEFAULT_BOWL_SLUG, dishKey } from "@/server/home/bowl-default";
@@ -10,7 +9,7 @@ import { saveBowl } from "./actions";
 /** Trang CMS đọc DB + phiên lúc request: cho phép chặn chờ khi chuyển trang. */
 export const instant = false;
 
-export const metadata: Metadata = { title: "Trang chủ – Giải phẫu tô phở" };
+export const metadata: Metadata = { title: "Trò chơi tô phở" };
 
 /** Chỉ ADMIN (requireRole trong DAL / action). */
 export default async function HomepageBowlPage() {
@@ -60,9 +59,10 @@ export default async function HomepageBowlPage() {
 
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-bold text-stone-900">Trang chủ</h1>
-      <p className="mb-4 text-sm text-stone-600">Các phần khách thấy khi lướt trang chủ.</p>
-      <HomepageTabs />
+      <h1 className="mb-1 text-2xl font-bold text-stone-900">Trò chơi tô phở</h1>
+      <p className="mb-4 text-sm text-stone-600">
+        Nút tròn trên trang chủ – khách chạm để khám phá từng phần của tô phở. Không bắt buộc sửa gì ở đây.
+      </p>
       <BowlEditor action={saveBowl} initial={initial} images={images} items={choices} maxParts={MAX_BOWL_PARTS} suggested={suggested} />
     </div>
   );
