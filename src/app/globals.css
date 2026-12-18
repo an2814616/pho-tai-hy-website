@@ -560,34 +560,6 @@ html:has(dialog.dish-sheet[open]) {
   }
 }
 
-/*
- * Đằng sau mỗi tô phở (bước 47): đường kẻ đồng của dòng thời gian dài dần theo cuộn (scaleY, view timeline của cả danh
- * sách – chạy trên compositor). Trình duyệt chưa hỗ trợ / giảm chuyển động → đường kẻ hiện đủ.
- */
-.behind-line {
-  transform-origin: top;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .behind-timeline {
-      view-timeline: --behind block;
-    }
-    .behind-line {
-      animation: behind-grow linear both;
-      animation-timeline: --behind;
-      animation-range: entry 40% exit 60%;
-    }
-  }
-}
-@keyframes behind-grow {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
 /* ---------- Thanh đầu trang trên trang có ảnh lớn (trang chủ) ----------
  * Thanh phủ lên ảnh (margin âm bằng đúng chiều cao → nội dung không xê dịch), nền dải tối mờ dần để chữ vẫn đọc được.
  * Điện thoại: thanh không dính, cuộn đi cùng ảnh. Máy tính: dính trên cùng, cuộn 0–12rem thì đặc dần, thu từ 4rem

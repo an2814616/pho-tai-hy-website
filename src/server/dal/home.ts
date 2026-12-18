@@ -1,5 +1,6 @@
 import type { MediaImage } from "@/lib/media";
 import { db } from "@/server/db";
+import { DEFAULT_BOWL_PARTS, dishKey, pickBowlDish } from "@/server/home/bowl-default";
 import { cachePublicContent } from "@/server/public-cache";
 
 const imageSelect = {
@@ -78,7 +79,7 @@ export const MIN_BOWL_PARTS = 2;
 
 /**
  * "Giải phẫu tô phở" cho trang chủ. Có cache như nội dung CMS khác (Server Action gọi refreshPublicContent()).
- * Chưa có ảnh hoặc chưa đủ điểm chạm → null (trang chủ không hiện phần này).
+ * CMS chưa có ảnh / chưa đủ điểm chạm → bản mặc định (defaultBowl); chỉ null khi không có món Phở Thập Cẩm có ảnh.
  */
 export async function getBowl(): Promise<PublicBowl | null> {
   "use cache";
@@ -109,7 +110,15 @@ export async function getBowl(): Promise<PublicBowl | null> {
       },
     }),
   ]);
-  if (!site?.bowlImage || parts.length < MIN_BOWL_PARTS) return null;
+  if (!site?.bowlImage || parts.length < MIN_BOWL_PARTS) {
+    // CMS chưa lưu (hoặc chưa đủ điểm) → trò chơi chạy bằng bản mặc định, chủ quán không phải làm gì.
+    return defaultBowl({
+      titleVi: site?.bowlTitleVi ?? null,
+      titleEn: site?.bowlTitleEn ?? null,
+      introVi: site?.bowlIntroVi ?? null,
+      introEn: site?.bowlIntroEn ?? null,
+    });
+  }
   return {
     image: site.bowlImage,
     titleVi: site.bowlTitleVi,
@@ -121,39 +130,33 @@ export async function getBowl(): Promise<PublicBowl | null> {
   };
 }
 
-export type PublicBehindMoment = {
-  id: string;
-  timeVi: string | null;
-  timeEn: string | null;
-  titleVi: string;
-  titleEn: string | null;
-  textVi: string;
-  textEn: string | null;
-  image: MediaImage | null;
-};
-
-export type PublicBehind = { titleVi: string | null; titleEn: string | null; moments: PublicBehindMoment[] };
-
-/** "Đằng sau mỗi tô phở" cho trang chủ (có cache). Chưa có khoảnh khắc nào → null. */
-export async function getBehind(): Promise<PublicBehind | null> {
-  "use cache";
-  cachePublicContent();
-  const [site, moments] = await Promise.all([
-    db.siteSetting.findUnique({ where: { id: "site" }, select: { behindTitleVi: true, behindTitleEn: true } }),
-    db.behindMoment.findMany({
-      orderBy: { displayOrder: "asc" },
-      select: {
-        id: true,
-        timeVi: true,
-        timeEn: true,
-        titleVi: true,
-        titleEn: true,
-        textVi: true,
-        textEn: true,
-        image: imageSelect,
-      },
+/**
+ * Bản mặc định (bowl-default.ts): ảnh của món Phở Thập Cẩm đang hiện trên web + 7 điểm chạm; mỗi điểm gắn link tới món
+ * cùng tên nếu còn. Không có món Phở Thập Cẩm có ảnh → null (trang chủ không có nút trò chơi).
+ */
+async function defaultBowl(text: Pick<PublicBowl, "titleVi" | "titleEn" | "introVi" | "introEn">): Promise<PublicBowl | null> {
+  const items = await db.menuItem.findMany({
+    where: { isActive: true, category: { isActive: true } },
+    select: { slug: true, nameVi: true, nameEn: true, price: true, priceMax: true, isAvailable: true, image: imageSelect },
+  });
+  const dish = pickBowlDish(items.filter((item) => item.image));
+  if (!dish?.image) return null;
+  const byName = new Map(items.map((item) => [dishKey(item.nameVi), item]));
+  const link = (item: (typeof items)[number]): BowlLinkedItem => ({
+    slug: item.slug,
+    nameVi: item.nameVi,
+    nameEn: item.nameEn,
+    price: item.price,
+    priceMax: item.priceMax,
+    isAvailable: item.isAvailable,
+  });
+  return {
+    ...text,
+    image: dish.image,
+    finale: link(dish),
+    parts: DEFAULT_BOWL_PARTS.map(({ dishVi, ...part }, index) => {
+      const item = dishVi ? byName.get(dishKey(dishVi)) : undefined;
+      return { ...part, id: `default-${index}`, item: item ? link(item) : null };
     }),
-  ]);
-  if (moments.length === 0) return null;
-  return { titleVi: site?.behindTitleVi ?? null, titleEn: site?.behindTitleEn ?? null, moments };
+  };
 }

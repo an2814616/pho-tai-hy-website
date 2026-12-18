@@ -2,12 +2,11 @@ import { z } from "zod";
 import { idSchema, text } from "@/server/menu/schemas";
 
 /**
- * Trang chủ – "Giải phẫu tô phở" và "Đằng sau mỗi tô phở" (bước 47). Form CMS gửi các ô thường + một ô ẩn JSON
+ * Trang chủ – "Giải phẫu tô phở" (bước 47). Form CMS gửi các ô thường + một ô ẩn JSON
  * (danh sách điểm chạm / khoảnh khắc theo thứ tự hiển thị); mọi thứ được kiểm tra lại ở đây.
  */
 
 export const MAX_BOWL_PARTS = 10;
-export const MAX_BEHIND_MOMENTS = 6;
 
 const optionalText = (max: number) =>
   z
@@ -80,33 +79,6 @@ export function readBowlForm(formData: FormData) {
     bowlIntroEn: text(formData, "bowlIntroEn"),
     bowlItemId: text(formData, "bowlItemId"),
     parts: text(formData, "parts"),
-  };
-}
-
-export const behindMomentSchema = z.object({
-  timeVi: optionalText(24),
-  timeEn: optionalText(24),
-  titleVi: required("tiêu đề khoảnh khắc", 80),
-  titleEn: optionalText(80),
-  textVi: required("đoạn kể", 400),
-  textEn: optionalText(400),
-  imageId: optionalId,
-});
-
-export const behindSettingSchema = z.object({
-  behindTitleVi: optionalText(80),
-  behindTitleEn: optionalText(80),
-  moments: jsonArray(behindMomentSchema, MAX_BEHIND_MOMENTS, `Tối đa ${MAX_BEHIND_MOMENTS} khoảnh khắc`),
-});
-
-export type BehindSettingInput = z.infer<typeof behindSettingSchema>;
-export type BehindMomentInput = z.infer<typeof behindMomentSchema>;
-
-export function readBehindForm(formData: FormData) {
-  return {
-    behindTitleVi: text(formData, "behindTitleVi"),
-    behindTitleEn: text(formData, "behindTitleEn"),
-    moments: text(formData, "moments"),
   };
 }
 

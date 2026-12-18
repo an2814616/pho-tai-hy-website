@@ -13,36 +13,30 @@ const BOTH: Role[] = ["ADMIN", "EDITOR"];
 const ADMIN: Role[] = ["ADMIN"];
 
 /**
- * Menu CMS gom theo việc (bước 48). "Đơn hàng" chỉ hiện khi đang nhận đơn online hoặc còn đơn Mới
- * (đặt hàng tắt thì không chiếm chỗ trên menu).
+ * Menu CMS gọn (19/12/2026): các mục dùng hằng ngày hiện thẳng; mục ít dùng gộp vào nhóm "Khác" (đóng sẵn, tự mở khi
+ * đang ở một trang trong đó). "Đơn hàng" chỉ hiện khi đang nhận đơn online hoặc còn đơn Mới.
  */
 function navGroups(role: Role, showOrders: boolean): AdminNavGroup[] {
   const groups: { id: string; label: string | null; items: NavDef[] }[] = [
-    { id: "main", label: null, items: [{ href: "/admin", label: "Tổng quan", icon: "home", roles: BOTH }] },
     {
-      id: "content",
-      label: "Nội dung website",
+      id: "main",
+      label: null,
       items: [
-        { href: "/admin/homepage", label: "Trang chủ", icon: "homepage", roles: ADMIN },
+        { href: "/admin", label: "Tổng quan", icon: "home", roles: BOTH },
+        ...(showOrders ? [{ href: "/admin/orders", label: "Đơn hàng", icon: "orders", roles: BOTH } as NavDef] : []),
         { href: "/admin/menu", label: "Thực đơn", icon: "menu", roles: BOTH },
+        { href: "/admin/settings/site", label: "Trang chủ & giới thiệu", icon: "homepage", roles: ADMIN },
         { href: "/admin/content", label: "Bài viết", icon: "content", roles: BOTH },
         { href: "/admin/media", label: "Thư viện ảnh", icon: "media", roles: BOTH },
-        { href: "/admin/settings/site", label: "Chữ, ảnh & SEO", icon: "settings", roles: ADMIN },
-      ],
-    },
-    {
-      id: "shop",
-      label: "Quán",
-      items: [
-        ...(showOrders ? [{ href: "/admin/orders", label: "Đơn hàng", icon: "orders", roles: BOTH } as NavDef] : []),
         { href: "/admin/settings/branch", label: "Giờ mở cửa & liên hệ", icon: "hours", roles: ADMIN },
-        { href: "/admin/settings/ordering", label: "Đặt hàng online", icon: "store", roles: ADMIN },
       ],
     },
     {
-      id: "system",
-      label: "Hệ thống",
+      id: "other",
+      label: "Khác",
       items: [
+        { href: "/admin/homepage", label: "Trò chơi tô phở", icon: "settings", roles: ADMIN },
+        { href: "/admin/settings/ordering", label: "Đặt hàng online", icon: "store", roles: ADMIN },
         { href: "/admin/users", label: "Người dùng", icon: "users", roles: ADMIN },
         { href: "/admin/audit", label: "Nhật ký", icon: "audit", roles: ADMIN },
       ],

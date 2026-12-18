@@ -60,19 +60,6 @@ export async function getAdminBowl() {
   return { site, parts };
 }
 
-/** "Đằng sau mỗi tô phở" cho trang CMS Trang chủ (chỉ ADMIN). */
-export async function getAdminBehind() {
-  await requireRole("ADMIN");
-  const [site, moments] = await Promise.all([
-    db.siteSetting.findUnique({ where: { id: "site" }, select: { behindTitleVi: true, behindTitleEn: true } }),
-    db.behindMoment.findMany({
-      orderBy: { displayOrder: "asc" },
-      select: { timeVi: true, timeEn: true, titleVi: true, titleEn: true, textVi: true, textEn: true, imageId: true },
-    }),
-  ]);
-  return { site, moments };
-}
-
 /** Món để chọn trong trò chơi Giải phẫu tô phở (mọi món, món ẩn có ghi chú). */
 export async function getMenuItemChoices() {
   await requireRole("ADMIN");

@@ -213,7 +213,8 @@ function SideGroup({ group, collapsed, pathname, count }: { group: AdminNavGroup
     );
   }
   return (
-    <details open className="group/nav mb-2">
+    // Nhóm "Khác": đóng sẵn cho gọn, tự mở khi đang ở một trang trong nhóm.
+    <details open={group.items.some((item) => isActive(pathname, item.href))} className="group/nav mb-2 mt-3 border-t border-stone-100 pt-2">
       <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between rounded-md px-3 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-stone-500 hover:text-stone-800 [&::-webkit-details-marker]:hidden">
         {group.label}
         <IconChevronDown width={16} height={16} className="transition-transform group-open/nav:rotate-180" />
