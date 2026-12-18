@@ -114,6 +114,12 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
   useEffect(() => {
     const card = cardRef.current;
     if (!reveal || preview || !card) return;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Trong hộp minigame (BowlLauncher): hộp tự cuộn, trang phía sau đứng yên → chỉ cuộn hộp cho thẻ hiện đủ.
+    if (root.current?.closest("dialog")) {
+      card.scrollIntoView({ block: "nearest", behavior: smooth ? "smooth" : "auto" });
+      return;
+    }
     const bottomBar = document.querySelector<HTMLElement>("[data-mobile-bar]")?.getBoundingClientRect().height ?? 0;
     const visibleBottom = window.innerHeight - bottomBar - 12;
     const rect = card.getBoundingClientRect();
@@ -121,14 +127,16 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
     const stageTop = root.current?.getBoundingClientRect().top ?? 0;
     const delta = Math.min(rect.bottom - visibleBottom, stageTop - 8);
     if (delta <= 0) return;
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollBy({ top: delta, behavior: smooth ? "smooth" : "auto" });
   }, [reveal, preview]);
 
   useEffect(() => {
     if (selected === null) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelected(null);
+      if (event.key !== "Escape") return;
+      // Trong hộp minigame: Esc lúc đang phóng chỉ về cả tô, không đóng hộp (Esc lần nữa mới đóng).
+      if (root.current?.closest("dialog")) event.preventDefault();
+      setSelected(null);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

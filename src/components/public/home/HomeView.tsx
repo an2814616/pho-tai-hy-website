@@ -20,7 +20,7 @@ import { getBehind, getBowl, type PublicBehind, type PublicBowl } from "@/server
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
 import { getHomePosts, type PublicPost } from "@/server/dal/posts";
 import { getHeroImages, getSiteSetting, paragraphs, type HeroImage, type PublicSiteSetting } from "@/server/dal/site";
-import { BowlGame } from "./BowlGame";
+import { BowlLauncher } from "./BowlLauncher";
 import { CampusCarousel } from "./CampusCarousel";
 import { ShopClock } from "../ShopClock";
 import { SwipeStrip } from "../SwipeStrip";
@@ -69,15 +69,10 @@ async function HomeSections({ lang }: { lang: Lang }) {
       {branch && <TodayBand lang={lang} branch={branch} />}
       <TableSurface>
         <div className="space-y-6 pt-6 md:space-y-10 md:pt-12">
-          {/* Giải phẫu tô phở thay "Món nên thử" (danh sách món đã có ở trang Thực đơn); CMS chưa cấu hình → giữ danh sách cũ. */}
-          {bowl ? (
-            <BowlSection lang={lang} bowl={bowl} />
-          ) : (
-            items.length > 0 && (
-              <PaperSheet>
-                <SignatureDishes lang={lang} items={items} />
-              </PaperSheet>
-            )
+          {items.length > 0 && (
+            <PaperSheet>
+              <SignatureDishes lang={lang} items={items} />
+            </PaperSheet>
           )}
           {/* Đằng sau mỗi tô phở thay đoạn Câu chuyện dài (đã có ở trang Giới thiệu); chưa có khoảnh khắc nào → giữ Câu chuyện. */}
           {behind ? (
@@ -97,6 +92,8 @@ async function HomeSections({ lang }: { lang: Lang }) {
         </div>
         {branch && <Visit lang={lang} branch={branch} reviewUrl={site?.googleReviewUrl ?? null} />}
       </TableSurface>
+      {/* Giải phẫu tô phở = minigame mở từ nút tròn nổi; CMS chưa cấu hình (chưa ảnh / < 2 điểm chạm) → không có nút. */}
+      {bowl && <BowlMinigame lang={lang} bowl={bowl} />}
     </>
   );
 }
@@ -448,10 +445,10 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
 }
 
 /**
- * Giải phẫu tô phở (bước 47): đặt thẳng trên "mặt bàn" tối (ảnh tô chụp trên nền tối hoà vào bàn), chữ sáng.
+ * Giải phẫu tô phở (bước 47): minigame mở từ nút tròn nổi kéo được (BowlLauncher), chơi trong hộp nền tối.
  * Chữ / món tính sẵn ở server theo ngôn ngữ, trò chơi (BowlGame) chỉ nhận dữ liệu thuần.
  */
-function BowlSection({ lang, bowl }: { lang: Lang; bowl: PublicBowl }) {
+function BowlMinigame({ lang, bowl }: { lang: Lang; bowl: PublicBowl }) {
   const t = ui[lang];
   const title = bowl.titleVi ? pick(bowl.titleVi, bowl.titleEn, lang) : t.bowlTitle;
   const intro = bowl.introVi ? pick(bowl.introVi, bowl.introEn, lang) : t.bowlIntro;
@@ -461,57 +458,50 @@ function BowlSection({ lang, bowl }: { lang: Lang; bowl: PublicBowl }) {
     price: formatPrice(item.price, lang, item.priceMax),
   });
   return (
-    <section aria-labelledby="bowl-title" className="px-2 pt-4 text-paper sm:px-0 md:pt-6">
-      <div className="reveal mx-auto max-w-3xl">
-        <p className={`${eyebrow} mb-3 flex items-center gap-3 text-brass-light`}>
-          <span aria-hidden="true" className="h-px w-8 bg-brass-light/60" />
-          {t.bowlKicker}
-        </p>
-        <h2 id="bowl-title" className="font-display text-4xl font-medium tracking-tight md:text-5xl">
-          {title}
-        </h2>
-        <p className="mt-3 max-w-xl leading-relaxed text-paper/75 md:text-lg">{intro}</p>
-        <div className="mt-6">
-          <BowlGame
-            image={{
-              src: mediaDefaultSrc(bowl.image),
-              srcSet: mediaSrcSet(bowl.image),
-              width: bowl.image.width,
-              height: bowl.image.height,
-              alt: pick(bowl.image.altVi, bowl.image.altEn, lang) || title,
-            }}
-            sizes="(min-width: 768px) 768px, 100vw"
-            parts={bowl.parts.map((part) => ({
-              id: part.id,
-              x: part.x,
-              y: part.y,
-              name: pick(part.nameVi, part.nameEn, lang),
-              fact: pick(part.factVi, part.factEn, lang),
-              item: part.item ? { ...link(part.item), soldOut: !part.item.isAvailable } : null,
-            }))}
-            finale={bowl.finale ? link(bowl.finale) : null}
-            menuHref={menuPath(lang)}
-            labels={{
-              progress: t.bowlProgress,
-              part: t.bowlPart,
-              next: t.bowlNext,
-              prev: t.bowlPrev,
-              overview: t.bowlOverview,
-              foundIn: t.bowlFoundIn,
-              allFound: t.bowlAllFound,
-              pour: t.bowlPour,
-              readyTitle: t.bowlReadyTitle,
-              readyText: t.bowlReadyText,
-              viewDish: t.bowlViewDish,
-              viewMenu: t.viewFullMenu,
-              replay: t.bowlReplay,
-              soldOut: t.soldOutToday,
-              hint: t.bowlHint,
-            }}
-          />
-        </div>
-      </div>
-    </section>
+    <BowlLauncher
+      kicker={t.bowlKicker}
+      title={title}
+      intro={intro}
+      labels={{ open: t.bowlOpen, dismiss: t.bowlDismiss, close: t.closeSheet }}
+      game={{
+        image: {
+          src: mediaDefaultSrc(bowl.image),
+          srcSet: mediaSrcSet(bowl.image),
+          width: bowl.image.width,
+          height: bowl.image.height,
+          alt: pick(bowl.image.altVi, bowl.image.altEn, lang) || title,
+        },
+        // Hộp trò chơi: rộng cả màn hình điện thoại, tối đa max-w-3xl (768px) trên máy tính
+        sizes: "(min-width: 768px) 768px, 100vw",
+        parts: bowl.parts.map((part) => ({
+          id: part.id,
+          x: part.x,
+          y: part.y,
+          name: pick(part.nameVi, part.nameEn, lang),
+          fact: pick(part.factVi, part.factEn, lang),
+          item: part.item ? { ...link(part.item), soldOut: !part.item.isAvailable } : null,
+        })),
+        finale: bowl.finale ? link(bowl.finale) : null,
+        menuHref: menuPath(lang),
+        labels: {
+          progress: t.bowlProgress,
+          part: t.bowlPart,
+          next: t.bowlNext,
+          prev: t.bowlPrev,
+          overview: t.bowlOverview,
+          foundIn: t.bowlFoundIn,
+          allFound: t.bowlAllFound,
+          pour: t.bowlPour,
+          readyTitle: t.bowlReadyTitle,
+          readyText: t.bowlReadyText,
+          viewDish: t.bowlViewDish,
+          viewMenu: t.viewFullMenu,
+          replay: t.bowlReplay,
+          soldOut: t.soldOutToday,
+          hint: t.bowlHint,
+        },
+      }}
+    />
   );
 }
 

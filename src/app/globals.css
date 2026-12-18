@@ -643,6 +643,58 @@ html:has(dialog.dish-sheet[open]) {
 }
 
 /*
+ * Nút tròn mở minigame Giải phẫu tô phở (BowlLauncher): hiện mờ dần khi vào trang, quầng đồng "thở" chậm phía sau
+ * (chỉ đổi transform / opacity). Đang kéo → nút nhích to + tắt quầng. Giảm chuyển động → quầng đứng yên, không hiện dần.
+ */
+.bowl-fab-wrap {
+  animation: bowl-fab-in 0.5s 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes bowl-fab-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+}
+.bowl-fab {
+  cursor: grab;
+  transition: scale 0.15s;
+}
+.bowl-fab-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(233 201 155 / 0.55) 55%, rgb(233 201 155 / 0) 72%);
+  opacity: 0.5;
+  pointer-events: none;
+  animation: bowl-glow 2.8s ease-in-out infinite;
+}
+@keyframes bowl-glow {
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+.bowl-fab:active {
+  scale: 0.96;
+}
+.bowl-fab-wrap[data-dragging] .bowl-fab {
+  cursor: grabbing;
+  scale: 1.08;
+}
+.bowl-fab-wrap[data-dragging]::before {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bowl-fab-wrap,
+  .bowl-fab-wrap::before {
+    animation: none;
+  }
+}
+
+/*
  * Đằng sau mỗi tô phở (bước 47): đường kẻ đồng của dòng thời gian dài dần theo cuộn (scaleY, view timeline của cả danh
  * sách – chạy trên compositor). Trình duyệt chưa hỗ trợ / giảm chuyển động → đường kẻ hiện đủ.
  */
