@@ -14,7 +14,8 @@ export type AnalyticsEvent =
   | "chi-duong"
   | "them-vao-gio"
   | "dat-hang"
-  // Trò chơi Giải phẫu tô phở (trang chủ): mở một phần · khám phá đủ và chan nước dùng
+  // Trò chơi Giải phẫu tô phở (trang chủ): bấm nút tròn mở trò chơi · mở một phần · khám phá đủ và chan nước dùng
+  | "mo-to-pho"
   | "kham-pha-to-pho"
   | "chan-nuoc-dung"
   // Nút "Đánh giá quán trên Google" (phần Ghé quán trang chủ)

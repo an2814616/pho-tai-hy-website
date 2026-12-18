@@ -24,7 +24,7 @@ export type PublicMenuCategory = {
   slug: string;
   nameVi: string;
   nameEn: string | null;
-  /** Kiểu hiển thị chọn trong CMS – xem menuBoxes */
+  /** Kiểu hiển thị chọn trong CMS – xem menuSheet */
   layout: CategoryLayout;
   items: PublicMenuItem[];
   /** Nhóm tuỳ chọn đang bật của danh mục (chỉ nhóm có lựa chọn) – ADR 0004 */

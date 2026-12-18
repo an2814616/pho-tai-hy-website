@@ -40,6 +40,8 @@ html {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-heading), ui-serif, Georgia, "Times New Roman", serif;
   --font-brand: var(--font-brand-face), ui-serif, Georgia, "Times New Roman", serif;
+  /* Tiêu đề khung trang Thực đơn (chữ đứng, đậm, hẹp như tờ menu in) */
+  --font-menu: var(--font-menu-face), "Arial Narrow", Impact, sans-serif;
 }
 
 /*
@@ -206,142 +208,6 @@ body {
 @media (min-width: 768px) {
   .menu-anchor {
     scroll-margin-top: 9rem;
-  }
-}
-
-/*
- * Cuốn thực đơn trên điện thoại (MenuBoard): mỗi trang vừa một màn hình, vuốt ngang để lật (scroll-snap, không JS).
- * Chiều cao = màn hình − header (4rem) − thanh tab (2.75rem) − thanh liên hệ dưới đáy (3.5rem + vùng an toàn).
- * Trang dài hơn (chủ quán thêm món) cuộn dọc bên trong trang. Máy tính: các trang xếp dọc như tờ menu in.
- */
-@media (max-width: 767.98px) {
-  .menu-book {
-    display: flex;
-    height: max(26rem, calc(100svh - 10.75rem - env(safe-area-inset-bottom)));
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .menu-book::-webkit-scrollbar {
-    display: none;
-  }
-  .menu-page {
-    flex: 0 0 100%;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-    view-timeline: --page inline;
-  }
-  .menu-leaf {
-    position: relative;
-    height: 100%;
-    background: #fbf6ec;
-  }
-  /* Phần cuộn dọc nằm trong tờ giấy (không đặt trên chính tờ giấy: overflow sẽ cắt mất bóng đổ khi gập). */
-  .menu-leaf-body {
-    height: 100%;
-    overflow-y: auto;
-  }
-}
-
-/*
- * Lật trang (CSS thuần, theo vị trí cuộn ngang – không JS): trong lúc vuốt, hai tờ giấy (`.menu-leaf`, theo timeline
- * `--page` của trang chứa nó) được "ghim" tại chỗ bằng `translate` ngược chiều cuộn; trang đang rời gập quanh gáy trái
- * (rotateY, bóng đổ đậm dần) để lộ trang sau nằm bên dưới (sáng dần lên).
- * Trình duyệt chưa hỗ trợ `animation-timeline` → trang chỉ trượt ngang. Tắt khi giảm chuyển động.
- *
- * Mượt (bước 46): mọi animation chạy theo cuộn chỉ đổi `translate` / `transform` / `opacity` → Chrome chạy trên
- * compositor, đồng bộ với ngón tay. Bóng đổ và độ tối là hai lớp giả (::before / ::after) chỉ đổi `opacity` – không animate
- * `box-shadow` / `filter` (bắt vẽ lại cả tờ giấy mỗi khung hình). Đổi lớp (`z-index`) tách thành animation riêng
- * `page-layer`: nó không chạy trên compositor nhưng chỉ đổi giá trị một lần, không kéo animation ghim/gập về luồng chính.
- * Lớp: trang đang hiện / đang rời ở z 3, trang sắp tới nằm dưới (z 1) tới khi đã lật được 80%. Đổi ở 40% chứ không ở 50%
- * vì trang đứng yên nằm đúng 50% – sai số làm tròn khi cuộn có thể làm trang sau đè lên. Không dùng
- * `animation-fill-mode`: trang ngoài khoảng lật (xa hơn một trang) phải nằm yên chỗ cũ, không bị keyframe đầu/cuối kéo vào.
- */
-@supports (animation-timeline: view()) {
-  @media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
-    .menu-leaf {
-      transform-origin: left center;
-      will-change: transform, translate;
-      animation-name: page-pin, page-layer, page-fold;
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-timeline: --page;
-      animation-range:
-        cover 0% cover 100%,
-        cover 0% cover 100%,
-        exit 0% exit 100%;
-    }
-    .menu-leaf::before,
-    .menu-leaf::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      animation-duration: auto;
-      animation-timeline: --page;
-    }
-    /* Bóng đổ phía sau tờ giấy (z -1 trong lớp xếp chồng của chính tờ giấy – tờ đang gập có transform). */
-    .menu-leaf::before {
-      z-index: -1;
-      box-shadow: -18px 0 28px rgb(0 0 0 / 0.35);
-      animation-name: page-shadow;
-      animation-timing-function: linear;
-      animation-range: exit 0% exit 100%;
-    }
-    /* Trang sắp tới tối nhẹ rồi sáng dần lên (thay `filter: brightness`). */
-    .menu-leaf::after {
-      background: #000;
-      animation-name: page-dim;
-      animation-timing-function: ease-out;
-      animation-range: entry 0% entry 100%;
-    }
-  }
-}
-@keyframes page-pin {
-  from {
-    translate: -100% 0;
-  }
-  50% {
-    translate: 0 0;
-  }
-  to {
-    translate: 100% 0;
-  }
-}
-@keyframes page-layer {
-  0%,
-  40% {
-    z-index: 1;
-  }
-  40.01%,
-  100% {
-    z-index: 3;
-  }
-}
-@keyframes page-fold {
-  from {
-    transform: perspective(1600px) rotateY(0deg);
-  }
-  to {
-    transform: perspective(1600px) rotateY(-100deg);
-  }
-}
-@keyframes page-shadow {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes page-dim {
-  from {
-    opacity: 0.18;
-  }
-  to {
-    opacity: 0;
   }
 }
 
@@ -639,6 +505,58 @@ html:has(dialog.dish-sheet[open]) {
   .bowl-game .bowl-pour-cta,
   .bowl-card-in {
     animation: none !important;
+  }
+}
+
+/*
+ * Nút tròn mở minigame Giải phẫu tô phở (BowlLauncher): hiện mờ dần khi vào trang, quầng đồng "thở" chậm phía sau
+ * (chỉ đổi transform / opacity). Đang kéo → nút nhích to + tắt quầng. Giảm chuyển động → quầng đứng yên, không hiện dần.
+ */
+.bowl-fab-wrap {
+  animation: bowl-fab-in 0.5s 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes bowl-fab-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+}
+.bowl-fab {
+  cursor: grab;
+  transition: scale 0.15s;
+}
+.bowl-fab-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(233 201 155 / 0.55) 55%, rgb(233 201 155 / 0) 72%);
+  opacity: 0.5;
+  pointer-events: none;
+  animation: bowl-glow 2.8s ease-in-out infinite;
+}
+@keyframes bowl-glow {
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+.bowl-fab:active {
+  scale: 0.96;
+}
+.bowl-fab-wrap[data-dragging] .bowl-fab {
+  cursor: grabbing;
+  scale: 1.08;
+}
+.bowl-fab-wrap[data-dragging]::before {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bowl-fab-wrap,
+  .bowl-fab-wrap::before {
+    animation: none;
   }
 }
 

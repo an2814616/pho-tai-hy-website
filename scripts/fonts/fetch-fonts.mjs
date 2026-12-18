@@ -32,6 +32,8 @@ const JOBS = [
   ["newsreader-italic-400", "Newsreader:ital,wght@1,400"],
   // Chữ thương hiệu: khung đỏ "Phở Tài Hy" + khẩu hiệu (chọn ngày 07/12/2026).
   ["yeseva-one-400", "Yeseva+One"],
+  // Tiêu đề khung trang Thực đơn: chữ đứng, đậm, hẹp như tờ menu in (chọn ngày 19/12/2026).
+  ["anton-400", "Anton"],
 ];
 const only = process.argv.slice(2);
 
