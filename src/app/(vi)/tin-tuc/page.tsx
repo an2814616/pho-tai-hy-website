@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { NewsView, NewsViewFallback } from "@/components/public/news/NewsView";
+import { NewsView } from "@/components/public/news/NewsView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
 import { BreadcrumbStructuredData } from "@/components/public/StructuredData";
 import { langAlternates, newsPath, ui } from "@/lib/i18n";
@@ -19,9 +18,7 @@ export default function NewsPage() {
       <PhotoPageHeader page="news" eyebrow={ui.vi.siteName} title={ui.vi.newsAndOffers} intro={ui.vi.newsIntro} />
       <TableSurface>
         <PageBody>
-          <Suspense fallback={<NewsViewFallback />}>
-            <NewsView lang="vi" />
-          </Suspense>
+          <NewsView lang="vi" />
         </PageBody>
       </TableSurface>
     </>

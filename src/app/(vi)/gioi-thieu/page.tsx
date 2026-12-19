@@ -8,7 +8,7 @@ import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteSetting();
-  const story = site ? paragraphs(site.storyVi)[0] : undefined;
+  const story = site ? paragraphs(site.storyVi).join("\n") : undefined;
   return {
     title: "Giới thiệu quán phở bò gia truyền tại Cần Thơ",
     // Không dùng lại mô tả của trang chủ – mỗi trang một mô tả riêng.

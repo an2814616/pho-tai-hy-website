@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PostDetail, PostDetailFallback, postMetadata } from "@/components/public/news/PostDetail";
+import { PostDetail, postMetadata } from "@/components/public/news/PostDetail";
 import { PageBody, TableSurface } from "@/components/public/TablePage";
+import { getPostStaticParams } from "@/server/dal/posts";
+
+/** Dựng sẵn mọi bài để nội dung nằm ngay trong HTML (Google, bot AI không chạy JavaScript vẫn đọc được). */
+export function generateStaticParams() {
+  return getPostStaticParams();
+}
 
 export async function generateMetadata({ params }: PageProps<"/tin-tuc/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -14,9 +19,8 @@ export default function PostPage({ params }: PageProps<"/tin-tuc/[slug]">) {
     <TableSurface>
       <div className="pt-5 md:pt-10">
         <PageBody>
-          <Suspense fallback={<PostDetailFallback />}>
-            <PostDetail params={params} lang="vi" />
-          </Suspense>
+          {/* Không bọc Suspense: React đẩy khối lớn xuống cuối HTML (ẩn), bot không chạy JavaScript sẽ thấy trang rỗng. */}
+          <PostDetail params={params} lang="vi" />
         </PageBody>
       </div>
     </TableSurface>

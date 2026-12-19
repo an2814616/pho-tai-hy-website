@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { isDishIndexable } from "@/lib/dish-seo";
 import type { Lang } from "@/lib/i18n";
+import { postHasLang } from "@/lib/post-seo";
 import { db } from "@/server/db";
 
 const LANGS: Lang[] = ["vi", "en"];
@@ -30,7 +31,7 @@ export async function getSitemapData() {
     db.post.findMany({
       where: { status: "PUBLISHED", publishedAt: { lte: now } },
       orderBy: { publishedAt: "desc" },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, titleEn: true, bodyEn: true },
     }),
   ]);
   const times = [...visibleItems, ...categories].map((row) => row.updatedAt.getTime());
@@ -44,7 +45,11 @@ export async function getSitemapData() {
         ),
       }))
       .filter((item) => item.langs.length > 0),
-    posts,
+    posts: posts.map((post) => ({
+      slug: post.slug,
+      updatedAt: post.updatedAt,
+      langs: LANGS.filter((lang) => postHasLang(post, lang)),
+    })),
     menuUpdatedAt: times.length > 0 ? new Date(Math.max(...times)) : undefined,
   };
 }

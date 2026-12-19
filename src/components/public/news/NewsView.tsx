@@ -5,7 +5,7 @@ import { getSiteSetting } from "@/server/dal/site";
 import { BowlMotif } from "../icons";
 import { PostCard } from "./PostCard";
 
-/** Trang Tin tức: khuyến mãi còn hạn ở trên, tin tức mới nhất bên dưới. Gọi trong `<Suspense>`. */
+/** Trang Tin tức: khuyến mãi còn hạn ở trên, tin tức mới nhất bên dưới. Không bọc `<Suspense>` (nội dung phải nằm trong HTML). */
 export async function NewsView({ lang }: { lang: Lang }) {
   const t = ui[lang];
   const { today, offers, news } = await getNewsPage();
@@ -80,16 +80,6 @@ export async function NewsView({ lang }: { lang: Lang }) {
           </ul>
         </section>
       )}
-    </div>
-  );
-}
-
-export function NewsViewFallback() {
-  return (
-    <div aria-hidden="true" className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="h-72 bg-paper/[0.06]" />
-      ))}
     </div>
   );
 }

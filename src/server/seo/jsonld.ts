@@ -20,6 +20,15 @@ function locality(address: string): { addressLocality?: string } {
   return parts.length > 1 ? { addressLocality: parts.at(-1) } : {};
 }
 
+/** "Số 1 Đường A, Phường B" – bỏ tỉnh / thành vì đã có trong addressLocality. */
+const street = (address: string) => {
+  const parts = address.split(",").map((part) => part.trim()).filter(Boolean);
+  return parts.length > 1 ? parts.slice(0, -1).join(", ") : address;
+};
+
+/** Số quốc tế cho máy đọc: "0852 658 865" → "+84852658865". */
+const internationalPhone = (phone: string) => phone.replace(/\D/g, "").replace(/^0/, "+84");
+
 const time = (minute: number) => formatMinute(minute % 1440);
 
 /** Giờ tuần (gộp các ngày cùng khung giờ) + ngày đặc biệt sắp tới (đóng cửa = 00:00–00:00 theo schema.org). */
@@ -79,15 +88,21 @@ export function restaurantJsonLd(
     "@type": "Restaurant",
     "@id": absoluteUrl("/#restaurant"),
     name: branch.name,
+    // Tên không dấu: khách nước ngoài gõ, và tránh lẫn với quán "Phở Tài".
+    alternateName: ["Pho Tai Hy", "Phở Tài Hy Cần Thơ"],
     url: absoluteUrl(homePath[lang]),
     logo: absoluteUrl("/images/logo.png"),
     servesCuisine: lang === "vi" ? "Phở, món Việt" : "Pho, Vietnamese",
     hasMenu: { "@type": "Menu", "@id": menuId(lang), url: absoluteUrl(menuPath(lang)) },
     currenciesAccepted: "VND",
+    acceptsReservations: true,
+    amenityFeature: [
+      { "@type": "LocationFeatureSpecification", name: lang === "vi" ? "Chỗ đậu ô tô" : "Car parking", value: true },
+    ],
     ...(branch.address !== SEED_ADDRESS && {
-      address: { "@type": "PostalAddress", streetAddress: branch.address, ...locality(branch.address), addressCountry: "VN" },
+      address: { "@type": "PostalAddress", streetAddress: street(branch.address), ...locality(branch.address), addressCountry: "VN" },
     }),
-    ...(branch.phone !== SEED_PHONE && { telephone: branch.phone }),
+    ...(branch.phone !== SEED_PHONE && { telephone: internationalPhone(branch.phone) }),
     ...(branch.googleMapsUrl && { hasMap: branch.googleMapsUrl }),
     ...(branch.latitude != null &&
       branch.longitude != null && {

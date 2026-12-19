@@ -18,7 +18,7 @@ type PathFn = (lang: Lang) => string;
 
 /**
  * Mỗi trang có bản vi + en, khai báo `alternates` hreflang (docs/requirements/SITEMAP.md).
- * `langs`: chỉ liệt kê các ngôn ngữ này (trang món mỏng ở một ngôn ngữ) – một ngôn ngữ thì không hreflang.
+ * `langs`: chỉ liệt kê các ngôn ngữ này (trang món mỏng, bài chưa dịch) – một ngôn ngữ thì không hreflang.
  * Bản EN đang tạm ẩn (`ENGLISH_ENABLED`) → chỉ liệt kê bản tiếng Việt, không hreflang.
  */
 function pair(path: PathFn, lastModified?: Date, langs: readonly Lang[] = ["vi", "en"]): MetadataRoute.Sitemap {
@@ -40,6 +40,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pair(menuPath, menuUpdatedAt),
     ...pages.flatMap((p) => pair(p)),
     ...items.flatMap((i) => pair((l) => menuItemPath(l, i.slug), i.updatedAt, i.langs)),
-    ...posts.flatMap((p) => pair((l) => postPath(l, p.slug), p.updatedAt)),
+    ...posts.flatMap((p) => pair((l) => postPath(l, p.slug), p.updatedAt, p.langs)),
   ];
 }

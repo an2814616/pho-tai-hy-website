@@ -11,7 +11,8 @@ import { cacheLife, cacheTag, updateTag } from "next/cache";
  * bên trong transaction: một lượt xem chen vào trước khi commit sẽ cache lại dữ liệu cũ).
  * Sửa thẳng DB (script, Prisma Studio) → trang tự cập nhật sau tối đa ~1 giờ (cacheLife "hours").
  *
- * KHÔNG cache dữ liệu phụ thuộc giờ hiện tại theo cách này: bài viết (hẹn giờ đăng, khuyến mãi hết hạn), đơn hàng.
+ * Bài viết (hẹn giờ đăng, khuyến mãi hết hạn) dùng `cacheTimedContent()`: cùng nhãn nhưng tự đọc lại sau ~1 phút.
+ * KHÔNG cache đơn hàng.
  * Trạng thái "Đang mở / Đã đóng" tính từ giờ thật trong component (gọi `connection()` trước).
  */
 export const PUBLIC_CONTENT_TAG = "public-content";
@@ -20,6 +21,15 @@ export const PUBLIC_CONTENT_TAG = "public-content";
 export function cachePublicContent(): void {
   cacheTag(PUBLIC_CONTENT_TAG);
   cacheLife("hours");
+}
+
+/**
+ * Như `cachePublicContent()` cho dữ liệu phụ thuộc ngày giờ (bài hẹn giờ, khuyến mãi): quá 1 phút thì lượt xem kế tiếp
+ * kích hoạt đọc lại, quá 1 giờ thì chờ bản mới. Nhờ vậy nội dung nằm sẵn trong HTML cho Google và bot AI.
+ */
+export function cacheTimedContent(): void {
+  cacheTag(PUBLIC_CONTENT_TAG);
+  cacheLife("minutes");
 }
 
 /** Gọi trong Server Action, sau khi ghi xong dữ liệu công khai: lượt xem kế tiếp đọc lại DB. */
