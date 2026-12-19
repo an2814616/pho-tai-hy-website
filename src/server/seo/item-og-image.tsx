@@ -1,9 +1,9 @@
-import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { formatPrice, pick, ui, type Lang } from "@/lib/i18n";
 import { getPublicMenuItem } from "@/server/dal/menu";
 import { readVariant } from "@/server/media/storage";
-import { OG_SIZE, renderOgImage } from "./og-image";
+import { renderOgImage } from "./og-image";
+import { OG_BODY, OG_BRAND, renderOg } from "./og-render";
 
 /** Ảnh món chiếm nửa trái ảnh chia sẻ (600 × 630). */
 export const OG_PHOTO = { width: 600, height: 630 };
@@ -22,43 +22,40 @@ export async function renderMenuItemOgImage(slug: string, lang: Lang) {
   const category = pick(item.category.nameVi, item.category.nameEn, lang);
   const photo = item.image ? await photoDataUrl(item.image.storageKey, item.image.widths) : null;
 
-  return new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#f7f2ea" }}>
-        {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- next/og chỉ vẽ được <img>
-          <img src={photo} width={OG_PHOTO.width} height={OG_PHOTO.height} alt="" style={{ objectFit: "cover" }} />
-        ) : (
-          <div style={{ width: OG_PHOTO.width, height: OG_PHOTO.height, display: "flex", background: "#8e1f16" }} />
-        )}
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            padding: "64px 56px",
-          }}
-        >
-          <div style={{ display: "flex", fontSize: 24, letterSpacing: 4, color: "#7d5626", textTransform: "uppercase" }}>
-            {category}
+  return renderOg(
+    <div style={{ width: "100%", height: "100%", display: "flex", background: "#f7f2ea", fontFamily: OG_BODY }}>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- next/og chỉ vẽ được <img>
+        <img src={photo} width={OG_PHOTO.width} height={OG_PHOTO.height} alt="" style={{ objectFit: "cover" }} />
+      ) : (
+        <div style={{ width: OG_PHOTO.width, height: OG_PHOTO.height, display: "flex", background: "#8e1f16" }} />
+      )}
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "64px 56px",
+        }}
+      >
+        <div style={{ display: "flex", fontSize: 24, letterSpacing: 4, color: "#7d5626", textTransform: "uppercase" }}>
+          {category}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: name.length > 18 ? 58 : 72, fontWeight: 700, color: "#1d1916", lineHeight: 1.1 }}>
+            {name}
           </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: name.length > 18 ? 58 : 72, fontWeight: 700, color: "#1d1916", lineHeight: 1.1 }}>
-              {name}
-            </div>
-            <div style={{ display: "flex", marginTop: 24, fontSize: 56, fontWeight: 700, color: "#8e1f16" }}>
-              {formatPrice(item.price, lang, item.priceMax)}
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ display: "flex", width: 56, height: 5, background: "#8e1f16" }} />
-            <div style={{ display: "flex", fontSize: 32, color: "#5a524b" }}>{t.siteName}</div>
+          <div style={{ display: "flex", marginTop: 24, fontSize: 56, fontWeight: 700, color: "#8e1f16" }}>
+            {formatPrice(item.price, lang, item.priceMax)}
           </div>
         </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div style={{ display: "flex", width: 56, height: 5, background: "#8e1f16" }} />
+          <div style={{ display: "flex", fontFamily: OG_BRAND, fontSize: 38, color: "#8e1f16" }}>{t.siteName}</div>
+        </div>
       </div>
-    ),
-    OG_SIZE,
+    </div>,
   );
 }
 
