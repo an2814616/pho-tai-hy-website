@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import {
   DAY_NAMES,
@@ -21,8 +21,8 @@ import { getHeroImages, getSiteSetting, getSpacePhotos, type HeroImage as SpaceP
 import { BowlLauncher } from "./BowlLauncher";
 import { SpaceShowcase } from "./SpaceShowcase";
 import { ShopClock } from "../ShopClock";
-import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, PhoneIcon, PinIcon, StarAniseMotif } from "../icons";
-import { PaperSheet, TableSurface } from "../TablePage";
+import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, Ornament, PhoneIcon, PinIcon } from "../icons";
+import { TableSurface } from "../TablePage";
 
 const container = "mx-auto max-w-6xl px-4 md:px-6";
 const eyebrow = "text-xs font-semibold uppercase tracking-[0.1em] md:tracking-[0.18em]";
@@ -65,11 +65,7 @@ async function HomeSections({ lang }: { lang: Lang }) {
       {branch && <TodayBand lang={lang} branch={branch} />}
       <TableSurface>
         <div className="space-y-6 pt-6 md:space-y-10 md:pt-12">
-          {items.length > 0 && (
-            <PaperSheet>
-              <SignatureDishes lang={lang} items={items} />
-            </PaperSheet>
-          )}
+          <SignatureDishes lang={lang} items={items} />
           {photos.length > 0 && <Space lang={lang} photos={photos} />}
           <p className="text-center">
             <Link
@@ -227,6 +223,7 @@ function Space({ lang, photos }: { lang: Lang; photos: SpacePhoto[] }) {
   return (
     <div className="py-6 md:py-10">
       <SpaceShowcase
+        id="space-title"
         labels={{
           title: t.campusPhotos,
           kicker: t.spaceKicker,
@@ -296,144 +293,55 @@ function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   );
 }
 
-function SectionHeading({ id, kicker, title, action }: { id: string; kicker: string; title: string; action?: ReactNode }) {
-  return (
-    <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-12">
-      <div>
-        <p className={`${eyebrow} text-brass-ink mb-3 flex items-center gap-3`}>
-          <span aria-hidden="true" className="h-px w-8 bg-brass/60" />
-          {kicker}
-        </p>
-        <h2 id={id} className="font-display text-4xl font-medium tracking-tight text-ink md:text-5xl">
-          {title}
-        </h2>
-      </div>
-      {action}
-    </div>
-  );
-}
-
-/**
- * Món nên thử – một luật cho mọi khổ màn hình:
- * - Di động: danh sách gọn, thumbnail vuông bên trái (món chưa có ảnh → ô hoa hồi), tên + giá, mô tả 1 dòng.
- * - Desktop: **đa số món có ảnh** (≥ 3 món và hơn một nửa có ảnh) → lưới thẻ ảnh 4:3; ngược lại → kiểu
- *   thực đơn in 2 cột (khung viền đôi, đường chấm) vẫn kèm thumbnail. Món thiếu ảnh luôn dùng ô hoa hồi.
- * Mỗi món chỉ có MỘT `<img>` (đổi kích thước bằng CSS, `sizes` theo khổ) → không tải ảnh 2 lần.
- */
+/** Món nên thử: ảnh món tự chạy trên nền tối + danh sách món kèm giá. Chỉ món có ảnh; không món nào có ảnh → ẩn. */
 function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] }) {
   const t = ui[lang];
-  const photoCount = items.filter((item) => item.image).length;
-  const grid = items.length >= 3 && photoCount * 2 > items.length;
-  const action = (
-    <Link
-      href={menuPath(lang)}
-      className="hidden min-h-11 items-center gap-2 font-medium text-brand underline-offset-[6px] hover:underline md:inline-flex"
-    >
-      {t.viewFullMenu}
-      <ArrowRightIcon width={18} height={18} />
-    </Link>
-  );
-
-  const list = (
-    <ul
-      className={
-        grid
-          ? `grid gap-3.5 md:grid-cols-2 md:gap-x-6 md:gap-y-8 ${items.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`
-          : "grid gap-3.5 md:grid-cols-2 md:gap-x-16 md:gap-y-8"
-      }
-    >
-      {items.map((item) => (
-        <DishRow key={item.id} item={item} lang={lang} grid={grid} />
-      ))}
-    </ul>
-  );
-
+  const slides = items.flatMap((item) => {
+    const { image } = item;
+    if (!image) return [];
+    const name = pick(item.nameVi, item.nameEn, lang);
+    return {
+      src: mediaDefaultSrc(image),
+      srcSet: mediaSrcSet(image),
+      thumb: mediaUrl(image.storageKey, Math.min(...image.widths)),
+      alt: pick(image.altVi, image.altEn, lang) || name,
+      width: image.width,
+      height: image.height,
+      caption: name,
+      dish: {
+        href: menuItemPath(lang, item.slug),
+        price: formatPrice(item.price, lang, item.priceMax),
+        note: pick(item.descriptionVi, item.descriptionEn, lang) || null,
+      },
+    };
+  });
+  if (slides.length === 0) return null;
   return (
-    // Nằm trong tờ giấy (PaperSheet lo lề + cắt hoạ tiết tràn) → không tự đặt khung / overflow.
-    <section aria-labelledby="signature">
-      <StarAniseMotif className="pointer-events-none absolute -right-24 -top-20 w-60 text-brass/15 md:-right-20 md:-top-24 md:w-96" />
-      <HerbMotif className="pointer-events-none absolute -bottom-6 -left-10 hidden w-56 text-[#4f6b3a]/20 md:block" />
-      <div className="relative">
-        <SectionHeading id="signature" kicker={t.printedMenu} title={t.signatureDishes} action={action} />
-        {grid ? (
-          list
-        ) : (
-          // Desktop: khung giấy viền đôi nổi (cùng kiểu danh mục không ảnh ở trang Thực đơn).
-          <div className="md:rounded-lg md:bg-white/85 md:p-1.5 md:shadow-card md:ring-1 md:ring-line">
-            <div className="md:rounded-md md:border md:border-line md:px-12 md:py-12">
-              <div className="mb-6 flex justify-center text-brass md:mb-8">
-                <Ornament />
-              </div>
-              {list}
-            </div>
-          </div>
-        )}
-        {/* Điện thoại: nút to rộng hết màn ở cuối khối, trong tầm ngón cái. */}
+    <div className="pb-2 pt-4 md:pt-2">
+      <SpaceShowcase
+        id="signature"
+        layout="list"
+        slides={slides}
+        labels={{
+          title: t.signatureDishes,
+          kicker: t.printedMenu,
+          prev: t.prevPhoto,
+          next: t.nextPhoto,
+          pause: t.pausePhotos,
+          play: t.playPhotos,
+          photo: t.photo,
+          open: t.viewDish,
+        }}
+      >
         <Link
           href={menuPath(lang)}
-          className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper shadow-card transition-colors hover:bg-brand-dark active:bg-brand-dark md:hidden"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-brand px-8 font-medium text-paper shadow-card transition-colors hover:bg-brand-dark md:w-auto"
         >
           {t.viewFullMenu}
           <ArrowRightIcon width={18} height={18} />
         </Link>
-      </div>
-    </section>
-  );
-}
-
-function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid: boolean }) {
-  const name = pick(item.nameVi, item.nameEn, lang);
-  const description = pick(item.descriptionVi, item.descriptionEn, lang);
-  const frame = `aspect-square w-full ${grid ? "md:aspect-[4/3]" : ""}`;
-  // Điện thoại: thẻ trắng [ảnh 88px | tên · giá · mô tả]. Desktop lưới: thẻ ảnh trên, rê chuột nhấc lên + ảnh phóng nhẹ.
-  // Desktop thực đơn in: bỏ nền/bóng thẻ (đã nằm trong khung viền đôi).
-  const card = grid
-    ? "md:flex-col md:gap-0 md:overflow-hidden md:p-0 md:hover:-translate-y-1 md:hover:shadow-lift"
-    : "md:bg-transparent md:p-0 md:shadow-none md:ring-0";
-  return (
-    <li
-      className={`reveal group relative flex gap-4 rounded-lg bg-white p-3 shadow-card ring-1 ring-ink/5 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.985] ${card}`}
-    >
-      <div className={`w-[5.5rem] shrink-0 overflow-hidden rounded-md sm:w-24 ${grid ? "md:w-full md:rounded-none" : "md:w-[4.5rem]"}`}>
-        {item.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- ảnh đã nén sẵn nhiều cỡ bằng sharp, phục vụ qua /media
-          <img
-            src={mediaDefaultSrc(item.image)}
-            srcSet={mediaSrcSet(item.image)}
-            sizes={grid ? "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 96px" : "96px"}
-            alt={pick(item.image.altVi, item.image.altEn, lang) || name}
-            width={item.image.width}
-            height={item.image.height}
-            loading="lazy"
-            className={`${frame} bg-paper-deep object-cover ${grid ? "md:transition-[scale] md:duration-500 md:group-hover:scale-105" : ""}`}
-          />
-        ) : (
-          <div aria-hidden="true" className={`${frame} flex items-center justify-center bg-paper-deep`}>
-            <StarAniseMotif className={`w-9 text-brass/45 ${grid ? "md:w-20" : ""}`} />
-          </div>
-        )}
-      </div>
-      <div className={`min-w-0 flex-1 self-center md:self-auto ${grid ? "md:p-5" : ""}`}>
-        <div className={`flex items-baseline gap-3 ${grid ? "md:flex-col md:gap-1" : ""}`}>
-          <h3 className="line-clamp-2 font-display text-lg font-medium leading-snug text-ink md:text-2xl">
-            <Link
-              href={menuItemPath(lang, item.slug)}
-              className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4"
-            >
-              {name}
-            </Link>
-          </h3>
-          <span
-            aria-hidden="true"
-            className={`mb-1.5 flex-1 border-b border-dotted border-ink/30 ${grid ? "hidden" : "hidden md:block"}`}
-          />
-          <p className={`ml-auto shrink-0 font-semibold tabular-nums text-brand ${grid ? "md:ml-0 md:text-lg" : ""}`}>{formatPrice(item.price, lang, item.priceMax)}</p>
-        </div>
-        {description && (
-          <p className="mt-1 line-clamp-1 text-sm text-ink-soft md:mt-1.5 md:line-clamp-2 md:text-base">{description}</p>
-        )}
-      </div>
-    </li>
+      </SpaceShowcase>
+    </div>
   );
 }
 
