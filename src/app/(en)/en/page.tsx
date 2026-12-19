@@ -8,7 +8,7 @@ import { getSiteSetting } from "@/server/dal/site";
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteSetting();
   return {
-    title: { absolute: "Phở Tài Hy – Family-recipe beef pho" },
+    title: { absolute: "Phở Tài Hy – Family-recipe beef pho in Can Tho" },
     description: site?.seoDescriptionEn ?? site?.heroTextEn ?? undefined,
     alternates: langAlternates("en", "/", "/en"),
   };

@@ -1,11 +1,9 @@
-import { io } from "next/cache";
-import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { titleMentionsDish } from "@/lib/dish-seo";
 import { shopNow } from "@/lib/hours";
 import type { MediaImage } from "@/lib/media";
 import { db } from "@/server/db";
-import { cachePublicContent } from "@/server/public-cache";
+import { cachePublicContent, cacheTimedContent } from "@/server/public-cache";
 
 export type PublicPost = {
   id: string;
@@ -61,10 +59,11 @@ export function isOfferRunning(post: Pick<PublicPost, "promoStartsOn" | "promoEn
 
 /**
  * Trang Tin tức: khuyến mãi còn hạn (đang và sắp diễn ra) + tin tức mới nhất.
- * Khuyến mãi đã hết hạn tự ẩn. Đọc lúc request (`io()`), gọi trong `<Suspense>`.
+ * Khuyến mãi đã hết hạn tự ẩn. Có cache ngắn (cacheTimedContent) để danh sách nằm sẵn trong HTML.
  */
 export async function getNewsPage(limit = 30): Promise<{ today: string; offers: PublicPost[]; news: PublicPost[] }> {
-  await io();
+  "use cache";
+  cacheTimedContent();
   const now = new Date();
   const today = shopNow(now).date;
   const [offers, news] = await Promise.all([
@@ -104,13 +103,23 @@ export async function getHomePosts(): Promise<{ offers: PublicPost[]; news: Publ
 
 /**
  * Một bài theo slug (đã đăng, tới giờ đăng). Khuyến mãi đã hết hạn vẫn mở được (link cũ trên Zalo/Facebook)
- * nhưng trang hiện "đã kết thúc". `cache` để generateMetadata và trang dùng chung một truy vấn.
+ * nhưng trang hiện "đã kết thúc" (so với `today`, ngày giờ VN). Có cache ngắn để bài nằm sẵn trong HTML.
  */
-export const getPublicPost = cache(async (slug: string): Promise<PublicPostDetail | null> => {
-  await io();
+export async function getPublicPost(slug: string): Promise<(PublicPostDetail & { today: string }) | null> {
+  "use cache";
+  cacheTimedContent();
+  const now = new Date();
   const post = await db.post.findFirst({
-    where: { slug, ...publishedWhere(new Date()) },
+    where: { slug, ...publishedWhere(now) },
     select: { ...cardSelect, bodyVi: true, bodyEn: true, updatedAt: true },
   });
-  return post ? toPublic(post) : null;
-});
+  return post ? { ...toPublic(post), today: shopNow(now).date } : null;
+}
+
+/** Slug các bài đang công khai, cho `generateStaticParams` (chưa có bài → một slug không tồn tại vì Cache Components đòi ít nhất một). */
+export async function getPostStaticParams(): Promise<{ slug: string }[]> {
+  "use cache";
+  cacheTimedContent();
+  const posts = await db.post.findMany({ where: publishedWhere(new Date()), select: { slug: true } });
+  return posts.length > 0 ? posts : [{ slug: "chua-co-bai" }];
+}

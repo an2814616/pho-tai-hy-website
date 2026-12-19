@@ -67,7 +67,7 @@ export function boldParts(text: string): { text: string; bold: boolean }[] {
 
 /** Chữ một dòng cho thẻ mô tả: gộp khoảng trắng, cắt ở ranh giới từ. */
 export function metaText(text: string, max = 160): string {
-  const line = text.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+  const line = text.replace(/^#{1,6}\s+/gm, "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   if (line.length <= max) return line;
   const cut = line.slice(0, max - 1);
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 1)).replace(/[,;:.–-]+$/, "")}…`;

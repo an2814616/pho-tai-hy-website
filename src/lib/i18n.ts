@@ -6,6 +6,7 @@ export const ui = {
   vi: {
     siteName: "Phở Tài Hy",
     tagline: "Bò Tươi Mỗi Ngày",
+    homeKeyword: "Phở bò Cần Thơ",
     home: "Trang chủ",
     menu: "Thực đơn",
     viewMenu: "Xem thực đơn",
@@ -150,6 +151,7 @@ export const ui = {
   en: {
     siteName: "Phở Tài Hy",
     tagline: "Fresh Beef Every Day",
+    homeKeyword: "Beef pho in Can Tho",
     home: "Home",
     menu: "Menu",
     viewMenu: "View menu",

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { titleMentionsDish } from "@/lib/dish-seo";
-import { formatShopDay, shopNow } from "@/lib/hours";
+import { formatShopDay } from "@/lib/hours";
 import { formatPrice, menuItemPath, menuPath, newsPath, postPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
-import { boldParts, metaText, parsePostBody } from "@/lib/post-body";
+import { boldParts, parsePostBody } from "@/lib/post-body";
+import { postDescription, postHasLang, postTitle } from "@/lib/post-seo";
 import { getPublicMenu } from "@/server/dal/menu";
 import { getPublicPost } from "@/server/dal/posts";
 import { breadcrumbJsonLd, newsArticleJsonLd } from "@/server/seo/jsonld";
@@ -14,14 +15,14 @@ import { ArrowRightIcon } from "../icons";
 import { MenuImage } from "../MenuImage";
 import { offerDates } from "./PostCard";
 
-/** Chi tiết bài: nhãn · tiêu đề · ngày · ảnh bìa · nội dung (văn bản thuần → đoạn). Gọi trong `<Suspense>`. */
+/** Chi tiết bài: nhãn · tiêu đề · ngày · ảnh bìa · nội dung (văn bản thuần → đoạn). Không bọc `<Suspense>` (nội dung phải nằm trong HTML). */
 export async function PostDetail({ lang, params }: { lang: Lang; params: Promise<{ slug: string }> }) {
   const t = ui[lang];
   const { slug } = await params;
   const post = await getPublicPost(slug);
   if (!post) notFound();
 
-  const today = shopNow().date;
+  const { today } = post;
   const title = pick(post.titleVi, post.titleEn, lang);
   const excerpt = pick(post.excerptVi, post.excerptEn, lang);
   const body = parsePostBody(pick(post.bodyVi, post.bodyEn, lang), title);
@@ -160,20 +161,19 @@ function RichText({ text }: { text: string }) {
   return boldParts(text).map((part, index) => (part.bold ? <strong key={index}>{part.text}</strong> : part.text));
 }
 
-export function PostDetailFallback() {
-  return <div aria-hidden="true" className="mx-auto h-[36rem] max-w-3xl bg-paper/[0.06]" />;
-}
-
 /**
  * Metadata trang chi tiết bài (dùng chung vi/en). Không có bài → noindex; nội dung trang tự hiện "Không tìm thấy".
- * Lưu ý: với cacheComponents (PPR) khung trang đã gửi trước nên mã HTTP vẫn là 200 (soft 404) – giống trang món.
  */
 export async function postMetadata(slug: string, lang: Lang): Promise<Metadata> {
   const post = await getPublicPost(slug);
   if (!post) return { robots: { index: false } };
+  const title = pick(post.titleVi, post.titleEn, lang);
+  const paths = langAlternates(lang, postPath("vi", post.slug), postPath("en", post.slug));
   return {
-    title: pick(post.titleVi, post.titleEn, lang),
-    description: metaText(pick(post.excerptVi, post.excerptEn, lang)),
-    alternates: langAlternates(lang, postPath("vi", post.slug), postPath("en", post.slug)),
+    title: postTitle(title),
+    description: postDescription(pick(post.excerptVi, post.excerptEn, lang), pick(post.bodyVi, post.bodyEn, lang), title),
+    // Chưa dịch đủ → không khai báo cặp hreflang; trang /en (đang hiện tiếng Việt) không lập chỉ mục.
+    alternates: postHasLang(post, "en") ? paths : { canonical: paths.canonical },
+    ...(!postHasLang(post, lang) && { robots: { index: false, follow: true } }),
   };
 }

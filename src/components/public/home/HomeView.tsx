@@ -133,17 +133,17 @@ async function Hero({ lang }: { lang: Lang }) {
         }`}
       >
         <div className="max-w-2xl">
-          <p className="mb-5 hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-brass-light md:flex">
-            <span aria-hidden="true" className="h-px w-8 bg-brass-light/70" />
-            {t.siteName}
-            {site?.establishedYear ? ` · ${t.since} ${site.establishedYear}` : ` · ${t.tagline}`}
-          </p>
           <div className="mb-5 md:hidden">
             <Suspense fallback={<HeroStatusFallback />}>
               <HeroStatus lang={lang} />
             </Suspense>
           </div>
           <h1 className="font-display text-[2.25rem] font-medium leading-[1.06] tracking-tight md:text-7xl md:leading-[1.04]">
+            {/* Nằm trong h1: tiêu đề chính của trang nói rõ "phở bò" + "Cần Thơ", slogan CMS vẫn là dòng lớn. */}
+            <span className="mb-3 flex items-center gap-3 font-sans text-xs font-semibold uppercase leading-normal tracking-[0.1em] text-brass-light md:mb-5 md:tracking-[0.22em]">
+              <span aria-hidden="true" className="h-px w-6 bg-brass-light/70 md:w-8" />
+              {t.siteName} · {t.homeKeyword}
+            </span>{" "}
             {title}
           </h1>
           <p className="mt-4 max-w-xl leading-relaxed text-paper/85 md:mt-6 md:text-lg">{text}</p>

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { NewsView, NewsViewFallback } from "@/components/public/news/NewsView";
+import { NewsView } from "@/components/public/news/NewsView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
 import { langAlternates, ui } from "@/lib/i18n";
 import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
-  title: "News & offers",
-  description: "New dishes, offers and announcements from Phở Tài Hy.",
+  title: "News & stories about beef pho in Can Tho",
+  description: "New dishes, offers and stories about beef pho and beef cuts from Phở Tài Hy, a beef pho restaurant in Can Tho, Vietnam.",
   alternates: langAlternates("en", "/tin-tuc", "/en/news"),
 };
 
@@ -17,9 +16,7 @@ export default function NewsPage() {
       <PhotoPageHeader page="news" eyebrow={ui.en.siteName} title={ui.en.newsAndOffers} intro={ui.en.newsIntro} />
       <TableSurface>
         <PageBody>
-          <Suspense fallback={<NewsViewFallback />}>
-            <NewsView lang="en" />
-          </Suspense>
+          <NewsView lang="en" />
         </PageBody>
       </TableSurface>
     </>
