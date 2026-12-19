@@ -13,12 +13,13 @@ import {
   WEEK_ORDER,
 } from "@/lib/hours";
 import { formatPrice, menuItemPath, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
-import { mediaDefaultSrc, mediaSrcSet, PHONE_FULL_WIDTH, type MediaImage } from "@/lib/media";
+import { mediaDefaultSrc, mediaSrcSet, mediaUrl, PHONE_FULL_WIDTH, type MediaImage } from "@/lib/media";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getBowl, type PublicBowl } from "@/server/dal/home";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
-import { getHeroImages, getSiteSetting, type HeroImage } from "@/server/dal/site";
+import { getHeroImages, getSiteSetting, getSpacePhotos, type HeroImage as SpacePhoto } from "@/server/dal/site";
 import { BowlLauncher } from "./BowlLauncher";
+import { SpaceShowcase } from "./SpaceShowcase";
 import { ShopClock } from "../ShopClock";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, PhoneIcon, PinIcon, StarAniseMotif } from "../icons";
 import { PaperSheet, TableSurface } from "../TablePage";
@@ -33,7 +34,7 @@ const FALLBACK: Record<Lang, { title: string; text: string; storyTitle: string }
 };
 
 /**
- * Landing page (trang chủ vi/en): mở đầu · món nên thử · link tin tức · ghé quán (+ nút tròn minigame tô phở).
+ * Landing page (trang chủ vi/en): mở đầu · món nên thử · không gian quán · link tin tức · ghé quán (+ nút tròn minigame tô phở).
  * Mọi nội dung lấy từ DB (CMS) – không có số liệu "tiếp thị" viết cứng.
  * Phần mở đầu chỉ dùng SiteSetting (có cache) → nằm sẵn trong khung tĩnh, ảnh hero (LCP) hiện cùng khung trang.
  * Mọi phần dùng dữ liệu có cache đều nằm sẵn trong HTML, không bọc Suspense (khối lớn trong Suspense bị ẩn chờ JS).
@@ -50,8 +51,14 @@ export function HomeView({ lang }: { lang: Lang }) {
 
 async function HomeSections({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const [site, branch, items, bowl] = await Promise.all([getSiteSetting(), getMainBranch(), getSignatureItems(4), getBowl()]);
-  // Trang chủ gọn (19/12/2026, ~3 màn hình): ảnh mở đầu → Món nên thử (4 món) → một dòng link Tin tức → Ghé quán.
+  const [site, branch, items, bowl, photos] = await Promise.all([
+    getSiteSetting(),
+    getMainBranch(),
+    getSignatureItems(4),
+    getBowl(),
+    getSpacePhotos(),
+  ]);
+  // Trang chủ gọn (19/12/2026): ảnh mở đầu → Món nên thử (4 món) → Không gian quán (dãy ảnh tự chạy) → một dòng link Tin tức → Ghé quán.
   // Câu chuyện / Đằng sau mỗi tô phở / Tin tức đầy đủ đã có trang riêng; giải phẫu tô phở là minigame nút tròn nổi.
   return (
     <>
@@ -63,6 +70,7 @@ async function HomeSections({ lang }: { lang: Lang }) {
               <SignatureDishes lang={lang} items={items} />
             </PaperSheet>
           )}
+          {photos.length > 0 && <Space lang={lang} photos={photos} branch={branch} />}
           <p className="text-center">
             <Link
               href={newsPath(lang)}
@@ -87,15 +95,14 @@ async function HomeSections({ lang }: { lang: Lang }) {
  *   kèm dòng trạng thái mở cửa + địa chỉ (thay cho dải đỏ – dải đỏ chỉ hiện từ `md`).
  * - Desktop: cùng một `<img>` chuyển sang tràn viền + lớp mực phẳng (không tải ảnh 2 lần).
  * - Chưa có ảnh: nền đỏ biển hiệu + hoạ tiết tô phở.
- * - Chỉ một ảnh đứng yên (không tự chuyển – khách chưa đọc xong tiêu đề đã đổi ảnh); các ảnh khuôn viên thêm
- *   nằm trong dải vuốt ngang ngay dưới khối mở đầu (`CampusStrip`, CSS scroll-snap, không JS).
+ * - Chỉ một ảnh đứng yên (không tự chuyển – khách chưa đọc xong tiêu đề đã đổi ảnh); dãy ảnh tự chạy nằm ở phần
+ *   Không gian quán bên dưới (`SpaceShowcase`).
  */
 async function Hero({ lang }: { lang: Lang }) {
   const [site, images] = await Promise.all([getSiteSetting(), getHeroImages()]);
   const t = ui[lang];
   const title = site ? pick(site.heroTitleVi, site.heroTitleEn, lang) : FALLBACK[lang].title;
   const text = site ? pick(site.heroTextVi, site.heroTextEn, lang) : FALLBACK[lang].text;
-  // Chỉ ảnh đầu tiên (trang chủ gọn: bỏ dải ảnh khuôn viên).
   const [image = null] = images;
 
   return (
@@ -211,6 +218,56 @@ async function HeroDirections({ lang }: { lang: Lang }) {
       <PinIcon width={18} height={18} />
       {ui[lang].directions}
     </a>
+  );
+}
+
+/** Không gian quán: dãy ảnh tự chạy + địa chỉ, nút chỉ đường. Ảnh chọn trong CMS; chưa có ảnh → ẩn cả phần. */
+function Space({ lang, photos, branch }: { lang: Lang; photos: SpacePhoto[]; branch: PublicBranch | null }) {
+  const t = ui[lang];
+  return (
+    <div className="py-6 md:py-10">
+      <SpaceShowcase
+        labels={{
+          title: t.campusPhotos,
+          kicker: t.spaceKicker,
+          prev: t.prevPhoto,
+          next: t.nextPhoto,
+          pause: t.pausePhotos,
+          play: t.playPhotos,
+          photo: t.photo,
+        }}
+        slides={photos.map((image) => {
+          const caption = image.captionVi ? pick(image.captionVi, image.captionEn, lang) : null;
+          return {
+            src: mediaDefaultSrc(image),
+            srcSet: mediaSrcSet(image),
+            thumb: mediaUrl(image.storageKey, Math.min(...image.widths)),
+            alt: caption || pick(image.altVi, image.altEn, lang) || t.campusPhotos,
+            width: image.width,
+            height: image.height,
+            caption,
+          };
+        })}
+      >
+        {branch && (
+          <div className="flex flex-col items-center gap-4 text-center md:flex-row md:justify-center md:gap-8">
+            <p className="flex items-center gap-2 text-balance text-sm text-paper/85 md:text-base">
+              <PinIcon width={18} height={18} className="shrink-0 text-brass-light" />
+              {branch.address}
+            </p>
+            <a
+              href={directionsUrl(branch)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper transition-colors hover:bg-brand-dark"
+            >
+              {t.directions}
+              <ArrowRightIcon width={18} height={18} />
+            </a>
+          </div>
+        )}
+      </SpaceShowcase>
+    </div>
   );
 }
 
