@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Bộ màu công khai: giấy kem + mực nâu đen + đỏ sơn mài trầm, điểm nhấn đồng thau rất ít.
+ * Bộ màu công khai: nền gỗ sẫm (như trang chủ) + chữ kem + đỏ sơn mài, nhãn đồng thau sáng. Không còn mảng nền kem.
  * Font: Be Vietnam Pro (chữ thường) + Newsreader (tiêu đề), nạp qua next/font trong PublicShell.
  */
 :root {
@@ -20,12 +20,15 @@ html {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-paper: #f7f2ea;
-  --color-paper-deep: #efe6d8;
   --color-ink: #1d1916;
   --color-ink-soft: #5a524b;
-  --color-line: #ddd2c2;
   /* Mặt bàn gỗ sẫm dưới cuốn thực đơn (trang Thực đơn) – ấm hơn ink để tách khỏi footer. */
   --color-table: #2a211b;
+  /* Thẻ / ô nhập nổi trên mặt bàn, và tờ Thực đơn (tối hơn mặt bàn một chút). */
+  --color-card: #372c24;
+  --color-board: #1f1813;
+  /* Chữ và viền báo lỗi trên nền tối (đỏ biển hiệu quá tối để đọc) – 8:1 trên table. */
+  --color-alert: #f5a797;
   --color-brand: #8e1f16;
   --color-brand-dark: #6c160f;
   /* brass: chỉ cho hoạ tiết / đường kẻ (3.7:1 trên giấy – không đủ cho chữ). */
@@ -44,12 +47,7 @@ html {
   --font-menu: var(--font-menu-face), "Arial Narrow", Impact, sans-serif;
 }
 
-/*
- * Nền giấy hơi sần: nhiễu SVG nội tuyến (vài trăm byte, không tải file), màu nâu rất nhạt.
- * Chỉ website công khai dùng (.paper-grain trên body trong PublicShell); CMS không bị ảnh hưởng.
- */
 :root {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* Hoa hồi lặp lại, nét kem rất mờ – cho dải đỏ biển hiệu. */
   --anise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23f7f2ea' stroke-opacity='.11' stroke-width='1'%3E%3Cpath d='M36 34c-3-6-3.5-13 0-20 3.5 7 3 14 0 20Z'/%3E%3Cpath d='M36 38c3 6 3.5 13 0 20-3.5-7-3-14 0-20Z'/%3E%3Cpath d='M34 36c-6 3-13 3.5-20 0 7-3.5 14-3 20 0Z'/%3E%3Cpath d='M38 36c6-3 13-3.5 20 0-7 3.5-14 3-20 0Z'/%3E%3Ccircle cx='36' cy='36' r='2'/%3E%3C/g%3E%3C/svg%3E");
 }
@@ -60,8 +58,14 @@ body {
   font-family: var(--font-sans);
 }
 
-.paper-grain {
-  background-image: var(--grain);
+/* Thân trang công khai: nền tối, khai báo đã là giao diện tối để Samsung Internet / Chrome không tự đảo màu. */
+html:has(> .site-dark) {
+  color-scheme: dark;
+  background-color: var(--color-ink);
+}
+.site-dark {
+  color: var(--color-paper);
+  background-color: var(--color-table);
 }
 
 .pattern-anise {
@@ -186,18 +190,68 @@ body {
   }
 }
 
-/*
- * Tờ giấy trên mặt bàn (`.paper-sheet` – các tờ thực đơn và tờ giấy các trang khác): mép giấy xếp chồng ở góc
- * phải dưới, bóng đổ sâu.
- */
-.paper-sheet {
+/* Tờ Thực đơn (MenuBoard): viền đồng mảnh, bóng đổ sâu trên mặt bàn. */
+.menu-sheet {
   box-shadow:
-    3px 3px 0 -1px var(--color-paper),
-    3px 3px 0 0 var(--color-line),
-    6px 6px 0 -1px var(--color-paper-deep),
-    6px 6px 0 0 var(--color-line),
-    0 28px 56px -18px rgb(0 0 0 / 0.7),
-    0 0 0 1px rgb(0 0 0 / 0.15);
+    0 0 0 1px rgb(164 116 57 / 0.45),
+    0 28px 56px -18px rgb(0 0 0 / 0.7);
+}
+
+/*
+ * Ngăn điều hướng điện thoại (MobileNav): trượt vào từ phải, nền sau tối dần, các mục hiện lần lượt.
+ * Trình duyệt chưa có `@starting-style` → mở ngay, không hiệu ứng.
+ */
+.nav-drawer {
+  background-color: var(--color-ink);
+  background-image: radial-gradient(ellipse 120% 20rem at 100% 0, rgb(142 31 22 / 0.4), transparent 70%),
+    linear-gradient(rgb(29 25 22 / 0.72), rgb(29 25 22 / 0.72)), var(--anise);
+  box-shadow: -24px 0 60px rgb(0 0 0 / 0.5);
+}
+.nav-drawer::backdrop {
+  background-color: rgb(12 9 7 / 0.72);
+}
+html:has(dialog.nav-drawer[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-drawer {
+    translate: 100% 0;
+    transition:
+      translate 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      overlay 0.32s allow-discrete,
+      display 0.32s allow-discrete;
+  }
+  .nav-drawer::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.32s,
+      overlay 0.32s allow-discrete,
+      display 0.32s allow-discrete;
+  }
+  .nav-drawer[open] {
+    translate: 0 0;
+  }
+  .nav-drawer[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .nav-drawer[open] {
+      translate: 100% 0;
+    }
+    .nav-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  .nav-drawer[open] .nav-drawer-item {
+    animation: nav-drawer-item 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(0.08s + var(--i) * 0.045s);
+  }
+}
+@keyframes nav-drawer-item {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
 }
 
 /* Tờ thực đơn: mở link `#slug` danh mục → tiêu đề không bị header dính (máy tính) che. */
@@ -674,9 +728,10 @@ html:has(dialog.dish-sheet[open]) {
  * Thanh phủ lên ảnh (margin âm bằng đúng chiều cao → nội dung không xê dịch), nền dải tối mờ dần để chữ vẫn đọc được.
  * Điện thoại: thanh không dính, cuộn đi cùng ảnh. Máy tính: dính trên cùng, cuộn 0–12rem thì đặc dần, thu từ 4rem
  * còn 3.25rem (margin âm thu theo để bố cục đứng yên), thêm bóng đổ. Trình duyệt không có scroll timeline →
- * máy tính giữ thanh tối đặc như mọi trang (không phủ, không bao giờ trong suốt đè lên chữ). */
+ * máy tính giữ thanh tối đặc như mọi trang (không phủ, không bao giờ trong suốt đè lên chữ).
+ * `data-hero-away` (HeroHeaderMode): đã bấm sang trang khác, trang chủ chỉ còn nằm ẩn trong DOM → thanh trở lại bình thường. */
 @media (width < 48rem) {
-  body:has([data-hero="image"]) .site-header {
+  html:not([data-hero-away]) body:has([data-hero="image"]) .site-header {
     margin-bottom: -4rem;
     border-bottom-color: transparent;
     background-color: transparent;
@@ -685,7 +740,7 @@ html:has(dialog.dish-sheet[open]) {
 }
 @supports (animation-timeline: scroll()) {
   @media (width >= 48rem) {
-    body:has([data-hero="image"]) .site-header {
+    html:not([data-hero-away]) body:has([data-hero="image"]) .site-header {
       margin-bottom: -4rem;
       border-bottom-color: transparent;
       background-color: transparent;

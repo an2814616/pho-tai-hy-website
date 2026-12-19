@@ -21,8 +21,8 @@ import { getPublicMenu, type PublicMenuCategory, type PublicMenuItem } from "@/s
 import { LinkPendingHint } from "./LinkPendingHint";
 
 /**
- * Trang Thực đơn trình bày theo tờ menu in của quán (2 mặt PDF, 19/12/2026): giấy kem, ô logo đỏ + "PHỞ TÀI HY" chữ đứng
- * (font Anton), khung viền đỏ bo góc có tiêu đề chen giữa viền trên, dòng "TÊN MÓN ··· 55" (đơn vị 1.000đ), khung Món gọi
+ * Trang Thực đơn trình bày theo tờ menu in của quán (2 mặt PDF, 19/12/2026): nền tối đồng bộ trang chủ, ô logo đỏ + "PHỞ TÀI HY" chữ đứng
+ * (font Anton), khung viền đồng bo góc có tiêu đề chen giữa viền trên, dòng "TÊN MÓN ··· 55" (đơn vị 1.000đ), khung Món gọi
  * thêm 2 cột với nhãn giá "+30", dải Nước uống; dưới là mặt 2 "Gợi ý chọn thịt" ghép tự động từ giá trong CMS.
  * Điện thoại: cuộn dọc, một khung một hàng; máy tính: 2 khung một hàng. Thanh mục dính trên cùng (link neo, không JS).
  * Mọi món là chữ thật + link tới trang món. Dữ liệu có cache và KHÔNG bọc `<Suspense>` (khối lớn trong Suspense bị React
@@ -43,17 +43,17 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
   ];
 
   return (
-    <div className="paper-sheet mx-auto max-w-5xl rounded-lg bg-[#fbf6ec] px-3 pb-8 pt-5 text-ink sm:px-5 md:px-10 md:pb-12 md:pt-10">
+    <div className="menu-sheet mx-auto max-w-5xl rounded-lg bg-board px-3 pb-8 pt-5 text-paper sm:px-5 md:px-10 md:pb-12 md:pt-10">
       <header className="flex items-center gap-3 md:gap-6">
         <span className="flex size-[4.5rem] shrink-0 items-center justify-center rounded-xl bg-brand md:size-28 md:rounded-2xl">
           {/* eslint-disable-next-line @next/next/no-img-element -- logo nhỏ có sẵn trong public/, không cần tối ưu */}
           <img src="/images/logo-mark.png" alt="" width={421} height={601} className="h-14 w-auto md:h-[5.5rem]" />
         </span>
         <h1 className="min-w-0">
-          <span className="block font-menu text-[2.75rem] uppercase leading-[0.95] text-brand min-[400px]:text-5xl md:text-7xl">
+          <span className="block font-menu text-[2.75rem] uppercase leading-[0.95] text-brass-light min-[400px]:text-5xl md:text-7xl">
             {t.siteName}
           </span>
-          <span className="mt-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink md:text-sm">
+          <span className="mt-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-brass-light md:text-sm">
             {t.menuTitle}
           </span>
         </h1>
@@ -67,7 +67,7 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
             </span>
           )}
           {branch.phone !== SEED_PHONE && (
-            <a href={`tel:${phoneDigits(branch.phone)}`} className="shrink-0 tabular-nums hover:text-brand">
+            <a href={`tel:${phoneDigits(branch.phone)}`} className="shrink-0 tabular-nums hover:text-brass-light">
               {t.hotline}: {formatPhone(branch.phone)}
             </a>
           )}
@@ -83,7 +83,7 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
 
       {tabs.length > 1 && <SectionTabs tabs={tabs} label={t.menuSections} />}
 
-      {categories.length === 0 && <p className="py-12 text-center text-ink-soft">{t.emptyMenu}</p>}
+      {categories.length === 0 && <p className="py-12 text-center text-paper/75">{t.emptyMenu}</p>}
 
       {sheet.boxes.length > 0 && (
         <div className="mt-9 grid gap-x-6 gap-y-9 md:mt-11 md:grid-cols-2 md:gap-y-10">
@@ -161,17 +161,17 @@ export async function MenuBoard({ lang }: { lang: Lang }) {
 const EXTRAS_ANCHOR = "mon-goi-them";
 const GUIDE_ANCHOR = "goi-y-chon-thit";
 const contactButton = "flex min-h-12 items-center justify-center rounded-lg px-2 text-center font-semibold";
-const contactOutline = "border-2 border-brand text-brand hover:bg-brand hover:text-paper";
-/** Chữ tiêu đề kiểu tờ menu in: Anton, đỏ, viết hoa. */
-const menuHeading = "font-menu uppercase leading-none text-brand";
-/** Tiêu đề chen giữa viền trên của khung (nền giấy che viền phía sau). */
-const notch = `absolute left-1/2 top-0 flex w-max max-w-[92%] -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 whitespace-nowrap bg-[#fbf6ec] px-2 text-center md:gap-3 md:px-4 ${menuHeading}`;
+const contactOutline = "border-2 border-brass text-brass-light hover:bg-brand hover:text-paper";
+/** Chữ tiêu đề kiểu tờ menu in: Anton, đồng sáng, viết hoa. */
+const menuHeading = "font-menu uppercase leading-none text-brass-light";
+/** Tiêu đề chen giữa viền trên của khung (nền che viền phía sau). */
+const notch = `absolute left-1/2 top-0 flex w-max max-w-[92%] -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 whitespace-nowrap bg-board px-2 text-center md:gap-3 md:px-4 ${menuHeading}`;
 const pill = "inline-flex shrink-0 items-center rounded-md bg-[#8a5f1f] px-2 py-0.5 text-sm font-bold uppercase tabular-nums text-white";
 
-/** Khung viền đỏ bo góc, tiêu đề chen giữa viền trên. */
+/** Khung viền đồng bo góc, tiêu đề chen giữa viền trên. */
 function Frame({ id, title, className = "", children }: { id: string; title: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`menu-anchor relative rounded-2xl border-2 border-brand/70 px-4 pb-4 pt-8 md:px-7 md:pb-6 md:pt-10 ${className}`}>
+    <section id={id} aria-labelledby={`${id}-title`} className={`menu-anchor relative rounded-2xl border-2 border-brass/70 px-4 pb-4 pt-8 md:px-7 md:pb-6 md:pt-10 ${className}`}>
       <h2 id={`${id}-title`} className={`${notch} text-[1.75rem] md:text-[2.15rem]`}>
         {title}
       </h2>
@@ -188,7 +188,7 @@ function Row({ item, lang, name, price }: { item: PublicMenuItem; lang: Lang; na
         href={menuItemPath(lang, item.slug)}
         className="group flex min-h-10 items-center justify-between gap-3 py-1 md:min-h-11"
       >
-        <span className="min-w-0 text-[0.95rem] font-bold uppercase leading-snug group-hover:text-brand md:text-[1.05rem]">
+        <span className="min-w-0 text-[0.95rem] font-bold uppercase leading-snug group-hover:text-brass-light md:text-[1.05rem]">
           {name ?? pick(item.nameVi, item.nameEn, lang)}
           <SoldOut item={item} lang={lang} />
           <LinkPendingHint />
@@ -216,7 +216,7 @@ function ExtrasColumn({ category, lang }: { category: PublicMenuCategory; lang: 
   const allTags = category.layout !== "LIST";
   return (
     <div id={category.slug} className="menu-anchor md:px-7 md:first:pl-0 md:last:pr-0">
-      <h3 className="mb-1.5 text-sm font-bold uppercase tracking-[0.12em] text-brand md:text-base">
+      <h3 className="mb-1.5 text-sm font-bold uppercase tracking-[0.12em] text-brass-light md:text-base">
         {pick(category.nameVi, category.nameEn, lang)}
       </h3>
       <ul className={allTags ? "columns-2 gap-x-5 [&>li]:break-inside-avoid" : ""}>
@@ -247,17 +247,17 @@ function ExtrasColumn({ category, lang }: { category: PublicMenuCategory; lang: 
 
 function SoldOut({ item, lang }: { item: PublicMenuItem; lang: Lang }) {
   if (item.isAvailable) return null;
-  return <span className="ml-2 text-sm font-semibold normal-case text-ink-soft">· {ui[lang].soldOut}</span>;
+  return <span className="ml-2 text-sm font-semibold normal-case text-paper/75">· {ui[lang].soldOut}</span>;
 }
 
 function PriceUnit({ lang }: { lang: Lang }) {
-  return <p className="mt-7 text-center text-sm italic text-ink-soft">{ui[lang].priceUnit}</p>;
+  return <p className="mt-7 text-center text-sm italic text-paper/75">{ui[lang].priceUnit}</p>;
 }
 
 /** Giá trong huy hiệu tròn đỏ (mặt 2 tờ menu in). */
 function Badge({ vnd }: { vnd: number }) {
   return (
-    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand font-menu text-base min-[400px]:size-10 min-[400px]:text-lg leading-none text-paper ring-2 ring-brand ring-offset-2 ring-offset-[#fbf6ec] md:size-12 md:text-xl">
+    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand font-menu text-base min-[400px]:size-10 min-[400px]:text-lg leading-none text-paper ring-2 ring-brass ring-offset-2 ring-offset-board md:size-12 md:text-xl">
       {sheetPrice(vnd)}
     </span>
   );
@@ -274,7 +274,7 @@ function MeatGuide({ prices, lang }: { prices: MeatGuidePrices; lang: Lang }) {
   const label = (meats: GuideMeat[]) => meats.map(meatName).join(" · ");
   const caption = (prefix: string, meats: GuideMeat[]) => `${prefix} - ${meats.map(meatName).join(", ")}`;
   const cardTitle = `${menuHeading} text-[1.35rem] md:text-2xl`;
-  const cardPrice = "font-menu text-[1.7rem] leading-none text-brand md:text-3xl";
+  const cardPrice = "font-menu text-[1.7rem] leading-none text-brass-light md:text-3xl";
 
   return (
     <section id={GUIDE_ANCHOR} aria-labelledby={`${GUIDE_ANCHOR}-title`} className="menu-anchor mt-12 border-t-2 border-brass/60 pt-8 md:mt-14 md:pt-10">
@@ -283,7 +283,7 @@ function MeatGuide({ prices, lang }: { prices: MeatGuidePrices; lang: Lang }) {
       </h2>
 
       {(prices.small !== null || prices.one !== null) && (
-        <div className="mt-6 flex flex-col gap-3 rounded-2xl border-2 border-brand/70 px-4 py-3 md:mt-8 md:flex-row md:items-center md:gap-6 md:px-7">
+        <div className="mt-6 flex flex-col gap-3 rounded-2xl border-2 border-brass/70 px-4 py-3 md:mt-8 md:flex-row md:items-center md:gap-6 md:px-7">
           <p className={`${menuHeading} flex shrink-0 items-center gap-2.5 text-2xl md:text-[1.75rem]`}>
             {prices.small !== null && (
               <>
@@ -344,9 +344,9 @@ function MeatGuide({ prices, lang }: { prices: MeatGuidePrices; lang: Lang }) {
                 {prices.threeStone !== null ? (
                   <span className="grid shrink-0 grid-cols-[auto_auto] items-baseline gap-x-2 text-right">
                     <span className="text-xs font-bold uppercase">{t.guideBowl}</span>
-                    <span className="font-menu text-2xl leading-tight text-brand">{sheetPrice(prices.three!)}</span>
+                    <span className="font-menu text-2xl leading-tight text-brass-light">{sheetPrice(prices.three!)}</span>
                     <span className="text-xs font-bold uppercase">{t.guideStone}</span>
-                    <span className="font-menu text-2xl leading-tight text-brand">{sheetPrice(prices.threeStone)}</span>
+                    <span className="font-menu text-2xl leading-tight text-brass-light">{sheetPrice(prices.threeStone)}</span>
                   </span>
                 ) : (
                   <span className={cardPrice}>{sheetPrice(prices.three!)}</span>
@@ -363,11 +363,11 @@ function MeatGuide({ prices, lang }: { prices: MeatGuidePrices; lang: Lang }) {
 }
 
 const guideCard =
-  "mb-3 flex break-inside-avoid items-center justify-between gap-3 rounded-lg border border-brass/60 bg-[#fffaf1] px-4 py-2.5";
+  "mb-3 flex break-inside-avoid items-center justify-between gap-3 rounded-lg border border-brass/60 bg-paper/[0.05] px-4 py-2.5";
 
 function GuideFrame({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
-    <div className="relative mt-10 rounded-2xl border-2 border-brand/70 px-3 pb-1 pt-9 md:mt-12 md:px-6 md:pt-11">
+    <div className="relative mt-10 rounded-2xl border-2 border-brass/70 px-3 pb-1 pt-9 md:mt-12 md:px-6 md:pt-11">
       <h3 className={`${notch} text-[1.4rem] min-[400px]:text-[1.75rem] md:text-[2.15rem]`}>{title}</h3>
       {children}
     </div>
@@ -379,14 +379,14 @@ function SectionTabs({ tabs, label }: { tabs: { href: string; label: string }[];
   return (
     <nav
       aria-label={label}
-      className="sticky top-0 z-20 -mx-3 mt-4 border-b border-brass/60 bg-[#fbf6ec] px-1 sm:-mx-5 sm:px-3 md:top-16 md:-mx-10 md:px-8"
+      className="sticky top-0 z-20 -mx-3 mt-4 border-b border-brass/60 bg-board px-1 sm:-mx-5 sm:px-3 md:top-16 md:-mx-10 md:px-8"
     >
       <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
         {tabs.map((tab) => (
           <li key={tab.href} className="shrink-0">
             <a
               href={tab.href}
-              className="flex min-h-11 items-center whitespace-nowrap px-2.5 text-[0.95rem] font-semibold text-ink hover:text-brand md:px-3"
+              className="flex min-h-11 items-center whitespace-nowrap px-2.5 text-[0.95rem] font-semibold text-paper hover:text-brass-light md:px-3"
             >
               {tab.label}
             </a>
@@ -405,7 +405,7 @@ async function BoardStatus({ lang }: { lang: Lang }) {
   const change = nextChange(branch.openingHours, branch.specialHours);
   return (
     <span className="flex items-center gap-2 font-semibold">
-      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${change.isOpen ? "bg-[#3f8f3a]" : "bg-ink-soft/50"}`} />
+      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${change.isOpen ? "bg-[#9fd49a]" : "bg-paper/50"}`} />
       {describeNextChange(change, lang)}
     </span>
   );

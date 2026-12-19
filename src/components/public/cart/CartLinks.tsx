@@ -45,10 +45,10 @@ export function MobileCartTab({ lang, className }: { lang: Lang; className: stri
       aria-label={count > 0 ? `${t.cart}: ${count} ${t.cartItems}` : t.cart}
       aria-current={here ? "page" : undefined}
       data-mobile-cart-tab
-      className={`${className} ${here ? "bg-paper-deep text-brand" : ""}`}
+      className={`${className} ${here ? "bg-paper/10 text-brass-light" : ""}`}
     >
       <span className="relative">
-        <BagIcon className="text-brand" />
+        <BagIcon className="text-brass-light" />
         {count > 0 && (
           <span
             aria-hidden="true"

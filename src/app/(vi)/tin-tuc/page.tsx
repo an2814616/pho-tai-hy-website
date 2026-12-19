@@ -4,7 +4,7 @@ import { NewsView, NewsViewFallback } from "@/components/public/news/NewsView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
 import { BreadcrumbStructuredData } from "@/components/public/StructuredData";
 import { langAlternates, newsPath, ui } from "@/lib/i18n";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
   title: "Tin tức & chuyện về phở bò, thịt bò",
@@ -18,11 +18,11 @@ export default function NewsPage() {
       <BreadcrumbStructuredData lang="vi" name={ui.vi.newsAndOffers} path={newsPath("vi")} />
       <PhotoPageHeader page="news" eyebrow={ui.vi.siteName} title={ui.vi.newsAndOffers} intro={ui.vi.newsIntro} />
       <TableSurface>
-        <PaperSheet>
+        <PageBody>
           <Suspense fallback={<NewsViewFallback />}>
             <NewsView lang="vi" />
           </Suspense>
-        </PaperSheet>
+        </PageBody>
       </TableSurface>
     </>
   );

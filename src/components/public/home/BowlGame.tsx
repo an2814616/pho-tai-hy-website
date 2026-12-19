@@ -275,8 +275,8 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
       <div ref={cardRef} className="mt-3" aria-live="polite">
         {poured ? (
           <Card key="ready">
-            <p className="font-display text-2xl leading-snug text-ink">{labels.readyTitle}</p>
-            <p className="mt-1 text-ink-soft">{labels.readyText}</p>
+            <p className="font-display text-2xl leading-snug text-paper">{labels.readyTitle}</p>
+            <p className="mt-1 text-paper/75">{labels.readyText}</p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               {finale && (
                 <Link href={finale.href} className={primaryClass}>
@@ -293,19 +293,19 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
           </Card>
         ) : current && selected !== null ? (
           <Card key={current.id}>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass-light">
               {labels.part} {selected + 1}/{total}
             </p>
-            <p className="mt-1 font-display text-[1.75rem] leading-tight text-ink">{current.name}</p>
-            <p className="mt-1.5 leading-relaxed text-ink-soft">{current.fact}</p>
+            <p className="mt-1 font-display text-[1.75rem] leading-tight text-paper">{current.name}</p>
+            <p className="mt-1.5 leading-relaxed text-paper/75">{current.fact}</p>
             {current.item && (
               <p className="mt-2 text-sm">
-                <span className="text-ink-soft">{labels.foundIn}: </span>
-                <Link href={current.item.href} className="font-semibold text-brand underline-offset-4 hover:underline">
+                <span className="text-paper/75">{labels.foundIn}: </span>
+                <Link href={current.item.href} className="font-semibold text-brass-light underline-offset-4 hover:underline">
                   {current.item.name} · {current.item.price}
                 </Link>
                 {current.item.soldOut && (
-                  <span className="ml-2 rounded-full bg-paper-deep px-2 py-0.5 text-xs font-semibold text-ink-soft">
+                  <span className="ml-2 rounded-full bg-paper/10 px-2 py-0.5 text-xs font-semibold text-paper/75">
                     {labels.soldOut}
                   </span>
                 )}
@@ -333,7 +333,7 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
           </Card>
         ) : allFound ? (
           <Card key="all">
-            <p className="font-display text-2xl leading-snug text-ink">{labels.allFound}</p>
+            <p className="font-display text-2xl leading-snug text-paper">{labels.allFound}</p>
             <button type="button" onClick={pour} className={`${primaryClass} bowl-pour-cta mt-4`}>
               {labels.pour}
             </button>
@@ -352,10 +352,10 @@ export function BowlGame({ image, sizes, parts, finale, menuHref, labels, previe
 const primaryClass =
   "inline-flex min-h-11 items-center justify-center rounded-sm bg-brand px-5 font-medium text-paper transition-[background-color,scale] hover:bg-brand-dark active:scale-[0.97]";
 const secondaryClass =
-  "inline-flex min-h-11 items-center justify-center rounded-sm px-5 font-medium text-ink ring-1 ring-ink/20 transition-colors hover:ring-ink/40";
+  "inline-flex min-h-11 items-center justify-center rounded-sm px-5 font-medium text-paper ring-1 ring-paper/20 transition-colors hover:ring-paper/40";
 const ghostClass =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink";
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-3 text-sm font-medium text-paper/75 transition-colors hover:bg-paper/5 hover:text-paper";
 
 function Card({ children }: { children: ReactNode }) {
-  return <div className="bowl-card-in rounded-lg bg-paper p-4 shadow-lift md:p-5">{children}</div>;
+  return <div className="bowl-card-in rounded-lg bg-table p-4 shadow-lift md:p-5">{children}</div>;
 }

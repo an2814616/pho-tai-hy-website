@@ -7,7 +7,7 @@ import { BreadcrumbStructuredData, RestaurantStructuredData } from "@/components
 import { getMainBranch } from "@/server/dal/branch";
 import { shopAddress } from "@/server/seo/menu-metadata";
 import { contactPath, langAlternates, ui } from "@/lib/i18n";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [branch, address] = await Promise.all([getMainBranch(), shopAddress()]);
@@ -26,13 +26,13 @@ export default function ContactPage() {
     <>
       <PhotoPageHeader page="contact" eyebrow={ui.vi.siteName} title={ui.vi.contact} intro={ui.vi.contactIntro} />
       <TableSurface>
-        <PaperSheet>
+        <PageBody>
           <BreadcrumbStructuredData lang="vi" name={ui.vi.contact} path={contactPath("vi")} />
           <ContactView lang="vi" />
           <Suspense fallback={null}>
             <RestaurantStructuredData lang="vi" />
           </Suspense>
-        </PaperSheet>
+        </PageBody>
       </TableSurface>
     </>
   );

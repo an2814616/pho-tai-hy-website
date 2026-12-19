@@ -19,6 +19,7 @@ import { getBowl, type PublicBowl } from "@/server/dal/home";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
 import { getHeroImages, getSiteSetting, getSpacePhotos, type HeroImage as SpacePhoto } from "@/server/dal/site";
 import { BowlLauncher } from "./BowlLauncher";
+import { HeroHeaderMode } from "./HeroHeaderMode";
 import { SpaceShowcase } from "./SpaceShowcase";
 import { ShopClock } from "../ShopClock";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, Ornament, PhoneIcon, PinIcon } from "../icons";
@@ -115,6 +116,7 @@ async function Hero({ lang }: { lang: Lang }) {
       ) : (
         <BowlMotif className="steam-rise pointer-events-none absolute -right-10 bottom-0 -z-10 w-[18rem] text-paper/15 md:right-8 md:w-[30rem]" />
       )}
+      {image && <HeroHeaderMode />}
       <div
         className={`${container} relative flex flex-col justify-end md:min-h-[38rem] md:py-20 ${
           image ? "py-7" : "min-h-[26rem] py-10"
@@ -139,7 +141,7 @@ async function Hero({ lang }: { lang: Lang }) {
             <Link
               href={menuPath(lang)}
               className={`inline-flex items-center gap-2 rounded-sm px-6 py-3.5 font-medium transition-colors ${
-                image ? "bg-brand text-paper hover:bg-brand-dark" : "bg-paper text-brand hover:bg-paper-deep"
+                image ? "bg-brand text-paper hover:bg-brand-dark" : "bg-paper text-brand hover:bg-paper/90"
               }`}
             >
               {t.viewMenu}
@@ -433,7 +435,7 @@ function Visit({ lang, branch, reviewUrl }: { lang: Lang; branch: PublicBranch; 
               href={directionsUrl(branch)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-paper px-5 py-3 font-medium text-ink shadow-card transition-[background-color,scale] hover:bg-paper-deep active:scale-[0.97]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-brand px-5 py-3 font-medium text-paper shadow-card transition-[background-color,scale] hover:bg-brand-dark active:scale-[0.97]"
             >
               <PinIcon width={18} height={18} />
               {t.directions}

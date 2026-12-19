@@ -23,7 +23,7 @@ export async function CartPage({ lang }: { lang: Lang }) {
   if (!ordering.orderingEnabled || !branch) {
     return (
       <div className="max-w-xl space-y-5">
-        <p className="text-lg text-ink-soft">{t.orderingOff}</p>
+        <p className="text-lg text-paper/75">{t.orderingOff}</p>
         {branch && <ContactButtons lang={lang} branch={branch} />}
         <RecentOrders lang={lang} />
       </div>
@@ -78,7 +78,7 @@ function ContactButtons({
 }) {
   const t = ui[lang];
   const button =
-    "inline-flex min-h-11 items-center rounded-sm border border-brand px-4 font-medium text-brand hover:bg-brand hover:text-paper";
+    "inline-flex min-h-11 items-center rounded-sm border border-brass-light px-4 font-medium text-brass-light hover:bg-brand hover:text-paper";
   return (
     <div className="flex flex-wrap gap-3">
       <a href={`tel:${phoneDigits(branch.phone)}`} className={button}>
@@ -99,7 +99,7 @@ function ContactButtons({
 
 export function CartPageFallback({ lang }: { lang: Lang }) {
   return (
-    <p role="status" className="py-12 text-center text-ink-soft">
+    <p role="status" className="py-12 text-center text-paper/75">
       {ui[lang].loading}
     </p>
   );

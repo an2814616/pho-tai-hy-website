@@ -64,7 +64,7 @@ export function OptionSheet({
   };
 
   const stepper =
-    "flex size-11 items-center justify-center rounded-full text-xl leading-none text-brand ring-1 ring-brand/40 transition-colors hover:bg-brand hover:text-paper disabled:text-ink-soft/40 disabled:ring-line disabled:hover:bg-transparent";
+    "flex size-11 items-center justify-center rounded-full text-xl leading-none text-brass-light ring-1 ring-brass-light/40 transition-colors hover:bg-brand hover:text-paper disabled:text-ink-soft/40 disabled:ring-paper/15 disabled:hover:bg-transparent";
 
   return (
     <dialog
@@ -75,22 +75,22 @@ export function OptionSheet({
         if (event.target === dialog.current) dialog.current?.close(); // bấm nền mờ → đóng
       }}
       data-option-sheet
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-2xl bg-paper p-0 text-ink shadow-lift backdrop:bg-ink/55 sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[85vh] sm:max-w-lg sm:rounded-2xl"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-2xl bg-table p-0 text-paper shadow-lift backdrop:bg-black/70 sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[85vh] sm:max-w-lg sm:rounded-2xl"
     >
       <div className="flex max-h-[88dvh] flex-col sm:max-h-[85vh]">
-        <header className="flex items-start justify-between gap-3 border-b border-line bg-white px-4 pb-3 pt-4 sm:px-5">
+        <header className="flex items-start justify-between gap-3 border-b border-paper/15 bg-card px-4 pb-3 pt-4 sm:px-5">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink">{t.optionsTitle}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass-light">{t.optionsTitle}</p>
             <h2 id={titleId} className="mt-0.5 font-display text-2xl font-medium leading-tight">
               {name}
             </h2>
-            <p className="mt-0.5 text-sm tabular-nums text-ink-soft">{formatPrice(product.price, lang)}</p>
+            <p className="mt-0.5 text-sm tabular-nums text-paper/75">{formatPrice(product.price, lang)}</p>
           </div>
           <button
             type="button"
             onClick={() => dialog.current?.close()}
             aria-label={t.closeSheet}
-            className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-paper-deep hover:text-ink"
+            className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-paper/75 hover:bg-paper/15 hover:text-paper"
           >
             <CloseIcon />
           </button>
@@ -111,9 +111,9 @@ export function OptionSheet({
               <fieldset key={group.id} data-option-group={group.id}>
                 <legend className="flex w-full items-baseline justify-between gap-3">
                   <span className="font-display text-lg font-medium">{pick(group.nameVi, group.nameEn, lang)}</span>
-                  <span className="shrink-0 text-xs text-ink-soft">{rule}</span>
+                  <span className="shrink-0 text-xs text-paper/75">{rule}</span>
                 </legend>
-                <ul className="mt-2 divide-y divide-line overflow-hidden rounded-lg bg-white ring-1 ring-ink/5">
+                <ul className="mt-2 divide-y divide-paper/10 overflow-hidden rounded-lg bg-card ring-1 ring-paper/10">
                   {group.options.map((option) => {
                     const checked = selected.includes(option.id);
                     const disabled = !option.isAvailable || (atMax && !checked);
@@ -121,8 +121,8 @@ export function OptionSheet({
                       <li key={option.id}>
                         <label
                           className={`flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2 ${
-                            disabled ? "cursor-not-allowed opacity-50" : "hover:bg-paper-deep/40"
-                          } ${checked ? "bg-brand/[0.04]" : ""}`}
+                            disabled ? "cursor-not-allowed opacity-50" : "hover:bg-paper/[0.06]"
+                          } ${checked ? "bg-brass-light/10" : ""}`}
                         >
                           <input
                             type="checkbox"
@@ -132,7 +132,7 @@ export function OptionSheet({
                             className="size-5 shrink-0 accent-brand"
                           />
                           <span className="min-w-0 flex-1">{pick(option.nameVi, option.nameEn, lang)}</span>
-                          <span className="shrink-0 text-sm tabular-nums text-ink-soft">
+                          <span className="shrink-0 text-sm tabular-nums text-paper/75">
                             {!option.isAvailable ? t.optionSoldOut : option.price > 0 ? `+${formatPrice(option.price, lang)}` : ""}
                           </span>
                         </label>
@@ -160,9 +160,9 @@ export function OptionSheet({
           </div>
         </div>
 
-        <footer className="border-t border-line bg-white px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:pb-4">
+        <footer className="border-t border-paper/15 bg-card px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:pb-4">
           {full && (
-            <p role="alert" className="mb-2 text-sm text-brand">
+            <p role="alert" className="mb-2 text-sm text-alert">
               {t.cartFull}
             </p>
           )}

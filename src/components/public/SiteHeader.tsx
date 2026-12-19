@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { phoneDigits, zaloUrl } from "@/lib/branch-links";
+import { directionsUrl, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { ENGLISH_ENABLED, homePath, mainNavItems, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch } from "@/server/dal/branch";
 import { HeaderCta, HeaderCtaFallback } from "./HeaderCta";
 import { LanguageSwitcher, LanguageSwitcherFallback } from "./LanguageSwitcher";
 import { BrandMark } from "./BrandMark";
+import { ChatIcon, PhoneIcon, PinIcon } from "./icons";
 import { MobileNav } from "./MobileNav";
+import { OpenStatusLine } from "./OpenStatusLine";
 import { HeaderCartLink } from "./cart/CartLinks";
 import { getOrderingSettings } from "@/server/dal/site";
 
@@ -60,7 +62,14 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           <Suspense fallback={<HeaderCtaFallback lang={lang} />}>
             <HeaderCallToAction lang={lang} />
           </Suspense>
-          <MobileNav items={navItems} labels={{ open: t.openNav, close: t.closeNav, nav: t.mainNav }} />
+          <MobileNav
+            items={navItems}
+            labels={{ open: t.openNav, close: t.closeNav, nav: t.mainNav, siteName: t.siteName, tagline: t.tagline }}
+          >
+            <Suspense fallback={null}>
+              <DrawerContact lang={lang} />
+            </Suspense>
+          </MobileNav>
         </div>
       </div>
     </header>
@@ -78,6 +87,38 @@ async function HeaderCallToAction({ lang }: { lang: Lang }) {
       zaloHref={zaloUrl(branch.zaloPhone ?? branch.phone)}
       hours={{ weekly: branch.openingHours, special: branch.specialHours }}
     />
+  );
+}
+
+/** Cuối ngăn ☰ (điện thoại): đang mở / đóng cửa, địa chỉ, Gọi · Zalo · Chỉ đường. */
+async function DrawerContact({ lang }: { lang: Lang }) {
+  const branch = await getMainBranch();
+  if (!branch) return null;
+  const t = ui[lang];
+  const tile = "flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-sm font-semibold transition-colors";
+  const outline = `${tile} bg-paper/5 text-paper ring-1 ring-paper/15 active:bg-paper/15`;
+  return (
+    <>
+      <OpenStatusLine
+        hours={{ weekly: branch.openingHours, special: branch.specialHours }}
+        labels={{ open: t.openNow, closed: t.closedNow }}
+      />
+      <p className="mt-1.5 text-sm leading-relaxed text-paper/70">{branch.address}</p>
+      <div className="mt-4 grid grid-cols-3 gap-2.5">
+        <a href={`tel:${phoneDigits(branch.phone)}`} className={`${tile} bg-brand text-paper active:bg-brand-dark`}>
+          <PhoneIcon />
+          {t.call}
+        </a>
+        <a href={zaloUrl(branch.zaloPhone ?? branch.phone)} target="_blank" rel="noopener noreferrer" className={outline}>
+          <ChatIcon className="text-brass-light" />
+          {t.zalo}
+        </a>
+        <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={outline}>
+          <PinIcon className="text-brass-light" />
+          {t.directions}
+        </a>
+      </div>
+    </>
   );
 }
 

@@ -8,9 +8,9 @@ import { MobileContactTabs } from "./MobileContactTabs";
 import { MobileMenuTab } from "./MobileMenuTab";
 
 const barClass =
-  "fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(0,0,0,0.06)] md:hidden";
+  "fixed inset-x-0 bottom-0 z-40 grid border-t border-paper/15 bg-ink pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(0,0,0,0.35)] md:hidden";
 const itemClass =
-  "flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-ink active:bg-paper-deep";
+  "flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-paper active:bg-paper/15";
 
 /**
  * Thanh cố định ở đáy màn hình (chỉ di động): Thực đơn · Chỉ đường · Gọi · Zalo (· Giỏ hàng khi đang nhận đơn).
@@ -30,7 +30,7 @@ export async function MobileActionBar({ lang }: { lang: Lang }) {
       <nav data-mobile-bar aria-label={t.siteName} className={`${barClass} ${ordering.orderingEnabled ? "grid-cols-5" : "grid-cols-4"}`}>
         <MobileMenuTab lang={lang} className={itemClass} />
         <a href={directionsUrl(branch)} target="_blank" rel="noopener noreferrer" className={itemClass}>
-          <PinIcon className="text-brand" />
+          <PinIcon className="text-brass-light" />
           {t.directions}
         </a>
         <MobileContactTabs

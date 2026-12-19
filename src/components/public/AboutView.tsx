@@ -36,7 +36,7 @@ export async function AboutView({ lang }: { lang: Lang }) {
         {site?.storyImage && (
           <div className="md:col-span-5">
             {/* Tấm ảnh in như trang chủ: viền trắng dày + bóng ấm; từ md nghiêng nhẹ. */}
-            <div className="rounded-sm bg-white p-2 shadow-lift ring-1 ring-ink/5 md:sticky md:top-24 md:-rotate-2 md:p-3">
+            <div className="rounded-sm bg-card p-2 shadow-lift ring-1 ring-paper/10 md:sticky md:top-24 md:-rotate-2 md:p-3">
               <MenuImage
                 image={site.storyImage}
                 fallbackAlt={title}
@@ -55,11 +55,11 @@ export async function AboutView({ lang }: { lang: Lang }) {
               <span aria-hidden="true" className="-mb-7 block font-display text-7xl leading-none text-brass/55 md:-mb-9 md:text-8xl">
                 &ldquo;
               </span>
-              <p className="font-display text-2xl leading-snug text-ink md:text-3xl">{lede}</p>
+              <p className="font-display text-2xl leading-snug text-paper md:text-3xl">{lede}</p>
             </blockquote>
           )}
           {rest.map((paragraph, index) => (
-            <p key={index} className="mt-6 text-lg leading-8 text-ink-soft">
+            <p key={index} className="mt-6 text-lg leading-8 text-paper/75">
               {paragraph}
             </p>
           ))}
@@ -68,12 +68,12 @@ export async function AboutView({ lang }: { lang: Lang }) {
 
           {/* Ghé quán: địa chỉ + giờ hôm nay lấy từ CMS (Chi nhánh), không viết thêm nội dung. */}
           {branch && (
-            <section aria-labelledby="about-visit" className="paper-grain relative mt-10 overflow-hidden rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 sm:p-6">
-              <h2 id="about-visit" className="font-display text-2xl font-medium text-ink">
+            <section aria-labelledby="about-visit" className="relative mt-10 overflow-hidden rounded-lg bg-card p-5 shadow-card ring-1 ring-paper/10 sm:p-6">
+              <h2 id="about-visit" className="font-display text-2xl font-medium text-paper">
                 {t.visitUs}
               </h2>
-              <p className="mt-3 flex gap-3 text-ink-soft">
-                <PinIcon aria-hidden="true" className="mt-0.5 shrink-0 text-brass-ink" />
+              <p className="mt-3 flex gap-3 text-paper/75">
+                <PinIcon aria-hidden="true" className="mt-0.5 shrink-0 text-brass-light" />
                 {branch.address}
               </p>
               <Suspense fallback={<div aria-hidden="true" className="mt-2 h-7" />}>
@@ -89,7 +89,7 @@ export async function AboutView({ lang }: { lang: Lang }) {
                 </Link>
                 <Link
                   href={contactPath(lang)}
-                  className="inline-flex min-h-12 items-center justify-center rounded-sm bg-white px-6 font-medium text-brand shadow-card ring-1 ring-brand transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-[0.97]"
+                  className="inline-flex min-h-12 items-center justify-center rounded-sm bg-card px-6 font-medium text-brass-light shadow-card ring-1 ring-brass-light transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-[0.97]"
                 >
                   {t.contact}
                 </Link>
@@ -108,17 +108,17 @@ async function TodayLine({ branch, lang }: { branch: PublicBranch; lang: Lang })
   const t = ui[lang];
   const status = todayStatus(branch.openingHours, branch.specialHours);
   return (
-    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
-      <ClockIcon aria-hidden="true" className="shrink-0 text-brass-ink" />
+    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-paper/75">
+      <ClockIcon aria-hidden="true" className="shrink-0 text-brass-light" />
       <span>
-        {t.today}: <span className="tabular-nums text-ink">{describeInterval(status.today, lang)}</span>
+        {t.today}: <span className="tabular-nums text-paper">{describeInterval(status.today, lang)}</span>
       </span>
       <span
         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${
-          status.isOpen ? "bg-[#e3ecdf] text-[#2f5a2a]" : "bg-ink/[0.07] text-ink-soft"
+          status.isOpen ? "bg-[#b9d8b0]/15 text-[#b9d8b0]" : "bg-paper/10 text-paper/75"
         }`}
       >
-        <span aria-hidden="true" className={`size-1.5 rounded-full ${status.isOpen ? "bg-[#3f7a38]" : "bg-ink-soft/60"}`} />
+        <span aria-hidden="true" className={`size-1.5 rounded-full ${status.isOpen ? "bg-[#9fd49a]" : "bg-paper/60"}`} />
         {status.isOpen ? t.openNow : t.closedNow}
       </span>
     </p>

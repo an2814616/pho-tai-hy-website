@@ -153,16 +153,16 @@ export function MenuItemSheet({ closeLabel, children }: { closeLabel: string; ch
         // Bấm "Món cùng loại" → món mới thay trong bảng này → lên đầu bảng.
         else if ((e.target as Element).closest("a[href]")) e.currentTarget.scrollTo({ top: 0 });
       }}
-      className="dish-sheet fixed inset-x-0 bottom-0 top-auto m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl bg-paper p-0 text-ink shadow-lift backdrop:bg-ink/55 md:inset-0 md:m-auto md:max-h-[88dvh] md:max-w-5xl md:rounded-lg"
+      className="dish-sheet fixed inset-x-0 bottom-0 top-auto m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl bg-table p-0 text-paper shadow-lift backdrop:bg-black/70 md:inset-0 md:m-auto md:max-h-[88dvh] md:max-w-5xl md:rounded-lg"
     >
       {/* Thanh kéo (gợi ý vuốt xuống) + nút đóng, dính đầu bảng khi cuộn. */}
-      <div data-sheet-fade className="sticky top-0 z-20 flex h-12 items-start justify-center bg-gradient-to-b from-paper via-paper/90 to-transparent md:h-0">
-        <span aria-hidden="true" className="mt-2.5 h-1.5 w-11 rounded-full bg-ink/20 md:hidden" />
+      <div data-sheet-fade className="sticky top-0 z-20 flex h-12 items-start justify-center bg-gradient-to-b from-table via-table/90 to-transparent md:h-0">
+        <span aria-hidden="true" className="mt-2.5 h-1.5 w-11 rounded-full bg-paper/20 md:hidden" />
         <button
           type="button"
           onClick={close}
           aria-label={closeLabel}
-          className="absolute right-2 top-1 flex size-11 items-center justify-center rounded-full bg-paper/90 text-ink shadow-card ring-1 ring-ink/10 transition-colors hover:bg-white md:right-3 md:top-3"
+          className="absolute right-2 top-1 flex size-11 items-center justify-center rounded-full bg-table/90 text-paper shadow-card ring-1 ring-paper/15 transition-colors hover:bg-card md:right-3 md:top-3"
         >
           <CloseIcon width={20} height={20} />
         </button>
@@ -262,8 +262,8 @@ function flyPhoto(dialog: HTMLDialogElement): boolean {
     ],
     { duration: 380, easing: EASE_OUT },
   );
-  // Nền giấy + chữ trong bảng hiện dần quanh ảnh đang bay.
-  dialog.animate([{ backgroundColor: "rgb(247 242 234 / 0)" }, { backgroundColor: "rgb(247 242 234 / 1)" }], {
+  // Nền + chữ trong bảng hiện dần quanh ảnh đang bay.
+  dialog.animate([{ backgroundColor: "rgb(42 33 27 / 0)" }, { backgroundColor: "rgb(42 33 27 / 1)" }], {
     duration: 260,
     easing: "ease-out",
   });

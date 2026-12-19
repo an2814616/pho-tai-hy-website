@@ -235,11 +235,11 @@ export function AniseField() {
       else stop();
     };
 
-    // Chạm vào nền (không phải tờ giấy, nút hay link) → sóng.
+    // Chạm vào nền (không phải tờ thực đơn, nút hay link) → sóng.
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Element | null;
       if (!running || !target || !table.contains(target)) return;
-      if (target.closest(".paper-sheet, a, button, input, select, textarea, summary, label, [role='button']")) return;
+      if (target.closest(".menu-sheet, a, button, input, select, textarea, summary, label, [role='button']")) return;
       waves.push({ x: event.clientX, y: event.clientY, age: 0 });
       if (waves.length > 4) waves.shift();
     };

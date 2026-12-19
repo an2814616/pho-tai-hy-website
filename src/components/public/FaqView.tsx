@@ -15,7 +15,7 @@ import { ShopClock } from "./ShopClock";
 type PriceRange = ReturnType<typeof menuPriceRange>;
 type Faq = { q: string; a: ReactNode };
 
-const linkClass = "font-medium text-brand underline underline-offset-4 hover:text-brand-dark";
+const linkClass = "font-medium text-brass-light underline underline-offset-4 hover:text-paper";
 
 /**
  * Chỉ gồm câu trả lời lấy từ dữ liệu thật (giờ, địa chỉ, SĐT trong CMS) hoặc từ cách website hoạt động.
@@ -39,7 +39,7 @@ function faqs(
         // Cả tuần cùng giờ → một câu + dòng "sống" theo giờ hiện tại.
         <>
           <p>
-            {t.openEveryDay}: <strong className="text-ink">{describeInterval(everyDay, lang)}</strong>.
+            {t.openEveryDay}: <strong className="text-paper">{describeInterval(everyDay, lang)}</strong>.
           </p>
           <ShopClock weekly={branch.openingHours} special={branch.specialHours} lang={lang} className="text-sm" />
         </>
@@ -238,29 +238,29 @@ export async function FaqView({ lang }: { lang: Lang }) {
             <li key={f.q}>
               {/* Mỗi câu là một thẻ trắng; câu đang mở có viền đỏ nhạt + nút tròn đỏ. */}
               <details
-                className="group rounded-lg bg-white shadow-card ring-1 ring-ink/5 transition-shadow open:shadow-lift open:ring-brand/25"
+                className="group rounded-lg bg-card shadow-card ring-1 ring-paper/10 transition-shadow open:shadow-lift open:ring-brass-light/25"
                 data-faq="true"
                 open={index === 0}
               >
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-4 py-3 font-display text-xl font-medium leading-snug text-ink marker:hidden sm:px-5 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-4 py-3 font-display text-xl font-medium leading-snug text-paper marker:hidden sm:px-5 [&::-webkit-details-marker]:hidden">
                   {f.q}
                   <span
                     aria-hidden="true"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-paper-deep font-sans text-xl leading-none text-brass-ink transition-[rotate,background-color,color] duration-200 group-open:rotate-45 group-open:bg-brand group-open:text-paper"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-paper/10 font-sans text-xl leading-none text-brass-light transition-[rotate,background-color,color] duration-200 group-open:rotate-45 group-open:bg-brand group-open:text-paper"
                   >
                     +
                   </span>
                 </summary>
-                <div className="max-w-2xl space-y-2 px-4 pb-5 leading-relaxed text-ink-soft sm:px-5">{f.a}</div>
+                <div className="max-w-2xl space-y-2 px-4 pb-5 leading-relaxed text-paper/75 sm:px-5">{f.a}</div>
               </details>
             </li>
           ))}
         </ul>
       </div>
       <aside className="md:col-span-4">
-        <div className="paper-grain relative overflow-hidden rounded-lg bg-paper-deep p-5 ring-1 ring-line sm:p-6 md:sticky md:top-24">
-          <BowlMotif className="steam-rise w-14 text-brand/70" />
-          <p className="mt-3 font-display text-xl leading-snug text-ink">{t.stillHaveQuestions}</p>
+        <div className="relative overflow-hidden rounded-lg bg-paper/10 p-5 ring-1 ring-paper/15 sm:p-6 md:sticky md:top-24">
+          <BowlMotif className="steam-rise w-14 text-brass-light/70" />
+          <p className="mt-3 font-display text-xl leading-snug text-paper">{t.stillHaveQuestions}</p>
           {branch && (
             <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-1 lg:grid-cols-2">
               <a
@@ -274,7 +274,7 @@ export async function FaqView({ lang }: { lang: Lang }) {
                 href={zaloUrl(branch.zaloPhone ?? branch.phone)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-ink px-4 font-semibold text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-ink/85 active:scale-[0.97]"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-paper/10 px-4 font-semibold text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-paper/20 active:scale-[0.97]"
               >
                 <ChatIcon />
                 Zalo
@@ -316,7 +316,7 @@ function WeekHours({ branch, lang, today }: LiveProps & { today: number | null }
               {DAY_NAMES[lang][dow]}
               {isToday && <span className="ml-2 text-xs uppercase tracking-wider text-brass-light">{t.today}</span>}
             </span>
-            <span className={`whitespace-nowrap tabular-nums ${isToday ? "" : "text-ink"}`}>{describeInterval(interval, lang)}</span>
+            <span className={`whitespace-nowrap tabular-nums ${isToday ? "" : "text-paper"}`}>{describeInterval(interval, lang)}</span>
           </li>
         );
       })}
@@ -336,7 +336,7 @@ async function UpcomingChanges({ branch, lang }: LiveProps) {
       {upcoming.map((s) => (
         <li key={s.date}>
           {formatShopDate(s.date, lang)}:{" "}
-          <span className="text-ink">
+          <span className="text-paper">
             {s.isClosed || s.opensMinute === null || s.closesMinute === null
               ? t.closedAllDay
               : describeInterval({ opens: s.opensMinute, closes: s.closesMinute }, lang)}

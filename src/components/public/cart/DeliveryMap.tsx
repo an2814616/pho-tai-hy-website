@@ -105,7 +105,7 @@ export default function DeliveryMap({
       role="application"
       aria-label={label}
       data-delivery-map
-      className="h-72 w-full overflow-hidden rounded-sm border border-line bg-paper"
+      className="h-72 w-full overflow-hidden rounded-sm border border-paper/15 bg-table"
     />
   );
 }

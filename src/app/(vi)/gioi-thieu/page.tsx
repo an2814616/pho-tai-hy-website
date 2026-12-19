@@ -4,7 +4,7 @@ import { BreadcrumbStructuredData } from "@/components/public/StructuredData";
 import { aboutPath, ui } from "@/lib/i18n";
 import { metaText } from "@/lib/post-body";
 import { getSiteSetting, paragraphs } from "@/server/dal/site";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteSetting();
@@ -23,9 +23,9 @@ export default function AboutPage() {
       <BreadcrumbStructuredData lang="vi" name={ui.vi.about} path={aboutPath("vi")} />
       <AboutHeader lang="vi" />
       <TableSurface>
-        <PaperSheet>
+        <PageBody>
           <AboutView lang="vi" />
-        </PaperSheet>
+        </PageBody>
       </TableSurface>
     </>
   );

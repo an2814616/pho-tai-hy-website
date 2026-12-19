@@ -46,25 +46,25 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
       {/* Trạng thái + tiến trình */}
       <section
         aria-labelledby="order-status"
-        className={`relative overflow-hidden rounded-lg bg-white p-5 shadow-lift ring-1 md:p-7 ${
-          cancelled ? "ring-ink/10" : "ring-brand/20 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-brand"
+        className={`relative overflow-hidden rounded-lg bg-card p-5 shadow-lift ring-1 md:p-7 ${
+          cancelled ? "ring-paper/15" : "ring-brass-light/20 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-brand"
         }`}
       >
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <div>
-            <p className="text-sm text-ink-soft">{t.orderCode}</p>
-            <p className="font-display text-[1.75rem] font-medium tracking-wide text-ink md:text-4xl">{order.code}</p>
+            <p className="text-sm text-paper/75">{t.orderCode}</p>
+            <p className="font-display text-[1.75rem] font-medium tracking-wide text-paper md:text-4xl">{order.code}</p>
           </div>
           <CopyCodeButton code={order.code} lang={lang} />
         </div>
 
-        <div className="mt-5 border-t border-line pt-5">
+        <div className="mt-5 border-t border-paper/15 pt-5">
           <h2
             id="order-status"
             data-order-status={order.status}
             aria-live="polite"
             className={`font-display text-2xl font-medium leading-snug md:text-[1.75rem] ${
-              cancelled ? "text-ink" : "text-brand"
+              cancelled ? "text-paper" : "text-brass-light"
             }`}
           >
             {t[statusKey]}
@@ -72,10 +72,10 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
 
           {order.status === "NEW" && (
             <div className="mt-2 space-y-2">
-              <p className="text-ink">{t.orderThanks}</p>
+              <p className="text-paper">{t.orderThanks}</p>
               {order.confirmBy && (
                 <p
-                  className="flex gap-2 rounded-md bg-brass/10 px-3 py-2.5 text-sm text-brass-ink"
+                  className="flex gap-2 rounded-md bg-brass/10 px-3 py-2.5 text-sm text-brass-light"
                   data-confirm-by
                 >
                   <ClockIcon width={18} height={18} className="mt-px shrink-0" />
@@ -88,9 +88,9 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
               )}
             </div>
           )}
-          {hint && <p className="mt-2 text-ink">{hint}</p>}
+          {hint && <p className="mt-2 text-paper">{hint}</p>}
           {cancelled && order.cancelReason && (
-            <p className="mt-3 rounded-md bg-paper-deep px-3 py-2.5 text-ink" data-cancel-reason>
+            <p className="mt-3 rounded-md bg-paper/10 px-3 py-2.5 text-paper" data-cancel-reason>
               {t[`cancel${order.cancelReason}`]}
             </p>
           )}
@@ -106,9 +106,9 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
       {/* Hoá đơn */}
       <section
         aria-labelledby="order-items"
-        className="rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 md:p-7"
+        className="rounded-lg bg-card p-5 shadow-card ring-1 ring-paper/10 md:p-7"
       >
-        <h2 id="order-items" className="font-display text-2xl font-medium text-ink">
+        <h2 id="order-items" className="font-display text-2xl font-medium text-paper">
           {t.receipt}
         </h2>
 
@@ -125,23 +125,23 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
         </dl>
 
         <h3 className="sr-only">{t.items}</h3>
-        <ul className="mt-5 divide-y divide-line border-y border-line">
+        <ul className="mt-5 divide-y divide-paper/10 border-y border-paper/15">
           {order.items.map((item, index) => (
             <li key={index} className="flex items-baseline justify-between gap-4 py-3">
-              <span className="flex items-baseline gap-2.5 text-ink">
-                <span className="inline-flex min-w-8 justify-center rounded-sm bg-paper-deep px-1.5 text-sm font-semibold tabular-nums">
+              <span className="flex items-baseline gap-2.5 text-paper">
+                <span className="inline-flex min-w-8 justify-center rounded-sm bg-paper/10 px-1.5 text-sm font-semibold tabular-nums">
                   {item.quantity}×
                 </span>
                 <span>
                   {pick(item.nameVi, item.nameEn, lang)}
                   {item.options.length > 0 && (
-                    <span className="block text-sm leading-snug text-ink-soft" data-item-options>
+                    <span className="block text-sm leading-snug text-paper/75" data-item-options>
                       + {item.options.map((o) => pick(o.nameVi, o.nameEn, lang)).join(", ")}
                     </span>
                   )}
                 </span>
               </span>
-              <span className="shrink-0 tabular-nums text-ink">{formatPrice(item.unitPrice * item.quantity, lang)}</span>
+              <span className="shrink-0 tabular-nums text-paper">{formatPrice(item.unitPrice * item.quantity, lang)}</span>
             </li>
           ))}
         </ul>
@@ -161,14 +161,14 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
           {order.surcharge > 0 && (
             <Row label={order.surchargeLabel ?? t.deliveryFee} value={formatPrice(order.surcharge, lang)} />
           )}
-          <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
-            <dt className="text-lg font-medium text-ink">{t.total}</dt>
-            <dd data-order-total className="text-2xl font-semibold tabular-nums text-brand">
+          <div className="flex items-baseline justify-between gap-4 border-t border-paper/15 pt-3">
+            <dt className="text-lg font-medium text-paper">{t.total}</dt>
+            <dd data-order-total className="text-2xl font-semibold tabular-nums text-brass-light">
               {formatPrice(order.total, lang)}
             </dd>
           </div>
         </dl>
-        <div className="mt-3 space-y-1 text-sm text-ink-soft">
+        <div className="mt-3 space-y-1 text-sm text-paper/75">
           <p>{t.totalNote}</p>
           <p>{t.payOnPickup}</p>
         </div>
@@ -176,10 +176,10 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
 
       {/* Hỗ trợ */}
       <section aria-labelledby="order-help" className="space-y-3">
-        <h2 id="order-help" className="font-display text-xl font-medium text-ink">
+        <h2 id="order-help" className="font-display text-xl font-medium text-paper">
           {t.help}
         </h2>
-        <p className="text-ink-soft">
+        <p className="text-paper/75">
           {t.questions} {t.keepCode}
         </p>
         {branch && (
@@ -195,7 +195,7 @@ export async function OrderConfirmation({ params, lang }: { params: Promise<{ co
               href={zaloUrl(branch.zaloPhone ?? branch.phone)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-white px-5 font-medium text-brand shadow-card ring-1 ring-brand transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-[0.97]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-card px-5 font-medium text-brass-light shadow-card ring-1 ring-brass-light transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-[0.97]"
             >
               <ChatIcon />
               {u.zaloChat}
@@ -219,19 +219,19 @@ function Meta({
   children: ReactNode;
 }) {
   return (
-    <div className={`rounded-md bg-paper-deep/50 px-3 py-2.5 ${className}`}>
-      <dt className="flex items-center gap-1.5 text-ink-soft">
+    <div className={`rounded-md bg-paper/[0.06] px-3 py-2.5 ${className}`}>
+      <dt className="flex items-center gap-1.5 text-paper/75">
         {icon}
         {label}
       </dt>
-      <dd className="mt-0.5 font-medium text-ink">{children}</dd>
+      <dd className="mt-0.5 font-medium text-paper">{children}</dd>
     </div>
   );
 }
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 text-ink">
+    <div className="flex items-baseline justify-between gap-4 text-paper">
       <dt>{label}</dt>
       <dd className="tabular-nums">{value}</dd>
     </div>
@@ -240,7 +240,7 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export function OrderConfirmationFallback({ lang }: { lang: Lang }) {
   return (
-    <p role="status" className="py-12 text-center text-ink-soft">
+    <p role="status" className="py-12 text-center text-paper/75">
       {ui[lang].loading}
     </p>
   );

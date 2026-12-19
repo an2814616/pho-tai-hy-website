@@ -48,28 +48,28 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
           lang,
         )}
       />
-      <Link href={newsPath(lang)} className="mb-6 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white/80 px-4 text-sm font-medium text-ink-soft shadow-card transition-colors hover:border-ink/40 hover:text-ink">
+      <Link href={newsPath(lang)} className="mb-6 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-paper/15 bg-card/80 px-4 text-sm font-medium text-paper/75 shadow-card transition-colors hover:border-paper/40 hover:text-paper">
         ← {t.allNews}
       </Link>
-      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-brass-ink md:tracking-[0.18em]">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-brass-light md:tracking-[0.18em]">
         {isOffer ? t.promotion : t.news}
         {post.publishedAt ? ` · ${formatShopDay(post.publishedAt, lang)}` : ""}
       </p>
-      <h1 className="font-display text-3xl font-medium leading-[1.15] tracking-tight text-ink sm:text-4xl md:text-5xl">{title}</h1>
-      <p className="mt-4 text-lg leading-relaxed text-ink-soft sm:mt-5 sm:text-xl">{excerpt}</p>
+      <h1 className="font-display text-3xl font-medium leading-[1.15] tracking-tight text-paper sm:text-4xl md:text-5xl">{title}</h1>
+      <p className="mt-4 text-lg leading-relaxed text-paper/75 sm:mt-5 sm:text-xl">{excerpt}</p>
 
       {isOffer && (
         <p
           role={ended ? "status" : undefined}
           data-offer-state={ended ? "ended" : "active"}
-          className={`mt-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${ended ? "bg-ink/[0.07] text-ink-soft" : "bg-brand text-paper shadow-card"}`}
+          className={`mt-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${ended ? "bg-paper/10 text-paper/75" : "bg-brand text-paper shadow-card"}`}
         >
           {ended ? t.offerEnded : offerDates(post, lang, today)}
         </p>
       )}
 
       {post.coverImage && (
-        <div className="mt-8 overflow-hidden rounded-lg shadow-lift ring-1 ring-ink/5 sm:mt-10">
+        <div className="mt-8 overflow-hidden rounded-lg shadow-lift ring-1 ring-paper/10 sm:mt-10">
           <MenuImage
             image={post.coverImage}
             fallbackAlt={title}
@@ -80,14 +80,14 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
         </div>
       )}
 
-      <div className="mt-8 space-y-6 text-[1.0625rem] leading-8 text-ink sm:mt-10 sm:text-lg">
+      <div className="mt-8 space-y-6 text-[1.0625rem] leading-8 text-paper sm:mt-10 sm:text-lg">
         {body.map((block, index) => {
           if (block.kind === "heading") {
             const Heading = block.level === 2 ? "h2" : "h3";
             return (
               <Heading
                 key={index}
-                className={`pt-4 font-display font-medium leading-snug text-ink ${block.level === 2 ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}
+                className={`pt-4 font-display font-medium leading-snug text-paper ${block.level === 2 ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}
               >
                 {block.text}
               </Heading>
@@ -114,12 +114,12 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
 
       {dishes.length > 0 && (
         <section aria-labelledby="post-dishes" className="mt-12">
-          <h2 id="post-dishes" className="font-display text-2xl font-medium text-ink sm:text-3xl">
+          <h2 id="post-dishes" className="font-display text-2xl font-medium text-paper sm:text-3xl">
             {t.postDishes}
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {dishes.map((item) => (
-              <li key={item.id} className="relative flex items-center gap-4 rounded-lg bg-white p-3 shadow-card ring-1 ring-ink/5">
+              <li key={item.id} className="relative flex items-center gap-4 rounded-lg bg-card p-3 shadow-card ring-1 ring-paper/10">
                 {item.image && (
                   <div className="w-20 shrink-0 overflow-hidden rounded-md">
                     <MenuImage image={item.image} fallbackAlt="" lang={lang} sizes="80px" aspectClass="aspect-square" />
@@ -128,11 +128,11 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
                 <div>
                   <Link
                     href={menuItemPath(lang, item.slug)}
-                    className="font-display text-xl font-medium leading-snug text-ink after:absolute after:inset-0 hover:text-brand"
+                    className="font-display text-xl font-medium leading-snug text-paper after:absolute after:inset-0 hover:text-brass-light"
                   >
                     {pick(item.nameVi, item.nameEn, lang)}
                   </Link>
-                  <p className="mt-0.5 font-semibold tabular-nums text-brand">{formatPrice(item.price, lang, item.priceMax)}</p>
+                  <p className="mt-0.5 font-semibold tabular-nums text-brass-light">{formatPrice(item.price, lang, item.priceMax)}</p>
                 </div>
               </li>
             ))}
@@ -140,7 +140,7 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
         </section>
       )}
 
-      <div className="mt-12 grid gap-3 border-t border-line pt-8 sm:flex sm:flex-wrap sm:gap-x-8">
+      <div className="mt-12 grid gap-3 border-t border-paper/15 pt-8 sm:flex sm:flex-wrap sm:gap-x-8">
         <Link
           href={menuPath(lang)}
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-dark active:scale-[0.97]"
@@ -148,7 +148,7 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
           {t.viewMenu}
           <ArrowRightIcon width={18} height={18} />
         </Link>
-        <Link href={newsPath(lang)} className="inline-flex min-h-12 items-center justify-center rounded-sm border border-ink/25 px-6 font-medium text-ink hover:border-ink sm:border-0 sm:px-0 sm:underline sm:decoration-line sm:underline-offset-[6px] sm:hover:decoration-ink">
+        <Link href={newsPath(lang)} className="inline-flex min-h-12 items-center justify-center rounded-sm border border-paper/25 px-6 font-medium text-paper hover:border-paper sm:border-0 sm:px-0 sm:underline sm:decoration-paper/30 sm:underline-offset-[6px] sm:hover:decoration-paper">
           {t.allNews}
         </Link>
       </div>
@@ -161,7 +161,7 @@ function RichText({ text }: { text: string }) {
 }
 
 export function PostDetailFallback() {
-  return <div aria-hidden="true" className="mx-auto h-[36rem] max-w-3xl bg-paper-deep/60" />;
+  return <div aria-hidden="true" className="mx-auto h-[36rem] max-w-3xl bg-paper/[0.06]" />;
 }
 
 /**

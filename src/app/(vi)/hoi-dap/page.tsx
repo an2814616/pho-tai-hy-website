@@ -3,7 +3,7 @@ import { FaqView, faqAlternates } from "@/components/public/FaqView";
 import { PageHeader } from "@/components/public/PageHeader";
 import { BreadcrumbStructuredData } from "@/components/public/StructuredData";
 import { faqPath, ui } from "@/lib/i18n";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 const t = ui.vi;
 
@@ -17,10 +17,10 @@ export default function FaqPage() {
   return (
     <TableSurface>
       <PageHeader eyebrow={t.faq} title={t.faqTitle} intro={t.faqIntro} />
-      <PaperSheet>
+      <PageBody>
         <BreadcrumbStructuredData lang="vi" name={t.faqTitle} path={faqPath("vi")} />
         <FaqView lang="vi" />
-      </PaperSheet>
+      </PageBody>
     </TableSurface>
   );
 }

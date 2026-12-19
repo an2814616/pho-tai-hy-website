@@ -4,7 +4,7 @@ import { ContactView } from "@/components/public/ContactView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
 import { RestaurantStructuredData } from "@/components/public/StructuredData";
 import { langAlternates, ui } from "@/lib/i18n";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -17,12 +17,12 @@ export default function EnglishContactPage() {
     <>
       <PhotoPageHeader page="contact" eyebrow={ui.en.siteName} title={ui.en.contact} intro={ui.en.contactIntro} />
       <TableSurface>
-        <PaperSheet>
+        <PageBody>
           <ContactView lang="en" />
           <Suspense fallback={null}>
             <RestaurantStructuredData lang="en" />
           </Suspense>
-        </PaperSheet>
+        </PageBody>
       </TableSurface>
     </>
   );

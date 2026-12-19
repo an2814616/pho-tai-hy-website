@@ -26,7 +26,7 @@ export function MenuImage({
   if (!image) {
     return (
       <div
-        className={`flex ${aspectClass} items-center justify-center bg-paper-deep font-display text-lg italic text-ink-soft ${className}`}
+        className={`flex ${aspectClass} items-center justify-center bg-paper/10 font-display text-lg italic text-paper/75 ${className}`}
       >
         {ui[lang].noImage}
       </div>
@@ -45,7 +45,7 @@ export function MenuImage({
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
-      className={`${aspectClass} w-full bg-paper-deep object-cover ${className}`}
+      className={`${aspectClass} w-full bg-paper/10 object-cover ${className}`}
     />
   );
 }

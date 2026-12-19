@@ -51,7 +51,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`${buttonClass} bg-paper text-ink hover:bg-paper-deep active:bg-paper-deep`}
+                      className={`${buttonClass} bg-paper/10 text-paper ring-1 ring-paper/20 hover:bg-paper/20 active:bg-paper/20`}
                     >
                       {Icon && <Icon width={18} height={18} />}
                       {label}

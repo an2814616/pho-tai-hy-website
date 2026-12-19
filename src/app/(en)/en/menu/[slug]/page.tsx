@@ -6,7 +6,7 @@ import {
   MenuItemDetailFallback,
   menuItemMetadata,
 } from "@/components/public/MenuItemDetail";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 export async function generateMetadata({
   params,
@@ -21,11 +21,11 @@ export default function EnglishMenuItemPage({ params }: PageProps<"/en/menu/[slu
     <TableSurface>
       <div className="pt-5 md:pt-10">
         <BackToMenuLink lang="en" />
-        <PaperSheet>
+        <PageBody>
           <Suspense fallback={<MenuItemDetailFallback lang="en" />}>
             <MenuItemDetail params={params} lang="en" />
           </Suspense>
-        </PaperSheet>
+        </PageBody>
       </div>
     </TableSurface>
   );

@@ -71,9 +71,9 @@ export function AddToCartButton({
             <span className="tabular-nums">{formatPrice(product.price, lang)}</span>
           </button>
           {inCart > 0 && (
-            <p className="text-center text-sm text-ink-soft">
+            <p className="text-center text-sm text-paper/75">
               {t.inCartCount.replace("{n}", String(inCart))} ·{" "}
-              <Link href={cartPath(lang)} className="font-medium text-brand underline underline-offset-4">
+              <Link href={cartPath(lang)} className="font-medium text-brass-light underline underline-offset-4">
                 {t.viewCart}
               </Link>
             </p>
@@ -90,7 +90,7 @@ export function AddToCartButton({
           aria-haspopup="dialog"
           aria-label={inCart > 0 ? `${t.addToCartFor} ${name} (${t.inCartCount.replace("{n}", String(inCart))})` : `${t.addToCartFor} ${name}`}
           title={t.addToCart}
-          className={`relative z-10 inline-flex size-11 items-center justify-center rounded-full border border-brand bg-paper text-brand shadow-card transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-90 ${className}`}
+          className={`relative z-10 inline-flex size-11 items-center justify-center rounded-full border border-brass-light bg-table text-brass-light shadow-card transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-90 ${className}`}
         >
           {plusIcon}
           {inCart > 0 && (
@@ -133,7 +133,7 @@ export function AddToCartButton({
         onClick={() => setQuantity(product, 1)}
         aria-label={`${t.addToCartFor} ${name}`}
         title={t.addToCart}
-        className={`relative z-10 inline-flex size-11 items-center justify-center rounded-full border border-brand bg-paper text-brand shadow-card transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-90 ${className}`}
+        className={`relative z-10 inline-flex size-11 items-center justify-center rounded-full border border-brass-light bg-table text-brass-light shadow-card transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-90 ${className}`}
       >
         {plusIcon}
       </button>
@@ -146,7 +146,7 @@ export function AddToCartButton({
         type="button"
         onClick={() => setQuantity(product, 1)}
         aria-label={`${t.addToCartFor} ${name}`}
-        className={`relative z-10 inline-flex min-h-11 items-center gap-1.5 rounded-sm border border-brand px-4 font-medium text-brand transition-colors hover:bg-brand hover:text-paper ${text} ${className}`}
+        className={`relative z-10 inline-flex min-h-11 items-center gap-1.5 rounded-sm border border-brass-light px-4 font-medium text-brass-light transition-colors hover:bg-brand hover:text-paper ${text} ${className}`}
       >
         <span aria-hidden="true" className="text-lg leading-none">+</span>
         {t.addToCart}
@@ -155,13 +155,13 @@ export function AddToCartButton({
   }
 
   const full = size === "full";
-  const stepper = `flex ${full ? "min-h-12 min-w-14 text-xl" : "min-h-11 min-w-11 text-lg"} items-center justify-center leading-none text-brand transition-colors hover:bg-brand hover:text-paper disabled:text-ink-soft/50 disabled:hover:bg-transparent`;
+  const stepper = `flex ${full ? "min-h-12 min-w-14 text-xl" : "min-h-11 min-w-11 text-lg"} items-center justify-center leading-none text-brass-light transition-colors hover:bg-brand hover:text-paper disabled:text-ink-soft/50 disabled:hover:bg-transparent`;
 
   return (
     <div
       role="group"
       aria-label={name}
-      className={`relative z-10 items-center rounded-sm border-brand bg-paper ${full ? "flex w-full justify-between border-2" : "inline-flex border"} ${text} ${className}`}
+      className={`relative z-10 items-center rounded-sm border-brass-light bg-table ${full ? "flex w-full justify-between border-2" : "inline-flex border"} ${text} ${className}`}
     >
       <button
         type="button"
@@ -171,7 +171,7 @@ export function AddToCartButton({
       >
         <span aria-hidden="true">−</span>
       </button>
-      <span aria-live="polite" className={`min-w-8 text-center font-semibold tabular-nums text-ink ${full ? "text-lg" : ""}`}>
+      <span aria-live="polite" className={`min-w-8 text-center font-semibold tabular-nums text-paper ${full ? "text-lg" : ""}`}>
         {qty}
         <span className="sr-only"> {t.inCart}</span>
       </span>

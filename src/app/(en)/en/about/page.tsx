@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AboutHeader, AboutView, aboutAlternates } from "@/components/public/AboutView";
 import { getSiteSetting, paragraphs } from "@/server/dal/site";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteSetting();
@@ -18,9 +18,9 @@ export default function EnglishAboutPage() {
     <>
       <AboutHeader lang="en" />
       <TableSurface>
-        <PaperSheet>
+        <PageBody>
           <AboutView lang="en" />
-        </PaperSheet>
+        </PageBody>
       </TableSurface>
     </>
   );

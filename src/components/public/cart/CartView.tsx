@@ -88,7 +88,7 @@ export function CartView({
 
   if (!hydrated) {
     return (
-      <p role="status" className="py-12 text-center text-ink-soft">
+      <p role="status" className="py-12 text-center text-paper/75">
         {ui[lang].loading}
       </p>
     );
@@ -97,12 +97,12 @@ export function CartView({
   if (cart.length === 0) {
     return (
       <div
-        className="paper-grain mx-auto flex max-w-md flex-col items-center rounded-lg bg-white px-6 py-10 text-center shadow-card ring-1 ring-ink/5"
+        className="mx-auto flex max-w-md flex-col items-center rounded-lg bg-card px-6 py-10 text-center shadow-card ring-1 ring-paper/10"
         data-cart-empty
       >
-        <BowlMotif className="steam-rise w-24 text-brand/70" />
-        <p className="mt-4 font-display text-2xl font-medium text-ink">{t.cartEmpty}</p>
-        <p className="mt-2 text-ink-soft">{t.cartEmptyHint}</p>
+        <BowlMotif className="steam-rise w-24 text-brass-light/70" />
+        <p className="mt-4 font-display text-2xl font-medium text-paper">{t.cartEmpty}</p>
+        <p className="mt-2 text-paper/75">{t.cartEmptyHint}</p>
         <Link
           href={menuHref}
           className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-dark active:scale-[0.97]"
@@ -126,11 +126,11 @@ export function CartView({
 
   return (
     <div className="grid gap-6 md:gap-8 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-start">
-      <section aria-labelledby="cart-items" className="overflow-hidden rounded-lg bg-white shadow-card ring-1 ring-ink/5">
+      <section aria-labelledby="cart-items" className="overflow-hidden rounded-lg bg-card shadow-card ring-1 ring-paper/10">
         <h2 id="cart-items" className="sr-only">
           {t.items}
         </h2>
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-paper/10">
           {cart.map((line) => {
             const entry = catalog[line.slug];
             const check = checkLine(line, catalog);
@@ -148,24 +148,24 @@ export function CartView({
                 className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto_7.5rem_auto] sm:px-5"
               >
                 <div className="min-w-0">
-                  <p className={`font-display text-xl leading-snug ${ok ? "text-ink" : "text-ink-soft line-through"}`}>
+                  <p className={`font-display text-xl leading-snug ${ok ? "text-paper" : "text-paper/75 line-through"}`}>
                     {name}
                   </p>
                   {optionNames.length > 0 && (
-                    <p className="text-sm leading-snug text-ink-soft" data-line-options>
+                    <p className="text-sm leading-snug text-paper/75" data-line-options>
                       + {optionNames.join(", ")}
                     </p>
                   )}
                   {ok ? (
-                    <p className="text-sm tabular-nums text-ink-soft">{formatPrice(price, lang)}</p>
+                    <p className="text-sm tabular-nums text-paper/75">{formatPrice(price, lang)}</p>
                   ) : (
-                    <p className="text-sm font-medium text-brand">{optionsChanged ? t.optionsChanged : t.unavailable}</p>
+                    <p className="text-sm font-medium text-brass-light">{optionsChanged ? t.optionsChanged : t.unavailable}</p>
                   )}
                 </div>
                 {ok && (
                   <>
                     <p
-                      className="text-right text-lg font-semibold tabular-nums text-ink sm:order-3"
+                      className="text-right text-lg font-semibold tabular-nums text-paper sm:order-3"
                       data-line-total
                     >
                       {formatPrice(price * line.qty, lang)}
@@ -183,7 +183,7 @@ export function CartView({
                     setQuantity({ slug: line.slug, nameVi: line.nameVi, nameEn: line.nameEn, price, options: line.options }, 0)
                   }
                   aria-label={`${t.removeItem} ${name}`}
-                  className="inline-flex min-h-11 items-center gap-1.5 justify-self-end rounded-sm px-2 text-sm text-ink-soft transition-colors hover:bg-brand/5 hover:text-brand sm:order-4"
+                  className="inline-flex min-h-11 items-center gap-1.5 justify-self-end rounded-sm px-2 text-sm text-paper/75 transition-colors hover:bg-brass-light/10 hover:text-brass-light sm:order-4"
                 >
                   <TrashIcon width={18} height={18} />
                   {t.remove}
@@ -192,27 +192,27 @@ export function CartView({
             );
           })}
         </ul>
-        <div className="flex items-baseline justify-between gap-4 border-t border-line bg-paper-deep/50 px-4 py-4 sm:px-5">
-          <p className="text-lg font-medium text-ink">
+        <div className="flex items-baseline justify-between gap-4 border-t border-paper/15 bg-paper/[0.06] px-4 py-4 sm:px-5">
+          <p className="text-lg font-medium text-paper">
             {t.subtotal}
-            <span className="ml-2 text-sm font-normal text-ink-soft" data-cart-portions>
+            <span className="ml-2 text-sm font-normal text-paper/75" data-cart-portions>
               {t.itemCount.replace("{n}", String(portions))}
             </span>
           </p>
-          <p className="text-2xl font-semibold tabular-nums text-brand">{formatPrice(subtotal, lang)}</p>
+          <p className="text-2xl font-semibold tabular-nums text-brass-light">{formatPrice(subtotal, lang)}</p>
         </div>
       </section>
 
-      <section aria-labelledby="checkout" className="rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 md:p-6 lg:sticky lg:top-24">
-        <h2 id="checkout" className="mb-1 font-display text-2xl font-medium text-ink">
+      <section aria-labelledby="checkout" className="rounded-lg bg-card p-5 shadow-card ring-1 ring-paper/10 md:p-6 lg:sticky lg:top-24">
+        <h2 id="checkout" className="mb-1 font-display text-2xl font-medium text-paper">
           {t.yourInfo}
         </h2>
         <p
           className={`mb-5 mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium ${
-            isOpen ? "bg-[#e3ecdf] text-[#2f5a2a]" : "bg-brand/[0.07] text-brand"
+            isOpen ? "bg-[#b9d8b0]/15 text-[#b9d8b0]" : "bg-brass-light/10 text-brass-light"
           }`}
         >
-          <span aria-hidden="true" className={`size-1.5 rounded-full ${isOpen ? "bg-[#3f7a38]" : "bg-brand"}`} />
+          <span aria-hidden="true" className={`size-1.5 rounded-full ${isOpen ? "bg-[#9fd49a]" : "bg-brand"}`} />
           {statusText}
         </p>
         {isOpen ? (
@@ -227,7 +227,7 @@ export function CartView({
             shopLabel={shopLabel}
           />
         ) : (
-          <p className="text-ink-soft">{t.shopClosed}</p>
+          <p className="text-paper/75">{t.shopClosed}</p>
         )}
       </section>
     </div>

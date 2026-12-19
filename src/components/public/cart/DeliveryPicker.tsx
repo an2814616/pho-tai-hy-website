@@ -11,7 +11,7 @@ import { readSavedDelivery, type SavedDelivery } from "./delivery-storage";
 
 const DeliveryMap = dynamic(() => import("./DeliveryMap"), {
   ssr: false,
-  loading: () => <div className="h-72 w-full animate-pulse rounded-sm border border-line bg-paper" />,
+  loading: () => <div className="h-72 w-full animate-pulse rounded-sm border border-paper/15 bg-table" />,
 });
 
 type Point = { lat: number; lng: number };
@@ -25,9 +25,9 @@ type Status =
   | { kind: "error"; message: string };
 
 const inputClass =
-  "w-full rounded-sm border border-line bg-white px-3 py-2.5 text-base text-ink placeholder:text-ink-soft/60 focus:border-brand focus:outline-none";
+  "w-full rounded-sm border border-paper/15 bg-card px-3 py-2.5 text-base text-paper placeholder:text-paper/50 focus:border-brass-light focus:outline-none";
 const ghostButton =
-  "inline-flex min-h-11 items-center gap-2 rounded-sm border border-brand px-3 text-sm font-medium text-brand hover:bg-brand hover:text-paper disabled:opacity-60";
+  "inline-flex min-h-11 items-center gap-2 rounded-sm border border-brass-light px-3 text-sm font-medium text-brass-light hover:bg-brand hover:text-paper disabled:opacity-60";
 
 /**
  * Chọn điểm giao: tìm địa chỉ (gợi ý Goong), dùng vị trí hiện tại, chạm / kéo ghim trên bản đồ, hoặc điểm đã lưu.
@@ -166,8 +166,8 @@ export function DeliveryPicker({
 
   return (
     <div className="space-y-3" data-delivery-picker>
-      <p className="font-medium text-ink">{t.location}</p>
-      <p className="-mt-2 text-sm text-ink-soft">{t.locationHint}</p>
+      <p className="font-medium text-paper">{t.location}</p>
+      <p className="-mt-2 text-sm text-paper/75">{t.locationHint}</p>
 
       {saved && (
         <button
@@ -185,7 +185,7 @@ export function DeliveryPicker({
       )}
 
       <div className="relative">
-        <label className="mb-1.5 block text-sm font-medium text-ink" htmlFor="delivery-search">
+        <label className="mb-1.5 block text-sm font-medium text-paper" htmlFor="delivery-search">
           {t.searchAddress}
         </label>
         <input
@@ -201,16 +201,16 @@ export function DeliveryPicker({
           className={inputClass}
         />
         {suggestions.length > 0 && (
-          <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-sm border border-line bg-white shadow-lg">
+          <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-sm border border-paper/15 bg-card shadow-lg">
             {suggestions.map((s) => (
               <li key={s.placeId}>
                 <button
                   type="button"
                   onClick={() => void choose(s)}
-                  className="block min-h-11 w-full px-3 py-2 text-left hover:bg-brand/5"
+                  className="block min-h-11 w-full px-3 py-2 text-left hover:bg-brass-light/10"
                 >
-                  <span className="block text-ink">{s.main}</span>
-                  {s.secondary && <span className="block text-sm text-ink-soft">{s.secondary}</span>}
+                  <span className="block text-paper">{s.main}</span>
+                  {s.secondary && <span className="block text-sm text-paper/75">{s.secondary}</span>}
                 </button>
               </li>
             ))}
@@ -223,7 +223,7 @@ export function DeliveryPicker({
       </button>
 
       {mapFailed ? (
-        <p className="rounded-sm border border-line bg-paper px-3 py-2 text-sm text-ink-soft">{t.mapUnavailable}</p>
+        <p className="rounded-sm border border-paper/15 bg-table px-3 py-2 text-sm text-paper/75">{t.mapUnavailable}</p>
       ) : (
         <>
           <DeliveryMap
@@ -234,18 +234,18 @@ export function DeliveryPicker({
             label={t.location}
             shopLabel={shopLabel}
           />
-          <p className="text-sm text-ink-soft">{t.tapMap}</p>
+          <p className="text-sm text-paper/75">{t.tapMap}</p>
         </>
       )}
 
       <div aria-live="polite" data-quote-status={status.kind}>
-        {status.kind === "quoting" && <p className="text-sm text-ink-soft">{t.quoting}</p>}
+        {status.kind === "quoting" && <p className="text-sm text-paper/75">{t.quoting}</p>}
         {status.kind === "ok" && (
-          <p className="text-sm font-medium text-ink">
+          <p className="text-sm font-medium text-paper">
             {t.distance}: {formatKm(status.meters, lang)}
           </p>
         )}
-        {shownError && <p className="text-sm font-medium text-brand">{shownError}</p>}
+        {shownError && <p className="text-sm font-medium text-brass-light">{shownError}</p>}
       </div>
     </div>
   );
