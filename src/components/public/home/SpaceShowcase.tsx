@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type SpaceSlide = {
   src: string;
@@ -36,7 +36,7 @@ function preload(slide: SpaceSlide): Promise<void> {
  * - Các khối `data-rise` hiện dần khi lướt tới (IntersectionObserver – chạy cả trên iPhone đời cũ). Không có JS → hiện đủ.
  * - Chỉ tải ảnh đang xem và ảnh kế tiếp.
  */
-export function SpaceShowcase({ slides, labels, children }: { slides: SpaceSlide[]; labels: Labels; children?: ReactNode }) {
+export function SpaceShowcase({ slides, labels }: { slides: SpaceSlide[]; labels: Labels }) {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLUListElement>(null);
@@ -239,11 +239,6 @@ export function SpaceShowcase({ slides, labels, children }: { slides: SpaceSlide
         </ul>
       )}
 
-      {children && (
-        <div data-rise="foot" className="mt-5 md:mt-7">
-          {children}
-        </div>
-      )}
     </section>
   );
 }

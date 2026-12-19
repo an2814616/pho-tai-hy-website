@@ -56,10 +56,12 @@ function store(key: string, value: string) {
  * - Chạm → mở trò chơi trong `<dialog>` (điện thoại: trượt từ đáy; máy tính: hộp giữa màn hình).
  * - Giữ và kéo → di dời nút đi khắp màn hình (kẹp trong khung nhìn, chừa thanh dưới đáy); nhớ vị trí trong phiên.
  * - Nút × → ẩn nút trong phiên (sessionStorage).
+ * - Điện thoại: chỉ hiện khi khách đã lướt qua "Món nên thử" (không che giá món); máy tính: hiện ngay.
  * Chỉ vẽ sau khi gắn vào trang (cần đọc sessionStorage) – nút nổi nên không làm nhảy bố cục.
  */
 export function BowlLauncher({ kicker, title, intro, labels, game }: Props) {
   const [mounted, setMounted] = useState(false);
+  const [pastDishes, setPastDishes] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [pos, setPos] = useState<Pos | null>(null);
   const [open, setOpen] = useState(false);
@@ -79,6 +81,17 @@ export function BowlLauncher({ kicker, title, intro, labels, game }: Props) {
     setPos(readPos());
     setMounted(true);
     /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  // Vùng theo dõi = 30% dưới màn hình: phần món đã trôi lên khỏi vùng này → nút không còn đè lên giá.
+  useEffect(() => {
+    const dishes = document.querySelector('section[aria-labelledby="signature"]');
+    const observer = new IntersectionObserver(
+      ([entry]) => setPastDishes(!dishes || (!entry.isIntersecting && entry.boundingClientRect.top < 0)),
+      { rootMargin: "-70% 0px 0px 0px" },
+    );
+    observer.observe(dishes ?? document.body);
+    return () => observer.disconnect();
   }, []);
 
   // Xoay máy / đổi cỡ cửa sổ → kéo nút về trong màn hình.
@@ -155,7 +168,7 @@ export function BowlLauncher({ kicker, title, intro, labels, game }: Props) {
     <>
       <div
         ref={fab}
-        className={`bowl-fab-wrap fixed z-[35] ${
+        className={`bowl-fab-wrap fixed z-[35] ${pastDishes ? "" : "max-md:hidden"} ${
           pos ? "" : "bottom-[calc(3.5rem+env(safe-area-inset-bottom)+1rem)] right-4 md:bottom-6 md:right-6"
         }`}
         style={pos ? { left: pos.x, top: pos.y } : undefined}

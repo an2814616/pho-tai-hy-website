@@ -70,7 +70,7 @@ async function HomeSections({ lang }: { lang: Lang }) {
               <SignatureDishes lang={lang} items={items} />
             </PaperSheet>
           )}
-          {photos.length > 0 && <Space lang={lang} photos={photos} branch={branch} />}
+          {photos.length > 0 && <Space lang={lang} photos={photos} />}
           <p className="text-center">
             <Link
               href={newsPath(lang)}
@@ -90,10 +90,10 @@ async function HomeSections({ lang }: { lang: Lang }) {
 }
 
 /**
- * Mở đầu. Không dùng gradient.
+ * Mở đầu.
  * - Di động: ảnh trang chủ khung 16:10 **không phủ** ở trên, khối chữ nền mực đặc bên dưới,
  *   kèm dòng trạng thái mở cửa + địa chỉ (thay cho dải đỏ – dải đỏ chỉ hiện từ `md`).
- * - Desktop: cùng một `<img>` chuyển sang tràn viền + lớp mực phẳng (không tải ảnh 2 lần).
+ * - Desktop: cùng một `<img>` chuyển sang tràn viền + lớp mực đậm bên trái, nhạt dần sang phải để tiêu đề không lẫn vào chữ biển hiệu (không tải ảnh 2 lần).
  * - Chưa có ảnh: nền đỏ biển hiệu + hoạ tiết tô phở.
  * - Chỉ một ảnh đứng yên (không tự chuyển – khách chưa đọc xong tiêu đề đã đổi ảnh); dãy ảnh tự chạy nằm ở phần
  *   Không gian quán bên dưới (`SpaceShowcase`).
@@ -114,7 +114,7 @@ async function Hero({ lang }: { lang: Lang }) {
       {image ? (
         <>
           <HeroImage image={image} alt={title} lang={lang} />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-ink/45 md:block" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-[linear-gradient(to_right,rgb(29_25_22/0.94),rgb(29_25_22/0.86)_36%,rgb(29_25_22/0.35)_68%,rgb(29_25_22/0.15))] md:block" />
         </>
       ) : (
         <BowlMotif className="steam-rise pointer-events-none absolute -right-10 bottom-0 -z-10 w-[18rem] text-paper/15 md:right-8 md:w-[30rem]" />
@@ -221,8 +221,8 @@ async function HeroDirections({ lang }: { lang: Lang }) {
   );
 }
 
-/** Không gian quán: dãy ảnh tự chạy + địa chỉ, nút chỉ đường. Ảnh chọn trong CMS; chưa có ảnh → ẩn cả phần. */
-function Space({ lang, photos, branch }: { lang: Lang; photos: SpacePhoto[]; branch: PublicBranch | null }) {
+/** Không gian quán: dãy ảnh tự chạy (địa chỉ + chỉ đường nằm ngay phần Ghé quán bên dưới). Ảnh chọn trong CMS; chưa có ảnh → ẩn cả phần. */
+function Space({ lang, photos }: { lang: Lang; photos: SpacePhoto[] }) {
   const t = ui[lang];
   return (
     <div className="py-6 md:py-10">
@@ -248,25 +248,7 @@ function Space({ lang, photos, branch }: { lang: Lang; photos: SpacePhoto[]; bra
             caption,
           };
         })}
-      >
-        {branch && (
-          <div className="flex flex-col items-center gap-4 text-center md:flex-row md:justify-center md:gap-8">
-            <p className="flex items-center gap-2 text-balance text-sm text-paper/85 md:text-base">
-              <PinIcon width={18} height={18} className="shrink-0 text-brass-light" />
-              {branch.address}
-            </p>
-            <a
-              href={directionsUrl(branch)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-brand px-6 font-medium text-paper transition-colors hover:bg-brand-dark"
-            >
-              {t.directions}
-              <ArrowRightIcon width={18} height={18} />
-            </a>
-          </div>
-        )}
-      </SpaceShowcase>
+      />
     </div>
   );
 }
@@ -356,7 +338,7 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
     <ul
       className={
         grid
-          ? "grid gap-3.5 md:grid-cols-2 md:gap-x-8 md:gap-y-10 lg:grid-cols-3"
+          ? `grid gap-3.5 md:grid-cols-2 md:gap-x-6 md:gap-y-8 ${items.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`
           : "grid gap-3.5 md:grid-cols-2 md:gap-x-16 md:gap-y-8"
       }
     >
@@ -432,7 +414,7 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
         )}
       </div>
       <div className={`min-w-0 flex-1 self-center md:self-auto ${grid ? "md:p-5" : ""}`}>
-        <div className="flex items-baseline gap-3">
+        <div className={`flex items-baseline gap-3 ${grid ? "md:flex-col md:gap-1" : ""}`}>
           <h3 className="line-clamp-2 font-display text-lg font-medium leading-snug text-ink md:text-2xl">
             <Link
               href={menuItemPath(lang, item.slug)}
@@ -445,7 +427,7 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
             aria-hidden="true"
             className={`mb-1.5 flex-1 border-b border-dotted border-ink/30 ${grid ? "hidden" : "hidden md:block"}`}
           />
-          <p className="ml-auto shrink-0 font-semibold tabular-nums text-brand">{formatPrice(item.price, lang, item.priceMax)}</p>
+          <p className={`ml-auto shrink-0 font-semibold tabular-nums text-brand ${grid ? "md:ml-0 md:text-lg" : ""}`}>{formatPrice(item.price, lang, item.priceMax)}</p>
         </div>
         {description && (
           <p className="mt-1 line-clamp-1 text-sm text-ink-soft md:mt-1.5 md:line-clamp-2 md:text-base">{description}</p>
@@ -530,7 +512,7 @@ function Visit({ lang, branch, reviewUrl }: { lang: Lang; branch: PublicBranch; 
         <div className="reveal md:col-span-5">
           <Ornament className="mb-6 text-brass" />
           <p className={`${eyebrow} text-brass-light mb-3`}>{t.visitUs}</p>
-          <h2 id="visit-title" className="font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
+          <h2 id="visit-title" className="text-balance font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
             {branch.address}
           </h2>
           <p className="mt-2">
