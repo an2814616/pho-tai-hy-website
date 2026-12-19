@@ -13,7 +13,7 @@ export type SpaceSlide = {
   width: number;
   height: number;
   caption: string | null;
-  /** Có = ảnh là một món: hiện giá, mô tả và nút sang trang món. */
+  /** Có = ảnh là một món: hiện giá, mô tả và nút sang Thực đơn. */
   dish?: { href: string; price: string; note: string | null };
 };
 

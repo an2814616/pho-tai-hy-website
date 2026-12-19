@@ -27,6 +27,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Hỏi đáp gộp vào trang Liên hệ (20/12/2026) – link cũ đã chia sẻ / Google đã lưu vẫn dùng được.
+  async redirects() {
+    return [
+      { source: "/hoi-dap", destination: "/lien-he#hoi-dap", permanent: true },
+      { source: "/en/faq", destination: "/en/contact#hoi-dap", permanent: true },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

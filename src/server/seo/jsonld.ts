@@ -130,6 +130,19 @@ export function menuJsonLd(categories: PublicMenuCategory[], lang: Lang): Json {
 }
 
 /** schema.org `BreadcrumbList`: Trang chủ › … (`trail` không gồm Trang chủ). */
+export function faqJsonLd(items: { q: string; a: string }[], lang: Lang): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: lang,
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}
+
 export function breadcrumbJsonLd(pages: { name: string; path: string }[], lang: Lang): Json {
   const trail = [{ name: ui[lang].home, path: homePath[lang] }, ...pages];
   return {

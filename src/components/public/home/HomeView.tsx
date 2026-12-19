@@ -12,15 +12,17 @@ import {
   uniformHours,
   WEEK_ORDER,
 } from "@/lib/hours";
-import { formatPrice, menuItemPath, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
+import { formatPrice, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
 import { mediaDefaultSrc, mediaSrcSet, mediaUrl, PHONE_FULL_WIDTH, type MediaImage } from "@/lib/media";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getBowl, type PublicBowl } from "@/server/dal/home";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
-import { getHeroImages, getSiteSetting, getSpacePhotos, type HeroImage as SpacePhoto } from "@/server/dal/site";
+import { getHeroImages, getSiteSetting, getSpacePhotos } from "@/server/dal/site";
 import { BowlLauncher } from "./BowlLauncher";
 import { HeroHeaderMode } from "./HeroHeaderMode";
+import { SpaceGallery } from "./SpaceGallery";
 import { SpaceShowcase } from "./SpaceShowcase";
+import { GoogleReviews } from "../GoogleReviews";
 import { ShopClock } from "../ShopClock";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, Ornament, PhoneIcon, PinIcon } from "../icons";
 import { TableSurface } from "../TablePage";
@@ -52,14 +54,13 @@ export function HomeView({ lang }: { lang: Lang }) {
 
 async function HomeSections({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const [site, branch, items, bowl, photos] = await Promise.all([
-    getSiteSetting(),
+  const [branch, items, bowl, photos] = await Promise.all([
     getMainBranch(),
     getSignatureItems(4),
     getBowl(),
     getSpacePhotos(),
   ]);
-  // Trang chủ gọn (19/12/2026): ảnh mở đầu → Món nên thử (4 món) → Không gian quán (dãy ảnh tự chạy) → một dòng link Tin tức → Ghé quán.
+  // Trang chủ gọn (19/12/2026): ảnh mở đầu → Món nên thử (4 món) → Không gian quán (dãy ảnh tự chạy) → một dòng link Tin tức → đánh giá Google → Ghé quán.
   // Câu chuyện / Đằng sau mỗi tô phở / Tin tức đầy đủ đã có trang riêng; giải phẫu tô phở là minigame nút tròn nổi.
   return (
     <>
@@ -67,7 +68,11 @@ async function HomeSections({ lang }: { lang: Lang }) {
       <TableSurface>
         <div className="space-y-6 pt-6 md:space-y-10 md:pt-12">
           <SignatureDishes lang={lang} items={items} />
-          {photos.length > 0 && <Space lang={lang} photos={photos} />}
+          {photos.length > 0 && (
+            <div className="py-6 md:py-10">
+              <SpaceGallery lang={lang} photos={photos} />
+            </div>
+          )}
           <p className="text-center">
             <Link
               href={newsPath(lang)}
@@ -78,7 +83,12 @@ async function HomeSections({ lang }: { lang: Lang }) {
             </Link>
           </p>
         </div>
-        {branch && <Visit lang={lang} branch={branch} reviewUrl={site?.googleReviewUrl ?? null} />}
+        {branch && (
+          <div className="px-2 pt-10 sm:px-0 md:pt-14">
+            <GoogleReviews branch={branch} lang={lang} id="google-reviews" />
+          </div>
+        )}
+        {branch && <Visit lang={lang} branch={branch} />}
       </TableSurface>
       {/* Giải phẫu tô phở = minigame mở từ nút tròn nổi; CMS chưa cấu hình (chưa ảnh / < 2 điểm chạm) → không có nút. */}
       {bowl && <BowlMinigame lang={lang} bowl={bowl} />}
@@ -219,39 +229,6 @@ async function HeroDirections({ lang }: { lang: Lang }) {
   );
 }
 
-/** Không gian quán: dãy ảnh tự chạy (địa chỉ + chỉ đường nằm ngay phần Ghé quán bên dưới). Ảnh chọn trong CMS; chưa có ảnh → ẩn cả phần. */
-function Space({ lang, photos }: { lang: Lang; photos: SpacePhoto[] }) {
-  const t = ui[lang];
-  return (
-    <div className="py-6 md:py-10">
-      <SpaceShowcase
-        id="space-title"
-        labels={{
-          title: t.campusPhotos,
-          kicker: t.spaceKicker,
-          prev: t.prevPhoto,
-          next: t.nextPhoto,
-          pause: t.pausePhotos,
-          play: t.playPhotos,
-          photo: t.photo,
-        }}
-        slides={photos.map((image) => {
-          const caption = image.captionVi ? pick(image.captionVi, image.captionEn, lang) : null;
-          return {
-            src: mediaDefaultSrc(image),
-            srcSet: mediaSrcSet(image),
-            thumb: mediaUrl(image.storageKey, Math.min(...image.widths)),
-            alt: caption || pick(image.altVi, image.altEn, lang) || t.campusPhotos,
-            width: image.width,
-            height: image.height,
-            caption,
-          };
-        })}
-      />
-    </div>
-  );
-}
-
 /** Dải đỏ biển hiệu ngay dưới phần mở đầu: giờ hôm nay + trạng thái · địa chỉ · gọi / Zalo. */
 function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   const t = ui[lang];
@@ -311,7 +288,7 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
       height: image.height,
       caption: name,
       dish: {
-        href: menuItemPath(lang, item.slug),
+        href: menuPath(lang),
         price: formatPrice(item.price, lang, item.priceMax),
         note: pick(item.descriptionVi, item.descriptionEn, lang) || null,
       },
@@ -332,7 +309,7 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
           pause: t.pausePhotos,
           play: t.playPhotos,
           photo: t.photo,
-          open: t.viewDish,
+          open: t.viewMenu,
         }}
       >
         <Link
@@ -355,8 +332,8 @@ function BowlMinigame({ lang, bowl }: { lang: Lang; bowl: PublicBowl }) {
   const t = ui[lang];
   const title = bowl.titleVi ? pick(bowl.titleVi, bowl.titleEn, lang) : t.bowlTitle;
   const intro = bowl.introVi ? pick(bowl.introVi, bowl.introEn, lang) : t.bowlIntro;
-  const link = (item: { slug: string; nameVi: string; nameEn: string | null; price: number; priceMax: number | null }) => ({
-    href: menuItemPath(lang, item.slug),
+  const link = (item: { nameVi: string; nameEn: string | null; price: number; priceMax: number | null }) => ({
+    href: menuPath(lang),
     name: pick(item.nameVi, item.nameEn, lang),
     price: formatPrice(item.price, lang, item.priceMax),
   });
@@ -408,7 +385,7 @@ function BowlMinigame({ lang, bowl }: { lang: Lang; bowl: PublicBowl }) {
   );
 }
 
-function Visit({ lang, branch, reviewUrl }: { lang: Lang; branch: PublicBranch; reviewUrl: string | null }) {
+function Visit({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   const t = ui[lang];
   const note = branch.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
   const everyDay = uniformHours(branch.openingHours);
@@ -450,18 +427,6 @@ function Visit({ lang, branch, reviewUrl }: { lang: Lang; branch: PublicBranch; 
               Zalo
             </a>
           </div>
-          {/* Đánh giá thật trên Google giúp quán lên cao trên Google Maps – chỉ hiện khi CMS có link (bước 47). */}
-          {reviewUrl && (
-            <a
-              href={reviewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex min-h-11 items-center gap-2 font-medium text-brass-light underline decoration-brass-light/40 underline-offset-[6px] hover:decoration-brass-light"
-            >
-              <StarIcon />
-              {t.reviewOnGoogle}
-            </a>
-          )}
         </div>
 
         {/* Bảng giờ trong khung sáng mờ; dòng hôm nay nền đỏ biển hiệu. */}
@@ -500,14 +465,6 @@ function Visit({ lang, branch, reviewUrl }: { lang: Lang; branch: PublicBranch; 
         </div>
       </div>
     </section>
-  );
-}
-
-function StarIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
-      <path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />
-    </svg>
   );
 }
 

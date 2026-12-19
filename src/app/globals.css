@@ -190,6 +190,50 @@ html:has(> .site-dark) {
   }
 }
 
+/*
+ * Khung Google Maps có điểm sao (GoogleReviews). Google chỉ hiện thẻ sao khi iframe rộng ≥ 400px và cao ≥ 300px:
+ * điện thoại vẽ khung to hơn `--fit` lần rồi thu nhỏ lại cho vừa; khung rộng thì phóng 125% cho điểm sao nổi hơn.
+ */
+.google-frame {
+  container-type: inline-size;
+  height: 19rem;
+  overflow: hidden;
+}
+.google-frame iframe {
+  --fit: 1.65;
+  display: block;
+  width: calc(100% * var(--fit));
+  height: calc(100% * var(--fit));
+  border: 0;
+  transform: scale(calc(1 / var(--fit)));
+  transform-origin: 0 0;
+}
+@container (width >= 290px) {
+  .google-frame iframe {
+    --fit: 1.4;
+  }
+}
+@container (width >= 325px) {
+  .google-frame iframe {
+    --fit: 1.25;
+  }
+}
+@container (width >= 405px) {
+  .google-frame iframe {
+    --fit: 1;
+  }
+}
+@media (width >= 64rem) {
+  .google-frame {
+    height: 25rem;
+  }
+  @container (width >= 510px) {
+    .google-frame iframe {
+      --fit: 0.8;
+    }
+  }
+}
+
 /* Tờ Thực đơn (MenuBoard): viền đồng mảnh, bóng đổ sâu trên mặt bàn. */
 .menu-sheet {
   box-shadow:

@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { describeNextChange, nextChange } from "@/lib/hours";
-import { formatPrice, menuItemPath, pick, ui, type Lang } from "@/lib/i18n";
+import { formatPrice, pick, ui, type Lang } from "@/lib/i18n";
 import {
   addOnName,
   combinations,
@@ -18,14 +17,13 @@ import {
 import { SEED_ADDRESS, SEED_PHONE } from "@/lib/placeholders";
 import { getMainBranch } from "@/server/dal/branch";
 import { getPublicMenu, type PublicMenuCategory, type PublicMenuItem } from "@/server/dal/menu";
-import { LinkPendingHint } from "./LinkPendingHint";
 
 /**
  * Trang Thực đơn trình bày theo tờ menu in của quán (2 mặt PDF, 19/12/2026): nền tối đồng bộ trang chủ, ô logo đỏ + "PHỞ TÀI HY" chữ đứng
  * (font Anton), khung viền đồng bo góc có tiêu đề chen giữa viền trên, dòng "TÊN MÓN ··· 55" (đơn vị 1.000đ), khung Món gọi
  * thêm 2 cột với nhãn giá "+30", dải Nước uống; dưới là mặt 2 "Gợi ý chọn thịt" ghép tự động từ giá trong CMS.
  * Điện thoại: cuộn dọc, một khung một hàng; máy tính: 2 khung một hàng. Thanh mục dính trên cùng (link neo, không JS).
- * Mọi món là chữ thật + link tới trang món. Dữ liệu có cache và KHÔNG bọc `<Suspense>` (khối lớn trong Suspense bị React
+ * Mọi món là chữ thật, không có link. Dữ liệu có cache và KHÔNG bọc `<Suspense>` (khối lớn trong Suspense bị React
  * để ẩn chờ JS → tắt JS không thấy món nào); chỉ trạng thái mở cửa nằm trong Suspense.
  */
 export async function MenuBoard({ lang }: { lang: Lang }) {
@@ -180,29 +178,23 @@ function Frame({ id, title, className = "", children }: { id: string; title: Rea
   );
 }
 
-/** Dòng "TÊN MÓN ······ 55": cả dòng là link tới trang món. `price` thay cho giá thường (nhãn "+30", "Miễn phí"). */
+/** Dòng "TÊN MÓN ······ 55", chỉ để xem (quán không nhận đơn online – yêu cầu 20/12/2026 bỏ link). `price` thay cho giá thường (nhãn "+30", "Miễn phí"). */
 function Row({ item, lang, name, price }: { item: PublicMenuItem; lang: Lang; name?: string; price?: ReactNode }) {
   return (
-    <li data-dish={item.slug} className="relative">
-      <Link
-        href={menuItemPath(lang, item.slug)}
-        className="group flex min-h-10 items-center justify-between gap-3 py-1 md:min-h-11"
-      >
-        <span className="min-w-0 text-[0.95rem] font-bold uppercase leading-snug group-hover:text-brass-light md:text-[1.05rem]">
-          {name ?? pick(item.nameVi, item.nameEn, lang)}
-          <SoldOut item={item} lang={lang} />
-          <LinkPendingHint />
-        </span>
-        {price ?? (
-          <data
-            value={item.price}
-            title={formatPrice(item.price, lang, item.priceMax)}
-            className="shrink-0 text-[1.05rem] font-bold tabular-nums md:text-lg"
-          >
-            {sheetPrice(item.price, item.priceMax)}
-          </data>
-        )}
-      </Link>
+    <li data-dish={item.slug} className="flex min-h-10 items-center justify-between gap-3 py-1 md:min-h-11">
+      <span className="min-w-0 text-[0.95rem] font-bold uppercase leading-snug md:text-[1.05rem]">
+        {name ?? pick(item.nameVi, item.nameEn, lang)}
+        <SoldOut item={item} lang={lang} />
+      </span>
+      {price ?? (
+        <data
+          value={item.price}
+          title={formatPrice(item.price, lang, item.priceMax)}
+          className="shrink-0 text-[1.05rem] font-bold tabular-nums md:text-lg"
+        >
+          {sheetPrice(item.price, item.priceMax)}
+        </data>
+      )}
     </li>
   );
 }

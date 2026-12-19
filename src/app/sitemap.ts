@@ -3,7 +3,6 @@ import {
   aboutPath,
   contactPath,
   ENGLISH_ENABLED,
-  faqPath,
   homePath,
   menuItemPath,
   menuPath,
@@ -36,7 +35,7 @@ function pair(path: PathFn, lastModified?: Date, langs: readonly Lang[] = ["vi",
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (IS_STAGING) return [];
   const { items, posts, menuUpdatedAt } = await getSitemapData();
-  const pages: PathFn[] = [(l) => homePath[l], newsPath, aboutPath, contactPath, faqPath, privacyPath];
+  const pages: PathFn[] = [(l) => homePath[l], newsPath, aboutPath, contactPath, privacyPath];
   return [
     ...pair(menuPath, menuUpdatedAt),
     ...pages.flatMap((p) => pair(p)),

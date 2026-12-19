@@ -12,10 +12,10 @@ import { PageBody, TableSurface } from "@/components/public/TablePage";
 export async function generateMetadata(): Promise<Metadata> {
   const [branch, address] = await Promise.all([getMainBranch(), shopAddress()]);
   return {
-    title: "Liên hệ – địa chỉ, giờ mở cửa & số điện thoại",
+    title: "Liên hệ & hỏi đáp – đặt chỗ, địa chỉ, giờ mở cửa",
     description:
       branch && address
-        ? `Phở Tài Hy: ${address}. Gọi / Zalo ${formatPhone(branch.phone)}. Xem giờ mở cửa từng ngày và chỉ đường trên Google Maps.`
+        ? `Phở Tài Hy: ${address}. Gọi / Zalo ${formatPhone(branch.phone)}. Giữ chỗ nhóm đông, chỗ đậu ô tô, hoá đơn, giờ mở cửa và đánh giá trên Google.`
         : "Địa chỉ, số điện thoại, Zalo và giờ mở cửa của Phở Tài Hy.",
     alternates: langAlternates("vi", "/lien-he", "/en/contact"),
   };

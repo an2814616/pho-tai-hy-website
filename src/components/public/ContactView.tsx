@@ -1,139 +1,166 @@
 import { directionsUrl, formatPhone, phoneDigits, zaloUrl } from "@/lib/branch-links";
 import { connection } from "next/server";
+import Link from "next/link";
 import { DAY_NAMES, describeInterval, formatShopDate, todayStatus, uniformHours, WEEK_ORDER } from "@/lib/hours";
-import { pick, ui, type Lang } from "@/lib/i18n";
+import { menuPath, pick, ui, type Lang } from "@/lib/i18n";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { Suspense, type ReactNode } from "react";
-import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, PhoneIcon, PinIcon } from "./icons";
+import { FaqSection } from "./FaqSection";
+import { GoogleReviews } from "./GoogleReviews";
+import { ChatIcon, ClockIcon, MenuBookIcon, PhoneIcon, PinIcon } from "./icons";
 import { ShopClock } from "./ShopClock";
 
-const tileBase =
-  "flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-center text-sm font-semibold shadow-card transition-[background-color,border-color,scale] duration-150 active:scale-[0.97] sm:min-h-14 sm:flex-row sm:gap-2 sm:text-base";
-const card = "rounded-lg bg-card shadow-card ring-1 ring-paper/10";
+const card = "rounded-xl bg-card shadow-card ring-1 ring-paper/10";
+const actionBase =
+  "inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-sm px-4 text-sm font-semibold transition-[background-color,scale] duration-150 active:scale-[0.97]";
+
+const NEEDS = {
+  vi: {
+    title: "Anh chị cần gì?",
+    group: ["Giữ chỗ nhóm đông", "Báo số người và giờ đến, quán sắp bàn trước."],
+    find: ["Tìm đường tới quán", "Mở Google Maps dẫn tới tận cửa. Có chỗ đậu ô tô."],
+    menu: ["Hỏi món, hỏi giá", "Giá từng món có sẵn trên Thực đơn, cần tư vấn thêm cứ nhắn quán."],
+    feedback: ["Góp ý về bữa ăn", "Món chưa vừa ý hay phục vụ chưa tốt, anh chị nói thẳng để quán sửa."],
+    invoice: ["Hoá đơn, chuyển khoản", "Nhắn Zalo trước để quán hướng dẫn."],
+    other: ["Hợp tác, việc khác", "Cung cấp nguyên liệu, truyền thông, tuyển dụng… gọi cho quán."],
+    visit: "Trước khi tới quán",
+  },
+  en: {
+    title: "How can we help?",
+    group: ["Tables for a group", "Tell us how many and when, and we will have it ready."],
+    find: ["Getting here", "Open Google Maps to our door. Car parking available."],
+    menu: ["Dishes and prices", "Every price is on the menu. Message us if you want advice."],
+    feedback: ["Feedback on your meal", "Something not right? Tell us and we will fix it."],
+    invoice: ["Invoices and bank transfers", "Message us on Zalo first and we will guide you."],
+    other: ["Partnerships and more", "Suppliers, media, jobs and everything else: give us a call."],
+    visit: "Before you visit",
+  },
+} as const;
 
 /**
- * Nội dung trang Liên hệ (hướng "ấm, có chiều sâu"): 3 nút Gọi/Zalo/Chỉ đường lên đầu ·
- * thẻ trắng địa chỉ + SĐT + hôm nay (nhãn mở/đóng viên thuốc) · khung giấy "Ghé quán" có tô phở + nút mở bản đồ ·
- * thẻ giờ tuần (dòng hôm nay nền đỏ), ngày nghỉ/đổi giờ sắp tới.
- * Không nhúng bản đồ (nhẹ trang, không gửi dữ liệu cho bên thứ ba).
+ * Trang Liên hệ sắp theo **việc khách cần** (yêu cầu 20/12/2026): 6 thẻ việc, mỗi thẻ có nút dẫn thẳng tới cách giải quyết ·
+ * trước khi tới quán (địa chỉ, SĐT, giờ mở cửa, ngày nghỉ) cạnh đánh giá Google · Hỏi đáp (gộp từ trang /hoi-dap cũ).
  * Dữ liệu có cache nên nằm sẵn trong HTML; chỉ phần theo giờ thật (hôm nay, đang mở, ngày sắp tới) nằm trong `<Suspense>`.
  */
 export async function ContactView({ lang }: { lang: Lang }) {
   const t = ui[lang];
+  const n = NEEDS[lang];
   const branch = await getMainBranch();
-  if (!branch) return null;
+  if (!branch) return <FaqSection lang={lang} />;
 
   const note = branch.hoursNoteVi ? pick(branch.hoursNoteVi, branch.hoursNoteEn, lang) : null;
   const everyDay = uniformHours(branch.openingHours);
-  const mapsHref = directionsUrl(branch);
+  const tel = `tel:${phoneDigits(branch.phone)}`;
+  const zalo: Action = { href: zaloUrl(branch.zaloPhone ?? branch.phone), label: t.zaloChat, icon: <ChatIcon width={18} height={18} />, external: true };
+  const call: Action = { href: tel, label: t.callNow, icon: <PhoneIcon width={18} height={18} /> };
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 md:gap-8">
-      <section aria-labelledby="contact-info" className="space-y-5 md:self-start">
-        <h2 id="contact-info" className="sr-only">
-          {t.contact}
+    <div className="space-y-12 md:space-y-16">
+      <section aria-labelledby="contact-needs">
+        <h2 id="contact-needs" className="font-display text-3xl font-medium text-paper md:text-4xl">
+          {n.title}
         </h2>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 md:mt-7 md:gap-4 lg:grid-cols-3">
+          <Need text={n.group} icon={<ClockIcon />} actions={[zalo, call]} />
+          <Need text={n.find} icon={<PinIcon />} actions={[{ href: directionsUrl(branch), label: t.directions, icon: <PinIcon width={18} height={18} />, external: true }]} />
+          <Need text={n.menu} icon={<MenuBookIcon />} actions={[{ href: menuPath(lang), label: t.viewMenu, icon: <MenuBookIcon width={18} height={18} />, internal: true }, zalo]} />
+          <Need text={n.feedback} icon={<ChatIcon />} actions={[zalo, call]} />
+          <Need text={n.invoice} icon={<ChatIcon />} actions={[zalo]} />
+          <Need text={n.other} icon={<PhoneIcon />} actions={[call]} />
+        </ul>
+      </section>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-1 lg:grid-cols-3">
-          <a href={`tel:${phoneDigits(branch.phone)}`} className={`${tileBase} bg-brand text-paper hover:bg-brand-dark`}>
-            <PhoneIcon />
-            {t.callNow}
-          </a>
-          <a
-            href={zaloUrl(branch.zaloPhone ?? branch.phone)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${tileBase} bg-paper/10 text-paper hover:bg-paper/20`}
-          >
-            <ChatIcon />
-            {t.zaloChat}
-          </a>
-          <a
-            href={mapsHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${tileBase} bg-card text-paper ring-1 ring-paper/15 hover:ring-paper/40`}
-          >
-            <PinIcon />
-            {t.directions}
-          </a>
-        </div>
-
-        <address className={`${card} divide-y divide-paper/10 not-italic`}>
-          <InfoRow icon={<PinIcon />} label={t.address}>
-            {branch.address}
-          </InfoRow>
-          <InfoRow icon={<PhoneIcon />} label={t.phone}>
-            <a
-              href={`tel:${phoneDigits(branch.phone)}`}
-              className="-my-2 inline-flex min-h-11 items-center text-lg font-semibold text-paper tabular-nums hover:text-brass-light"
-            >
-              {formatPhone(branch.phone)}
-            </a>
-          </InfoRow>
-          <InfoRow icon={<ClockIcon />} label={t.today}>
-            <Suspense fallback={<span aria-hidden="true">&nbsp;</span>}>
-              <TodayHours branch={branch} lang={lang} />
+      <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
+        <section aria-labelledby="contact-visit" className={card}>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-5 sm:px-6">
+            <h2 id="contact-visit" className="font-display text-3xl font-medium text-paper">
+              {n.visit}
+            </h2>
+            <Suspense fallback={null}>
+              <LiveStatusPill branch={branch} lang={lang} />
             </Suspense>
-          </InfoRow>
-        </address>
-
-        {/* Khung giấy mời ghé quán – thay cho bản đồ nhúng. */}
-        <div className="relative overflow-hidden rounded-lg bg-paper/10 p-5 ring-1 ring-paper/15 sm:p-6">
-          <BowlMotif aria-hidden="true" className="pointer-events-none absolute -right-4 -bottom-6 w-36 text-brass-light/15 sm:w-44" />
-          <p className="relative font-display text-2xl font-medium text-paper">{t.visitUs}</p>
-          <p className="relative mt-1 max-w-[30ch] text-paper/75">{t.visitInvite}</p>
-          <a
-            href={mapsHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative mt-4 inline-flex min-h-12 items-center gap-2 rounded-sm bg-paper/10 px-5 font-medium text-paper shadow-card transition-[background-color,scale] duration-150 hover:bg-paper/20 active:scale-[0.97]"
-          >
-            <PinIcon />
-            {t.openInMaps}
-            <ArrowRightIcon />
-          </a>
-        </div>
-      </section>
-
-      <section aria-labelledby="opening-hours" className={`${card} p-4 sm:p-6 md:self-start`}>
-        <div className="mb-3 flex flex-wrap items-center gap-3">
-          <h2 id="opening-hours" className="font-display text-2xl font-medium text-paper">
-            {t.weeklyHours}
-          </h2>
-          <Suspense fallback={null}>
-            <LiveStatusPill branch={branch} lang={lang} />
-          </Suspense>
-        </div>
-
-        {everyDay ? (
-          // Cả tuần cùng giờ → một dòng gọn + dòng "sống" theo giờ hiện tại.
-          <div className="rounded-md bg-paper/[0.06] px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.openEveryDay}</p>
-            <p className="mt-1 font-display text-3xl tabular-nums text-paper">{describeInterval(everyDay, lang)}</p>
-            <ShopClock
-              weekly={branch.openingHours}
-              special={branch.specialHours}
-              lang={lang}
-              className="mt-2 text-sm text-paper/75"
-            />
           </div>
-        ) : (
-          <table className="w-full border-separate border-spacing-y-1 text-left">
-            <tbody>
-              <Suspense fallback={<WeekRows branch={branch} lang={lang} today={null} />}>
-                <LiveWeekRows branch={branch} lang={lang} />
-              </Suspense>
-            </tbody>
-          </table>
-        )}
-        {note && <p className="mt-4 whitespace-pre-line text-sm text-paper/75">{note}</p>}
+          <address className="mt-3 divide-y divide-paper/10 not-italic">
+            <InfoRow icon={<PinIcon />} label={t.address}>
+              {branch.address}
+            </InfoRow>
+            <InfoRow icon={<PhoneIcon />} label={t.phone}>
+              <a href={tel} className="-my-2 inline-flex min-h-11 items-center text-lg font-semibold text-paper tabular-nums hover:text-brass-light">
+                {formatPhone(branch.phone)}
+              </a>
+            </InfoRow>
+          </address>
+          <div className="border-t border-paper/10 p-4 sm:p-6">
+            <h3 className="mb-3 font-display text-2xl font-medium text-paper">{t.openingHours}</h3>
+            {everyDay ? (
+              // Cả tuần cùng giờ → một dòng gọn + dòng "sống" theo giờ hiện tại.
+              <div className="rounded-md bg-paper/[0.06] px-4 py-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brass-light">{t.openEveryDay}</p>
+                <p className="mt-1 font-display text-3xl tabular-nums text-paper">{describeInterval(everyDay, lang)}</p>
+                <ShopClock
+                  weekly={branch.openingHours}
+                  special={branch.specialHours}
+                  lang={lang}
+                  className="mt-2 text-sm text-paper/75"
+                />
+              </div>
+            ) : (
+              <table className="w-full border-separate border-spacing-y-1 text-left">
+                <tbody>
+                  <Suspense fallback={<WeekRows branch={branch} lang={lang} today={null} />}>
+                    <LiveWeekRows branch={branch} lang={lang} />
+                  </Suspense>
+                </tbody>
+              </table>
+            )}
+            {note && <p className="mt-4 whitespace-pre-line text-sm text-paper/75">{note}</p>}
 
-        <Suspense fallback={null}>
-          <UpcomingChanges branch={branch} lang={lang} />
-        </Suspense>
-      </section>
+            <Suspense fallback={null}>
+              <UpcomingChanges branch={branch} lang={lang} />
+            </Suspense>
+          </div>
+        </section>
+
+        <GoogleReviews branch={branch} lang={lang} id="contact-reviews" />
+      </div>
+
+      <FaqSection lang={lang} />
     </div>
+  );
+}
+
+type Action = { href: string; label: string; icon: ReactNode; external?: boolean; internal?: boolean };
+
+/** Một việc khách hay cần: biểu tượng, mô tả ngắn và 1–2 nút; nút đầu (cách nên dùng) nền đỏ. */
+function Need({ text: [title, hint], icon, actions }: { text: readonly [string, string]; icon: ReactNode; actions: Action[] }) {
+  return (
+    <li className={`${card} flex flex-col p-4 sm:p-5`}>
+      <div className="flex gap-3">
+        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-paper/10 text-brass-light">
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <h3 className="font-display text-xl font-medium leading-snug text-paper">{title}</h3>
+          <p className="mt-1 text-sm leading-relaxed text-paper/75">{hint}</p>
+        </div>
+      </div>
+      <div className="mt-auto flex gap-2 pt-4">
+        {actions.map((action, i) => {
+          const className = `${actionBase} ${i === 0 ? "bg-brand text-paper hover:bg-brand-dark" : "text-paper ring-1 ring-paper/25 hover:bg-paper/10"}`;
+          return action.internal ? (
+            <Link key={action.href} href={action.href} className={className}>
+              {action.icon}
+              {action.label}
+            </Link>
+          ) : (
+            <a key={action.href} href={action.href} {...(action.external && { target: "_blank", rel: "noopener noreferrer" })} className={className}>
+              {action.icon}
+              {action.label}
+            </a>
+          );
+        })}
+      </div>
+    </li>
   );
 }
 
@@ -143,21 +170,6 @@ type LiveProps = { branch: PublicBranch; lang: Lang };
 async function liveStatus(branch: PublicBranch) {
   await connection();
   return todayStatus(branch.openingHours, branch.specialHours);
-}
-
-async function TodayHours({ branch, lang }: LiveProps) {
-  const t = ui[lang];
-  const status = await liveStatus(branch);
-  const specialNote = status.special ? pick(status.special.noteVi ?? "", status.special.noteEn, lang) : "";
-  return (
-    <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-      <span className="tabular-nums text-paper">
-        {describeInterval(status.today, lang)}
-        {specialNote && <span className="text-paper/75"> · {specialNote}</span>}
-      </span>
-      <StatusPill open={status.isOpen} label={status.isOpen ? t.openNow : t.closedNow} />
-    </span>
-  );
 }
 
 async function LiveStatusPill({ branch, lang }: LiveProps) {
