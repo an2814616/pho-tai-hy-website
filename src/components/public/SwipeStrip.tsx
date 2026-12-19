@@ -29,7 +29,7 @@ export function SwipeStrip({
   };
 
   const arrow =
-    "flex size-11 items-center justify-center rounded-full bg-white text-2xl leading-none text-ink shadow-card ring-1 ring-ink/10 transition-colors hover:bg-paper-deep active:bg-paper-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+    "flex size-11 items-center justify-center rounded-full bg-card text-2xl leading-none text-paper shadow-card ring-1 ring-paper/15 transition-colors hover:bg-paper/15 active:bg-paper/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-light";
 
   return (
     <div>

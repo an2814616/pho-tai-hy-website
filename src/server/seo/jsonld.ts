@@ -1,3 +1,4 @@
+import { isDishIndexable } from "@/lib/dish-seo";
 import { DAY_NAMES, formatMinute } from "@/lib/hours";
 import { formatPrice, homePath, menuItemPath, menuPath, pick, postPath, ui, type Lang } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
@@ -117,8 +118,8 @@ export function menuJsonLd(categories: PublicMenuCategory[], lang: Lang): Json {
         "@type": "MenuItem",
         name: pick(item.nameVi, item.nameEn, lang),
         ...(item.descriptionVi && { description: pick(item.descriptionVi, item.descriptionEn, lang) }),
-        // Topping (Thẻ giá): trang riêng noindex → không trỏ tới.
-        ...(c.layout !== "PRICE_TAGS" && { url: absoluteUrl(menuItemPath(lang, item.slug)) }),
+        // Trang món noindex (mỏng / topping) → không trỏ tới.
+        ...(isDishIndexable({ ...item, hasImage: item.image !== null, layout: c.layout }, lang) && { url: absoluteUrl(menuItemPath(lang, item.slug)) }),
         ...(item.image && { image: absoluteUrl(mediaUrl(item.image.storageKey, Math.max(...item.image.widths))) }),
         offers: item.priceMax
           ? { "@type": "AggregateOffer", lowPrice: item.price, highPrice: item.priceMax, priceCurrency: "VND" }
@@ -129,6 +130,19 @@ export function menuJsonLd(categories: PublicMenuCategory[], lang: Lang): Json {
 }
 
 /** schema.org `BreadcrumbList`: Trang chủ › … (`trail` không gồm Trang chủ). */
+export function faqJsonLd(items: { q: string; a: string }[], lang: Lang): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: lang,
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}
+
 export function breadcrumbJsonLd(pages: { name: string; path: string }[], lang: Lang): Json {
   const trail = [{ name: ui[lang].home, path: homePath[lang] }, ...pages];
   return {

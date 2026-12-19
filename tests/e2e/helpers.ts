@@ -22,10 +22,9 @@ export async function sampleDish(page: Page) {
   const row = page.locator("ul:has(> li[data-dish] + li[data-dish]) > li[data-dish]").first();
   await expect(row).toBeVisible();
   const slug = (await row.getAttribute("data-dish"))!;
-  const link = row.locator("a");
-  // Hàng "tên ···· giá" là span ngoài; span tên nằm trong, text node đầu là tên (sau đó là nhãn Món của quán / Hết món).
-  const name = ((await link.locator("span span").first().evaluate((el) => el.firstChild?.textContent)) ?? "").trim();
-  return { slug, name, link };
+  // Hàng "tên ···· giá": text node đầu của span tên là tên món (sau đó là nhãn Hết món).
+  const name = ((await row.locator("span").first().evaluate((el) => el.firstChild?.textContent)) ?? "").trim();
+  return { slug, name };
 }
 
 /** Giờ Việt Nam cho đồng hồ giả lập, vd. `vnTime("03:00")`. */

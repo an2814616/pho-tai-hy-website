@@ -19,7 +19,7 @@ test("điện thoại: giờ mở → Gọi trước Zalo; tới giờ đóng �
 
   await page.clock.setSystemTime(vnTime("03:00"));
   await page.clock.runFor(61_000);
-  await expect(tabs.nth(2)).toHaveText("Đặt trước");
+  await expect(tabs.nth(2)).toHaveText("Nhắn Zalo");
   await expect(tabs.nth(2)).toHaveAttribute("href", /zalo\.me/);
   await expect(tabs.nth(3)).toHaveText("Gọi");
 });

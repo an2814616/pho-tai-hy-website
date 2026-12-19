@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { isDishIndexable } from "@/lib/dish-seo";
 import { formatPrice, langAlternates, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
 import { menuPriceRange } from "@/lib/menu-price";
 import { SEED_ADDRESS } from "@/lib/placeholders";
+import { metaText } from "@/lib/post-body";
 import { getMainBranch } from "@/server/dal/branch";
 import { getPublicMenu, getPublicMenuItem } from "@/server/dal/menu";
 
@@ -51,6 +53,9 @@ export async function menuItemMetadata(slug: string, lang: Lang): Promise<Metada
   if (!item) return { robots: { index: false } };
 
   const vi = lang === "vi";
+  const content = { ...item, hasImage: item.image !== null, layout: item.category.layout };
+  const indexable = isDishIndexable(content, lang);
+  const alternates = langAlternates(lang, menuItemPath("vi", item.slug), menuItemPath("en", item.slug));
   const name = pick(item.nameVi, item.nameEn, lang);
   const price = formatPrice(item.price, lang, item.priceMax);
   const address = await shopAddress();
@@ -60,9 +65,10 @@ export async function menuItemMetadata(slug: string, lang: Lang): Promise<Metada
   ].join(" ");
   return {
     title: `${name} – ${price}`,
-    description: pick(item.descriptionVi, item.descriptionEn, lang) || fallback,
-    alternates: langAlternates(lang, menuItemPath("vi", item.slug), menuItemPath("en", item.slug)),
-    // Topping (kiểu Thẻ giá): trang chỉ có tên + giá → không lập chỉ mục; tên và giá đã có trên trang Thực đơn.
-    ...(item.category.layout === "PRICE_TAGS" && { robots: { index: false, follow: true } }),
+    description: metaText(pick(item.descriptionVi, item.descriptionEn, lang)) || fallback,
+    // hreflang chỉ khi cả hai bản đều được lập chỉ mục (không trỏ sang trang noindex).
+    alternates: isDishIndexable(content, "vi") && isDishIndexable(content, "en") ? alternates : { canonical: alternates.canonical },
+    // Trang mỏng (chưa ảnh / mô tả ngắn / topping) → không lập chỉ mục; tên và giá đã có trên trang Thực đơn.
+    ...(!indexable && { robots: { index: false, follow: true } }),
   };
 }

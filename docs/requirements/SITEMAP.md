@@ -14,7 +14,7 @@
 | Tin tức & khuyến mãi | `/tin-tuc` | `/en/news` | `Post` (PUBLISHED), `Promotion` | Có |
 | Chi tiết bài viết | `/tin-tuc/[slug]` | `/en/news/[slug]` | `Post` | Có |
 | Liên hệ & chi nhánh | `/lien-he` | `/en/contact` | `Branch` (giờ mở cửa), `SpecialHours` (ngày lễ/Tết), `SiteSetting` (Zalo, mạng xã hội) | Có |
-| Câu hỏi thường gặp | `/hoi-dap` | `/en/faq` | Nội dung tĩnh vi/en (có thể đưa vào CMS sau) | Có |
+| Câu hỏi thường gặp | `/lien-he#hoi-dap` | `/en/contact#hoi-dap` | Một phần của trang Liên hệ; `/hoi-dap`, `/en/faq` cũ chuyển hướng 308 | – |
 | Chính sách quyền riêng tư | `/chinh-sach-quyen-rieng-tu` | `/en/privacy-policy` | Nội dung tĩnh vi/en | Có |
 | Giỏ hàng & gửi đơn | `/gio-hang` | `/en/cart` | Giỏ trong `localStorage` + `MenuItem` (giá đọc lại từ DB), `SiteSetting` (bật nhận đơn / giao hàng), `Branch` (giờ mở cửa) – `noindex` | Có (ADR 0002) |
 | Xác nhận đơn | `/dat-hang/[code]` | `/en/order/[code]` | `Order` + `OrderItem` (không hiện SĐT/địa chỉ) – `noindex` | Có (ADR 0002) |

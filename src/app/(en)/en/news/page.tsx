@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { NewsView, NewsViewFallback } from "@/components/public/news/NewsView";
 import { PhotoPageHeader } from "@/components/public/PhotoPageHeader";
 import { langAlternates, ui } from "@/lib/i18n";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 export const metadata: Metadata = {
   title: "News & offers",
@@ -16,11 +16,11 @@ export default function NewsPage() {
     <>
       <PhotoPageHeader page="news" eyebrow={ui.en.siteName} title={ui.en.newsAndOffers} intro={ui.en.newsIntro} />
       <TableSurface>
-        <PaperSheet>
+        <PageBody>
           <Suspense fallback={<NewsViewFallback />}>
             <NewsView lang="en" />
           </Suspense>
-        </PaperSheet>
+        </PageBody>
       </TableSurface>
     </>
   );

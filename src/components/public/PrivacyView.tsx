@@ -15,7 +15,7 @@ type Section = { id?: "collect" | "order" | "cookies" | "analytics"; title: stri
 
 /**
  * Nội dung mô tả **đúng cách website đang hoạt động**: không tài khoản khách, form duy nhất là đặt món (ADR 0002 –
- * viết sao cho đúng cả khi chủ quán bật hay tắt nhận đơn), không cookie theo dõi, không nhúng dịch vụ bên thứ ba.
+ * viết sao cho đúng cả khi chủ quán bật hay tắt nhận đơn), website không tự đặt cookie theo dõi, dịch vụ bên thứ ba duy nhất là khung Google Maps (GoogleReviews).
  * Khi bật đo lường (NEXT_PUBLIC_UMAMI_WEBSITE_ID) → `withAnalytics` sửa câu "không thống kê" và thêm mục Umami.
  * Thêm tính năng thu thập dữ liệu (đặt bàn, thống kê…) hoặc đổi thời hạn lưu đơn (`ORDER_RETENTION_DAYS`) thì PHẢI
  * sửa trang này. Bản nháp – cần người có chuyên môn pháp lý rà lại trước khi ra mắt / trước khi bật nhận đơn.
@@ -70,7 +70,7 @@ const SECTIONS: Record<Lang, Section[]> = {
       title: "Liên kết đến dịch vụ bên ngoài",
       body: [
         "Khi anh chị bấm Chỉ đường (Google Maps), Nhắn Zalo hoặc các liên kết Facebook, Instagram, TikTok, anh chị rời khỏi website của quán; việc xử lý dữ liệu khi đó theo chính sách riêng của các dịch vụ này.",
-        "Website không nhúng bản đồ, nút mạng xã hội hay phông chữ từ bên ngoài, nên các dịch vụ trên không nhận thông tin gì khi anh chị chỉ xem trang.",
+        "Trang chủ, Giới thiệu và Liên hệ có khung Google Maps hiện điểm đánh giá và bản đồ của quán. Khi khung này hiện ra, trình duyệt của anh chị kết nối trực tiếp tới Google; Google nhận địa chỉ IP, loại trình duyệt và có thể dùng cookie theo chính sách quyền riêng tư của Google. Ngoài khung này, website không nhúng nút mạng xã hội hay phông chữ từ bên ngoài.",
       ],
     },
     {
@@ -141,7 +141,7 @@ const SECTIONS: Record<Lang, Section[]> = {
       title: "Links to other services",
       body: [
         "When you tap Directions (Google Maps), Zalo or our Facebook, Instagram or TikTok links, you leave our website and those services' own privacy policies apply.",
-        "We do not embed maps, social media buttons or third-party fonts, so these services receive nothing when you simply browse our pages.",
+        "The home, About and Contact pages include a Google Maps frame showing our rating and location. When it loads, your browser connects directly to Google, which receives your IP address and browser type and may use cookies under Google's privacy policy. Apart from this frame we do not embed social media buttons or third-party fonts.",
       ],
     },
     {
@@ -248,14 +248,14 @@ export async function PrivacySections({ lang }: { lang: Lang }) {
     <>
       {sections.map((s, i) => (
         <section key={s.title} aria-labelledby={`p-${i}`} className="mt-10 first:mt-0">
-          <h2 id={`p-${i}`} className="flex items-baseline gap-3 font-display text-2xl font-medium leading-snug text-ink">
-            <span className="flex size-8 shrink-0 translate-y-0.5 items-center justify-center self-start rounded-full bg-paper-deep font-sans text-sm font-semibold text-brass-ink ring-1 ring-line">
+          <h2 id={`p-${i}`} className="flex items-baseline gap-3 font-display text-2xl font-medium leading-snug text-paper">
+            <span className="flex size-8 shrink-0 translate-y-0.5 items-center justify-center self-start rounded-full bg-paper/10 font-sans text-sm font-semibold text-brass-light ring-1 ring-paper/15">
               {i + 1}
             </span>
             {s.title}
           </h2>
           {s.body.map((p, j) => (
-            <p key={j} className="mt-3 leading-relaxed text-ink-soft sm:pl-11">
+            <p key={j} className="mt-3 leading-relaxed text-paper/75 sm:pl-11">
               {p}
             </p>
           ))}
@@ -274,16 +274,16 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
     { label: "TikTok", href: site?.tiktokUrl },
   ].filter((s): s is { label: string; href: string } => Boolean(s.href));
   return (
-    <section aria-labelledby="p-contact" className="mt-12 rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 sm:p-6">
-      <h2 id="p-contact" className="font-display text-2xl font-medium text-ink">
+    <section aria-labelledby="p-contact" className="mt-12 rounded-lg bg-card p-5 shadow-card ring-1 ring-paper/10 sm:p-6">
+      <h2 id="p-contact" className="font-display text-2xl font-medium text-paper">
         {lang === "vi" ? "Liên hệ" : "Contact"}
       </h2>
-      <address className="mt-3 space-y-1 not-italic leading-relaxed text-ink-soft">
-        <p className="font-medium text-ink">{branch.name}</p>
+      <address className="mt-3 space-y-1 not-italic leading-relaxed text-paper/75">
+        <p className="font-medium text-paper">{branch.name}</p>
         <p>{branch.address}</p>
         <p>
           {t.phone}:{" "}
-          <a href={`tel:${phoneDigits(branch.phone)}`} className="inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4">
+          <a href={`tel:${phoneDigits(branch.phone)}`} className="inline-flex min-h-11 items-center font-medium text-brass-light underline underline-offset-4">
             {formatPhone(branch.phone)}
           </a>{" "}
           ·{" "}
@@ -291,7 +291,7 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
             href={zaloUrl(branch.zaloPhone ?? branch.phone)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4"
+            className="inline-flex min-h-11 items-center font-medium text-brass-light underline underline-offset-4"
           >
             Zalo
           </a>
@@ -306,7 +306,7 @@ export async function PrivacyContact({ lang }: { lang: Lang }) {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center font-medium text-brass-light underline underline-offset-4"
                 >
                   {s.label}
                 </a>

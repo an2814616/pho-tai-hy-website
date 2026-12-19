@@ -21,7 +21,7 @@ export type CheckoutLine = { slug: string; qty: number; price: number; options: 
 const INITIAL_ORDER_STATE: OrderFormState = { status: "idle" };
 
 const inputClass =
-  "min-h-12 w-full rounded-md border border-line bg-white px-3 py-2.5 text-base text-ink transition-colors placeholder:text-ink-soft/60 hover:border-ink-soft/40 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 aria-[invalid=true]:border-brand aria-[invalid=true]:bg-brand/[0.03]";
+  "min-h-12 w-full rounded-md border border-paper/15 bg-card px-3 py-2.5 text-base text-paper transition-colors placeholder:text-paper/50 hover:border-paper/40 focus:border-brass-light focus:outline-none focus:ring-3 focus:ring-brass-light/15 aria-[invalid=true]:border-alert aria-[invalid=true]:bg-alert/10";
 
 /**
  * Form gửi đơn. Input có kiểm soát (giữ dữ liệu khi máy chủ trả lỗi). Giỏ gửi dạng JSON trong ô ẩn,
@@ -152,7 +152,7 @@ export function CheckoutForm({
       </div>
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="rounded-md border border-brand/40 bg-brand/5 px-4 py-3 text-sm font-medium text-brand">
+        <p role="alert" className="rounded-md border border-alert/50 bg-alert/10 px-4 py-3 text-sm font-medium text-alert">
           {state.message}
         </p>
       )}
@@ -184,17 +184,17 @@ export function CheckoutForm({
             </Choice>
           )}
         </div>
-        {!canDeliver && <p className="mt-2 text-sm text-ink-soft">{t.deliveryOff}</p>}
-        {errors.fulfillment && <p className="mt-1.5 text-sm text-brand">{errors.fulfillment}</p>}
+        {!canDeliver && <p className="mt-2 text-sm text-paper/75">{t.deliveryOff}</p>}
+        {errors.fulfillment && <p className="mt-1.5 text-sm text-alert">{errors.fulfillment}</p>}
         {canDeliver && delivering && (
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="mt-2 text-sm text-paper/75">
             {t.feeRule
               .replace("{perKm}", formatPrice(pricing.feePerKm, lang))
               .replace("{maxKm}", formatKm(pricing.maxMeters, lang))}
           </p>
         )}
         {canDeliver && delivering && deliveryNote && (
-          <p className="mt-2 whitespace-pre-line text-sm text-ink-soft">{deliveryNote}</p>
+          <p className="mt-2 whitespace-pre-line text-sm text-paper/75">{deliveryNote}</p>
         )}
       </fieldset>
 
@@ -316,10 +316,10 @@ export function CheckoutForm({
 
       <FormStep n={3} title={t.stepReview}>
       <div
-        className={`rounded-md border px-3 pt-3 ${errors.consent ? "border-brand bg-brand/[0.03]" : "border-line bg-white"}`}
+        className={`rounded-md border px-3 pt-3 ${errors.consent ? "border-alert bg-alert/10" : "border-paper/15 bg-card"}`}
         data-consent
       >
-        <label className="flex cursor-pointer gap-3 text-sm leading-relaxed text-ink">
+        <label className="flex cursor-pointer gap-3 text-sm leading-relaxed text-paper">
           <input
             type="checkbox"
             name="consent"
@@ -330,14 +330,14 @@ export function CheckoutForm({
           />
           <span>{t.consent}</span>
         </label>
-        <Link href={privacyPath(lang)} className="ml-8 inline-flex min-h-11 items-center text-sm text-brand underline underline-offset-4">
+        <Link href={privacyPath(lang)} className="ml-8 inline-flex min-h-11 items-center text-sm text-brass-light underline underline-offset-4">
           {t.privacyLink}
         </Link>
-        {errors.consent && <p className="-mt-1 mb-3 ml-8 text-sm font-medium text-brand">{errors.consent}</p>}
+        {errors.consent && <p className="-mt-1 mb-3 ml-8 text-sm font-medium text-alert">{errors.consent}</p>}
       </div>
 
       {delivering && (
-        <label className="flex cursor-pointer gap-3 text-sm leading-relaxed text-ink">
+        <label className="flex cursor-pointer gap-3 text-sm leading-relaxed text-paper">
           <input
             type="checkbox"
             checked={saveAddress}
@@ -348,7 +348,7 @@ export function CheckoutForm({
         </label>
       )}
 
-      <section aria-label={t.total} data-order-summary className="space-y-2 rounded-lg bg-paper-deep/60 px-4 py-4 ring-1 ring-line">
+      <section aria-label={t.total} data-order-summary className="space-y-2 rounded-lg bg-paper/[0.06] px-4 py-4 ring-1 ring-paper/15">
         <SummaryRow label={t.subtotal} value={formatPrice(totals.subtotal, lang)} />
         {delivering && (
           <SummaryRow
@@ -359,26 +359,26 @@ export function CheckoutForm({
         {delivering && totals.surcharge > 0 && (
           <SummaryRow label={surchargeLabel} value={formatPrice(totals.surcharge, lang)} />
         )}
-        <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
-          <span className="text-lg font-medium text-ink">{t.total}</span>
-          <span data-order-total className="text-2xl font-semibold tabular-nums text-brand">
+        <div className="flex items-baseline justify-between gap-4 border-t border-paper/15 pt-2">
+          <span className="text-lg font-medium text-paper">{t.total}</span>
+          <span data-order-total className="text-2xl font-semibold tabular-nums text-brass-light">
             {delivering && !picked ? "—" : formatPrice(totals.total, lang)}
           </span>
         </div>
         {missingForFree !== null && (
-          <p className="text-sm text-ink-soft">{t.freeDeliveryHint.replace("{amount}", formatPrice(missingForFree, lang))}</p>
+          <p className="text-sm text-paper/75">{t.freeDeliveryHint.replace("{amount}", formatPrice(missingForFree, lang))}</p>
         )}
-        <p className="text-sm text-ink-soft">{delivering ? t.totalNote : `${t.pickupTotalNote} ${t.totalNote}`}</p>
+        <p className="text-sm text-paper/75">{delivering ? t.totalNote : `${t.pickupTotalNote} ${t.totalNote}`}</p>
       </section>
 
-      <p className="text-sm text-ink-soft">{t.payOnPickup}</p>
+      <p className="text-sm text-paper/75">{t.payOnPickup}</p>
       </FormStep>
 
       {/*
         Nút Đặt món · tổng tiền: điện thoại dính đáy màn hình (ngay trên thanh Thực đơn · Chỉ đường…) suốt lúc
         khách điền form – luôn thấy tổng tiền và nút gửi. Là phần tử cuối của form nên chỉ dính khi form còn trên màn hình.
       */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-5 border-t border-line bg-white/95 px-5 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-5 border-t border-paper/15 bg-card/95 px-5 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
       <button
         type="submit"
         disabled={!canSubmit}
@@ -397,7 +397,7 @@ export function CheckoutForm({
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 text-ink">
+    <div className="flex items-baseline justify-between gap-4 text-paper">
       <span>{label}</span>
       <span className="tabular-nums">{value}</span>
     </div>
@@ -419,17 +419,17 @@ function Field({
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block font-medium text-ink">
+      <label htmlFor={id} className="mb-1.5 block font-medium text-paper">
         {label}
       </label>
       {children(id, describedBy)}
       {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-ink-soft">
+        <p id={`${id}-hint`} className="mt-1 text-sm text-paper/75">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm text-brand">
+        <p id={`${id}-error`} className="mt-1 text-sm text-alert">
           {error}
         </p>
       )}
@@ -442,7 +442,7 @@ function FormStep({ n, title, children }: { n: number; title: string; children: 
   const id = useId();
   return (
     <section aria-labelledby={id} className="space-y-4" data-form-step={n}>
-      <h3 id={id} className="flex items-center gap-2.5 font-display text-xl font-medium text-ink">
+      <h3 id={id} className="flex items-center gap-2.5 font-display text-xl font-medium text-paper">
         <span
           aria-hidden="true"
           className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand font-sans text-sm font-semibold text-paper"
@@ -476,8 +476,8 @@ function Choice({
 }) {
   return (
     <label
-      className={`relative flex min-h-24 cursor-pointer flex-col gap-1 rounded-lg border-2 p-3 transition-[border-color,background-color,box-shadow] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand/25 ${
-        checked ? "border-brand bg-brand/5 shadow-card" : "border-line bg-white hover:border-ink-soft/40"
+      className={`relative flex min-h-24 cursor-pointer flex-col gap-1 rounded-lg border-2 p-3 transition-[border-color,background-color,box-shadow] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brass-light/25 ${
+        checked ? "border-brass-light bg-brass-light/10 shadow-card" : "border-paper/15 bg-card hover:border-paper/40"
       }`}
     >
       <input
@@ -488,9 +488,9 @@ function Choice({
         onChange={onChange}
         className="absolute right-3 top-3 size-4 accent-brand"
       />
-      <span className={checked ? "text-brand" : "text-ink-soft"}>{icon}</span>
-      <span className="pr-5 font-medium leading-snug text-ink">{children}</span>
-      <span className="text-sm text-ink-soft">{hint}</span>
+      <span className={checked ? "text-brass-light" : "text-paper/75"}>{icon}</span>
+      <span className="pr-5 font-medium leading-snug text-paper">{children}</span>
+      <span className="text-sm text-paper/75">{hint}</span>
     </label>
   );
 }

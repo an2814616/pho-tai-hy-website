@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/public/PageHeader";
 import { PRIVACY_UPDATED, PrivacyContact, PrivacySections, privacyAlternates } from "@/components/public/PrivacyView";
 import { formatShopDay } from "@/lib/hours";
 import { ui } from "@/lib/i18n";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 
 const t = ui.vi;
 
@@ -22,14 +22,14 @@ export default function PrivacyPage() {
         title={t.privacy}
         intro={`${t.lastUpdated}: ${formatShopDay(new Date(`${PRIVACY_UPDATED}T00:00:00Z`), "vi")}`}
       />
-      <PaperSheet>
+      <PageBody>
         <article className="max-w-3xl">
           <PrivacySections lang="vi" />
           <Suspense fallback={null}>
             <PrivacyContact lang="vi" />
           </Suspense>
         </article>
-      </PaperSheet>
+      </PageBody>
     </TableSurface>
   );
 }

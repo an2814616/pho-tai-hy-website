@@ -6,7 +6,7 @@ import {
   MenuItemDetailFallback,
   menuItemMetadata,
 } from "@/components/public/MenuItemDetail";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 import { getPublicMenu } from "@/server/dal/menu";
 
 /**
@@ -31,11 +31,11 @@ export default function MenuItemPage({ params }: PageProps<"/thuc-don/[slug]">) 
     <TableSurface>
       <div className="pt-5 md:pt-10">
         <BackToMenuLink lang="vi" />
-        <PaperSheet>
+        <PageBody>
           <Suspense fallback={<MenuItemDetailFallback lang="vi" />}>
             <MenuItemDetail params={params} lang="vi" />
           </Suspense>
-        </PaperSheet>
+        </PageBody>
       </div>
     </TableSurface>
   );

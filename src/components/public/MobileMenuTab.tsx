@@ -12,8 +12,8 @@ export function MobileMenuTab({ lang, className }: { lang: Lang; className: stri
   const here = pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <Link href={href} aria-current={here ? "page" : undefined} className={`${className} ${here ? "bg-paper-deep text-brand" : ""}`}>
-      <MenuBookIcon className="text-brand" />
+    <Link href={href} aria-current={here ? "page" : undefined} className={`${className} ${here ? "bg-paper/10 text-brass-light" : ""}`}>
+      <MenuBookIcon className="text-brass-light" />
       {ui[lang].menu}
     </Link>
   );

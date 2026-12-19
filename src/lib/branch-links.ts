@@ -34,3 +34,21 @@ export function directionsUrl(
   const query = encodeURIComponent(`${branch.name}, ${branch.address}`);
   return `https://www.google.com/maps/dir/?api=1&destination=${query}`;
 }
+
+/**
+ * Khung nhúng chính thức của Google Maps + link thẳng tới phần đánh giá, dựng từ mã địa điểm (`!1s0x…:0x…`) trong link
+ * Google Maps dài mà CMS đang lưu. Link rút gọn / chưa có toạ độ → null.
+ */
+export function googlePlaceRef(
+  branch: Pick<PublicBranch, "name" | "googleMapsUrl" | "latitude" | "longitude">,
+  lang: string,
+): { embedUrl: string; reviewsUrl: string } | null {
+  const id = /!1s(0x[0-9a-f]+):(0x[0-9a-f]+)/i.exec(branch.googleMapsUrl ?? "");
+  if (!id || branch.latitude == null || branch.longitude == null) return null;
+  const name = encodeURIComponent(branch.name);
+  const view = `!1m12!1m3!1d1900!2d${branch.longitude}!3d${branch.latitude}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1`;
+  return {
+    embedUrl: `https://www.google.com/maps/embed?pb=!1m18${view}!3m3!1m2!1s${id[1]}%3A${id[2]}!2s${name}!5e0!3m2!1s${lang}!2s!4v1`,
+    reviewsUrl: `https://www.google.com/maps/place/${name}/data=!4m4!3m3!1s${id[1]}:${id[2]}!9m1!1b1?hl=${lang}`,
+  };
+}

@@ -47,7 +47,7 @@ export function OrderProgress({
               <span
                 aria-hidden="true"
                 className={`absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2 ${
-                  done || isCurrent ? "bg-brand" : "bg-line"
+                  done || isCurrent ? "bg-brand" : "bg-paper/15"
                 }`}
               />
             )}
@@ -57,18 +57,18 @@ export function OrderProgress({
                 done
                   ? "bg-brand text-paper"
                   : isCurrent
-                    ? "bg-white text-brand shadow-card ring-2 ring-brand"
-                    : "bg-paper text-ink-soft ring-1 ring-line"
+                    ? "bg-card text-brass-light shadow-card ring-2 ring-brass-light"
+                    : "bg-table text-paper/75 ring-1 ring-paper/15"
               }`}
             >
               {done ? <CheckIcon width={16} height={16} strokeWidth={2.25} /> : index + 1}
               {isCurrent && (
-                <span className="absolute inset-0 animate-ping rounded-full ring-2 ring-brand/40 motion-reduce:hidden" />
+                <span className="absolute inset-0 animate-ping rounded-full ring-2 ring-brass-light/40 motion-reduce:hidden" />
               )}
             </span>
             <span
               className={`mt-2 px-1 text-xs leading-tight sm:text-sm ${
-                isCurrent ? "font-semibold text-brand" : done ? "text-ink" : "text-ink-soft"
+                isCurrent ? "font-semibold text-brass-light" : done ? "text-paper" : "text-paper/75"
               }`}
             >
               {step.label}

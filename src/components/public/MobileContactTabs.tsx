@@ -20,14 +20,14 @@ export function MobileContactTabs({ hours, telHref, zaloHref, labels, className 
   const open = useShopOpen(hours);
 
   const call = (
-    <a key="call" href={telHref} className={`${className} ${open ? "" : "text-ink-soft"}`}>
-      <PhoneIcon className={open ? "text-brand" : "text-ink-soft"} />
+    <a key="call" href={telHref} className={`${className} ${open ? "" : "text-paper/75"}`}>
+      <PhoneIcon className={open ? "text-brass-light" : "text-paper/75"} />
       {labels.call}
     </a>
   );
   const zalo = (
     <a key="zalo" href={zaloHref} target="_blank" rel="noopener noreferrer" className={className}>
-      <ChatIcon className="text-brand" />
+      <ChatIcon className="text-brass-light" />
       {open ? labels.zalo : labels.preOrder}
     </a>
   );

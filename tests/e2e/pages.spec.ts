@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectNoHorizontalScroll, trackErrors } from "./helpers";
 
-const PAGES = ["/", "/thuc-don", "/tin-tuc", "/gioi-thieu", "/lien-he", "/hoi-dap", "/chinh-sach-quyen-rieng-tu"];
+const PAGES = ["/", "/thuc-don", "/tin-tuc", "/gioi-thieu", "/lien-he", "/chinh-sach-quyen-rieng-tu"];
 
 for (const path of PAGES) {
   test(`${path}: tải được, một h1, không tràn ngang, không lỗi`, async ({ page }) => {
@@ -30,9 +30,13 @@ test("/gio-hang theo công tắc nhận đơn", async ({ page }) => {
   }
   expect(response?.status()).toBe(404);
   expect((await page.goto("/dat-hang/KHONGCO"))?.status()).toBe(404);
-  await page.goto("/hoi-dap");
-  await expect(page.getByText("Có đặt món mang về hoặc giao tận nơi qua website không?")).toHaveCount(0);
   await page.goto("/chinh-sach-quyen-rieng-tu");
   await expect(page.getByRole("heading", { name: /Khi anh chị đặt món/ })).toHaveCount(0);
   await expect(page.getByText(/Giỏ hàng \(tên món/)).toHaveCount(0);
+});
+
+test("link /hoi-dap cũ chuyển về Hỏi đáp trong trang Liên hệ", async ({ page }) => {
+  await page.goto("/hoi-dap");
+  await expect(page).toHaveURL(/\/lien-he#hoi-dap$/);
+  await expect(page.getByRole("heading", { name: "Câu hỏi thường gặp" })).toBeVisible();
 });

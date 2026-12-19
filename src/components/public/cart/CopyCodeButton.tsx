@@ -31,16 +31,16 @@ export function CopyCodeButton({ code, lang }: { code: string; lang: Lang }) {
         type="button"
         onClick={copy}
         data-copy-code
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-sm border border-line bg-paper px-3 text-sm font-medium text-ink transition-colors hover:border-brand hover:text-brand"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-sm border border-paper/15 bg-table px-3 text-sm font-medium text-paper transition-colors hover:border-brass-light hover:text-brass-light"
       >
         {state === "copied" ? (
-          <CheckIcon width={18} height={18} className="text-brand" />
+          <CheckIcon width={18} height={18} className="text-brass-light" />
         ) : (
           <CopyIcon width={18} height={18} />
         )}
         {state === "copied" ? t.copied : t.copyCode}
       </button>
-      <span aria-live="polite" className={state === "failed" ? "text-sm text-brand" : "sr-only"}>
+      <span aria-live="polite" className={state === "failed" ? "text-sm text-brass-light" : "sr-only"}>
         {state === "copied" ? t.copied : state === "failed" ? t.copyFailed : ""}
       </span>
     </span>

@@ -1,9 +1,11 @@
 import { io } from "next/cache";
 import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
+import { titleMentionsDish } from "@/lib/dish-seo";
 import { shopNow } from "@/lib/hours";
 import type { MediaImage } from "@/lib/media";
 import { db } from "@/server/db";
+import { cachePublicContent } from "@/server/public-cache";
 
 export type PublicPost = {
   id: string;
@@ -80,6 +82,18 @@ export async function getNewsPage(limit = 30): Promise<{ today: string; offers: 
     }),
   ]);
   return { today, offers: offers.map(toPublic), news: news.map(toPublic) };
+}
+
+/** Tin tức có tiêu đề nhắc tới món (vd. "Lõi Rùa Bò là gì?" cho Phở Lõi Rùa), mới nhất trước. Có cache như nội dung CMS. */
+export async function getPostsAboutDish(dishNameVi: string, limit = 3) {
+  "use cache";
+  cachePublicContent();
+  const posts = await db.post.findMany({
+    where: { ...publishedWhere(new Date()), type: "NEWS" },
+    orderBy: { publishedAt: "desc" },
+    select: { slug: true, titleVi: true, titleEn: true },
+  });
+  return posts.filter((post) => titleMentionsDish(post.titleVi, dishNameVi)).slice(0, limit);
 }
 
 /** Trang chủ: tối đa 3 khuyến mãi đang diễn ra + 3 tin mới nhất. */

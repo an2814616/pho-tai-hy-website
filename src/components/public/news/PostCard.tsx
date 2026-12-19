@@ -40,7 +40,7 @@ export function PostCard({
 
   return (
     <article
-      className={`reveal group relative flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-card ring-1 ring-ink/5 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.985] md:hover:-translate-y-1 md:hover:shadow-lift ${
+      className={`reveal group relative flex h-full flex-col overflow-hidden rounded-lg bg-card shadow-card ring-1 ring-paper/10 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.985] md:hover:-translate-y-1 md:hover:shadow-lift ${
         tone === "offer" ? "before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-1 before:bg-brand" : ""
       }`}
     >
@@ -56,17 +56,17 @@ export function PostCard({
         </div>
       )}
       <div className="flex flex-1 flex-col p-5">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-brass-ink md:tracking-[0.16em]">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-brass-light md:tracking-[0.16em]">
         {isOffer ? (upcoming ? t.startsSoon : t.promotion) : post.publishedAt ? formatShopDay(post.publishedAt, lang) : t.news}
       </p>
-      <h3 className="font-display text-2xl font-medium leading-snug text-ink">
+      <h3 className="font-display text-2xl font-medium leading-snug text-paper">
         <Link href={postPath(lang, post.slug)} className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">
           {title}
         </Link>
       </h3>
-      <p className="mt-2 line-clamp-3 text-ink-soft">{excerpt}</p>
+      <p className="mt-2 line-clamp-3 text-paper/75">{excerpt}</p>
       {isOffer && (post.promoEndsOn || post.promoStartsOn) && (
-        <p className="mt-auto pt-4 text-sm font-medium text-brand">{offerDates(post, lang, today)}</p>
+        <p className="mt-auto pt-4 text-sm font-medium text-brass-light">{offerDates(post, lang, today)}</p>
       )}
       </div>
     </article>

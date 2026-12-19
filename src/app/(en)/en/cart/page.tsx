@@ -5,7 +5,7 @@ import { CartPage, CartPageFallback } from "@/components/public/cart/CartPage";
 import { PageHeader } from "@/components/public/PageHeader";
 import { langAlternates, ui } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 import { getOrderingSettings } from "@/server/dal/site";
 
 export const metadata: Metadata = {
@@ -21,11 +21,11 @@ export default async function EnglishCartRoute() {
   return (
     <TableSurface>
       <PageHeader eyebrow={ui.en.siteName} title={orderUi.en.cartTitle} intro={orderUi.en.cartIntro} />
-      <PaperSheet>
+      <PageBody>
         <Suspense fallback={<CartPageFallback lang="en" />}>
           <CartPage lang="en" />
         </Suspense>
-      </PaperSheet>
+      </PageBody>
     </TableSurface>
   );
 }

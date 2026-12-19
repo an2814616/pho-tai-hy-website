@@ -5,7 +5,7 @@ import { OrderConfirmation, OrderConfirmationFallback } from "@/components/publi
 import { PageHeader } from "@/components/public/PageHeader";
 import { ui } from "@/lib/i18n";
 import { orderUi } from "@/lib/order-i18n";
-import { PaperSheet, TableSurface } from "@/components/public/TablePage";
+import { PageBody, TableSurface } from "@/components/public/TablePage";
 import { getOrderingSettings } from "@/server/dal/site";
 
 export const metadata: Metadata = {
@@ -20,11 +20,11 @@ export default async function EnglishOrderRoute({ params }: PageProps<"/en/order
   return (
     <TableSurface>
       <PageHeader eyebrow={ui.en.siteName} title={orderUi.en.orderTitle} />
-      <PaperSheet>
+      <PageBody>
         <Suspense fallback={<OrderConfirmationFallback lang="en" />}>
           <OrderConfirmation params={params} lang="en" />
         </Suspense>
-      </PaperSheet>
+      </PageBody>
     </TableSurface>
   );
 }

@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 
 /**
  * 404 chung cho mọi URL không khớp route (app có nhiều root layout → không có header/footer chung).
- * Dùng font + nền giấy + hoạ tiết của quán; song ngữ vì chưa biết khách đang xem tiếng nào.
+ * Dùng font + nền tối + hoạ tiết của quán; song ngữ vì chưa biết khách đang xem tiếng nào.
  */
 export default function GlobalNotFound() {
   return (
     <html lang="vi" className={`${fontVariables} h-full antialiased`}>
-      <body className="paper-grain flex min-h-full flex-col bg-paper text-ink">
-        <header className="border-b border-line">
+      <body className="site-dark flex min-h-full flex-col">
+        <header className="border-b border-paper/15">
           <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
             {/* Biển hiệu đỏ như logo đầu trang của web. */}
             <a
@@ -31,11 +31,11 @@ export default function GlobalNotFound() {
           </div>
         </header>
         <main className="flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
-          <div className="flex w-full max-w-md flex-col items-center rounded-lg bg-white px-6 py-10 text-center shadow-card ring-1 ring-ink/5 sm:py-14">
-            <BowlMotif className="steam-rise w-24 text-brand/70" />
-            <p className="mt-4 font-display text-6xl font-medium text-brand">404</p>
+          <div className="flex w-full max-w-md flex-col items-center rounded-lg bg-card px-6 py-10 text-center shadow-card ring-1 ring-paper/10 sm:py-14">
+            <BowlMotif className="steam-rise w-24 text-brass-light/70" />
+            <p className="mt-4 font-display text-6xl font-medium text-brass-light">404</p>
             <h1 className="mt-2 font-display text-2xl font-medium">{ui.vi.notFoundTitle}</h1>
-            <p lang="en" className="mt-1 text-ink-soft">
+            <p lang="en" className="mt-1 text-paper/75">
               {ui.en.notFoundTitle}
             </p>
             <div className="mt-8 grid w-full gap-3">
@@ -47,14 +47,14 @@ export default function GlobalNotFound() {
               </a>
               <a
                 href={menuPath("vi")}
-                className="inline-flex min-h-12 items-center justify-center rounded-sm bg-white px-5 font-medium text-brand shadow-card ring-1 ring-brand transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-[0.97]"
+                className="inline-flex min-h-12 items-center justify-center rounded-sm bg-card px-5 font-medium text-brass-light shadow-card ring-1 ring-brass-light transition-[color,background-color,scale] duration-150 hover:bg-brand hover:text-paper active:scale-[0.97]"
               >
                 {ui.vi.viewMenu}
               </a>
               <a
                 href={homePath.en}
                 lang="en"
-                className="inline-flex min-h-11 items-center justify-center text-sm font-medium text-ink-soft underline underline-offset-4 hover:text-ink"
+                className="inline-flex min-h-11 items-center justify-center text-sm font-medium text-paper/75 underline underline-offset-4 hover:text-paper"
               >
                 {ui.en.notFoundBack}
               </a>

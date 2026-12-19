@@ -205,7 +205,7 @@ export function BowlLauncher({ kicker, title, intro, labels, game }: Props) {
           onClick={dismiss}
           aria-label={labels.dismiss}
           title={labels.dismiss}
-          className="absolute -left-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full bg-paper text-ink shadow-md ring-1 ring-ink/15 before:absolute before:-inset-2.5 before:content-[''] hover:bg-white"
+          className="absolute -left-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full bg-ink text-paper shadow-md ring-1 ring-paper/40 before:absolute before:-inset-2.5 before:content-[''] hover:bg-card"
         >
           <CloseIcon className="size-3.5" aria-hidden="true" />
         </button>

@@ -2,13 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublicMenu, getPublicMenuItem, type PublicMenuItem } from "@/server/dal/menu";
-import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { getPostsAboutDish } from "@/server/dal/posts";
+import { formatPrice, menuItemPath, menuPath, pick, postPath, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getOrderingSettings } from "@/server/dal/site";
 import { dishBreadcrumbJsonLd } from "@/server/seo/jsonld";
 import { LinkPendingHint } from "./LinkPendingHint";
 import { MenuImage } from "./MenuImage";
-import { BowlMotif, StarAniseMotif } from "./icons";
+import { ArrowRightIcon, StarAniseMotif } from "./icons";
 import { AddToCartButton } from "./cart/AddToCartButton";
 import { JsonLd } from "./StructuredData";
 
@@ -39,6 +40,7 @@ export async function MenuItemDetail({
   const [item, ordering, menu] = await Promise.all([getPublicMenuItem(slug), getOrderingSettings(), getPublicMenu()]);
   if (!item) notFound();
 
+  const posts = await getPostsAboutDish(item.nameVi);
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   const categoryName = pick(item.category.nameVi, item.category.nameEn, lang);
@@ -54,11 +56,12 @@ export async function MenuItemDetail({
   return (
     <>
       {!inSheet && <JsonLd data={dishBreadcrumbJsonLd(item, lang)} />}
-      <article className="md:grid md:grid-cols-2 md:items-start md:gap-10 lg:gap-14">
-        {item.image ? (
+      <article className={item.image ? "md:grid md:grid-cols-2 md:items-start md:gap-10 lg:gap-14" : "mx-auto max-w-2xl"}>
+        {/* Chưa có ảnh → không hiện gì thay thế, thẻ thông tin nằm giữa trang. */}
+        {item.image && (
           <div
             data-dish-photo-target={item.slug}
-            className={`mb-5 overflow-hidden rounded-lg shadow-lift ring-1 ring-ink/5 md:sticky md:mb-0 ${inSheet ? "md:top-0" : "md:top-24"}`}
+            className={`mb-5 overflow-hidden rounded-lg shadow-lift ring-1 ring-paper/10 md:sticky md:mb-0 ${inSheet ? "md:top-0" : "md:top-24"}`}
           >
             <MenuImage
               image={item.image}
@@ -69,37 +72,49 @@ export async function MenuItemDetail({
               className={item.isAvailable ? "" : "opacity-60 grayscale"}
             />
           </div>
-        ) : (
-          // Chưa có ảnh: khung giấy thấp có tô phở bốc khói, không chiếm nửa màn hình điện thoại.
-          <div className="paper-grain mb-5 flex h-36 flex-col items-center justify-center gap-2 rounded-lg bg-paper-deep ring-1 ring-line md:sticky md:top-24 md:mb-0 md:aspect-[4/3] md:h-auto">
-            <BowlMotif className="steam-rise w-16 text-brand/70 md:w-32" />
-            <span className="font-display text-base italic text-ink-soft">{t.noImage}</span>
-          </div>
         )}
 
-        <div data-sheet-fade className="rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 md:p-8">
+        <div data-sheet-fade className="rounded-lg bg-card p-5 shadow-card ring-1 ring-paper/10 md:p-8">
           <Link
             href={`${menuPath(lang)}#${item.category.slug}`}
-            className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink hover:text-brand"
+            className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-xs font-semibold uppercase tracking-[0.14em] text-brass-light hover:text-brass-light"
           >
             <span aria-hidden="true" className="h-px w-6 bg-brass/60" />
             {categoryName}
           </Link>
-          <h1 className="font-display text-[2rem] font-medium leading-tight tracking-tight text-ink sm:text-4xl md:text-5xl">
+          <h1 className="font-display text-[2rem] font-medium leading-tight tracking-tight text-paper sm:text-4xl md:text-5xl">
             {name}
           </h1>
           <MenuItemBadges item={item} lang={lang} className="mt-3" />
           <p
             className={`mt-4 whitespace-nowrap font-display font-medium tabular-nums ${
               item.priceMax ? "text-[1.7rem] min-[380px]:text-3xl md:text-4xl" : "text-4xl"
-            } ${item.isAvailable ? "text-brand" : "text-ink-soft"}`}
+            } ${item.isAvailable ? "text-brass-light" : "text-paper/75"}`}
           >
             {formatPrice(item.price, lang, item.priceMax)}
           </p>
           {description && (
-            <p className="mt-4 whitespace-pre-line border-t border-line pt-4 text-[1.0625rem] leading-relaxed text-ink-soft">
+            <p className="mt-4 whitespace-pre-line border-t border-paper/15 pt-4 text-[1.0625rem] leading-relaxed text-paper/75">
               {description}
             </p>
+          )}
+          {posts.length > 0 && (
+            <div className="mt-5 border-t border-paper/15 pt-4">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-brass-light">{t.dishArticles}</h2>
+              <ul className="mt-1 divide-y divide-paper/10">
+                {posts.map((post) => (
+                  <li key={post.slug}>
+                    <Link
+                      href={postPath(lang, post.slug)}
+                      className="flex min-h-12 items-center justify-between gap-3 py-2.5 font-medium leading-snug text-paper hover:text-brass-light"
+                    >
+                      {pick(post.titleVi, post.titleEn, lang)}
+                      <ArrowRightIcon width={18} height={18} className="shrink-0 text-brass-light" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           {ordering.orderingEnabled && item.isAvailable && (
             <div className="mt-6">
@@ -112,7 +127,7 @@ export async function MenuItemDetail({
             </div>
           )}
           {!item.isAvailable && (
-            <p className="mt-6 rounded-sm bg-paper-deep px-4 py-3 text-sm text-ink-soft">{t.soldOutNote}</p>
+            <p className="mt-6 rounded-sm bg-paper/10 px-4 py-3 text-sm text-paper/75">{t.soldOutNote}</p>
           )}
         </div>
       </article>
@@ -142,7 +157,7 @@ function RelatedDishes({
   return (
     <section data-sheet-fade className="mt-12 md:mt-16" aria-labelledby="related-dishes">
       <div className="mb-5 flex items-end gap-3">
-        <h2 id="related-dishes" className="font-display text-2xl font-medium text-ink md:text-3xl">
+        <h2 id="related-dishes" className="font-display text-2xl font-medium text-paper md:text-3xl">
           {title}
         </h2>
         <span aria-hidden="true" className="mb-2.5 h-px flex-1 bg-brass/40" />
@@ -153,7 +168,7 @@ function RelatedDishes({
           return (
             <li
               key={other.id}
-              className="relative w-[44%] shrink-0 snap-start overflow-hidden rounded-lg bg-white shadow-card ring-1 ring-ink/5 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.97] sm:w-[32%] md:w-auto md:hover:-translate-y-0.5 md:hover:shadow-lift"
+              className="relative w-[44%] shrink-0 snap-start overflow-hidden rounded-lg bg-card shadow-card ring-1 ring-paper/10 transition-[translate,scale,box-shadow] duration-200 has-[a:active]:scale-[0.97] sm:w-[32%] md:w-auto md:hover:-translate-y-0.5 md:hover:shadow-lift"
             >
               {other.image ? (
                 <MenuImage
@@ -165,12 +180,12 @@ function RelatedDishes({
                   className={other.isAvailable ? "" : "opacity-50 grayscale"}
                 />
               ) : (
-                <div aria-hidden="true" className="flex h-28 items-center justify-center bg-paper-deep md:h-40">
+                <div aria-hidden="true" className="flex h-28 items-center justify-center bg-paper/10 md:h-40">
                   <StarAniseMotif className="w-10 text-brass/45" />
                 </div>
               )}
               <div className="p-3 md:p-4">
-                <h3 className="line-clamp-2 font-display text-lg font-medium leading-snug text-ink">
+                <h3 className="line-clamp-2 font-display text-lg font-medium leading-snug text-paper">
                   <Link
                     href={menuItemPath(lang, other.slug)}
                     replace={inSheet}
@@ -181,7 +196,7 @@ function RelatedDishes({
                     <LinkPendingHint />
                   </Link>
                 </h3>
-                <p className={`mt-1 font-semibold tabular-nums ${other.isAvailable ? "text-brand" : "text-ink-soft"}`}>
+                <p className={`mt-1 font-semibold tabular-nums ${other.isAvailable ? "text-brass-light" : "text-paper/75"}`}>
                   {formatPrice(other.price, lang, other.priceMax)}
                 </p>
                 <MenuItemBadges item={other} lang={lang} className="mt-1.5" />
@@ -211,12 +226,12 @@ export function BackToMenuLink({ lang }: { lang: Lang }) {
 export function MenuItemSheetSkeleton({ lang }: { lang: Lang }) {
   return (
     <div role="status" aria-label={ui[lang].loading} className="animate-pulse md:grid md:grid-cols-2 md:gap-10 lg:gap-14">
-      <div className="mb-5 aspect-[4/3] rounded-lg bg-paper-deep md:mb-0" />
-      <div className="space-y-4 rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/5 md:p-8">
-        <div className="h-3 w-24 rounded bg-paper-deep" />
-        <div className="h-9 w-3/4 rounded bg-paper-deep" />
-        <div className="h-9 w-1/3 rounded bg-paper-deep" />
-        <div className="h-12 w-full rounded bg-paper-deep" />
+      <div className="mb-5 aspect-[4/3] rounded-lg bg-paper/10 md:mb-0" />
+      <div className="space-y-4 rounded-lg bg-card p-5 shadow-card ring-1 ring-paper/10 md:p-8">
+        <div className="h-3 w-24 rounded bg-paper/10" />
+        <div className="h-9 w-3/4 rounded bg-paper/10" />
+        <div className="h-9 w-1/3 rounded bg-paper/10" />
+        <div className="h-12 w-full rounded bg-paper/10" />
       </div>
     </div>
   );
@@ -225,7 +240,7 @@ export function MenuItemSheetSkeleton({ lang }: { lang: Lang }) {
 /** Khung chờ khi đang đọc món. */
 export function MenuItemDetailFallback({ lang }: { lang: Lang }) {
   return (
-    <p role="status" className="py-12 text-center text-ink-soft">
+    <p role="status" className="py-12 text-center text-paper/75">
       {ui[lang].loading}
     </p>
   );
@@ -247,13 +262,13 @@ function MenuItemBadges({
   return (
     <div className={`flex gap-2 ${className}`}>
       {item.isFeatured && (
-        <span className="rounded-sm bg-brass/15 px-2 py-0.5 text-xs font-semibold text-brass-ink">
+        <span className="rounded-sm bg-brass/15 px-2 py-0.5 text-xs font-semibold text-brass-light">
           <span aria-hidden="true">★ </span>
           {t.featured}
         </span>
       )}
       {!item.isAvailable && (
-        <span className="rounded-sm bg-ink/10 px-2 py-0.5 text-xs font-semibold text-ink-soft">
+        <span className="rounded-sm bg-paper/10 px-2 py-0.5 text-xs font-semibold text-paper/75">
           {t.soldOut}
         </span>
       )}

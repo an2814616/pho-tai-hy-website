@@ -20,8 +20,8 @@ export async function NewsView({ lang }: { lang: Lang }) {
     return (
       <div data-empty="news" className="mx-auto flex max-w-sm flex-col items-center py-10 text-center sm:py-14">
         <BowlMotif className="w-24 text-brass" />
-        <p className="mt-4 font-display text-2xl font-medium text-ink">{t.noPosts}</p>
-        {socials.length > 0 && <p className="mt-2 text-ink-soft">{t.noPostsHint}</p>}
+        <p className="mt-4 font-display text-2xl font-medium text-paper">{t.noPosts}</p>
+        {socials.length > 0 && <p className="mt-2 text-paper/75">{t.noPostsHint}</p>}
         <div className="mt-8 grid w-full gap-3">
           {socials.length > 0 && (
             <div className={`grid gap-3 ${socials.length > 1 ? "grid-cols-2" : ""}`}>
@@ -31,7 +31,7 @@ export async function NewsView({ lang }: { lang: Lang }) {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center rounded-sm border border-ink/25 px-4 font-medium text-ink hover:border-ink"
+                  className="inline-flex min-h-12 items-center justify-center rounded-sm border border-paper/25 px-4 font-medium text-paper hover:border-paper"
                 >
                   {s.label}
                 </a>
@@ -53,7 +53,7 @@ export async function NewsView({ lang }: { lang: Lang }) {
     <div className="space-y-16">
       {offers.length > 0 && (
         <section aria-labelledby="offers" data-section="offers">
-          <h2 id="offers" className="mb-6 border-b border-line pb-3 font-display text-3xl font-medium text-ink">
+          <h2 id="offers" className="mb-6 border-b border-paper/15 pb-3 font-display text-3xl font-medium text-paper">
             {t.currentOffers}
           </h2>
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -68,7 +68,7 @@ export async function NewsView({ lang }: { lang: Lang }) {
 
       {news.length > 0 && (
         <section aria-labelledby="news" data-section="news">
-          <h2 id="news" className="mb-6 border-b border-line pb-3 font-display text-3xl font-medium text-ink">
+          <h2 id="news" className="mb-6 border-b border-paper/15 pb-3 font-display text-3xl font-medium text-paper">
             {t.latestNews}
           </h2>
           <ul className="grid gap-5 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
@@ -88,7 +88,7 @@ export function NewsViewFallback() {
   return (
     <div aria-hidden="true" className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-72 bg-paper-deep/70" />
+        <div key={i} className="h-72 bg-paper/[0.06]" />
       ))}
     </div>
   );
