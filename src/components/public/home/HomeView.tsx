@@ -13,12 +13,13 @@ import {
   WEEK_ORDER,
 } from "@/lib/hours";
 import { formatPrice, menuItemPath, menuPath, newsPath, pick, ui, type Lang } from "@/lib/i18n";
-import { mediaDefaultSrc, mediaSrcSet, PHONE_FULL_WIDTH, type MediaImage } from "@/lib/media";
+import { mediaDefaultSrc, mediaSrcSet, mediaUrl, PHONE_FULL_WIDTH, type MediaImage } from "@/lib/media";
 import { getMainBranch, type PublicBranch } from "@/server/dal/branch";
 import { getBowl, type PublicBowl } from "@/server/dal/home";
 import { getSignatureItems, type PublicMenuItem } from "@/server/dal/menu";
-import { getHeroImages, getSiteSetting, type HeroImage } from "@/server/dal/site";
+import { getHeroImages, getSiteSetting, getSpacePhotos, type HeroImage as SpacePhoto } from "@/server/dal/site";
 import { BowlLauncher } from "./BowlLauncher";
+import { SpaceShowcase } from "./SpaceShowcase";
 import { ShopClock } from "../ShopClock";
 import { ArrowRightIcon, BowlMotif, ChatIcon, ClockIcon, HerbMotif, Ornament, PhoneIcon, PinIcon, StarAniseMotif } from "../icons";
 import { PaperSheet, TableSurface } from "../TablePage";
@@ -33,7 +34,7 @@ const FALLBACK: Record<Lang, { title: string; text: string; storyTitle: string }
 };
 
 /**
- * Landing page (trang chủ vi/en): mở đầu · món nên thử · link tin tức · ghé quán (+ nút tròn minigame tô phở).
+ * Landing page (trang chủ vi/en): mở đầu · món nên thử · không gian quán · link tin tức · ghé quán (+ nút tròn minigame tô phở).
  * Mọi nội dung lấy từ DB (CMS) – không có số liệu "tiếp thị" viết cứng.
  * Phần mở đầu chỉ dùng SiteSetting (có cache) → nằm sẵn trong khung tĩnh, ảnh hero (LCP) hiện cùng khung trang.
  * Mọi phần dùng dữ liệu có cache đều nằm sẵn trong HTML, không bọc Suspense (khối lớn trong Suspense bị ẩn chờ JS).
@@ -50,8 +51,14 @@ export function HomeView({ lang }: { lang: Lang }) {
 
 async function HomeSections({ lang }: { lang: Lang }) {
   const t = ui[lang];
-  const [site, branch, items, bowl] = await Promise.all([getSiteSetting(), getMainBranch(), getSignatureItems(4), getBowl()]);
-  // Trang chủ gọn (19/12/2026, ~3 màn hình): ảnh mở đầu → Món nên thử (4 món) → một dòng link Tin tức → Ghé quán.
+  const [site, branch, items, bowl, photos] = await Promise.all([
+    getSiteSetting(),
+    getMainBranch(),
+    getSignatureItems(4),
+    getBowl(),
+    getSpacePhotos(),
+  ]);
+  // Trang chủ gọn (19/12/2026): ảnh mở đầu → Món nên thử (4 món) → Không gian quán (dãy ảnh tự chạy) → một dòng link Tin tức → Ghé quán.
   // Câu chuyện / Đằng sau mỗi tô phở / Tin tức đầy đủ đã có trang riêng; giải phẫu tô phở là minigame nút tròn nổi.
   return (
     <>
@@ -63,6 +70,7 @@ async function HomeSections({ lang }: { lang: Lang }) {
               <SignatureDishes lang={lang} items={items} />
             </PaperSheet>
           )}
+          {photos.length > 0 && <Space lang={lang} photos={photos} />}
           <p className="text-center">
             <Link
               href={newsPath(lang)}
@@ -82,20 +90,19 @@ async function HomeSections({ lang }: { lang: Lang }) {
 }
 
 /**
- * Mở đầu. Không dùng gradient.
+ * Mở đầu.
  * - Di động: ảnh trang chủ khung 16:10 **không phủ** ở trên, khối chữ nền mực đặc bên dưới,
  *   kèm dòng trạng thái mở cửa + địa chỉ (thay cho dải đỏ – dải đỏ chỉ hiện từ `md`).
- * - Desktop: cùng một `<img>` chuyển sang tràn viền + lớp mực phẳng (không tải ảnh 2 lần).
+ * - Desktop: cùng một `<img>` chuyển sang tràn viền + lớp mực đậm bên trái, nhạt dần sang phải để tiêu đề không lẫn vào chữ biển hiệu (không tải ảnh 2 lần).
  * - Chưa có ảnh: nền đỏ biển hiệu + hoạ tiết tô phở.
- * - Chỉ một ảnh đứng yên (không tự chuyển – khách chưa đọc xong tiêu đề đã đổi ảnh); các ảnh khuôn viên thêm
- *   nằm trong dải vuốt ngang ngay dưới khối mở đầu (`CampusStrip`, CSS scroll-snap, không JS).
+ * - Chỉ một ảnh đứng yên (không tự chuyển – khách chưa đọc xong tiêu đề đã đổi ảnh); dãy ảnh tự chạy nằm ở phần
+ *   Không gian quán bên dưới (`SpaceShowcase`).
  */
 async function Hero({ lang }: { lang: Lang }) {
   const [site, images] = await Promise.all([getSiteSetting(), getHeroImages()]);
   const t = ui[lang];
   const title = site ? pick(site.heroTitleVi, site.heroTitleEn, lang) : FALLBACK[lang].title;
   const text = site ? pick(site.heroTextVi, site.heroTextEn, lang) : FALLBACK[lang].text;
-  // Chỉ ảnh đầu tiên (trang chủ gọn: bỏ dải ảnh khuôn viên).
   const [image = null] = images;
 
   return (
@@ -107,7 +114,7 @@ async function Hero({ lang }: { lang: Lang }) {
       {image ? (
         <>
           <HeroImage image={image} alt={title} lang={lang} />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-ink/45 md:block" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-[linear-gradient(to_right,rgb(29_25_22/0.94),rgb(29_25_22/0.86)_36%,rgb(29_25_22/0.35)_68%,rgb(29_25_22/0.15))] md:block" />
         </>
       ) : (
         <BowlMotif className="steam-rise pointer-events-none absolute -right-10 bottom-0 -z-10 w-[18rem] text-paper/15 md:right-8 md:w-[30rem]" />
@@ -214,6 +221,38 @@ async function HeroDirections({ lang }: { lang: Lang }) {
   );
 }
 
+/** Không gian quán: dãy ảnh tự chạy (địa chỉ + chỉ đường nằm ngay phần Ghé quán bên dưới). Ảnh chọn trong CMS; chưa có ảnh → ẩn cả phần. */
+function Space({ lang, photos }: { lang: Lang; photos: SpacePhoto[] }) {
+  const t = ui[lang];
+  return (
+    <div className="py-6 md:py-10">
+      <SpaceShowcase
+        labels={{
+          title: t.campusPhotos,
+          kicker: t.spaceKicker,
+          prev: t.prevPhoto,
+          next: t.nextPhoto,
+          pause: t.pausePhotos,
+          play: t.playPhotos,
+          photo: t.photo,
+        }}
+        slides={photos.map((image) => {
+          const caption = image.captionVi ? pick(image.captionVi, image.captionEn, lang) : null;
+          return {
+            src: mediaDefaultSrc(image),
+            srcSet: mediaSrcSet(image),
+            thumb: mediaUrl(image.storageKey, Math.min(...image.widths)),
+            alt: caption || pick(image.altVi, image.altEn, lang) || t.campusPhotos,
+            width: image.width,
+            height: image.height,
+            caption,
+          };
+        })}
+      />
+    </div>
+  );
+}
+
 /** Dải đỏ biển hiệu ngay dưới phần mở đầu: giờ hôm nay + trạng thái · địa chỉ · gọi / Zalo. */
 function TodayBand({ lang, branch }: { lang: Lang; branch: PublicBranch }) {
   const t = ui[lang];
@@ -299,7 +338,7 @@ function SignatureDishes({ lang, items }: { lang: Lang; items: PublicMenuItem[] 
     <ul
       className={
         grid
-          ? "grid gap-3.5 md:grid-cols-2 md:gap-x-8 md:gap-y-10 lg:grid-cols-3"
+          ? `grid gap-3.5 md:grid-cols-2 md:gap-x-6 md:gap-y-8 ${items.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`
           : "grid gap-3.5 md:grid-cols-2 md:gap-x-16 md:gap-y-8"
       }
     >
@@ -375,7 +414,7 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
         )}
       </div>
       <div className={`min-w-0 flex-1 self-center md:self-auto ${grid ? "md:p-5" : ""}`}>
-        <div className="flex items-baseline gap-3">
+        <div className={`flex items-baseline gap-3 ${grid ? "md:flex-col md:gap-1" : ""}`}>
           <h3 className="line-clamp-2 font-display text-lg font-medium leading-snug text-ink md:text-2xl">
             <Link
               href={menuItemPath(lang, item.slug)}
@@ -388,7 +427,7 @@ function DishRow({ item, lang, grid }: { item: PublicMenuItem; lang: Lang; grid:
             aria-hidden="true"
             className={`mb-1.5 flex-1 border-b border-dotted border-ink/30 ${grid ? "hidden" : "hidden md:block"}`}
           />
-          <p className="ml-auto shrink-0 font-semibold tabular-nums text-brand">{formatPrice(item.price, lang, item.priceMax)}</p>
+          <p className={`ml-auto shrink-0 font-semibold tabular-nums text-brand ${grid ? "md:ml-0 md:text-lg" : ""}`}>{formatPrice(item.price, lang, item.priceMax)}</p>
         </div>
         {description && (
           <p className="mt-1 line-clamp-1 text-sm text-ink-soft md:mt-1.5 md:line-clamp-2 md:text-base">{description}</p>
@@ -473,7 +512,7 @@ function Visit({ lang, branch, reviewUrl }: { lang: Lang; branch: PublicBranch; 
         <div className="reveal md:col-span-5">
           <Ornament className="mb-6 text-brass" />
           <p className={`${eyebrow} text-brass-light mb-3`}>{t.visitUs}</p>
-          <h2 id="visit-title" className="font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
+          <h2 id="visit-title" className="text-balance font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
             {branch.address}
           </h2>
           <p className="mt-2">

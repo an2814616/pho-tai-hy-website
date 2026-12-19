@@ -4,7 +4,9 @@ import { useActionState, type ReactNode } from "react";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
 import { FormMessage, primaryButtonClass, TextAreaField, TextField, FormActions } from "../FormFields";
 import { ImagePicker, type ImageOption } from "../menu/ImagePicker";
+import { MAX_HERO_SLIDES } from "@/lib/media";
 import { PAGE_BANNER_LABELS, PAGE_BANNER_PAGES, pageBannerField } from "@/lib/page-banners";
+import { HeroSlidesPicker } from "./HeroSlidesPicker";
 import { Panel } from "../Panel";
 
 export type SiteSettingFormValues = Record<string, string>;
@@ -54,9 +56,20 @@ export function SiteSettingForm({
           defaultValue={values.heroImageId ?? ""}
           error={errors.heroImageId}
         />
-        {/* Ảnh khuôn viên thêm không còn hiện trên trang chủ (gọn lại 19/12/2026): giữ nguyên dữ liệu khi lưu. */}
-        <input type="hidden" name="heroSlideIds" value={values.heroSlideIds ?? ""} />
-        <input type="hidden" name="heroSlideCaptions" value={values.heroSlideCaptions ?? ""} />
+      </Section>
+
+      <Section
+        title="Không gian quán"
+        description="Dãy ảnh tự chạy trên trang chủ, ngay dưới “Món nên thử”."
+        open={has("heroSlideIds", "heroSlideCaptions")}
+      >
+        <HeroSlidesPicker
+          images={images}
+          defaultValue={values.heroSlideIds ?? ""}
+          defaultCaptions={values.heroSlideCaptions ?? ""}
+          max={MAX_HERO_SLIDES}
+          error={errors.heroSlideIds}
+        />
       </Section>
 
       <Section

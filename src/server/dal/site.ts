@@ -84,6 +84,17 @@ export async function getHeroImages(): Promise<HeroImage[]> {
   return images.filter((image, i) => images.findIndex((other) => other.storageKey === image.storageKey) === i);
 }
 
+/** Ảnh phần "Không gian quán" trên trang chủ (chọn + xếp thứ tự trong CMS). Chưa chọn ảnh nào → mảng rỗng, phần này ẩn. */
+export async function getSpacePhotos(): Promise<HeroImage[]> {
+  "use cache";
+  cachePublicContent();
+  const slides = await db.heroSlide.findMany({
+    orderBy: { displayOrder: "asc" },
+    select: { image: imageSelect, captionVi: true, captionEn: true },
+  });
+  return slides.map(({ image, captionVi, captionEn }) => ({ ...image, captionVi, captionEn }));
+}
+
 /**
  * Ảnh đầu trang (Thực đơn, Giới thiệu, Liên hệ, Tin tức): ảnh chọn riêng trong CMS (bảng page_banners),
  * chưa chọn → ảnh đầu tiên của chuỗi ảnh trang chủ; không có ảnh nào → null. Có cache như getSiteSetting.

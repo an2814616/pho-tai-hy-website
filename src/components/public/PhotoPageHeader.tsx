@@ -42,7 +42,7 @@ export async function PhotoPageHeader({
       {/* Hai lớp phủ: tối dần từ trái (giữ tiêu đề dễ đọc) + mép dưới chuyển sang màu mặt bàn. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(29_25_22/0.92),rgb(29_25_22/0.85)_38%,rgb(29_25_22/0.45)_68%,rgb(29_25_22/0.3))]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(29_25_22/0.94),rgb(29_25_22/0.88)_60%,rgb(29_25_22/0.7))] md:bg-[linear-gradient(to_right,rgb(29_25_22/0.94),rgb(29_25_22/0.88)_45%,rgb(29_25_22/0.5)_75%,rgb(29_25_22/0.3))]"
       />
       <div
         aria-hidden="true"

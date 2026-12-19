@@ -1,73 +1,55 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { ImageResponse } from "next/og";
 import { ui, type Lang } from "@/lib/i18n";
 import { getSiteSetting } from "@/server/dal/site";
 import { photoDataUrl } from "./item-og-image";
-import { OG_SIZE, renderOgImage } from "./og-image";
-
-/** Logo vuông (nền đỏ, chữ PHỞ TÀI HY) dạng data URL; thiếu file → bỏ logo. */
-async function logoDataUrl(): Promise<string | null> {
-  try {
-    const png = await readFile(path.join(process.cwd(), "public", "images", "logo.png"));
-    return `data:image/png;base64,${png.toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
+import { renderOgImage } from "./og-image";
+import { OG_BODY, OG_BRAND, OG_SIZE, renderOg } from "./og-render";
 
 /**
- * Ảnh chia sẻ link trang chủ / trang chung (Facebook, Zalo…): ảnh đầu trang chọn trong CMS phủ kín khung,
- * dải tối bên trái + logo, tên quán, khẩu hiệu. Chưa chọn ảnh (hoặc đọc ảnh lỗi) → mẫu chữ trên nền giấy.
+ * Ảnh chia sẻ link trang chủ / trang chung (Facebook, Zalo…) – giống phần đầu trang chủ: ảnh lớn trang chủ (CMS) phủ kín,
+ * tối dần bên trái, biển đỏ tên quán + khẩu hiệu. Đổi ảnh lớn trong CMS thì ảnh chia sẻ đổi theo.
+ * Chưa chọn ảnh (hoặc đọc ảnh lỗi) → mẫu chữ trên nền giấy.
  */
 export async function renderSiteOgImage(lang: Lang) {
-  const site = await getSiteSetting();
-  const hero = site?.heroImage;
-  const [photo, logo] = await Promise.all([
-    hero ? photoDataUrl(hero.storageKey, hero.widths, OG_SIZE) : null,
-    logoDataUrl(),
-  ]);
+  const hero = (await getSiteSetting())?.heroImage;
+  const photo = hero ? await photoDataUrl(hero.storageKey, hero.widths, OG_SIZE) : null;
   if (!photo) return renderOgImage(lang);
 
   const t = ui[lang];
-  return new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#1d1916" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- next/og chỉ vẽ được <img> */}
-        <img src={photo} width={OG_SIZE.width} height={OG_SIZE.height} alt="" style={{ position: "absolute", top: 0, left: 0 }} />
+  return renderOg(
+    <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#1d1916", fontFamily: OG_BODY }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/og chỉ vẽ được <img> */}
+      <img src={photo} width={OG_SIZE.width} height={OG_SIZE.height} alt="" style={{ position: "absolute", top: 0, left: 0 }} />
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: OG_SIZE.width,
+          height: OG_SIZE.height,
+          display: "flex",
+          backgroundImage:
+            "linear-gradient(90deg, rgba(29,25,22,0.95) 0%, rgba(29,25,22,0.88) 42%, rgba(29,25,22,0.3) 74%, rgba(29,25,22,0.05) 100%)",
+        }}
+      />
+      <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", paddingLeft: 68 }}>
         <div
           style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: OG_SIZE.width,
-            height: OG_SIZE.height,
             display: "flex",
-            backgroundImage: "linear-gradient(90deg, rgba(29,25,22,0.94) 0%, rgba(29,25,22,0.82) 50%, rgba(29,25,22,0.15) 85%)",
-          }}
-        />
-        <div
-          style={{
-            position: "relative",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            padding: "0 72px",
-            width: 760,
+            padding: "14px 36px 22px",
+            borderRadius: 12,
+            background: "#8e1f16",
+            fontFamily: OG_BRAND,
+            fontSize: 92,
+            lineHeight: 1.15,
+            color: "#f7f2ea",
+            whiteSpace: "nowrap",
           }}
         >
-          {logo && (
-            // eslint-disable-next-line @next/next/no-img-element -- next/og chỉ vẽ được <img>
-            <img src={logo} width={150} height={150} alt="" style={{ borderRadius: 8, marginBottom: 36 }} />
-          )}
-          <div style={{ display: "flex", fontSize: 92, fontWeight: 700, color: "#f7f2ea", lineHeight: 1.05 }}>
-            {t.siteName}
-          </div>
-          <div style={{ display: "flex", marginTop: 20, fontSize: 46, fontWeight: 700, color: "#e3b778" }}>{t.tagline}</div>
-          <div style={{ display: "flex", width: 120, height: 6, marginTop: 36, background: "#8e1f16" }} />
+          {t.siteName}
         </div>
+        <div style={{ display: "flex", marginTop: 36, fontSize: 58, fontWeight: 700, color: "#f7f2ea", whiteSpace: "nowrap" }}>{t.tagline}</div>
+        <div style={{ display: "flex", width: 120, height: 5, marginTop: 30, background: "#e9c99b" }} />
       </div>
-    ),
-    OG_SIZE,
+    </div>,
   );
 }

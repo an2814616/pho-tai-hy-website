@@ -560,6 +560,116 @@ html:has(dialog.dish-sheet[open]) {
   }
 }
 
+/*
+ * Không gian quán (SpaceShowcase.tsx). Trạng thái ẩn ban đầu chỉ áp khi JS đã chạy (`data-armed`) → không có JS vẫn hiện đủ.
+ * `.space-progress` vừa là thanh tiến độ vừa là đồng hồ đổi ảnh: hết animation thì sang ảnh kế.
+ */
+.space-slide[data-state="active"] {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .space-show[data-armed] [data-rise] {
+    transition:
+      opacity 0.9s ease,
+      transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1),
+      clip-path 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .space-show[data-armed] [data-rise]:not([data-seen]) {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  .space-show[data-armed] .space-frame {
+    clip-path: inset(0 round 0.75rem);
+  }
+  .space-show[data-armed] .space-frame:not([data-seen]) {
+    clip-path: inset(14% 12% round 2rem);
+    transform: translateY(28px) scale(0.96);
+  }
+  .space-rule {
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
+  }
+  .space-show[data-armed] [data-rise]:not([data-seen]) .space-rule {
+    transform: scaleX(0);
+  }
+  .space-thumb {
+    transition:
+      opacity 0.6s ease,
+      transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .space-show[data-armed] [data-rise]:not([data-seen]) .space-thumb {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9);
+  }
+  .space-slide {
+    animation: space-drift-a 5.5s ease-out both paused;
+  }
+  .space-slide[data-drift="b"] {
+    animation-name: space-drift-b;
+  }
+  .space-slide[data-state="active"]:not([data-first]) {
+    animation-name: space-drift-a, space-fade;
+    animation-duration: 5.5s, 0.9s;
+    animation-play-state: paused, running;
+  }
+  .space-slide[data-state="active"][data-drift="b"]:not([data-first]) {
+    animation-name: space-drift-b, space-fade;
+  }
+  [data-playing="true"] .space-slide,
+  [data-playing="true"] .space-slide[data-state="active"]:not([data-first]) {
+    animation-play-state: running;
+  }
+  .space-progress {
+    transform-origin: left;
+    animation: space-progress 4s linear both paused;
+  }
+  [data-playing="true"] .space-progress {
+    animation-play-state: running;
+  }
+  .space-caption {
+    animation: space-caption 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both;
+  }
+  .space-glow {
+    animation: space-glow 1.2s ease both;
+  }
+}
+@keyframes space-drift-a {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09) translate(-1%, -1%);
+  }
+}
+@keyframes space-drift-b {
+  from {
+    transform: scale(1.09) translate(1%, 0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes space-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes space-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes space-caption {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes space-glow {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---------- Thanh đầu trang trên trang có ảnh lớn (trang chủ) ----------
  * Thanh phủ lên ảnh (margin âm bằng đúng chiều cao → nội dung không xê dịch), nền dải tối mờ dần để chữ vẫn đọc được.
  * Điện thoại: thanh không dính, cuộn đi cùng ảnh. Máy tính: dính trên cùng, cuộn 0–12rem thì đặc dần, thu từ 4rem
