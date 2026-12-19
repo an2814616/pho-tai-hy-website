@@ -124,6 +124,7 @@ export function MenuItemForm({
         <TextAreaField
           name="descriptionVi"
           label="Mô tả tiếng Việt"
+          hint="Câu đầu viết ngắn, đủ ý. Món có ảnh và mô tả từ 100 chữ trở lên thì Google mới đưa trang món lên tìm kiếm."
           defaultValue={values.descriptionVi}
           maxLength={2000}
           error={errors.descriptionVi}

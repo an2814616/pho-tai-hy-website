@@ -19,15 +19,16 @@ type PathFn = (lang: Lang) => string;
 
 /**
  * Mỗi trang có bản vi + en, khai báo `alternates` hreflang (docs/requirements/SITEMAP.md).
+ * `langs`: chỉ liệt kê các ngôn ngữ này (trang món mỏng ở một ngôn ngữ) – một ngôn ngữ thì không hreflang.
  * Bản EN đang tạm ẩn (`ENGLISH_ENABLED`) → chỉ liệt kê bản tiếng Việt, không hreflang.
  */
-function pair(path: PathFn, lastModified?: Date): MetadataRoute.Sitemap {
-  if (!ENGLISH_ENABLED) return [{ url: absoluteUrl(path("vi")), ...(lastModified && { lastModified }) }];
+function pair(path: PathFn, lastModified?: Date, langs: readonly Lang[] = ["vi", "en"]): MetadataRoute.Sitemap {
+  const shown = ENGLISH_ENABLED ? langs : langs.filter((lang) => lang === "vi");
   const languages = { vi: absoluteUrl(path("vi")), en: absoluteUrl(path("en")) };
-  return (["vi", "en"] as const).map((lang) => ({
+  return shown.map((lang) => ({
     url: absoluteUrl(path(lang)),
     ...(lastModified && { lastModified }),
-    alternates: { languages },
+    ...(shown.length > 1 && { alternates: { languages } }),
   }));
 }
 
@@ -39,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...pair(menuPath, menuUpdatedAt),
     ...pages.flatMap((p) => pair(p)),
-    ...items.flatMap((i) => pair((l) => menuItemPath(l, i.slug), i.updatedAt)),
+    ...items.flatMap((i) => pair((l) => menuItemPath(l, i.slug), i.updatedAt, i.langs)),
     ...posts.flatMap((p) => pair((l) => postPath(l, p.slug), p.updatedAt)),
   ];
 }

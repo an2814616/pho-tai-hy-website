@@ -2,13 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublicMenu, getPublicMenuItem, type PublicMenuItem } from "@/server/dal/menu";
-import { formatPrice, menuItemPath, menuPath, pick, ui, type Lang } from "@/lib/i18n";
+import { getPostsAboutDish } from "@/server/dal/posts";
+import { formatPrice, menuItemPath, menuPath, pick, postPath, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { getOrderingSettings } from "@/server/dal/site";
 import { dishBreadcrumbJsonLd } from "@/server/seo/jsonld";
 import { LinkPendingHint } from "./LinkPendingHint";
 import { MenuImage } from "./MenuImage";
-import { BowlMotif, StarAniseMotif } from "./icons";
+import { ArrowRightIcon, StarAniseMotif } from "./icons";
 import { AddToCartButton } from "./cart/AddToCartButton";
 import { JsonLd } from "./StructuredData";
 
@@ -39,6 +40,7 @@ export async function MenuItemDetail({
   const [item, ordering, menu] = await Promise.all([getPublicMenuItem(slug), getOrderingSettings(), getPublicMenu()]);
   if (!item) notFound();
 
+  const posts = await getPostsAboutDish(item.nameVi);
   const name = pick(item.nameVi, item.nameEn, lang);
   const description = pick(item.descriptionVi, item.descriptionEn, lang);
   const categoryName = pick(item.category.nameVi, item.category.nameEn, lang);
@@ -54,8 +56,9 @@ export async function MenuItemDetail({
   return (
     <>
       {!inSheet && <JsonLd data={dishBreadcrumbJsonLd(item, lang)} />}
-      <article className="md:grid md:grid-cols-2 md:items-start md:gap-10 lg:gap-14">
-        {item.image ? (
+      <article className={item.image ? "md:grid md:grid-cols-2 md:items-start md:gap-10 lg:gap-14" : "mx-auto max-w-2xl"}>
+        {/* Chưa có ảnh → không hiện gì thay thế, thẻ thông tin nằm giữa trang. */}
+        {item.image && (
           <div
             data-dish-photo-target={item.slug}
             className={`mb-5 overflow-hidden rounded-lg shadow-lift ring-1 ring-ink/5 md:sticky md:mb-0 ${inSheet ? "md:top-0" : "md:top-24"}`}
@@ -68,12 +71,6 @@ export async function MenuItemDetail({
               priority
               className={item.isAvailable ? "" : "opacity-60 grayscale"}
             />
-          </div>
-        ) : (
-          // Chưa có ảnh: khung giấy thấp có tô phở bốc khói, không chiếm nửa màn hình điện thoại.
-          <div className="paper-grain mb-5 flex h-36 flex-col items-center justify-center gap-2 rounded-lg bg-paper-deep ring-1 ring-line md:sticky md:top-24 md:mb-0 md:aspect-[4/3] md:h-auto">
-            <BowlMotif className="steam-rise w-16 text-brand/70 md:w-32" />
-            <span className="font-display text-base italic text-ink-soft">{t.noImage}</span>
           </div>
         )}
 
@@ -100,6 +97,24 @@ export async function MenuItemDetail({
             <p className="mt-4 whitespace-pre-line border-t border-line pt-4 text-[1.0625rem] leading-relaxed text-ink-soft">
               {description}
             </p>
+          )}
+          {posts.length > 0 && (
+            <div className="mt-5 border-t border-line pt-4">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink">{t.dishArticles}</h2>
+              <ul className="mt-1 divide-y divide-line">
+                {posts.map((post) => (
+                  <li key={post.slug}>
+                    <Link
+                      href={postPath(lang, post.slug)}
+                      className="flex min-h-12 items-center justify-between gap-3 py-2.5 font-medium leading-snug text-ink hover:text-brand"
+                    >
+                      {pick(post.titleVi, post.titleEn, lang)}
+                      <ArrowRightIcon width={18} height={18} className="shrink-0 text-brand" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           {ordering.orderingEnabled && item.isAvailable && (
             <div className="mt-6">

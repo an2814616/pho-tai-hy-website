@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { titleMentionsDish } from "@/lib/dish-seo";
 import { formatShopDay, shopNow } from "@/lib/hours";
-import { menuPath, newsPath, postPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
+import { formatPrice, menuItemPath, menuPath, newsPath, postPath, langAlternates, pick, ui, type Lang } from "@/lib/i18n";
 import { PHONE_FULL_WIDTH } from "@/lib/media";
 import { boldParts, metaText, parsePostBody } from "@/lib/post-body";
+import { getPublicMenu } from "@/server/dal/menu";
 import { getPublicPost } from "@/server/dal/posts";
 import { breadcrumbJsonLd, newsArticleJsonLd } from "@/server/seo/jsonld";
 import { JsonLd } from "../StructuredData";
@@ -24,6 +26,14 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
   const excerpt = pick(post.excerptVi, post.excerptEn, lang);
   const body = parsePostBody(pick(post.bodyVi, post.bodyEn, lang), title);
   const isOffer = post.type === "PROMOTION";
+  // Món được nhắc trong tiêu đề bài (Phở Lõi Rùa, Phở Bắp Hoa…) → link sang trang món.
+  const dishes = isOffer
+    ? []
+    : (await getPublicMenu())
+        .filter((category) => category.layout !== "PRICE_TAGS")
+        .flatMap((category) => category.items)
+        .filter((item) => titleMentionsDish(post.titleVi, item.nameVi))
+        .slice(0, 4);
   const ended = isOffer && post.promoEndsOn !== null && post.promoEndsOn < today;
 
   return (
@@ -101,6 +111,34 @@ export async function PostDetail({ lang, params }: { lang: Lang; params: Promise
           );
         })}
       </div>
+
+      {dishes.length > 0 && (
+        <section aria-labelledby="post-dishes" className="mt-12">
+          <h2 id="post-dishes" className="font-display text-2xl font-medium text-ink sm:text-3xl">
+            {t.postDishes}
+          </h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {dishes.map((item) => (
+              <li key={item.id} className="relative flex items-center gap-4 rounded-lg bg-white p-3 shadow-card ring-1 ring-ink/5">
+                {item.image && (
+                  <div className="w-20 shrink-0 overflow-hidden rounded-md">
+                    <MenuImage image={item.image} fallbackAlt="" lang={lang} sizes="80px" aspectClass="aspect-square" />
+                  </div>
+                )}
+                <div>
+                  <Link
+                    href={menuItemPath(lang, item.slug)}
+                    className="font-display text-xl font-medium leading-snug text-ink after:absolute after:inset-0 hover:text-brand"
+                  >
+                    {pick(item.nameVi, item.nameEn, lang)}
+                  </Link>
+                  <p className="mt-0.5 font-semibold tabular-nums text-brand">{formatPrice(item.price, lang, item.priceMax)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mt-12 grid gap-3 border-t border-line pt-8 sm:flex sm:flex-wrap sm:gap-x-8">
         <Link

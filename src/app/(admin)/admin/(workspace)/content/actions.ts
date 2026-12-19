@@ -10,6 +10,7 @@ import { requireRole, requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { POST_FIELDS } from "@/server/dal/admin-posts";
 import { fieldErrorsOf, idSchema, text } from "@/server/menu/schemas";
+import { refreshPublicContent } from "@/server/public-cache";
 import { POST_TYPE_LABEL, postSchema, readPostForm } from "@/server/posts/schemas";
 
 const CONTENT_PATH = "/admin/content";
@@ -134,6 +135,7 @@ export async function savePost(_prev: FormState, formData: FormData): Promise<Fo
     if (isUniqueViolation(error)) return { status: "error", fieldErrors: { slug: SLUG_TAKEN }, values: raw };
     throw error;
   }
+  refreshPublicContent(); // link bài viết ↔ món nằm trong nội dung có cache
   redirect(CONTENT_PATH);
 }
 
@@ -162,5 +164,6 @@ export async function deletePost(_prev: FormState, formData: FormData): Promise<
       tx,
     );
   });
+  refreshPublicContent(); // link bài viết ↔ món nằm trong nội dung có cache
   redirect(CONTENT_PATH);
 }
