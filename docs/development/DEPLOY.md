@@ -185,3 +185,21 @@ docker compose -f compose.prod.yml restart web        # khởi động lại web
 - Đặt `advanced.ipAddress.trustedProxies` cho Better Auth.
 - Job xoá dữ liệu khách > 90 ngày.
 - Danh sách "Trước khi bật nhận đơn" trong HANDOFF.
+
+## CRM thẻ thành viên – thanhvien.photaihy.vn (từ 22/12/2026)
+
+CRM của anh Tài chạy trong khối Docker riêng (`taihy-crm`), không thuộc repo này. Repo này chỉ giữ khối
+`thanhvien.{$DOMAIN}` ở cuối `Caddyfile`. Trạng thái, vận hành và việc còn lại: `docs/HANDOFF_CRM.md`.
+
+- **Không sửa `Caddyfile` trực tiếp trên VPS** (`git pull` sau đó sẽ bị chặn). Sửa trong repo, gộp vào `main`, rồi trên VPS:
+
+  ```bash
+  cd /srv/photaihy && cp Caddyfile /root/Caddyfile.truoc-khi-sua && git pull --ff-only
+  docker run --rm -e DOMAIN=photaihy.vn -v /srv/photaihy/Caddyfile:/etc/caddy/Caddyfile:ro caddy:2 caddy validate --config /etc/caddy/Caddyfile
+  docker compose -f compose.prod.yml restart caddy   # chỉ chạy khi dòng trên báo "Valid configuration"
+  ```
+
+- `deploy.sh` không tự nạp `Caddyfile` mới khi container Caddy không đổi: phải `restart caddy` như trên.
+- Caddy lỗi sau khi sửa: `cp /root/Caddyfile.truoc-khi-sua Caddyfile` rồi `restart caddy`. Sửa xong trong repo thì
+  `git checkout -- Caddyfile` trước khi `git pull` lại.
+- `docker compose -f compose.prod.yml down` báo không xoá được mạng `photaihy_default`: vô hại, CRM đang dùng mạng này.

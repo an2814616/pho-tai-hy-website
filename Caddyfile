@@ -13,3 +13,13 @@ www.{$DOMAIN} {
 	}
 	reverse_proxy web:3000
 }
+
+# CRM Tài Hy (thẻ thành viên). Thêm khối này vào CUỐI Caddyfile của web, giữ nguyên phần cũ.
+thanhvien.{$DOMAIN} {
+	encode zstd gzip
+	# Tệp hóa đơn nhập tay được tới 4 MB.
+	request_body {
+		max_size 5MB
+	}
+	reverse_proxy crm:3740
+}
