@@ -3,6 +3,7 @@
 > Cập nhật: 04/12/2026 (bước 45: chuẩn bị lên web photaihy.vn – diễn tập production đạt) · Tài liệu này dành cho người hoặc AI agent nhận làm tiếp.
 > Đọc theo thứ tự: mục 1 (quy tắc) → 3 (tiến độ) → 4 (kiến trúc) → 7 (việc tiếp theo).
 > Giao diện / design token / từng khối trang chủ: **`docs/design/FRONTEND.md`**.
+> CRM thẻ thành viên tại `thanhvien.photaihy.vn` (22/12/2026): **`docs/HANDOFF_CRM.md`**.
 >
 > ⚠️ **DB local đang chứa dữ liệu THẬT của quán** (địa chỉ, SĐT/Zalo, link bản đồ, ảnh trang chủ, Facebook, năm thành lập – anh An nhập qua CMS). **Không chạy `npm run db:seed`** khi chưa cần – seed ghi đè chi nhánh, giờ mở cửa và món mẫu (xem mục 5).
 
